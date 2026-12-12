@@ -1,15 +1,15 @@
-# yaml-language-server: $schema=../schema.json
-# see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
-
-    # Note that the session will be started ONLY if you read or write from it.
+    csrf_protection: true
     session:
+        name: SNVLT_RBAC_SESSION
         isolate_attributes: true
-
-    #esi: true
-    #fragments: true
-
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
+        gc_maxlifetime: 1800
+    php_errors:
+        log: true
 when@test:
     framework:
         test: true

@@ -1,220 +1,46 @@
 <?php
-
 namespace App\Entity;
-
-use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
-use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Uid\Uuid;
-
-#[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: '`user`')]
-#[UniqueEntity(
-    fields: ['email'],
-    message: 'Cette adresse e-mail existe déjà.'
-)]
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+#[ORM\Entity]
+#[ORM\Table(name: 'app_user')]
+#[ORM\Index(name: 'IDX_USER_GROUP', columns: ['group_id'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_APP_USER_EMAIL', columns: ['email'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
-    #[ORM\Id]
-    #[ORM\Column(type: 'uuid', unique: true)]
-    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: 'doctrine.uuid_generator')]
-    private ?UUid $id = null;
-
-    /**
-     * @var list<string> The user roles
-     */
-    #[ORM\Column]
-    private array $roles = [];
-
-    /**
-     * @var string The hashed password
-     */
-    #[ORM\Column]
-    private ?string $password = null;
-
-    #[ORM\Column(length: 255, unique: true)]
-    private ?string $email = null;
-
-    #[ORM\Column(length: 100)]
-    private ?string $nom_utilisateur = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $prenoms_utilisateur = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $photo = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $mobile = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?bool $statut = null;
-
-    #[ORM\Column]
-    private ?\DateTimeImmutable $created_at = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $created_by = null;
-
-    public function getId(): ?Uuid
-    {
-        return $this->id;
-    }
-
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
-    public function getUserIdentifier(): string
-    {
-        return (string) $this->uuid;
-    }
-
-    /**
-     * @see UserInterface
-     */
-    public function getRoles(): array
-    {
-        $roles = $this->roles;
-        // guarantee every user at least has ROLE_USER
-        $roles[] = 'ROLE_USER';
-
-        return array_unique($roles);
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
-
-        return $this;
-    }
-
-    /**
-     * @see PasswordAuthenticatedUserInterface
-     */
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
-
-    public function setPassword(string $password): static
-    {
-        $this->password = $password;
-
-        return $this;
-    }
-
-    /**
-     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
-     */
-    public function __serialize(): array
-    {
-        $data = (array) $this;
-        $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
-
-        return $data;
-    }
-
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
-
-    public function setEmail(string $email): static
-    {
-        $this->email = $email;
-
-        return $this;
-    }
-
-    public function getNomUtilisateur(): ?string
-    {
-        return $this->nom_utilisateur;
-    }
-
-    public function setNomUtilisateur(string $nom_utilisateur): static
-    {
-        $this->nom_utilisateur = $nom_utilisateur;
-
-        return $this;
-    }
-
-    public function getPrenomsUtilisateur(): ?string
-    {
-        return $this->prenoms_utilisateur;
-    }
-
-    public function setPrenomsUtilisateur(string $prenoms_utilisateur): static
-    {
-        $this->prenoms_utilisateur = $prenoms_utilisateur;
-
-        return $this;
-    }
-
-    public function getPhoto(): ?string
-    {
-        return $this->photo;
-    }
-
-    public function setPhoto(?string $photo): static
-    {
-        $this->photo = $photo;
-
-        return $this;
-    }
-
-    public function getMobile(): ?string
-    {
-        return $this->mobile;
-    }
-
-    public function setMobile(?string $mobile): static
-    {
-        $this->mobile = $mobile;
-
-        return $this;
-    }
-
-    public function isStatut(): ?bool
-    {
-        return $this->statut;
-    }
-
-    public function setStatut(?bool $statut): static
-    {
-        $this->statut = $statut;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
-    {
-        return $this->created_at;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $created_at): static
-    {
-        $this->created_at = $created_at;
-
-        return $this;
-    }
-
-    public function getCreatedBy(): ?string
-    {
-        return $this->created_by;
-    }
-
-    public function setCreatedBy(string $created_by): static
-    {
-        $this->created_by = $created_by;
-
-        return $this;
-    }
+    #[ORM\Id, ORM\Column(type: 'guid')] private string $id;
+    public function __construct() { $this->id = Uuid::v7()->toRfc4122(); }
+    #[ORM\Column(length: 180)] private string $email = '';
+    #[ORM\Column(length: 100)] private string $displayName = '';
+    #[ORM\Column] private array $roles = [];
+    #[ORM\Column] private string $password = '';
+    #[ORM\Column(options: ['default'=>false])] private bool $twoFactorEnabled = false;
+    #[ORM\Column(length: 24, options: ['default'=>'foret'])] private string $theme = 'foret';
+    public const OPERATORS = ['MINEF','EXPLOITANT FORESTIER','TRANSFORMATEUR DU BOIS','EXPORTATEUR','DIRECTION REGIONALE','DIRECTION DEPARTEMENTALE','CANTONNEMENT FORESTIER','COMMERCANT','OBSERVATEUR INDEPENDANT','POSTE DE CONTROLE','SODEFOR'];
+    #[ORM\Column(length: 40, nullable: true)] private ?string $operatorKey = null;
+    #[ORM\Column(length: 180, nullable: true)] private ?string $structureName = null;
+    #[ORM\ManyToOne(targetEntity: SystemGroup::class), ORM\JoinColumn(name: 'group_id', onDelete: 'RESTRICT')] private ?SystemGroup $group = null;
+    public function getOperatorKey(): ?string { return $this->operatorKey; }
+    public function setOperatorKey(string $v): static { if (!in_array($v,self::OPERATORS,true)) { throw new \InvalidArgumentException('Opérateur inconnu.'); } $this->operatorKey=$v; return $this; }
+    public function getStructureName(): ?string { return $this->structureName; }
+    public function setStructureName(string $v): static { $this->structureName=$v; return $this; }
+    public function getGroup(): ?SystemGroup { return $this->group; }
+    public function setGroup(?SystemGroup $group): static { $this->group=$group; return $this; }
+    public function getId(): string { return $this->id; }
+    public function getEmail(): string { return $this->email; }
+    public function setEmail(string $v): static { $this->email = mb_strtolower(trim($v)); return $this; }
+    public function getDisplayName(): string { return $this->displayName; }
+    public function setDisplayName(string $v): static { $this->displayName = $v; return $this; }
+    public function getUserIdentifier(): string { return $this->email; }
+    public function getRoles(): array { return array_unique([...$this->roles, 'ROLE_USER']); }
+    public function setRoles(array $v): static { $this->roles = $v; return $this; }
+    public function getPassword(): string { return $this->password; }
+    public function setPassword(string $v): static { $this->password = $v; return $this; }
+    public function eraseCredentials(): void {}
+    public function isTwoFactorEnabled(): bool { return $this->twoFactorEnabled; }
+    public function setTwoFactorEnabled(bool $v): static { $this->twoFactorEnabled = $v; return $this; }
+    public function getTheme(): string { return $this->theme; }
+    public function setTheme(string $v): static { $this->theme = $v; return $this; }
 }
