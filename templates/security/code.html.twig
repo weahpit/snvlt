@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}Vérification email · SNVLT{% endblock %}
+{% block title %}Vérification email · {{ snvlt_setting('app_title','SNVLT') }}{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 {% block body %}<div class="auth-layout">{% include 'security/_brand.html.twig' %}<main id="main" class="auth-main"><div class="auth-card"><span class="eyebrow">DOUBLE AUTHENTIFICATION</span><h2>Une dernière vérification.</h2><p class="muted">Saisissez le code à 6 chiffres envoyé à votre adresse email. Il est valable 5 minutes et utilisable une seule fois.</p>{% include 'security/_flashes.html.twig' %}
 <form method="post" action="{{ path('app_otp') }}" class="stack"><input type="hidden" name="_csrf_token" value="{{ csrf_token('otp') }}"><label for="code">Code de sécurité</label><input class="code-input" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="button primary">Vérifier et se connecter →</button></form><p class="help-text">Consultez aussi vos courriers indésirables.</p><a class="text-link" href="{{ path('app_login') }}">← Recommencer la connexion</a></div></main></div>{% endblock %}

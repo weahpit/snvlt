@@ -1,11 +1,3 @@
-# Document historique
-
-La politique de mot de passe et l’administration sont remplacées par **ETAPE-02-ADMINISTRATION.md**.
-
-# Mise à jour UUID
-
-Cette version remplace le socle entier par des UUID. Lire **CORRECTIF-UUID.md** avant l’installation. Le guide ci-dessous décrit les fonctionnalités de l’étape initiale.
-
 # SNVLT — Étape 01 : accès sécurisé et personnalisation
 
 Cette livraison s’appuie sur le squelette joint, dont le verrou Composer déclare Symfony **8.2.1**. Elle conserve la cible `8.2.*`. Ce socle ne reprend pas l’ancien projet SNVLT ni ses données.

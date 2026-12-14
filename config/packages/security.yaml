@@ -26,6 +26,7 @@ security:
                 target: app_login
                 enable_csrf: true
     access_control:
-        - { path: ^/connexion, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_SUPER_ADMIN }
+        - { path: ^/(connexion|inscription|portail)(/|$), roles: PUBLIC_ACCESS }
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/, roles: ROLE_USER }

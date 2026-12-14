@@ -1,0 +1,104 @@
+{
+  "syntax": {
+    "php": 82,
+    "twig": 42,
+    "errors": []
+  },
+  "original_files_retained": true,
+  "migrations_and_composer_unchanged": true,
+  "security_policy_unchanged": true,
+  "literal_routes_checked": 71,
+  "missing_literal_routes": [],
+  "preview_pages": [
+    {
+      "page": "dashboard-sm",
+      "vw": 1440,
+      "width": 1440,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "dashboard-mobile-sm",
+      "vw": 390,
+      "width": 390,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "appearance-settings",
+      "vw": 1440,
+      "width": 1440,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "appearance-mobile",
+      "vw": 390,
+      "width": 390,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "organizations-choices",
+      "vw": 1440,
+      "width": 1440,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "users-choices-filters",
+      "vw": 1440,
+      "width": 1440,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "users-mobile",
+      "vw": 390,
+      "width": 390,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "system-options",
+      "vw": 1440,
+      "width": 1440,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    },
+    {
+      "page": "public-footer",
+      "vw": 1440,
+      "width": 1440,
+      "footer": "rgb(20, 61, 43)",
+      "script": 0
+    }
+  ],
+  "new_phpunit_cases_supplied_not_executed": 16,
+  "password_module_unit_checks": {
+    "score_samples": 8,
+    "input_listener_tested": true,
+    "score_and_accessible_message_updated": true,
+    "activated_in_pages": false
+  },
+  "password_module_isolated_browser_checks": {
+    "real_input_events_tested_in_isolated_browser": true,
+    "score_updated_4_then_0": true,
+    "accessible_message_updated": true,
+    "activated_in_project_pages": false
+  },
+  "limits": [
+    "Aucune exécution de PHP, Composer, Symfony ou PostgreSQL ici.",
+    "Outils des tableaux sur le lot chargé par écran ; pas une pagination SQL exhaustive.",
+    "Module input testé isolément mais non activé dans les pages, politique JavaScript conservée.",
+    "Listes à choix multiples natives, pas de bibliothèque Choices.js activée.",
+    "CSS complémentaire limité aux règles autorisées ; pas un éditeur libre du fichier physique."
+  ],
+  "not_runtime_verified": [
+    "Sauvegarde DB des options/logo",
+    "Filtres utilisateurs et rôles multiples en Symfony",
+    "Transformation DOM réelle des tableaux, CSV et impression",
+    "Normalisation et imports sur la base réelle",
+    "Tests PHPUnit"
+  ]
+}

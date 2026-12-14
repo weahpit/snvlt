@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="bd_production_snvlt@localhost" uuid="dcaaa743-c273-439f-b7bd-c05f0d42a87f">
+    <data-source source="LOCAL" name="bd_prod_snvlt@localhost" uuid="dcaaa743-c273-439f-b7bd-c05f0d42a87f">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://localhost:5432/bd_production_snvlt</jdbc-url>
+      <jdbc-url>jdbc:postgresql://localhost:5432/bd_prod_snvlt</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
   </component>

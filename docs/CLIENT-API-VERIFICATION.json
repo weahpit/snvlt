@@ -1,0 +1,137 @@
+{
+  "syntax": {
+    "php": 84,
+    "twig": 42,
+    "errors": []
+  },
+  "browser_checks": [
+    "Navigation JSON Ajax sans rechargement avec Choices réinitialisé",
+    "Trois actions alignées horizontalement, icônes 30 x 30",
+    "POST Ajax avec bouton soumis, CSRF et redirection GET",
+    "Retour navigateur Ajax",
+    "Recherche GET Ajax",
+    "Erreur serveur affichée sans blocage du client",
+    "CSP par empreintes : ressources externes fonctionnelles sans erreur JavaScript"
+  ],
+  "browser_page_errors": [],
+  "api_requests": [
+    {
+      "method": "GET",
+      "path": "/app_dashboard.html",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/styles/snvlt.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/vendor/choices/choices.min.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/appearance.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/styles/snvlt-sm.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/styles/interface-v2.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/vendor/choices/choices.min.js",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/scripts/interface.js",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/images/mark.svg",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/images/foret-ivoirienne.svg",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/admin_users.html",
+      "api": true
+    },
+    {
+      "method": "POST",
+      "path": "/app_theme.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/app_dashboard.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_users.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/recherche.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/server-error",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_appearance.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_organizations.html",
+      "api": true
+    }
+  ],
+  "post_count": 1,
+  "fixture_actions": [
+    {
+      "w": 30,
+      "h": 30,
+      "y": 744.359375
+    },
+    {
+      "w": 30,
+      "h": 30,
+      "y": 744.359375
+    },
+    {
+      "w": 30,
+      "h": 30,
+      "y": 744.359375
+    }
+  ],
+  "limitation": "Serveur de démonstration pour les tests client : PHP/Symfony/PostgreSQL et transformation réelle TableTools non exécutés.",
+  "not_verified": [
+    "Authentification réelle, session expirée et OTP sur Symfony",
+    "Enregistrements et uploads en base",
+    "Conteneur Symfony, Subscriber PHP et PHPUnit",
+    "Exports et impression sur serveur réel"
+  ],
+  "visual_review": "Trois aperçus examinés ; aucun défaut de chevauchement ou débordement constaté.",
+  "phpunit_tests_supplied_not_executed": 4,
+  "rbac_authentication_exercise_storage_migrations_unchanged": true
+}

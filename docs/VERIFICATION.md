@@ -1,15 +1,3 @@
-# Rapport historique
-
-Le rapport courant est **VERIFICATION-INTERFACE.md**.
-
-# Rapport historique
-
-Pour la livraison actuelle, lire **VERIFICATION-ETAPE02.md**.
-
-# Rapport historique de la première livraison
-
-Pour le correctif actuel, consulter **VERIFICATION-UUID.md** et **CORRECTIF-UUID.md**.
-
 # Vérification de la livraison — Étape 01
 
 ## Contrôles effectués

@@ -46,7 +46,8 @@
         "twig/twig": "^2.12|^3.0",
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ext-zip": "*"
     },
     "config": {
         "allow-plugins": {

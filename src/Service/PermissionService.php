@@ -27,13 +27,13 @@ final class PermissionService
     public function can(User $u,string $menuId,string $action): bool
     {
         if (!isset(self::ACTIONS[$action])) { return false; }
-        if ($this->isSuper($u)) { return true; }
+        if ($this->isSuper($u) || (in_array('ROLE_ADMIN',$u->getRoles(),true) && $action==='lecture')) { return true; }
         $group=$this->db->fetchOne('SELECT group_id FROM app_user WHERE id=:u',['u'=>$u->getId()]);
         return $group && ($this->effective((string)$group,$menuId) & self::ACTIONS[$action])!==0;
     }
     public function canRoute(User $u,string $route,string $action): bool
     {
-        if ($this->isSuper($u)) { return true; }
+        if ($this->isSuper($u) || (in_array('ROLE_ADMIN',$u->getRoles(),true) && $action==='lecture')) { return true; }
         $id=$this->db->fetchOne('SELECT id FROM app_menu WHERE classname=:r',['r'=>$route]);
         return $id && $this->can($u,(string)$id,$action);
     }

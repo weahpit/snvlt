@@ -10,9 +10,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class DashboardController extends AbstractController
 {
-    public const THEMES = ['foret'=>'Forêt ivoirienne','lagune'=>'Lagune','savane'=>'Savane','cacao'=>'Cacao','indigo'=>'Indigo','ardoise'=>'Ardoise','ivoire'=>'Ivoire','nuit'=>'Nuit'];
-    #[Route('/', name: 'app_dashboard', methods: ['GET'])]
-    public function index(): Response { return $this->render('dashboard/index.html.twig', ['themes'=>self::THEMES]); }
+    public const THEMES = ['blanc'=>'Blanc','image'=>'Background image','foret'=>'Forêt ivoirienne','lagune'=>'Lagune','savane'=>'Savane','cacao'=>'Cacao','indigo'=>'Indigo','ardoise'=>'Ardoise','ivoire'=>'Ivoire','nuit'=>'Nuit'];
+    #[Route('/espace', name: 'app_dashboard', methods: ['GET'])]
+    public function index(\App\Service\DashboardService $dashboard): Response { return $this->render('dashboard/index.html.twig', ['themes'=>self::THEMES,'data'=>$dashboard->data($this->getUser())]); }
     #[Route('/preferences/theme', name: 'app_theme', methods: ['POST'])]
     public function theme(Request $r, EntityManagerInterface $em): Response
     {

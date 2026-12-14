@@ -1,18 +1,19 @@
 {% extends 'base.html.twig' %}
-{% block title %}Connexion · SNVLT{% endblock %}
+{% block title %}Connexion · {{ snvlt_setting('app_title','SNVLT') }}{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 {% block body %}<div class="auth-layout">{% include 'security/_brand.html.twig' %}
-<main id="main" class="auth-main"><div class="auth-card"><span class="eyebrow">ESPACE SÉCURISÉ</span><h2>Espace Connexion</h2><p class="muted">Connectez-vous à votre espace de traçabilité.</p>
+<main id="main" class="auth-main"><div class="auth-card"><span class="eyebrow">{{ "ESPACE SÉCURISÉ"|trans }}</span><h2>{{ "Espace Connexion"|trans }}</h2><p class="muted">{{ "Connectez-vous à votre espace de traçabilité."|trans }}</p>
 {% include 'security/_flashes.html.twig' %}
 {% if database_status == 'missing' or database_status == 'outdated' %}<div class="alert" role="status">Installation de la base incomplète. L’administrateur doit appliquer les migrations PostgreSQL avant de créer le premier compte.</div>{% elseif database_status == 'unavailable' %}<div class="alert error" role="status">La base de données est momentanément indisponible. Contactez votre administrateur.</div>{% elseif not initialized %}<div class="alert">Le service n’est pas encore initialisé. L’administrateur doit créer le premier compte avec la commande d’installation.</div>{% endif %}
 {% if database_status == 'ready' and initialized %}<form method="post" action="{{ path('app_login') }}" class="stack">
 <input type="hidden" name="_csrf_token" value="{{ csrf_token('login') }}">
-<label for="email">Adresse email</label><input id="email" name="email" type="email" value="{{ last_email }}" autocomplete="username" maxlength="180" placeholder="vous@organisation.ci" required>
-<label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="{{ password_max }}" required>
-<small class="muted">Ne communiquez jamais vos identifiants.</small>
+<label for="exercise">Exercice / Financial year</label><select id="exercise" name="exercise"><option value="">Sélection automatique de mon exercice autorisé</option>{% for e in snvlt_login_exercises() %}<option value="{{ e.id }}">{{ e.year }}</option>{% endfor %}</select>
+<label for="email">{{ "Adresse email"|trans }}</label><input id="email" name="email" type="email" value="{{ last_email }}" autocomplete="username" maxlength="180" placeholder="vous@organisation.ci" required>
+<label for="password">{{ "Mot de passe"|trans }}</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="{{ password_max }}" required>
+<small class="muted">{{ "Ne communiquez jamais vos identifiants."|trans }}</small>
 
-<div class="human"><label for="human_answer">Vérification anti-robot <span class="question">{{ question }} = ?</span></label><input id="human_answer" name="human_answer" inputmode="numeric" autocomplete="off" required maxlength="2" aria-describedby="human_help"><small id="human_help" class="muted">Calculez la somme pour continuer.</small></div>
+<div class="human"><label for="human_answer">{{ "Vérification anti-robot"|trans }} <span class="question">{{ question }} = ?</span></label><input id="human_answer" name="human_answer" inputmode="numeric" autocomplete="off" required maxlength="2" aria-describedby="human_help"><small id="human_help" class="muted">{{ "Calculez la somme pour continuer."|trans }}</small></div>
 <div class="honeypot" aria-hidden="true"><label for="website">Site web</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<button class="button primary" type="submit">Se connecter <span aria-hidden="true">→</span></button>
+<button class="button primary" type="submit">{{ "Se connecter"|trans }} <span aria-hidden="true">→</span></button>
 </form>{% endif %}<div class="secure-note">◈ Connexion protégée · Trois échecs entraînent un verrouillage temporaire.</div>
-<p class="help-text">Besoin d’un accès ? Contactez votre administrateur.</p></div><footer>SNVLT · Système de traçabilité du bois</footer></main></div>{% endblock %}
+<a class="button secondary signup-link" href="{{ path('app_register') }}">Créer ma demande d’inscription →</a><p class="help-text">Besoin d’un accès ? <a href="{{ path('app_register') }}">{{ "S’inscrire"|trans }}</a> · <a href="{{ path('app_portal') }}">{{ "Portail public"|trans }}</a></p></div><footer>SNVLT · Système de traçabilité du bois</footer></main></div>{% endblock %}

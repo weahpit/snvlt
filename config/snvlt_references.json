@@ -1,0 +1,595 @@
+{
+  "foret": {
+    "label": "Forêts",
+    "fields": {
+      "name": {
+        "label": "Nom de la forêt",
+        "type": "text",
+        "required": true
+      },
+      "number": {
+        "label": "Numéro",
+        "type": "text",
+        "required": true
+      },
+      "type": {
+        "label": "Type",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "PEF",
+          "FC",
+          "PV"
+        ]
+      },
+      "area": {
+        "label": "Superficie (ha)",
+        "type": "number",
+        "required": true
+      },
+      "first_attribution": {
+        "label": "Première attribution",
+        "type": "date",
+        "required": false
+      },
+      "assigned": {
+        "label": "Attribuée",
+        "type": "bool",
+        "required": false
+      },
+      "active_exercise": {
+        "label": "Reprise pour cet exercice",
+        "type": "bool",
+        "required": false
+      },
+      "last_tree_number": {
+        "label": "Dernier numéro d’arbre coupé",
+        "type": "integer",
+        "required": false
+      },
+      "canton_id": {
+        "label": "Cantonnement (PEF)",
+        "type": "relation",
+        "required": false,
+        "target": "cantonnement"
+      },
+      "ugf_id": {
+        "label": "Unité de gestion (FC)",
+        "type": "relation",
+        "required": false,
+        "target": "ugf"
+      }
+    }
+  },
+  "essence": {
+    "label": "Essences",
+    "fields": {
+      "number": {
+        "label": "Numéro",
+        "type": "text",
+        "required": true
+      },
+      "name": {
+        "label": "Nom vernaculaire",
+        "type": "text",
+        "required": true
+      },
+      "family": {
+        "label": "Famille",
+        "type": "text",
+        "required": true
+      },
+      "category": {
+        "label": "Catégorie",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "P1",
+          "P2",
+          "P3",
+          "S"
+        ]
+      },
+      "min_diameter": {
+        "label": "Diamètre minimum (cm)",
+        "type": "number",
+        "required": true
+      },
+      "felling_tax": {
+        "label": "Taxe d’abattage",
+        "type": "number",
+        "required": false
+      },
+      "preservation_tax": {
+        "label": "Taxe de préservation",
+        "type": "number",
+        "required": false
+      },
+      "cut_allowed": {
+        "label": "Autorisée à la coupe",
+        "type": "bool",
+        "required": false
+      }
+    }
+  },
+  "direction_regionale": {
+    "label": "Directions régionales",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "direction_departementale": {
+    "label": "Directions départementales",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "region_id": {
+        "label": "Direction régionale",
+        "type": "relation",
+        "required": true,
+        "target": "direction_regionale"
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "cantonnement": {
+    "label": "Cantonnements forestiers",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "region_id": {
+        "label": "Direction régionale",
+        "type": "relation",
+        "required": true,
+        "target": "direction_regionale"
+      },
+      "department_id": {
+        "label": "Direction départementale (facultative)",
+        "type": "relation",
+        "required": false,
+        "target": "direction_departementale"
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "poste": {
+    "label": "Postes forestiers",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "canton_id": {
+        "label": "Cantonnement",
+        "type": "relation",
+        "required": true,
+        "target": "cantonnement"
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "exploitant": {
+    "label": "Exploitants forestiers",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "acronym": {
+        "label": "Sigle",
+        "type": "text",
+        "required": false
+      },
+      "code": {
+        "label": "Code unique",
+        "type": "text",
+        "required": true
+      },
+      "hammer": {
+        "label": "Marteau unique (3 lettres)",
+        "type": "text",
+        "required": true
+      },
+      "canton_id": {
+        "label": "Cantonnement",
+        "type": "relation",
+        "required": true,
+        "target": "cantonnement"
+      },
+      "headquarters": {
+        "label": "Siège social",
+        "type": "text",
+        "required": false
+      },
+      "city": {
+        "label": "Ville",
+        "type": "text",
+        "required": false
+      },
+      "quality": {
+        "label": "Qualité",
+        "type": "choice",
+        "required": true,
+        "choices": [
+          "GROUPEMENT COOPERATIVE",
+          "GROUPEMENT DE SOCIETE CIVILE",
+          "INDUSTRIEL",
+          "SOCIETE CIVILE EN PARTENARIAT",
+          "ECOLE",
+          "SOCIETE D’EXPLOITATION FORESTIERE INDIVIDUELLE",
+          "SOCIETE D’EXPLOITATION FORESTIERE",
+          "EXPORTATEUR"
+        ]
+      },
+      "phone": {
+        "label": "Téléphone",
+        "type": "text",
+        "required": false
+      },
+      "mobile": {
+        "label": "Mobile",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      },
+      "rccim": {
+        "label": "RCCIM",
+        "type": "text",
+        "required": false
+      },
+      "tax_account": {
+        "label": "Compte contribuable",
+        "type": "text",
+        "required": false
+      },
+      "coordinates": {
+        "label": "Coordonnées géographiques",
+        "type": "text",
+        "required": false
+      },
+      "logo": {
+        "label": "Logo",
+        "type": "image",
+        "required": false
+      },
+      "parent_id": {
+        "label": "Filiale de",
+        "type": "relation",
+        "required": false,
+        "target": "exploitant"
+      },
+      "members": {
+        "label": "Marteaux du groupement (séparés par virgule)",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "usine": {
+    "label": "Usines",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "transformer_id": {
+        "label": "Transformateur",
+        "type": "relation",
+        "required": true,
+        "target": "transformateur"
+      },
+      "acronym": {
+        "label": "Sigle",
+        "type": "text",
+        "required": false
+      },
+      "code": {
+        "label": "Code usine",
+        "type": "text",
+        "required": true
+      },
+      "phone": {
+        "label": "Téléphone",
+        "type": "text",
+        "required": false
+      },
+      "mobile": {
+        "label": "Mobile",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      },
+      "rccim": {
+        "label": "RCCIM",
+        "type": "text",
+        "required": false
+      },
+      "tax_account": {
+        "label": "Compte contribuable",
+        "type": "text",
+        "required": false
+      },
+      "coordinates": {
+        "label": "Coordonnées géographiques",
+        "type": "text",
+        "required": false
+      },
+      "logo": {
+        "label": "Logo",
+        "type": "image",
+        "required": false
+      },
+      "capacity": {
+        "label": "Capacité usine",
+        "type": "number",
+        "required": false
+      }
+    }
+  },
+  "exportateur": {
+    "label": "Exportateurs",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "acronym": {
+        "label": "Sigle",
+        "type": "text",
+        "required": false
+      },
+      "code": {
+        "label": "Code unique",
+        "type": "text",
+        "required": true
+      },
+      "canton_id": {
+        "label": "Cantonnement",
+        "type": "relation",
+        "required": true,
+        "target": "cantonnement"
+      },
+      "headquarters": {
+        "label": "Siège social",
+        "type": "text",
+        "required": false
+      },
+      "city": {
+        "label": "Ville",
+        "type": "text",
+        "required": false
+      },
+      "phone": {
+        "label": "Téléphone",
+        "type": "text",
+        "required": false
+      },
+      "mobile": {
+        "label": "Mobile",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      },
+      "rccim": {
+        "label": "RCCIM",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "transformateur": {
+    "label": "Transformateurs",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "acronym": {
+        "label": "Sigle",
+        "type": "text",
+        "required": false
+      },
+      "code": {
+        "label": "Code unique",
+        "type": "text",
+        "required": true
+      },
+      "canton_id": {
+        "label": "Cantonnement",
+        "type": "relation",
+        "required": true,
+        "target": "cantonnement"
+      },
+      "headquarters": {
+        "label": "Siège social",
+        "type": "text",
+        "required": false
+      },
+      "city": {
+        "label": "Ville",
+        "type": "text",
+        "required": false
+      },
+      "phone": {
+        "label": "Téléphone",
+        "type": "text",
+        "required": false
+      },
+      "mobile": {
+        "label": "Mobile",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      },
+      "rccim": {
+        "label": "RCCIM",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "direction_minef": {
+    "label": "Directions MINEF",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "service_minef": {
+    "label": "Services MINEF",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "centre_gestion": {
+    "label": "Centres de gestion SODEFOR",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "ugf": {
+    "label": "Unités de gestion SODEFOR",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      },
+      "center_id": {
+        "label": "Centre de gestion",
+        "type": "relation",
+        "required": true,
+        "target": "centre_gestion"
+      },
+      "location": {
+        "label": "Situation géographique",
+        "type": "text",
+        "required": false
+      },
+      "responsible": {
+        "label": "Responsable",
+        "type": "text",
+        "required": false
+      }
+    }
+  },
+  "sous_prefecture": {
+    "label": "Sous-préfectures",
+    "fields": {
+      "name": {
+        "label": "Dénomination",
+        "type": "text",
+        "required": true
+      }
+    }
+  }
+}

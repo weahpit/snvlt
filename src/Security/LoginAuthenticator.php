@@ -18,7 +18,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
 {
     public function __construct(private EntityManagerInterface $em, private AttemptGuard $guard,
         private PortablePasswordHasher $portable, private HumanChallenge $human, private EmailCode $codes, private PasswordPolicy $policy, private UserPasswordHasherInterface $hasher,
-        private DatabaseReadiness $readiness, private CsrfTokenManagerInterface $csrf, private UrlGeneratorInterface $urls) {}
+        private \App\Service\ExerciseService $exercises, private DatabaseReadiness $readiness, private CsrfTokenManagerInterface $csrf, private UrlGeneratorInterface $urls) {}
     public function supports(Request $r): ?bool
     { return $r->isMethod('POST') && in_array($r->attributes->get('_route'), ['app_login','app_otp'], true); }
     private function reject(string $message): never { throw new CustomUserMessageAuthenticationException($message); }
@@ -57,10 +57,11 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
             $user = $this->em->getRepository(User::class)->findOneBy(['email'=>$email]);
             // Dummy verification reduces the account-existence timing difference.
             $valid = $this->policy->isLengthValid($password) && ($user ? $this->hasher->isPasswordValid($user, $password) : $this->portable->verify('$snvlt$pbkdf2$600000$c252bHQtZHVtbXktc2FsdA==$IAEQJBp1JfnsXQ8XDB6LXYEWo+n+nrshn7kNEuenKtQ=', $password));
-            if (!$user || !$valid) {
+            if (!$user || !$user->isActive() || !$valid) {
                 $wait = $this->guard->fail($keys);
                 $this->reject($wait ? 'Accès temporairement verrouillé. Patientez '.(int)ceil($wait/60).' minute(s).' : 'Identifiants incorrects.');
             }
+            try {$this->exercises->select($user,$r->request->getString('exercise'));} catch (\Symfony\Component\Security\Core\Exception\AccessDeniedException $e) {$this->reject('Exercice non autorisé : choisissez un exercice ouvert ou prolongé, ou la sélection automatique. Contactez le Super Admin si aucun exercice n’est ouvert.');}
             if ($user->isTwoFactorEnabled()) {
                 try { $id = $this->codes->issue($user, 'login'); }
                 catch (\RuntimeException $e) { $this->reject($e->getMessage()); }
@@ -69,6 +70,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
                 $this->reject('Saisissez le code envoyé par email.');
             }
         }
+        if (!$user->isActive() || !$this->exercises->current($user)) {$this->reject('Compte ou exercice non autorisé.');}
         $this->checkBlocked($keys);
         $s->remove('pending_login'); $this->guard->success($keys[0]);
         return new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), fn () => $user));
@@ -79,7 +81,7 @@ final class LoginAuthenticator extends AbstractAuthenticator implements Authenti
         if ($wait>0) { $this->reject('Accès temporairement verrouillé. Patientez '.(int)ceil($wait/60).' minute(s).'); }
     }
     public function onAuthenticationSuccess(Request $r, TokenInterface $token, string $firewallName): ?Response
-    { return new RedirectResponse($this->urls->generate('app_dashboard')); }
+    { $r->getSession()->set('snvlt_last_activity',time());return new RedirectResponse($this->urls->generate('app_dashboard')); }
     public function onAuthenticationFailure(Request $r, AuthenticationException $exception): ?Response
     {
         $pending=$r->getSession()->get('pending_login');

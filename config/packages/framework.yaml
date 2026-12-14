@@ -7,7 +7,7 @@ framework:
         cookie_secure: auto
         cookie_httponly: true
         cookie_samesite: lax
-        gc_maxlifetime: 1800
+        gc_maxlifetime: 86400
     php_errors:
         log: true
 when@test:

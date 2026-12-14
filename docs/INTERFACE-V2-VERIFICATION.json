@@ -1,0 +1,55 @@
+{
+  "syntax": {
+    "php": 73,
+    "twig": 42,
+    "errors": []
+  },
+  "previews": [
+    {
+      "page": "dashboard",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "choices": 0,
+      "browser_errors": []
+    },
+    {
+      "page": "appearance",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "choices": 0,
+      "browser_errors": []
+    },
+    {
+      "page": "users",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "choices": 1,
+      "browser_errors": []
+    },
+    {
+      "page": "organizations",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "choices": 1,
+      "browser_errors": []
+    },
+    {
+      "page": "login",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "choices": 0,
+      "browser_errors": []
+    }
+  ],
+  "asset_integrity_csp": "OK",
+  "literal_routes": "OK",
+  "not_runtime_verified": [
+    "Connexion authentifiée et sélection exercice PostgreSQL",
+    "Transformation DOM TableTools PHP et exports réels",
+    "Sauvegarde apparence et upload privés",
+    "Tests Symfony et PHPUnit"
+  ],
+  "security": "CSP allowlist of two external asset hashes, no unsafe-inline/eval; RBAC and exercise restrictions preserved",
+  "visual_review": "5 aperçus inspectés ; aucun chevauchement ou débordement global constaté. Aperçus non transformés par PHP TableTools.",
+  "migrations_composer_rbac_private_storage_unchanged": true
+}

@@ -1,0 +1,974 @@
+[
+  {
+    "file": ".editorconfig",
+    "sha256": "a07c0463378de476daa15bef208bf09da51113c4d41c4bd65ae25f53f63520ce"
+  },
+  {
+    "file": ".env",
+    "sha256": "949d082aaebcf0139862a342a9dd0916b999d786c6d671a349dd9026f6fbb703"
+  },
+  {
+    "file": ".env.dev",
+    "sha256": "f948a0705309569962d76494bfe49dbfcee55a0138528457951580b1e70f5097"
+  },
+  {
+    "file": ".env.local.example",
+    "sha256": "26f6b70c8cbd63122e1cfe08fb8e1a8ebdbfc17d346f352075f1a96ca85e6684"
+  },
+  {
+    "file": ".env.test",
+    "sha256": "c660ef4c779497e6bce96dbdf008d178d9947192932e4d1f49a240368df877f5"
+  },
+  {
+    "file": ".gitignore",
+    "sha256": "1e0d098592c1590570482fd9d796354dd2c86ca8e0fbeac3e45680f8d400f8a5"
+  },
+  {
+    "file": ".symfony.local.yaml",
+    "sha256": "00b468dce82815df497c004886dd2c413a6d002dc066a99700c9cdb052750ff8"
+  },
+  {
+    "file": "AGENTS.md",
+    "sha256": "7fe9598d4dfd155684540d5b16fa1ae4c4f7b2e5595a7a27fb881fb95bdc52dc"
+  },
+  {
+    "file": "README.md",
+    "sha256": "6645d7a0749ab84686de10f82d7c668a8ebb5beea633282e3ee76d22522790d1"
+  },
+  {
+    "file": "assets/app.js",
+    "sha256": "505b3b4f9cbaa783dacd510ee42a33a29e517e13fb6c5bb587248ec7dcb7fb51"
+  },
+  {
+    "file": "assets/controllers/csrf_protection_controller.js",
+    "sha256": "87a357ad00c01782288eb5144c20078729fa04a33bd79ae01bf5c261532b4a4e"
+  },
+  {
+    "file": "assets/controllers/hello_controller.js",
+    "sha256": "f4fde09e2f16bfb4c702487cf91916c0f4f7e3411ea0aa6fec42210191841e86"
+  },
+  {
+    "file": "assets/controllers.json",
+    "sha256": "84d207a69473f1f66446a7db66be6b23be817dacc83fa902d882a42810463abb"
+  },
+  {
+    "file": "assets/password-strength.js",
+    "sha256": "da733c3830909c7a7c432afa16a007d2f74b5ae57e65a40232453fed046b860d"
+  },
+  {
+    "file": "assets/stimulus_bootstrap.js",
+    "sha256": "f6f47959d09a448f037da7b348774712b95dc72c26ee3968d46e2c6efbf8f3e3"
+  },
+  {
+    "file": "assets/styles/app.css",
+    "sha256": "1a88517195d35c20f48b509882f748891905f3c947fcfe7634c73cd00e79e1fb"
+  },
+  {
+    "file": "assets/vendor/@hotwired/stimulus/stimulus.index.js",
+    "sha256": "73edeb2da02d53524d4cf8557854bfc6276c4aed7f22867d0a5bec872bb64e3a"
+  },
+  {
+    "file": "assets/vendor/@hotwired/turbo/turbo.index.js",
+    "sha256": "60699fbeea3870b7c8af1bc70fd341407a56667999d1298fb1c96d0971c15502"
+  },
+  {
+    "file": "assets/vendor/installed.php",
+    "sha256": "8cfae3191329a1b0ec36025bba162b37cf5b48c616dbb462c40dd389e4bfb059"
+  },
+  {
+    "file": "bin/console",
+    "sha256": "33219b0ac1e33c89205b1e2901109e82d32062f60c232d1645a2cfe6da2cc0cf"
+  },
+  {
+    "file": "compose.override.yaml",
+    "sha256": "e3ddfe737f21120fc52904ee7210a189d38ab06f2ddca2c63a774f003566553a"
+  },
+  {
+    "file": "compose.yaml",
+    "sha256": "00dbdb912aee4f0906b5fe0a2fd112605df90e424a44c09a1ea25865b3511231"
+  },
+  {
+    "file": "composer.json",
+    "sha256": "b075e9c46dedfea967a07098ce1d394925e9a5cb25307cd0c89f2c39c893e136"
+  },
+  {
+    "file": "composer.lock",
+    "sha256": "bfa6e7a6bf940326ba4f78247a69c337f20fb6af589758e5c574f3c1261fdb7c"
+  },
+  {
+    "file": "composer.lock.dr",
+    "sha256": "a1a532a7a32a29a0bedbb727ce23efef3514f8f939fb922be1ed334fec526b46"
+  },
+  {
+    "file": "composer.lock.original",
+    "sha256": "a1a532a7a32a29a0bedbb727ce23efef3514f8f939fb922be1ed334fec526b46"
+  },
+  {
+    "file": "config/bundles.php",
+    "sha256": "e7616ee75a276e0edf93a9605c1045852f40ff76794dc460bde82978b17e03a7"
+  },
+  {
+    "file": "config/packages/asset_mapper.yaml",
+    "sha256": "b375861dbfd76e55c9ff39130f0e70f20245e2a88c9c2ba0959cdc52bc8f35b5"
+  },
+  {
+    "file": "config/packages/cache.yaml",
+    "sha256": "652eddffe9cb41bcce0f271a161ba54cc8ede90a6ca4729ce2155a78c60aa3f4"
+  },
+  {
+    "file": "config/packages/csrf_protection.yaml",
+    "sha256": "6b5f1281f29f42f832ae01611bf170f14cae746c7c24734c6011a4340de1d97f"
+  },
+  {
+    "file": "config/packages/debug.yaml",
+    "sha256": "8f6e77e5d2587e06a2c65b460a9d2a95c9820dd65f9bc7df778299f8b056f1f7"
+  },
+  {
+    "file": "config/packages/doctrine.yaml",
+    "sha256": "6b534e3cd87b33537f468bbc1b69413ac00c44f9e2157b89b588c4f65603885b"
+  },
+  {
+    "file": "config/packages/doctrine_migrations.yaml",
+    "sha256": "a356b1ffb2c02c09417edeb9c7b87083588045b665a0d1da70c74f3068a0afea"
+  },
+  {
+    "file": "config/packages/form.yaml",
+    "sha256": "bf10c1fd5ee6184df484e475880379a179401f872f3e3e2d4596e19f6de788bd"
+  },
+  {
+    "file": "config/packages/framework.yaml",
+    "sha256": "63b15a333faec3c0a2759badd247ff18579ac6f97e871225190da9419e27081b"
+  },
+  {
+    "file": "config/packages/mailer.yaml",
+    "sha256": "8190770655f5e62217f7489045b6cdf27312c564ccd1b5563921dd38daefd904"
+  },
+  {
+    "file": "config/packages/messenger.yaml",
+    "sha256": "68b40840e67a32c8ebfe798acc73d50c59cdcc53d0f905604baf61707e4b2cd8"
+  },
+  {
+    "file": "config/packages/monolog.yaml",
+    "sha256": "02f900b437ec3a95ab67c5b180040c3691876b2a300c257fcd846aa83e7940b1"
+  },
+  {
+    "file": "config/packages/notifier.yaml",
+    "sha256": "8d4c060e3249d10ec4099e480bfc34efe3fe57580fbbe21f45d252eab018d7ed"
+  },
+  {
+    "file": "config/packages/routing.yaml",
+    "sha256": "d5161fa602f25b78b3828bf739696be4714e23db161f5b80ec8d468cd569571b"
+  },
+  {
+    "file": "config/packages/security.yaml",
+    "sha256": "fca6ed620cfbbf4e301c5492f63379fd604230b22ca647a763c6e643d1411c0b"
+  },
+  {
+    "file": "config/packages/translation.yaml",
+    "sha256": "76be8f6bb734210c99bac4d5dc06c6bdbce6a2f6ce75915ae0924fb90045fc9b"
+  },
+  {
+    "file": "config/packages/twig.yaml",
+    "sha256": "8c54f0adc9119a9cb9d9e546775689a7955739e3163827fa7c73767ef5a20868"
+  },
+  {
+    "file": "config/packages/ux_turbo.yaml",
+    "sha256": "69bc111a566f26fc2f652df1e16bcc3ed96b2a77efd69e90ea4aa434fb1202cf"
+  },
+  {
+    "file": "config/packages/validator.yaml",
+    "sha256": "9093967ef692bd500ade1bbe3a54da0afc4c782dcd190254a695562d7e2a9763"
+  },
+  {
+    "file": "config/packages/web_profiler.yaml",
+    "sha256": "99bbc4dc746115c232a34836e5298d12253b77b8f3dee1fc86af4942cd63533d"
+  },
+  {
+    "file": "config/preload.php",
+    "sha256": "f46562b1e37c9937bc7bd23d5a5a04c6c95d43bb8bdc42dd62b389adfe9220d8"
+  },
+  {
+    "file": "config/reference.php",
+    "sha256": "43f98c1503097db7d1e07347c15ec8929a91c482acec7f192286aefb53184cdf"
+  },
+  {
+    "file": "config/routes/framework.yaml",
+    "sha256": "40cf879110355234751d8e334f61f6fcdb3152e24018e4f13ab020b3fe26e7bc"
+  },
+  {
+    "file": "config/routes/security.yaml",
+    "sha256": "d70947f8c7fefb540bd969a99754773893d3c3f4bd740a3b6e177dc400060571"
+  },
+  {
+    "file": "config/routes/web_profiler.yaml",
+    "sha256": "bd07bf376c182dca8ffe0bdf86073f117106c75128eb48506d0846f49b00f5bb"
+  },
+  {
+    "file": "config/routes.yaml",
+    "sha256": "542faedcdca86c6c087450a992ac0bbebef06ba96f321105f89ed2668db0a7f6"
+  },
+  {
+    "file": "config/schema.json",
+    "sha256": "2dccd80fcd66168eec14adca16a6fed64267f078dd7584cdf6492c0c08513dc2"
+  },
+  {
+    "file": "config/services.yaml",
+    "sha256": "9f62f338812b0f7fd4d56c61daf79e7c7a9425188d42a56682c2a03f43cf4aca"
+  },
+  {
+    "file": "config/snvlt_references.json",
+    "sha256": "005097740d5caa287e665962885f74238ef4ffd72e0d362b277176eacbc7f583"
+  },
+  {
+    "file": "docs/ARCHITECTURE-CLIENT-API-V3.md",
+    "sha256": "5b8675dbbe076b9ee23b49f525b740fa0ac3550820d5ec2c724e59cee03730a5"
+  },
+  {
+    "file": "docs/CLIENT-API-ASSETS.json",
+    "sha256": "2c521adb38e7a04397aa1815ea0ce189e844050d5a382fbe5f1094e7004477bb"
+  },
+  {
+    "file": "docs/CLIENT-API-VERIFICATION.json",
+    "sha256": "f5f88dc035b0d6d51ed21a790ab4787aac09213732dbd98c584c0b70ffe6d8a5"
+  },
+  {
+    "file": "docs/CSV-INTERFACE-VERIFICATION.json",
+    "sha256": "15a07014c82cd51a8ba6efd4f27ab1b77bb7d6c13f1bc03f0f9d017656b2f570"
+  },
+  {
+    "file": "docs/INSTALLATION-MISE-A-JOUR.md",
+    "sha256": "ed85f415d580ed85c3958c3406f8c69079f293f2209a6d8c23b73d36e8617bfe"
+  },
+  {
+    "file": "docs/INTERFACE-V2-ASSETS.json",
+    "sha256": "bc524ff39173a3fcf87e65b0d0b6ef7c5f94965b33f5ef743718e10fb4b70c86"
+  },
+  {
+    "file": "docs/INTERFACE-V2-VERIFICATION.json",
+    "sha256": "44e7abd7ec81c7d80638151b37eb24a1fcfdb9602f74098c29ac27d1ff66a890"
+  },
+  {
+    "file": "docs/MISE-A-JOUR-CSV-INTERFACE.md",
+    "sha256": "54d6f8fe0bc3715c3f2ea41c5246c8d7450dab1db667acafd53f938e3a2f0ea7"
+  },
+  {
+    "file": "docs/MISE-A-JOUR-INSCRIPTION-MENUS-V4.md",
+    "sha256": "98e425116e0754c4337db4def0d9d992593113697c50f56462a21c674ae8e33c"
+  },
+  {
+    "file": "docs/MISE-A-JOUR-MENU-V2.md",
+    "sha256": "18f7d40a28d0b3eb4f4494def617217103480adcfbe9fe4212b2a503de69329c"
+  },
+  {
+    "file": "docs/MISE-A-JOUR-OPTIONS-SYSTEME.md",
+    "sha256": "fc2e72e796b4c7096247c1598346bc387b3a78dd701dc9ca1c58a042b15bf682"
+  },
+  {
+    "file": "docs/OPTIONS-SYSTEME-VERIFICATION.json",
+    "sha256": "11a344232c78c446bb0154ceb3851b58c5ebb42147f3278b18a6ecfdec9c4816"
+  },
+  {
+    "file": "docs/PERIMETRE-ET-LIMITES.md",
+    "sha256": "ee219d9274fc8f4746d5af640253104d216aa44b5c3f67978594a6f23b2be0b8"
+  },
+  {
+    "file": "docs/RECETTE.md",
+    "sha256": "34f81e43493bad534a3ef8ba6b8b70ff13cca4c7e1da9221157516970bcdafbc"
+  },
+  {
+    "file": "docs/STRUCTURE-VERIFICATION.json",
+    "sha256": "6725b537f7334e8a2900570b6c5a490c9291aec0780dde71790061454a37ba0f"
+  },
+  {
+    "file": "docs/SYNTAXE-VERIFICATION.json",
+    "sha256": "3f2747083d46b0cdf66ca1c82593373e6d2caf8749d69abeaf66ebeeb6edce34"
+  },
+  {
+    "file": "docs/V4-ASSETS.json",
+    "sha256": "caf8c7b55994ca1b70898cf31aa03dbc18ce9a03061e27bc192cb35d243f8ad6"
+  },
+  {
+    "file": "docs/V4-VERIFICATION.json",
+    "sha256": "b90a219b0afb767d0ac63f9b51358be3ea3a166c5ea47c668409e7b00fa667a6"
+  },
+  {
+    "file": "docs/VERIFICATIONS.md",
+    "sha256": "1defc3832475d810158ddcb825888a287865363d38bb5edea46aa7de5700df8f"
+  },
+  {
+    "file": "docs/exemples-csv/direction_departementale.csv",
+    "sha256": "459d7ac1518b0ce56c67a9a259fe72d13e4b10d43ca5c0d4b2c21b8018b33d01"
+  },
+  {
+    "file": "docs/exemples-csv/direction_regionale.csv",
+    "sha256": "13bc2f1ee7f7a9a48c87032b58bcb2ed04178586858a4a1777ffd1c9ebd2f710"
+  },
+  {
+    "file": "docs/exemples-csv/essence.csv",
+    "sha256": "b44527722ea04dae9b1c9ceea0887aa974ce4b16e6b05c735754d26998898dcd"
+  },
+  {
+    "file": "importmap.php",
+    "sha256": "2bd6cde552d819f7a3d8af942c7424c019c88488f076b2f621288bc0aaa58c56"
+  },
+  {
+    "file": "migrations/Version20261212153613.php",
+    "sha256": "29a3438bfdcb242d5d6f4d7995df1c1b8b22a6d503bc19e02b9dcae62443757e"
+  },
+  {
+    "file": "migrations/Version20261214000100.php",
+    "sha256": "26298f02ad8ff3a3a5ad5dd8e1c1b71724acebea8779bd70b89dc84a97b97fd4"
+  },
+  {
+    "file": "migrations/Version20261214000200.php",
+    "sha256": "77c245428bb818abb5195f87dc0e6eb54ac7fe15d6484cd31ca43355c4c95763"
+  },
+  {
+    "file": "migrations/Version20261214000300.php",
+    "sha256": "f7573e6c19b9c86c2df26de0b6ab20eda8741e54711a066f97fa23155175b662"
+  },
+  {
+    "file": "migrations/Version20261214000400.php",
+    "sha256": "ac234198371499447f14f77620c655496d43b1646402e6738f506b1108d1c08e"
+  },
+  {
+    "file": "migrations/Version20261215000100.php",
+    "sha256": "2fea0380fa20e28d59f8b880857b2834c490f1eb6fd57826762a56c0c1058799"
+  },
+  {
+    "file": "phpunit.dist.xml",
+    "sha256": "ffbdff21453e4dba98b5db2c9feef26dab18e6c8af21778adf4bd8918190bee0"
+  },
+  {
+    "file": "public/favicon.ico",
+    "sha256": "1e199f09248e2a51f53da887f980883e29c924639b7e573baa16b6fc5ac7da22"
+  },
+  {
+    "file": "public/images/favicon-ci.png",
+    "sha256": "c417d299ce2fa5532f35fcae073a20e4b3bfc2bbef2bc480c4278100d6f22520"
+  },
+  {
+    "file": "public/images/favicon-ci.svg",
+    "sha256": "d602fce920da44814ecad3d5169346e36e4b65072395fffffb52bde1b5e755c1"
+  },
+  {
+    "file": "public/images/foret-ivoirienne.svg",
+    "sha256": "aa5d92f195215ecdde57aba49a41590fe981a7a61951faa183830e09af83d6a9"
+  },
+  {
+    "file": "public/images/mark.svg",
+    "sha256": "d6e33c229a9876b8cb9fe35e00c4e752840c858ad27f22115565fbbe7424cdff"
+  },
+  {
+    "file": "public/images/references/cantonnement.svg",
+    "sha256": "fbe5cf9cfc5332d720615730c75804580ed1eb294cfda25964c2aefe0c8e066a"
+  },
+  {
+    "file": "public/images/references/centre_gestion.svg",
+    "sha256": "e7ae0d9c226c6e9bbcea8fd782a0f08f7372ed8ec495bda9c3bb2770df53346b"
+  },
+  {
+    "file": "public/images/references/direction_departementale.svg",
+    "sha256": "9cec4cbfbb1e75a3bc52181852dda9ed519951b12ff79c7bde0077539422e870"
+  },
+  {
+    "file": "public/images/references/direction_minef.svg",
+    "sha256": "5cd916e7ac716c17a43a19306360eb54a030f63bd00d56e4eda91c4982ab6b7a"
+  },
+  {
+    "file": "public/images/references/direction_regionale.svg",
+    "sha256": "90e08f034a474212f776d7f5082e2ee5b8e0bb87c0c3fa684aacd95707ff0318"
+  },
+  {
+    "file": "public/images/references/essence.svg",
+    "sha256": "861564e29db0188d5bbdebfbe2944c0a8ae82f2b5a9d8aeeb5e59b24e498a2bd"
+  },
+  {
+    "file": "public/images/references/exploitant.svg",
+    "sha256": "80c6c0a32a6ef18a4c536bf579141237d511adcfea96e24080031047123b2b27"
+  },
+  {
+    "file": "public/images/references/exportateur.svg",
+    "sha256": "ee9ccf3e96a68f53464d1860b045d7aa844c4271e4e57f9485d49f1178335f53"
+  },
+  {
+    "file": "public/images/references/foret.svg",
+    "sha256": "ef80eab88f7712757121cbb605f4b5cb458774de8c101ae94871b487388a0453"
+  },
+  {
+    "file": "public/images/references/poste.svg",
+    "sha256": "976824c860febaa3be786fe3e76e81becdce13b97a46ab912cc3b5592ca20655"
+  },
+  {
+    "file": "public/images/references/service_minef.svg",
+    "sha256": "ac13ca7dc2c1380cf4bf3a152e0dbd107b8b4d855ce769ca4db0d2723f1178db"
+  },
+  {
+    "file": "public/images/references/sous_prefecture.svg",
+    "sha256": "d08e5e170200ba17f36de4233bb40991d596fd1c6888529affd4b93ea47d0660"
+  },
+  {
+    "file": "public/images/references/transformateur.svg",
+    "sha256": "7247250230b39f714b1869273a24a4dc4ce339c5b36ae281b3d837136e204d9f"
+  },
+  {
+    "file": "public/images/references/ugf.svg",
+    "sha256": "81dc64d1e63fa861d1bd6a50524683d7987e245f21f10a4a32a2541e51540424"
+  },
+  {
+    "file": "public/images/references/usine.svg",
+    "sha256": "b69ab0ac289f0a70f6b35491e82887ec0f1b6bfa7e820b35fd653ece844f0af5"
+  },
+  {
+    "file": "public/index.php",
+    "sha256": "d3ab32865a9e5f47a3f448f404b30519966f35cad4e1bbdce2d7dff081ecdd5c"
+  },
+  {
+    "file": "public/scripts/interface.js",
+    "sha256": "b6e6f4b908f878e3495b3f344bc18afe2b762bc71a085312a6590310316b5477"
+  },
+  {
+    "file": "public/styles/interface-v2.css",
+    "sha256": "c179476a2fcb12248bc8d9d8bd88f6ef3527771269edbe9d007474809b202baa"
+  },
+  {
+    "file": "public/styles/snvlt-sm.css",
+    "sha256": "9f7d8d964f81540ec32fd732360f5a32fa72b40d179c0219fc7ea33a5a0e7dd5"
+  },
+  {
+    "file": "public/styles/snvlt.css",
+    "sha256": "6288a4d17e792d2f503d55151ce1ff95d71e7dff1682a8abce90ac0e04979895"
+  },
+  {
+    "file": "public/vendor/choices/LICENSE",
+    "sha256": "38feb3fc5fcbca23433ffaf82140ced496e6a1503636392ac7d640faac18ec1b"
+  },
+  {
+    "file": "public/vendor/choices/choices.min.css",
+    "sha256": "834b801c2f9849e892d97ff51ae43738c424491d3077cdb1bdc6cfb5694e1b92"
+  },
+  {
+    "file": "public/vendor/choices/choices.min.js",
+    "sha256": "270923bfcceaf2c38061e4e1ca7e772c30a4a51741df211347e53b695ab357df"
+  },
+  {
+    "file": "src/Command/ConfigureCommand.php",
+    "sha256": "7816fa4f7927cca9f6209e92cfaf5a578d7656d93a42c51066117baa6a77b9a3"
+  },
+  {
+    "file": "src/Command/DatabaseStatusCommand.php",
+    "sha256": "3c558557d268c17f0f19d217c6a54f021bab960d7b581835f4789b1d06fc2399"
+  },
+  {
+    "file": "src/Command/InitializeCommand.php",
+    "sha256": "8ba10a80844d9a2a14ff99ae47e78497b2c4f8de34cbcc0116c7889afa2bf651"
+  },
+  {
+    "file": "src/Command/ResetPasswordCommand.php",
+    "sha256": "cbfc36a1181d96f2d0faa97c4f5724d792ee90c70aa05efbc5743c6518dc9ec8"
+  },
+  {
+    "file": "src/Controller/.gitignore",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "src/Controller/AdministrationController.php",
+    "sha256": "f4a7216f8597478b9b3713a95e026b093cbc75d79cf6ea1c92d85248004a8f5d"
+  },
+  {
+    "file": "src/Controller/ApkDownloadController.php",
+    "sha256": "ad185567ccf2f349afce7c7287b55b074461c7e1cc9bb2f95a9dbfc996329d32"
+  },
+  {
+    "file": "src/Controller/AppearanceController.php",
+    "sha256": "e8472433170b622eb52339911ee3429be52143b9f832b7b2d5d1a91094e6041e"
+  },
+  {
+    "file": "src/Controller/ApplicationOptionsController.php",
+    "sha256": "cb45614a0f209194cf7082ee9fe203f84f253e9a019cb89efd2d420ee6c43815"
+  },
+  {
+    "file": "src/Controller/Autorisations/AutorisationController.php",
+    "sha256": "ae3d99db902dac3da7af0af80c199107757be10e5ca6d055259a206187be85fc"
+  },
+  {
+    "file": "src/Controller/CorrectionController.php",
+    "sha256": "d8b492a3dd9dcd179656c627489251535a28983a722190f321172d1456471d1e"
+  },
+  {
+    "file": "src/Controller/DashboardController.php",
+    "sha256": "8e5ca0eb25f414727ee373b0a8d363bc345bdad77c929fe5e9ad5a5d5a0bd2e6"
+  },
+  {
+    "file": "src/Controller/ExerciseController.php",
+    "sha256": "0e518e331c9a81b7c402e123b9847d90a26122f8c41c36556b5b620337d3ded1"
+  },
+  {
+    "file": "src/Controller/MenuIconController.php",
+    "sha256": "08a7c01a8a32683db998886a3b62f718cb94cdcaa8c6ef1eee545762f5f1a125"
+  },
+  {
+    "file": "src/Controller/NotificationController.php",
+    "sha256": "39485e3d8c4642d75044bc20cbe11ceed34e7d8f2b2e1e366dea9424f000483a"
+  },
+  {
+    "file": "src/Controller/ObserverAlertController.php",
+    "sha256": "a66e5fa86a52d3da74921f7f259603045d7440e1dc46300eb083d76449fa1770"
+  },
+  {
+    "file": "src/Controller/OperationController.php",
+    "sha256": "bd8498de33b69306c1685c5da43d9a227a1ac55f50c3d204247e864760f28ef8"
+  },
+  {
+    "file": "src/Controller/PortalController.php",
+    "sha256": "f7bb046d0c747031ca13aa058fea7029668cbe61f3b8b4f61414ff7d00ce4385"
+  },
+  {
+    "file": "src/Controller/ProfileController.php",
+    "sha256": "6b45966d47819fc9d7372e9ce835eefdfc81ea54e3b86d0611891b21b8bcc0e6"
+  },
+  {
+    "file": "src/Controller/ReferenceController.php",
+    "sha256": "4cf24c5b6e4ee35d4d215c6ef4c38c4b2e7b332dee6c880e1a06dc42962f5a3c"
+  },
+  {
+    "file": "src/Controller/RegistrationController.php",
+    "sha256": "f714f4b80f18941817f545af2da5c04a450f79b64b1f4e5915db2f51da1f2198"
+  },
+  {
+    "file": "src/Controller/SearchController.php",
+    "sha256": "60a1c842d070081fc952ad079bf8a92b0e42cedf1d66626afa26752f45feefa8"
+  },
+  {
+    "file": "src/Controller/SecurityController.php",
+    "sha256": "011b47e1b0ca0110a32f4fbe8b3410bfcc01d7c985d828ead03d83f2366a1033"
+  },
+  {
+    "file": "src/Controller/StructureGroupController.php",
+    "sha256": "abbadb77ace606ac403d0c459e79ab0800110983fe2b1501b7a9157242264b97"
+  },
+  {
+    "file": "src/Controller/SystemAdminController.php",
+    "sha256": "a86a3efe7270990d2ce1947569d8b2d8cd281fa5f4ee5fa9c8b5778be5fbb36a"
+  },
+  {
+    "file": "src/Entity/.gitignore",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "src/Entity/ApplicationSetting.php",
+    "sha256": "0202e9f4dc3fa07044883d8ac3becee3b1ff2218c824a8952ba9c623eb88c6ee"
+  },
+  {
+    "file": "src/Entity/GroupPermission.php",
+    "sha256": "c092e959688f187e10cd02b328d93bdaee03c8be2f208d69d08c1eacba2473eb"
+  },
+  {
+    "file": "src/Entity/Menu.php",
+    "sha256": "21f54929951db249753319d5ae53cb2be82e3bcf1d2c784f22dd8ad0cda2d6f4"
+  },
+  {
+    "file": "src/Entity/SystemGroup.php",
+    "sha256": "c0633af91d5cf404e7ea2a9d963f4a9df699842867fa3293cd4920bb238cc7ca"
+  },
+  {
+    "file": "src/Entity/User.php",
+    "sha256": "08deb37afffb5864e3b23be7d6252e58f07adde1e2968fc2682a44ca060aff88"
+  },
+  {
+    "file": "src/EventSubscriber/ApplicationLifecycleSubscriber.php",
+    "sha256": "aecb0242e31e9c51c4e7f4976722567e9809199f9bfcc194fe800f24b79b02ab"
+  },
+  {
+    "file": "src/EventSubscriber/AuthenticationAuditSubscriber.php",
+    "sha256": "fafe52d0480a1ba2697c85e78753ee883a9bc63a5bd6de71e8bf2ba121366289"
+  },
+  {
+    "file": "src/EventSubscriber/ClientApiSubscriber.php",
+    "sha256": "d49d16ee0147bd96134edeabfd2ca95a4cf78b0b3a537bbef3db47738e5f3a00"
+  },
+  {
+    "file": "src/EventSubscriber/LogoutSubscriber.php",
+    "sha256": "671d6e3d13a4d7296c58d2f491c7526f6c841731328ea5737eca6aeaa5134edd"
+  },
+  {
+    "file": "src/EventSubscriber/MenuAccessSubscriber.php",
+    "sha256": "a4f244dac57af90249bf6cd5d75a9cfbcdaf992dfeb9f591ae54d9acf47b74ad"
+  },
+  {
+    "file": "src/EventSubscriber/SecurityHeadersSubscriber.php",
+    "sha256": "aeebc24c40ebb8ded852aae3d79d3c491f675d7c44dfa4a1f6a2cd0ee12be729"
+  },
+  {
+    "file": "src/EventSubscriber/TableToolsSubscriber.php",
+    "sha256": "b4614a7e5f43ca5df0e308693de79b8d2787401300226c55acae8274b5a14e96"
+  },
+  {
+    "file": "src/EventSubscriber/UsualFieldsSubscriber.php",
+    "sha256": "3a97796bdf9d438760ff057eae9338d75a95b7a744e47cce6f669aba2ef5ef75"
+  },
+  {
+    "file": "src/Kernel.php",
+    "sha256": "40295aaeff062d1d4073c258cfbdac3987d4b5af7db736d9fa3f6c3d1a279547"
+  },
+  {
+    "file": "src/Migrations/.gitignore",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "src/Migrations/Version20261212131237.php",
+    "sha256": "ff15d2b886ce268cd6033301305627e8935eb72e9c178916686e558a0c82ed81"
+  },
+  {
+    "file": "src/Migrations/Version20261212131936.php",
+    "sha256": "5a61b0b013d306be097a4dc46a832764e9b462230dd54b72f9eb3c44585cf523"
+  },
+  {
+    "file": "src/Repository/.gitignore",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "file": "src/Repository/UserRepository.php",
+    "sha256": "e583ea65079870064bfbee5db5201ed8282080c00d09e8f7290fe42b87351b86"
+  },
+  {
+    "file": "src/Security/AttemptGuard.php",
+    "sha256": "7297ce90f0706e808f105146cf6aaf71441ed39e1512890e4632984f63803382"
+  },
+  {
+    "file": "src/Security/EmailCode.php",
+    "sha256": "0f38166519a82c53c2219a5e7c73bda2e8ff36c4e37234e40d2a14bf71c13361"
+  },
+  {
+    "file": "src/Security/HumanChallenge.php",
+    "sha256": "23514f06564ea78389026f9b4f73f02a33cb270f2a60a5ec6505bb3bdd425e8c"
+  },
+  {
+    "file": "src/Security/LoginAuthenticator.php",
+    "sha256": "c4d4988263817b74ea8e66222e65af25a398709bb25255ebd4d89177ec5cc9f4"
+  },
+  {
+    "file": "src/Security/PasswordPolicy.php",
+    "sha256": "b66be2546c4955b6f337d7f6d0193b09821ff95f62723385f8a356992e4ddb8e"
+  },
+  {
+    "file": "src/Security/PasswordStrength.php",
+    "sha256": "ed5c033246821039652d389370b8f77522330f68d323547acf3b527e1aeb72fd"
+  },
+  {
+    "file": "src/Security/PortablePasswordHasher.php",
+    "sha256": "fc9103abcb1888d39b5458d18d3a52ea86ce0339280e623a5a96540571360fa9"
+  },
+  {
+    "file": "src/Service/AdministrationService.php",
+    "sha256": "e9c137d251de0587db68f579aabc2c547985e999e70ffbb33d2eb2f55870ed63"
+  },
+  {
+    "file": "src/Service/AppearanceSettings.php",
+    "sha256": "b9c77a5f0c0cce3c521c66320fdb2d5e613c9607e52b577dfc744e597ff208bf"
+  },
+  {
+    "file": "src/Service/ApplicationOptions.php",
+    "sha256": "191a637d1cab12368627a287dce960679b8678eeccb01a6068847946e55043e2"
+  },
+  {
+    "file": "src/Service/AuditService.php",
+    "sha256": "d924a4990f5b91991e8af659ed4dbfe6d08641b60bbb33ad22a66a58db0072e0"
+  },
+  {
+    "file": "src/Service/ConfigurationService.php",
+    "sha256": "33a6901e85fb798fd1aa4c8699e997e61a8c4032ac44b3809836213200d13d65"
+  },
+  {
+    "file": "src/Service/CsvReferenceReader.php",
+    "sha256": "3be37f241532c9b2fe5f88e1f4aae264b6b1f9c536bdfad84eadc7d9a8b3caa6"
+  },
+  {
+    "file": "src/Service/DashboardService.php",
+    "sha256": "79397d2f0c9635167a3680ff1addc80c7b6232aea38caeb6b809968c2eab32a9"
+  },
+  {
+    "file": "src/Service/DatabaseReadiness.php",
+    "sha256": "96a8a64f94a4a55dae5410a27670d3c64a372d039afa503d143ff92b673c6279"
+  },
+  {
+    "file": "src/Service/ExerciseService.php",
+    "sha256": "24b6b1f606351c6c85aa9f689f103cef8e8e19db78c532aa2e44943f2250101f"
+  },
+  {
+    "file": "src/Service/MenuService.php",
+    "sha256": "ff1df41d26ea92f167be5c2dd472ae34f2089a1ad631925a997b98e151afebfc"
+  },
+  {
+    "file": "src/Service/NavigationState.php",
+    "sha256": "219e6afe312b1ccfc0e2b0b8facb39003fa39fd69974fc20050344092b2858ab"
+  },
+  {
+    "file": "src/Service/OperationService.php",
+    "sha256": "e9c54b15ddaac352951606b5deff19664f9a6a89bf41a7f79861d9eab99d512e"
+  },
+  {
+    "file": "src/Service/PermissionService.php",
+    "sha256": "944a7650922610beae84b12823a7911c3a7f91eeabb0f0163de6304279fed7d6"
+  },
+  {
+    "file": "src/Service/PrivateStorage.php",
+    "sha256": "cdd84f171f96735f60b3f7b7e4a3a39b23d6b6400d42f121f6d019f58c0de9e7"
+  },
+  {
+    "file": "src/Service/ReferenceCsvImport.php",
+    "sha256": "ad0b15c01b19cf2990c1243b20a7cfe30e7413d8452e279d0ce8845305cd63e5"
+  },
+  {
+    "file": "src/Service/ReferenceService.php",
+    "sha256": "8a1016c1e5c4ef90a23b12b391b85c661a64774b983ed68a864ee64cbc665260"
+  },
+  {
+    "file": "src/Service/ScopeService.php",
+    "sha256": "9b2fca2744a76a071108289d75f6b9255d4903e8ab936c0f91bb331b7cfc0678"
+  },
+  {
+    "file": "src/Service/SystemSettings.php",
+    "sha256": "eb1607b23a21706aeb611e08f6351c0d245eda05dc93bbeeca8964ff2b0e53b1"
+  },
+  {
+    "file": "src/Service/TableTools.php",
+    "sha256": "fde38ba9bbb13532c94def96e594ad8c5db6713b74c63aabdf1e25e04ab9ef32"
+  },
+  {
+    "file": "src/Twig/ApplicationExtension.php",
+    "sha256": "b66424937032f2be6d6c5d119aa33c07c293c2335d96fe33311f9d507f39a482"
+  },
+  {
+    "file": "src/Twig/InterfaceExtension.php",
+    "sha256": "8a1c5a908f212c19f2e50eafd1c65d0b63ce8719edf699f2c4d572cd3d4de0f2"
+  },
+  {
+    "file": "src/Twig/NavigationExtension.php",
+    "sha256": "700279d8be6d4362c7c55736933c9d88552f8aa37d392be933fc24578ddda60d"
+  },
+  {
+    "file": "symfony.lock",
+    "sha256": "ac4797e12d8ec82f2d61d7cd4bf060a5064ab08bd06b19e9ef216a852b990202"
+  },
+  {
+    "file": "templates/admin/apk.html.twig",
+    "sha256": "e15d132ae4859ee09671bfe8fdd158c351b1207bcd6f889eb2142560a8fd9467"
+  },
+  {
+    "file": "templates/admin/appearance.html.twig",
+    "sha256": "7118901c93090ba807648c33d04db08533166e5a30cc6f8ee49f02da11d5f86d"
+  },
+  {
+    "file": "templates/admin/audit.html.twig",
+    "sha256": "4a11d3b25531b29ff1f36c952dcb45a688e34f894de08c48fb455a2d4c47d8e5"
+  },
+  {
+    "file": "templates/admin/corrections.html.twig",
+    "sha256": "0946d7b2e89c9df5c64db817b342131bfcb109241fec90b494fa23c11f1cfa96"
+  },
+  {
+    "file": "templates/admin/delegations.html.twig",
+    "sha256": "7bab06b15a79af2da1ed53473add2e14b8b725627a8fadd7cbd75a07bd59f293"
+  },
+  {
+    "file": "templates/admin/groups.html.twig",
+    "sha256": "6bc64cefde18704124bc662834f7f0bf1e639bc8340a4514b6f1743395f0a3b7"
+  },
+  {
+    "file": "templates/admin/menus.html.twig",
+    "sha256": "333baa6aa7aec68231fb8ec4fc26d6640d60e4d7f5cdeb911113bd362fee939b"
+  },
+  {
+    "file": "templates/admin/options.html.twig",
+    "sha256": "c3ccdb94531f8de788d00c26d003eb4851f041142237f58dd373836f35ba9a44"
+  },
+  {
+    "file": "templates/admin/organizations.html.twig",
+    "sha256": "5b256de38fd714a37f4bfa848895ab3797a22e36012e6bc3e3c97d1d7973431e"
+  },
+  {
+    "file": "templates/admin/permissions.html.twig",
+    "sha256": "292f8165feb57c65b625f9aef3e4f3bd483af170b094ca16799c9abc13b766ae"
+  },
+  {
+    "file": "templates/admin/presence.html.twig",
+    "sha256": "ba5a7c7579fc47120fb038e25dd4b77f20f6a8a0ebd25bc253124867776c5a78"
+  },
+  {
+    "file": "templates/admin/print_users.html.twig",
+    "sha256": "eff9a0c43dcabdd07dfdfc0eff19c64e845b06cd6ab1d7598127ef63cffe7be5"
+  },
+  {
+    "file": "templates/admin/system.html.twig",
+    "sha256": "85eac2b630893a1d8f2925814348fe78e802a1420dff7032cfd2f7f7d9c0d3ec"
+  },
+  {
+    "file": "templates/admin/users.html.twig",
+    "sha256": "d63e48a346c756af8e6a2dc36041b5378fc57aff1f0faa0647d959bc4e76f424"
+  },
+  {
+    "file": "templates/autorisation/index.html.twig",
+    "sha256": "c4bb4c3763366e7600e60b0b1042557a9f1d57918756facb4d58c96a3418b9ac"
+  },
+  {
+    "file": "templates/base.html.twig",
+    "sha256": "544b554707cf6415f6f04406a3d40950dc986e8743e68a8715ca34e59fe9423e"
+  },
+  {
+    "file": "templates/dashboard/_menu.html.twig",
+    "sha256": "a84e5fe926e3c475635e1db3df42e4c8a579006690f6006006d24ef0778225dc"
+  },
+  {
+    "file": "templates/dashboard/_theme_palette.html.twig",
+    "sha256": "0ed5e267f1e770a0fd0a078efbce7f8def68f01cc69bca59f2ee606d1f8a3ee5"
+  },
+  {
+    "file": "templates/dashboard/index.html.twig",
+    "sha256": "6ad6972339b024c156c6c33e68b235e19772a662d15bdea493f3cf8d6d5c206f"
+  },
+  {
+    "file": "templates/dashboard/layout.html.twig",
+    "sha256": "7a9e33adc8a1fe369220e5811994a1c99615c25542352ee22c19f43898626616"
+  },
+  {
+    "file": "templates/dashboard/security.html.twig",
+    "sha256": "f18870b13c452a94fe81e459f7e38cb6e935ca2924875550ad947b22dee306ca"
+  },
+  {
+    "file": "templates/operations/alerts.html.twig",
+    "sha256": "e1e2f848bb92d85d792e1e06999948e161a035861b10ff97f691f61ebb61483f"
+  },
+  {
+    "file": "templates/operations/index.html.twig",
+    "sha256": "2af18a8de7603d7bc254cbed3dae289dc3b5228b1baa0f673c6e0dff7e3b2fcf"
+  },
+  {
+    "file": "templates/operations/reports.html.twig",
+    "sha256": "42587975a1d05bfc795c150d70215e9b00f1360d3f35cdb9c5b4c2f3ce8ab2aa"
+  },
+  {
+    "file": "templates/portal/complaints.html.twig",
+    "sha256": "42c35adee379e1c56ee90d6aaad4ce67874cac07f9278c8f86f5b73103883440"
+  },
+  {
+    "file": "templates/portal/index.html.twig",
+    "sha256": "0b4e4e1e8fc2bb853714232b00f8ed324eab5016ccca5aaab7024abb7820633f"
+  },
+  {
+    "file": "templates/portal/manage.html.twig",
+    "sha256": "0f9c1d65264cfd436550bbb540b892af3d2ffa355844537649b44085339e122d"
+  },
+  {
+    "file": "templates/references/index.html.twig",
+    "sha256": "76156c6944e39935458f4aaf9d42837b892d8e9ca063eaff2ecaafbcf9c1be2b"
+  },
+  {
+    "file": "templates/references/list.html.twig",
+    "sha256": "e7360895cd1dd8e89ebae5901d51b4bb517b719d95c5abfc25f2b5145c26e20b"
+  },
+  {
+    "file": "templates/references/print.html.twig",
+    "sha256": "91a1f624d551a07f27fc9ef4ea28078d9558503308402bfbd9d2f55785752b08"
+  },
+  {
+    "file": "templates/security/_brand.html.twig",
+    "sha256": "da9b24538c130b1b33e7736226f61f97240bf50f5c0929e646efec6389835b47"
+  },
+  {
+    "file": "templates/security/_flashes.html.twig",
+    "sha256": "d32629c792f63f185cf59502e2aebc4ee4b891f58c2b0e783ec78d9f7bd157ba"
+  },
+  {
+    "file": "templates/security/code.html.twig",
+    "sha256": "49402e6714a15aab16d22cff31cca00288f2acdc8ac79f9bba0db8b876ca0315"
+  },
+  {
+    "file": "templates/security/login.html.twig",
+    "sha256": "9e005a7ee01adf18e870e1b3945c8c776e6d9db8235ca7826623e811791362cb"
+  },
+  {
+    "file": "templates/security/register.html.twig",
+    "sha256": "1b53ef7f33367ae6097b4f280b36f4819da9aca67f92c24051f422386b1e06dd"
+  },
+  {
+    "file": "templates/structure/groups.html.twig",
+    "sha256": "268a975427b3ed488c0eb1fe922de0258fee1f99f9b18213573491dfe79095e8"
+  },
+  {
+    "file": "templates/structure/print_groups.html.twig",
+    "sha256": "77e9fc8166653c6e76ac1cb840b89e09c29e494a4c44a40294c5363a69a07f5b"
+  },
+  {
+    "file": "templates/structure/registrations.html.twig",
+    "sha256": "c8db699dc2779af96ce861821d65000f20d13208a3b7b31044ef8b9fdeca5ec3"
+  },
+  {
+    "file": "templates/system/error.html.twig",
+    "sha256": "a1064cc1220fd46efded8de33cc755da7a5a1041a193497a528158fa32407762"
+  },
+  {
+    "file": "templates/system/exercises.html.twig",
+    "sha256": "ad679539ce07a2db58823effb0649ba0860353d00546faaf745fde390eacc75d"
+  },
+  {
+    "file": "templates/system/profile.html.twig",
+    "sha256": "51fbf7fa7fe24074475b857970714467736d859d7cfb49f78e486ef0fbde7add"
+  },
+  {
+    "file": "templates/system/search.html.twig",
+    "sha256": "d6eaee9eba90a7194558aa3a5782dc60d62dcb562ce078008e46fa1b3ce63efe"
+  },
+  {
+    "file": "tests/Entity/TemporaryCredentialUserTest.php",
+    "sha256": "de2cef1600a03bc6b001fcc9b4c60ae985b20bf10bc98bbb3c01f4c6ff8954f3"
+  },
+  {
+    "file": "tests/EventSubscriber/ClientApiSubscriberTest.php",
+    "sha256": "d3511f71aadb10a5bf0ee49a040e1dfcae4437bc6ffbbe09f938b463ac6472ee"
+  },
+  {
+    "file": "tests/EventSubscriber/UsualFieldsSubscriberTest.php",
+    "sha256": "5cfd75bd03e67e53c1a8e39173f438d6b59bccad083046eceda1c74e2956994a"
+  },
+  {
+    "file": "tests/Security/PasswordPolicyTest.php",
+    "sha256": "12202c7d8dd3b972f6f711bdc5ed6e5c70f09af889de00783eb942cec57d5e44"
+  },
+  {
+    "file": "tests/Service/AppearanceSettingsTest.php",
+    "sha256": "450630c17963a8c431538a2111d032bea3182d98bb3dcf1e9e9f10015298f147"
+  },
+  {
+    "file": "tests/Service/CsvReferenceReaderTest.php",
+    "sha256": "e79cf56b471cd64e1a33f352fb901dcb27658a8eca01fd43cbd928d345a6f62b"
+  },
+  {
+    "file": "tests/Service/ExerciseServiceTest.php",
+    "sha256": "af2fb6aef03b1a2acc229a2e23630e486c34ff396356be55ac5245dc530cf848"
+  },
+  {
+    "file": "tests/Service/NavigationStateTest.php",
+    "sha256": "a7be7d727772504609c2102261924fb4c7a753a07bc1e618267e46f5416b5cc9"
+  },
+  {
+    "file": "tests/Service/ScopeServiceTest.php",
+    "sha256": "f701f2e9f410080910a2fb14917feeb7a5631bcf35abad808cbc263aed89e964"
+  },
+  {
+    "file": "tests/Service/TableToolsTest.php",
+    "sha256": "d2068229724c7e37501a4ad5fb2670d18a657cbc4e58cb163fe241c1747e1cf0"
+  },
+  {
+    "file": "tests/bootstrap.php",
+    "sha256": "f9c9dbb41e94937fcc4b2d8b2d45ffa168e0c025c672c7625951ad61e01d9b72"
+  },
+  {
+    "file": "translations/messages.en.json",
+    "sha256": "43fcaea4f233a834afe49c08e48007515f1e617650bf63e57f2348c7e3a0ee22"
+  },
+  {
+    "file": "translations/messages.fr.json",
+    "sha256": "0897cb73c32e1436602f071c3d58ef2c06222795b2fd51d4c4fdc93dfd943298"
+  }
+]

@@ -2,11 +2,6 @@
 <?php
 use App\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
-if (!is_file(dirname(__DIR__).'/vendor/autoload_runtime.php')) {
-    throw new LogicException('Dépendances absentes. Exécutez composer update.');
-}
+if (!is_dir(dirname(__DIR__).'/vendor')) {throw new LogicException('Dépendances absentes. Exécutez composer install.');}
 require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
-return function (array $context) {
-    $kernel = new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
-    return new Application($kernel);
-};
+return function(array $context) {return new Application(new Kernel($context['APP_ENV'],$context['APP_DEBUG']));};

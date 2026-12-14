@@ -1,0 +1,48 @@
+{
+  "syntax": {
+    "php": 74,
+    "twig": 41,
+    "errors": []
+  },
+  "static_structure": {
+    "reference_icons": 15,
+    "literal_template_routes_found": 68,
+    "missing_routes": [],
+    "original_files_retained": true,
+    "migration_and_composer_files_unchanged": true,
+    "env_local_not_included": true,
+    "visible_uuid_label_in_templates": false,
+    "new_csv_navigation_test_cases_supplied_not_executed": 21
+  },
+  "preview": {
+    "pages_checked": [
+      "dashboard-desktop",
+      "references-desktop",
+      "reference-import",
+      "palette-desktop",
+      "exercise-mobile",
+      "palette-mobile",
+      "references-mobile",
+      "users-active",
+      "night-palette"
+    ],
+    "widths": [
+      390,
+      1440
+    ],
+    "global_horizontal_overflow": false,
+    "active_reference_menu_and_nonactive_dashboard": true,
+    "all_eight_palette_buttons_visible_when_open": true,
+    "all_fifteen_reference_icons_present": true,
+    "visual_review": "Aperçus statiques inspectés ; animations figées pour contrôler les fenêtres déroulantes."
+  },
+  "not_executed": [
+    "PHP lint natif",
+    "Composer",
+    "Conteneur Symfony",
+    "PHPUnit",
+    "Migrations PostgreSQL",
+    "Import CSV réel et rollback en base",
+    "Authentification et bascule réelles sur serveur"
+  ]
+}

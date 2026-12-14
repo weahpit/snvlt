@@ -1,15 +1,21 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="{{ app.user ? app.user.theme : 'foret' }}">
+<html lang="{{ app.request.locale }}" data-theme="{{ app.user ? (snvlt_setting('background_mode','personal') == 'personal' ? app.user.theme : snvlt_setting('background_mode','personal')) : 'foret' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <title>{% block title %}SNVLT · Traçabilité du bois{% endblock %}</title>
-    <link rel="icon" href="{{ asset('images/mark.svg') }}" type="image/svg+xml">
+    <title>{% block title %}{{ snvlt_setting('app_title','SNVLT') }} · {{ snvlt_setting('app_tagline','Traçabilité du bois') }}{% endblock %}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any"><link rel="icon" href="{{ asset('images/favicon-ci.svg') }}" type="image/svg+xml"><link rel="apple-touch-icon" href="{{ asset('images/favicon-ci.png') }}">
     <link rel="stylesheet" href="{{ asset('styles/snvlt.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/snvlt-sm.css') }}">
+    <link rel="stylesheet" href="{{ path('app_appearance_css') }}">
+<script defer src="{{ asset('vendor/choices/choices.min.js') }}" integrity="sha256-Jwkjv8zq8sOAYeThyn53LDCkpRdB3yETR+U7aVqzV98=" crossorigin="anonymous"></script>
+<script defer src="{{ asset('scripts/interface.js') }}" integrity="sha256-tub0uQj4eONJWz80S8GK/it2K8caCFMSplkDEDFrVHc=" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="{{ asset('vendor/choices/choices.min.css') }}"><link rel="stylesheet" href="{{ asset('styles/interface-v2.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip-link" href="#main">Aller au contenu</a>
 {% block body %}{% endblock %}
+<div id="loading-modal" class="loading-modal" hidden role="dialog" aria-modal="true" aria-labelledby="loading-title"><div class="loading-card"><span class="loading-spinner" aria-hidden="true"></span><h2 id="loading-title">Traitement en cours…</h2><p role="status" aria-live="polite">Veuillez patienter pendant le chargement.</p><button type="button" id="loading-dismiss">Masquer</button></div></div>
 </body>
 </html>

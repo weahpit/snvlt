@@ -1,0 +1,162 @@
+{
+  "syntax": {
+    "php": 87,
+    "twig": 42,
+    "errors": []
+  },
+  "browser_checks": [
+    "Navigation JSON Ajax sans rechargement avec Choices réinitialisé",
+    "Événement input réel : force du mot de passe 0 puis 4 sur la page utilisateurs",
+    "Trois actions alignées horizontalement, icônes 30 x 30",
+    "POST Ajax avec bouton soumis, CSRF et redirection GET",
+    "Retour navigateur Ajax",
+    "Recherche GET Ajax",
+    "Erreur serveur affichée sans blocage du client",
+    "CSP par empreintes : ressources externes fonctionnelles sans erreur JavaScript",
+    "Inscription sans mot de passe : filtre opérateur et remise à zéro de l’organisation",
+    "Force du mot de passe réinitialisée après navigation Ajax sur le profil",
+    "Listes Exercice et Profil visibles au-dessus du menu horizontal",
+    "Titre et menu figés ensemble au défilement, Adhésions dans profil et cloche uniquement",
+    "Formulaire menu PNG multipart disponible"
+  ],
+  "browser_page_errors": [],
+  "api_requests": [
+    {
+      "method": "GET",
+      "path": "/app_dashboard.html",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/styles/snvlt.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/styles/snvlt-sm.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/appearance.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/vendor/choices/choices.min.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/styles/interface-v2.css",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/vendor/choices/choices.min.js",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/scripts/interface.js",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/images/mark.svg",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/assets/images/foret-ivoirienne.svg",
+      "api": false
+    },
+    {
+      "method": "GET",
+      "path": "/admin_users.html",
+      "api": true
+    },
+    {
+      "method": "POST",
+      "path": "/app_theme.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/app_dashboard.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_users.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/recherche.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/server-error",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_appearance.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_organizations.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/app_register.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/app_profile.html",
+      "api": true
+    },
+    {
+      "method": "GET",
+      "path": "/admin_menus.html",
+      "api": true
+    }
+  ],
+  "post_count": 1,
+  "fixture_actions": [
+    {
+      "w": 30,
+      "h": 30,
+      "y": 755.90625
+    },
+    {
+      "w": 30,
+      "h": 30,
+      "y": 755.90625
+    },
+    {
+      "w": 30,
+      "h": 30,
+      "y": 755.90625
+    }
+  ],
+  "limitation": "Serveur de démonstration pour les tests client : PHP/Symfony/PostgreSQL et transformation réelle TableTools non exécutés.",
+  "not_verified": [
+    "Authentification réelle, session expirée et OTP sur Symfony",
+    "Enregistrements et uploads en base",
+    "Conteneur Symfony, Subscriber PHP et PHPUnit",
+    "Exports et impression sur serveur réel",
+    "Envoi SMTP aux deux destinataires",
+    "Import PNG réel et persistance des options",
+    "Migration Doctrine et rotation obligatoire de mot de passe en Symfony"
+  ],
+  "new_migration": "Version20261215000100",
+  "literal_routes_checked": 73,
+  "visual_review": "5 aperçus ciblés inspectés ; correction du contraste de sous-titre et suppression de l’animation des listes de l’en-tête ; suivi sur les 3 vues affectées.",
+  "new_phpunit_tests_supplied_not_executed": 3
+}
