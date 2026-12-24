@@ -6,6 +6,8 @@ use App\Controller\Services\AdministrationService;
 use App\Entity\Admin\Exercice;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,6 +25,7 @@ class SecurityController extends AbstractController
     public function login(AuthenticationUtils $authenticationUtils, Request $request): Response
     {
         $session = $request->getSession();
+        $isAjax = $request->isXmlHttpRequest();
 
         // Un utilisateur déjà connecté revient sur /snvlt :
         // - s'il a déjà choisi un exercice, on ouvre directement le tableau de bord ;
@@ -33,6 +36,13 @@ class SecurityController extends AbstractController
             }
 
             if ($session->has('exercice')) {
+                if ($isAjax) {
+                    return new JsonResponse([
+                        'code' => 'SUCCESS',
+                        'redirect' => $this->generateUrl('app_tdb_admin'),
+                    ]);
+                }
+
                 return $this->redirectToRoute('app_tdb_admin');
             }
 
@@ -42,7 +52,7 @@ class SecurityController extends AbstractController
                 && $rallonge->getDateExpirationRallonge()
                 && $rallonge->getDateExpirationRallonge() >= $aujourdhui;
 
-            return $this->render('security/login.html.twig', [
+            $parametres = [
                 'last_username' => '',
                 'error' => null,
                 'mode_selection_exercice' => true,
@@ -50,7 +60,16 @@ class SecurityController extends AbstractController
                 'exo_en_cours' => $this->registry->getRepository(Exercice::class)->findOneBy([], ['annee' => 'DESC']),
                 'rallonge' => $rallonge,
                 'is_rallonge' => $isRallonge,
-            ]);
+            ];
+
+            if ($isAjax) {
+                return new JsonResponse([
+                    'code' => 'CHOIX_EXERCICE',
+                    'html' => $this->renderView('security/_auth_panel.html.twig', $parametres),
+                ]);
+            }
+
+            return $this->render('security/login.html.twig', $parametres);
         }
 
         // get the login error if there is one
@@ -58,11 +77,50 @@ class SecurityController extends AbstractController
         // last username entered by the user
         $lastUsername = $authenticationUtils->getLastUsername();
 
-        return $this->render('security/login.html.twig', [
+        $parametres = [
             'last_username' => $lastUsername,
             'error' => $error,
             'mode_selection_exercice' => false,
-        ]);
+            'exercices' => [],
+            'exo_en_cours' => null,
+            'rallonge' => null,
+            'is_rallonge' => false,
+        ];
+
+        if ($isAjax) {
+            return new JsonResponse([
+                'code' => 'CONNEXION',
+                'html' => $this->renderView('security/_auth_panel.html.twig', $parametres),
+            ]);
+        }
+
+        return $this->render('security/login.html.twig', $parametres);
+    }
+
+    #[Route(path: 'snvlt/deconnexion_ajax', name: 'app_ajax_logout', methods: ['POST'])]
+    public function ajaxLogout(Request $request, Security $security): JsonResponse
+    {
+        if (!$this->isCsrfTokenValid('logout_ajax', (string) $request->headers->get('X-CSRF-Token', ''))) {
+            return new JsonResponse([
+                'code' => 'ERROR',
+                'message' => 'Jeton de sécurité invalide.',
+            ], 403);
+        }
+
+        try {
+            $security->logout(false);
+        } catch (\Throwable $exception) {
+            // La session est invalidée ci-dessous même si le gestionnaire de déconnexion échoue.
+        }
+
+        if ($request->hasSession()) {
+            $request->getSession()->invalidate();
+        }
+
+        $response = new JsonResponse(['code' => 'SUCCESS']);
+        $response->headers->clearCookie('REMEMBERME', '/');
+
+        return $response;
     }
 
     #[Route(path: '/logout', name: 'app_logout')]

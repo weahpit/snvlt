@@ -212,6 +212,22 @@
         .form-connect .under-hr {
             text-align: center;
         }
+        .auth-panel-enter {
+            animation: authPanelIn .28s ease both;
+        }
+        .auth-panel-loading {
+            opacity: .55;
+            pointer-events: none;
+            transition: opacity .18s ease;
+        }
+        @keyframes authPanelIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .auth-panel-enter { animation: none; }
+            .auth-panel-loading { transition: none; }
+        }
     </style>
 </head>
 
@@ -221,117 +237,7 @@
     </div>
 
     <div class="form-connect">
-        <div class="content">
-            <a class="text-center" href="{{ url('app_portail') }}"><img height="64" style="width:256px;" src="{{ asset('assets/images/') }}boislegal_logo.png" alt="Logo Bois légal" class="logo_snvlt"></a>
-
-            {% if mode_selection_exercice %}
-                <div class="form-bg-blue exercice-panel">
-                    <p class="title">Sélectionnez l'exercice forestier</p>
-                    <p class="user-connected">
-                        Connecté en tant que {{ app.user.prenomsUtilisateur }} {{ app.user.nomUtilisateur }}
-                    </p>
-
-                    <form class="connect" id="form_selection_exercice" method="post" novalidate>
-                        <div id="selection_content">
-                            <div class="exercice-select-wrap">
-                                <label for="select_exercice" class="placeholder-in-border" style="position:static;display:block;text-align:left;margin-bottom:6px;">
-                                    Exercice forestier
-                                </label>
-                                <select class="exercice-select" id="select_exercice" name="exercice" required>
-                                    <option value="">Choisissez l'exercice</option>
-                                    {% set roleuser = "ROLE_GESTIONNAIRE" %}
-                                    {% if (app.user.codeGroupe and app.user.codeGroupe.id == 1) or (roleuser in app.user.roles) %}
-                                        {% for exo in exercices %}
-                                            <option value="{{ exo.id }}">{{ exo.annee }}</option>
-                                        {% endfor %}
-                                    {% else %}
-                                        {% if exo_en_cours %}
-                                            <option value="{{ exo_en_cours.id }}">{{ exo_en_cours.annee }}</option>
-                                        {% endif %}
-                                        {% if is_rallonge and rallonge and (not exo_en_cours or rallonge.id != exo_en_cours.id) %}
-                                            <option value="{{ rallonge.id }}">{{ rallonge.annee }}</option>
-                                        {% endif %}
-                                    {% endif %}
-                                </select>
-                            </div>
-
-                            {% if exercices is empty %}
-                                <p class="exercice-empty">Aucun exercice n'est disponible pour le moment.</p>
-                            {% endif %}
-
-                            <div class="exercice-actions">
-                                <button type="submit" id="btn_tdb" class="btn btn-primary btn-lg btn-block">
-                                    Accéder
-                                </button>
-                                <a href="{{ path('app_logout') }}" id="btn_logout" class="btn btn-danger btn-lg btn-block">
-                                    Sortir
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="spinload_snvlt" style="display: none">
-                            <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="160">
-                            <h3 class="text-danger font-weight-bold text-center mt-2">Patientez...</h3>
-                        </div>
-                    </form>
-                </div>
-            {% else %}
-                <div class="form-bg-blue" style="border-top: darkgreen solid 4px;">
-                    <p class="title">Se connecter</p>
-
-                    {% if app.request.query.get('inactivity') %}
-                        <div class="alert alert-warning text-center" role="alert" style="border-radius:12px;margin:12px 0;">
-                            Votre session a expiré après une période d'inactivité. Veuillez vous reconnecter.
-                        </div>
-                    {% endif %}
-
-                    <form class="connect" id="form_identification" name="form1" method="post">
-                        <!-- Add Class error si ce champ est en erreur -->
-                        <div class="form-field">
-                            {% for message in app.session.flashBag.get('error') %}
-                                <div class="alert bg-danger text-white">Vos accès ont été restreints par votre administrateur</div>
-                            {% endfor %}
-                            {% if error %}
-                                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                            {% endif %}
-                            <input class="f-elem" value="{{ last_username }}" type="text" placeholder="votre mail" name="email" {#id="inputEmail"#} id="inputEmail" autocomplete="off" required="">
-                            <div class="placeholder-in-border">votre mail</div>
-                            <div class="error-message">
-                                <img class="warning" src="{{ asset('assets/login_files/') }}warning_rouge.svg" alt="attention">
-                                <p>Merci d'entrer vos identifiants</p>
-                            </div>
-                        </div>
-
-                        <!-- Add Class error si ce champ est en erreur -->
-                        <div class="form-field password-field">
-                            <input class="f-elem" type="password" placeholder="Mot de passe" name="password" id="inputPassword"  autocomplete="off" required="">
-                            <div class="placeholder-in-border">Mot de passe</div>
-                            <img width="20" height="20" class="eye close-eye" src="{{ asset('assets/login_files/') }}oeil_ferme.svg" alt="Show password">
-                            <div class="error-message">
-                                <img class="warning" src="{{ asset('assets/login_files/') }}warning_rouge.svg" alt="attention">
-                                <p><strong>Vérifiez la validité de votre mot de passe</strong>, surtout si vous avez plusieurs comptes LWS</p>
-                            </div>
-                        </div>
-                        <input name="passevc" type="hidden" value="ok">
-                        <input type="hidden" id="recaptchaResponse" name="g-recaptcha-response">
-                        <div class="btn-submit">
-                            <input id="submit" type="submit" value="Connexion" class="btnlogin">
-                            <img src="{{ asset('assets/login_files/tail-spin.svg') }}">
-                        </div>
-                        <input type="hidden" name="_csrf_token"  value="{{ csrf_token('authenticate') }}">
-
-
-                    </form>
-
-                    <a href="{{ path('app_forgot_password_request') }}">Identifiant ou mot de passe oublié ?</a>
-                    <hr>
-                    <p class="under-hr">Pas encore inscrit ? Envoyez votre demande d'adhésion  <a href="{{ path('register_new') }}">ici</a></p>
-
-                </div>
-            {% endif %}
-
-        </div>
-
+        {% include 'security/_auth_panel.html.twig' %}
     </div>
 </div>
 
@@ -341,28 +247,147 @@
 
 <script src="{{ asset('assets/login_files/') }}jquery191.min.js"></script>
 
-{% if mode_selection_exercice %}
 <script>
     (function () {
-        var form = document.getElementById('form_selection_exercice');
-        if (!form) {
-            return;
+        var authConfig = {
+            loginUrl: '{{ path('app_login') }}',
+            tdbUrl: '{{ path('app_tdb_admin') }}',
+            ckLgBase: '{{ path('app_portail') }}snvlt/ck_lg/',
+            ajaxLogoutUrl: '{{ path('app_ajax_logout') }}'
+        };
+
+        function authRequest(url, options) {
+            options = options || {};
+            options.headers = Object.assign({
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }, options.headers || {});
+            return fetch(url, options).then(function (response) {
+                return response.text().then(function (text) {
+                    var data = null;
+                    try {
+                        data = text ? JSON.parse(text) : null;
+                    } catch (e) {
+                        data = null;
+                    }
+                    return { ok: response.ok, status: response.status, data: data, text: text };
+                });
+            });
         }
 
-        form.addEventListener('submit', function (event) {
+        function showAuthError(message) {
+            var box = document.getElementById('auth_error');
+            if (!box) {
+                return;
+            }
+            if (message) {
+                box.textContent = message;
+                box.style.display = 'block';
+            } else {
+                box.textContent = '';
+                box.style.display = 'none';
+            }
+        }
+
+        function setPanelLoading(loading) {
+            var panel = document.getElementById('auth_panel');
+            if (!panel) {
+                return;
+            }
+            panel.classList.toggle('auth-panel-loading', !!loading);
+        }
+
+        function replaceAuthPanel(html) {
+            var container = document.querySelector('.form-connect');
+            if (!container || !html) {
+                return false;
+            }
+            container.innerHTML = html;
+            var panel = document.getElementById('auth_panel');
+            if (panel) {
+                panel.classList.remove('auth-panel-enter');
+                void panel.offsetWidth;
+                panel.classList.add('auth-panel-enter');
+            }
+            return true;
+        }
+
+        function loadAuthPanel() {
+            setPanelLoading(true);
+            return authRequest(authConfig.loginUrl, { method: 'GET' })
+                .then(function (result) {
+                    if (result.data && result.data.html && replaceAuthPanel(result.data.html)) {
+                        return true;
+                    }
+                    throw new Error('Panneau indisponible');
+                })
+                .catch(function () {
+                    window.location.href = authConfig.loginUrl;
+                    return false;
+                });
+        }
+
+        function openExerciceChoix() {
+            return loadAuthPanel();
+        }
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!form || form.id !== 'form_identification') {
+                return;
+            }
             event.preventDefault();
+            showAuthError('');
+            setPanelLoading(true);
+
+            var submitButton = form.querySelector('#submit');
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            authRequest(authConfig.loginUrl, {
+                method: 'POST',
+                body: new FormData(form)
+            }).then(function (result) {
+                if (result.data && result.data.code === 'CHOIX_EXERCICE') {
+                    return openExerciceChoix();
+                }
+                if (result.data && result.data.code === 'SUCCESS') {
+                    window.location.href = result.data.redirect || authConfig.tdbUrl;
+                    return true;
+                }
+                var message = (result.data && result.data.message)
+                    ? result.data.message
+                    : (result.status === 401
+                        ? 'Adresse e-mail ou mot de passe incorrect.'
+                        : 'Connexion impossible. Veuillez réessayer.');
+                throw new Error(message);
+            }).catch(function (error) {
+                setPanelLoading(false);
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+                showAuthError(error && error.message ? error.message : 'Connexion impossible. Veuillez réessayer.');
+            });
+        });
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!form || form.id !== 'form_selection_exercice') {
+                return;
+            }
+            event.preventDefault();
+            showAuthError('');
 
             var select = document.getElementById('select_exercice');
             var exerciceId = select ? select.value : '';
-
             if (!exerciceId) {
-                alert("Veuillez choisir un exercice.");
+                showAuthError('Veuillez choisir un exercice.');
                 return;
             }
 
             var content = document.getElementById('selection_content');
             var spinner = form.querySelector('.spinload_snvlt');
-
             if (content) {
                 content.style.display = 'none';
             }
@@ -370,123 +395,78 @@
                 spinner.style.display = 'block';
             }
 
-            fetch('{{ path('app_portail') }}snvlt/ck_lg/' + encodeURIComponent(exerciceId), {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(function (response) {
-                return response.text();
-            })
-            .then(function (text) {
-                var reponse = JSON.parse(text);
+            authRequest(authConfig.ckLgBase + encodeURIComponent(exerciceId), {
+                method: 'POST'
+            }).then(function (result) {
+                var reponse = result.data;
                 if (typeof reponse === 'string') {
                     reponse = JSON.parse(reponse);
                 }
-
                 if (Array.isArray(reponse) && reponse[0] && reponse[0].code === 'SUCCESS') {
-                    window.location.href = '{{ path('app_tdb_admin') }}';
+                    window.location.href = authConfig.tdbUrl;
                     return;
                 }
-
                 throw new Error('Erreur lors de l\'ouverture de l\'exercice');
-            })
-            .catch(function () {
+            }).catch(function () {
                 if (content) {
                     content.style.display = '';
                 }
                 if (spinner) {
                     spinner.style.display = 'none';
                 }
-                alert("Impossible d'ouvrir l'exercice sélectionné. Veuillez réessayer.");
+                showAuthError("Impossible d'ouvrir l'exercice sélectionné. Veuillez réessayer.");
             });
+        });
+
+        document.addEventListener('click', function (event) {
+            var logoutLink = event.target.closest ? event.target.closest('#btn_logout') : null;
+            if (!logoutLink) {
+                return;
+            }
+            event.preventDefault();
+            showAuthError('');
+
+            var tokenInput = document.getElementById('logout_csrf');
+            authRequest(authConfig.ajaxLogoutUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-Token': tokenInput ? tokenInput.value : ''
+                }
+            }).then(function (result) {
+                if (result.ok && result.data && result.data.code === 'SUCCESS') {
+                    return loadAuthPanel();
+                }
+                throw new Error('Déconnexion impossible');
+            }).catch(function () {
+                window.location.href = logoutLink.getAttribute('href');
+            });
+        });
+
+        // Afficher / masquer le mot de passe (fonctionne aussi après remplacement Ajax)
+        $(document).on('click', '.eye', function () {
+            var field = $(this).closest('.password-field');
+            var input = field.find('input.f-elem');
+            if ($(this).hasClass('close-eye')) {
+                $(this).removeClass('close-eye').addClass('open-eye');
+                $(this).attr('src', '{{ asset('assets/login_files/') }}oeil_ouvert.svg');
+                input.attr('type', 'text');
+            } else {
+                $(this).removeClass('open-eye').addClass('close-eye');
+                $(this).attr('src', '{{ asset('assets/login_files/') }}oeil_ferme.svg');
+                input.attr('type', 'password');
+            }
+        });
+
+        // Placeholder flottant des champs
+        $(document).on('keyup', '.f-elem', function () {
+            if ($(this).val() !== '') {
+                $(this).next('.placeholder-in-border').addClass('place-move');
+            } else {
+                $(this).next('.placeholder-in-border').removeClass('place-move');
+            }
         });
     })();
 </script>
-{% else %}
-<!-- Script JS Lang - Choice Lang -->
-<script>
-    $('.select-lang').click(function(){
-        if($('.select-lang').hasClass('open')) {
-            $('.select-lang').removeClass('open');
-        } else {
-            $('.select-lang').addClass('open');
-        }
-        $('.choice-lang').toggle();
-    });
-
-    $('.langs').each(function () {
-        $(this).click(function(){
-            var lang = $(this).data('lang');
-            var img = $(this).data('img');
-
-            $('#current-flag').attr('src', './img/'+img+'.svg');
-            $('#current-lang').html(lang);
-
-            if($('.select-lang').hasClass('open')) {
-                $('.select-lang').removeClass('open');
-            } else {
-                $('.select-lang').addClass('open');
-            }
-            $('.choice-lang').toggle();
-
-            var path = window.location.pathname;
-            var page = path.split("/").pop();
-            location.href = page + "?lng=" + lang;
-        });
-    });
-</script>
-
-<!-- Script JS Info - Secure Bottom Page -->
-<script>
-    $('#secure-warning').click(function(){
-        $('.modal-backdrop').addClass('fade show');
-        $('#modal-warn').addClass('show');
-    });
-
-    $('.close-m').click(function(){
-        $('.modal-backdrop').removeClass('fade show');
-        $('#modal-warn').removeClass('show');
-    });
-
-    $(document).on('click', function (e) {
-        if ($(e.target).closest("#modal-warn").length === 0 && $(e.target).closest("#secure-warning").length === 0) {
-            $('.modal-backdrop').removeClass('fade show');
-            $("#modal-warn").removeClass('show');
-        }
-    });
-</script>
-
-<!-- Script JS Show Hide Password -->
-<script>
-    $('.eye').click(function(){
-        if($(this).hasClass('close-eye')) {
-            $(this).removeClass('close-eye').addClass('open-eye');
-            $(this).attr('src', '{{ asset('assets/login_files/') }}oeil_ouvert.svg');
-            $(this).prev().prev().attr('type','text');
-        } else {
-            $(this).removeClass('open-eye').addClass('close-eye');
-            $(this).attr('src', '{{ asset('assets/login_files/') }}oeil_ferme.svg');
-            $(this).prev().prev().attr('type','password');
-        }
-    });
-</script>
-
-<!-- Script JS Field Placeholder On if not empty -->
-<script>
-    $('.f-elem').on( "keyup", function() {
-        if($(this).val() != '') {
-            $(this).next('.placeholder-in-border').addClass('place-move');
-        } else {
-            $(this).next('.placeholder-in-border').removeClass('place-move');
-        }
-    });
-</script>
-
-
-
-
 
 <script>
 

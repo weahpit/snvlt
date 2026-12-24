@@ -305,6 +305,40 @@
             transition: transform .2s ease;
         }
     }
+
+    /* Menu déroulant du portail : fond vert très doux et effet de survol */
+    #navbar #navbarCollapse .dropdown > ul {
+        background: #eef8ef !important;
+        border: 1px solid rgba(12, 65, 40, .10);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(12, 65, 40, .12);
+    }
+    #navbar #navbarCollapse .dropdown > ul li > a,
+    #navbar #navbarCollapse .dropdown > ul ul li > a {
+        border-radius: 8px;
+        margin: 2px 6px;
+        padding: 8px 12px;
+        color: #153d2b;
+        transition: background-color .18s ease, color .18s ease, padding-left .18s ease;
+    }
+    #navbar #navbarCollapse .dropdown > ul li > a:hover,
+    #navbar #navbarCollapse .dropdown > ul li > a:focus,
+    #navbar #navbarCollapse .dropdown > ul ul li > a:hover,
+    #navbar #navbarCollapse .dropdown > ul ul li > a:focus {
+        background: #d8eedc !important;
+        color: #0a3d24 !important;
+        padding-left: 16px;
+    }
+    @media (max-width: 991.98px) {
+        #navbar #navbarCollapse {
+            background: #f3faf4 !important;
+        }
+        #navbar #navbarCollapse .dropdown > ul {
+            background: #e8f5ea !important;
+            border: 1px solid rgba(12, 65, 40, .08);
+            box-shadow: none !important;
+        }
+    }
 </style>
 
 <nav id="navbar" class="navbar navbar-expand-lg sticky-top px-4 px-lg-5 mb-2" style="background: linear-gradient(#d5e3d5, white, white) ">

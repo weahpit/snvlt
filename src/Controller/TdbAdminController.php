@@ -128,7 +128,10 @@ class TdbAdminController extends AbstractController
         $code_groupe = $user->getCodeGroupe()->getId();
         //$logsnvlt = $registry->getRepository(LogSnvlt::class)->findBy([], ['created_at'=>'DESC'], 20, 0);
 
-        $page_brh = $registry->getRepository(Pagebrh::class)->findBy(['fini' => true]);
+        // Ce chargement n'est utile que pour le tableau de bord DDEF.
+        $page_brh = $user->getCodeDdef()
+            ? $registry->getRepository(Pagebrh::class)->findBy(['fini' => true])
+            : [];
 
         //Déclarations
         $liste_essences_exploitees = array();
@@ -1066,8 +1069,8 @@ class TdbAdminController extends AbstractController
 
 
 
-        $lignecp = $registry->getRepository(Lignepagecp::class)->findBy(['code_exercice'=>$exercice]);
-        $userss = $registry->getRepository(User::class)->findAll();
+        // Volumes d'arbres non utilisés par les fragments de tableau de bord : chargement supprimé.
+        $lignecp = [];
 
 
         sort($liste_quotas);
@@ -1150,23 +1153,15 @@ class TdbAdminController extends AbstractController
             {
 
                 $response = array();
-                $cubage= 0;
-                $total_transformation= 0;
+                $exercice = $this->administrationService->getAnnee();
 
-                $billes = $registry->getRepository(Lignepagebrh::class)->findBy(['exercice'=>$this->administrationService->getAnnee()]);
-                $billes_bcbgfh = $registry->getRepository(Lignepagebcbgfh::class)->findBy(['exercice'=>$this->administrationService->getAnnee()]);
-                foreach ($billes as $bille){
-                    $cubage = $cubage + $bille->getCubageLignepagebrh();
-                }
-                foreach ($billes_bcbgfh as $bille){
-                    $cubage = $cubage + $bille->getCubageLignepagebcbgfh();
-                }
-
-
+                // Sommes calculées directement en base au lieu de charger toutes les lignes.
+                $cubage = $this->sommeColonne($registry, Lignepagebrh::class, 'cubage_lignepagebrh', ['exercice' => $exercice])
+                    + $this->sommeColonne($registry, Lignepagebcbgfh::class, 'cubage_lignepagebcbgfh', ['exercice' => $exercice]);
 
                 $response[] = array(
                     'cubage'=>round($cubage, 0),
-                    'transfo'=>round($total_transformation, 0),
+                    'transfo'=>0,
                 );
 
 
@@ -1236,12 +1231,8 @@ class TdbAdminController extends AbstractController
             {
 
                 $nombre_users = array();
-                //Nombre d'utilisateurs
-                $nb_users_all = $registry->getRepository(User::class)->findAll();
-                $nb_users = 0;
-                foreach ($nb_users_all as $nb){
-                    $nb_users = $nb_users + 1;
-                }
+                // Nombre d'utilisateurs : COUNT sans charger les entités
+                $nb_users = (int) $registry->getRepository(User::class)->count([]);
 
                 $nombre_users[] = array(
                     'nb'=>$nb_users
@@ -1272,25 +1263,29 @@ class TdbAdminController extends AbstractController
             {
 
                 $exercice = $this->administrationService->getAnnee();
-                // essences et cubages
-                $liste_essences_admin = array();
-                $liste_essences = $registry->getRepository(Essence::class)->findAll();
 
-                foreach($liste_essences as $ess){
-                    $linge_brh_essences_admin = $registry->getRepository(Lignepagebrh::class)->findBy(['nom_essencebrh'=>$ess, 'exercice'=>$exercice]);
-                    $vol_ess_brh = 0;
-                    foreach($linge_brh_essences_admin as $essence_brh){
-                        $vol_ess_brh = $vol_ess_brh + $essence_brh->getCubageLignepagebrh();
-                    }
+                // Un seul GROUP BY en base : plus de requête par essence.
+                $lignes = $registry->getManager()->createQueryBuilder()
+                    ->select('e.nom_vernaculaire AS essence, COALESCE(SUM(l.cubage_lignepagebrh), 0) AS volume')
+                    ->from(Essence::class, 'e')
+                    ->leftJoin(Lignepagebrh::class, 'l', 'WITH', 'l.nom_essencebrh = e AND l.exercice = :exercice')
+                    ->setParameter('exercice', $exercice)
+                    ->groupBy('e.id')
+                    ->addGroupBy('e.nom_vernaculaire')
+                    ->orderBy('volume', 'DESC')
+                    ->setMaxResults(10)
+                    ->getQuery()
+                    ->getArrayResult();
+
+                $liste_essences_admin = [];
+                foreach ($lignes as $ligne) {
                     $liste_essences_admin[] = array(
-                        'volume'=>round($vol_ess_brh,0),
-                        'essence'=>$ess->getNomVernaculaire()
+                        'volume' => round((float) $ligne['volume'], 0),
+                        'essence' => $ligne['essence'],
                     );
                 }
-                arsort($liste_essences_admin);
 
-
-                return  new JsonResponse(json_encode(array_slice($liste_essences_admin, 0, 10),));
+                return new JsonResponse(json_encode($liste_essences_admin));
 
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -1576,82 +1571,31 @@ class TdbAdminController extends AbstractController
             if ($this->isGranted('ROLE_ADMIN'))
             {
 
-                $nb_autorisations = 0;
-                $total_agreements = 0;
-                $total_transformation = 0;
-
-                $stats_autorisations = array();
                 $exercice = $this->administrationService->getAnnee();
 
-                // Agreement
-                $pef = 0;
-                $pv = 0;
-                $ps = 0;
-                $export = 0;
-                foreach ($registry->getRepository(Attribution::class)->findBy(['statut'=>true, 'exercice'=>$exercice]) as $att){
-                    $pef = $pef + 1;
-                }
-                foreach ($registry->getRepository(AttributionPv::class)->findAll() as $att){
-                    $pv = $pv + 1;
-                }
-                foreach ($registry->getRepository(AgreementPs::class)->findAll() as $att){
-                    $ps = $ps + 1;
-                }
-                foreach ($registry->getRepository(AgreementExportateur::class)->findAll() as $att){
-                    $export = $export + 1;
-                }
-                $total_agreements  =$pef + $pv + $ps + $export;
-
+                // Agréments
+                $pef = (int) $registry->getRepository(Attribution::class)->count(['statut' => true, 'exercice' => $exercice]);
+                $pv = (int) $registry->getRepository(AttributionPv::class)->count([]);
+                $ps = (int) $registry->getRepository(AgreementPs::class)->count([]);
+                $export = (int) $registry->getRepository(AgreementExportateur::class)->count([]);
+                $total_agreements = $pef + $pv + $ps + $export;
 
                 // Autorisations
-                $pef_auto = 0;
-                $pv_auto = 0;
-                $ps_auto = 0;
-                $export_auto = 0;
-                foreach ($registry->getRepository(Reprise::class)->findBy(['statut'=>true,'exercice'=>$exercice]) as $att){
-                    $pef_auto = $pef_auto + 1;
-                }
-                foreach ($registry->getRepository(AutorisationPv::class)->findBy(['exercice'=>$exercice]) as $att){
-                    $pv_auto = $pv_auto + 1;
-                }
-                foreach ($registry->getRepository(AutorisationPs::class)->findBy(['exercice'=>$exercice]) as $att){
-                    $ps_auto = $ps_auto + 1;
-                }
-                foreach ($registry->getRepository(AutorisationExportateur::class)->findBy(['exercice'=>$exercice]) as $att){
-                    $export_auto = $export_auto + 1;
-                }
-                $total_autorisations  =$pef_auto + $pv_auto + $ps_auto + $export_auto;
+                $pef_auto = (int) $registry->getRepository(Reprise::class)->count(['statut' => true, 'exercice' => $exercice]);
+                $pv_auto = (int) $registry->getRepository(AutorisationPv::class)->count(['exercice' => $exercice]);
+                $ps_auto = (int) $registry->getRepository(AutorisationPs::class)->count(['exercice' => $exercice]);
+                $export_auto = (int) $registry->getRepository(AutorisationExportateur::class)->count(['exercice' => $exercice]);
+                $total_autorisations = $pef_auto + $pv_auto + $ps_auto + $export_auto;
 
+                // Nombre d'utilisateurs (COUNT en base)
+                $nb_users = (int) $registry->getRepository(User::class)->count([]);
 
-                // Nombre Users
-                //Nombre d'utilisateurs
-                $nb_users_all = $registry->getRepository(User::class)->findAll();
-                $nb_users = 0;
-                foreach ($nb_users_all as $nb){
-                    $nb_users = $nb_users + 1;
-                }
+                // Transformation et cubage (SUM en base)
+                $total_transformation = $this->sommeColonne($registry, Billon::class, 'volume');
+                $cubage = $this->sommeColonne($registry, Lignepagebrh::class, 'cubage_lignepagebrh', ['exercice' => $exercice])
+                    + $this->sommeColonne($registry, Lignepagebcbgfh::class, 'cubage_lignepagebcbgfh', ['exercice' => $exercice]);
 
-                //Transformation en m3
-                $total_transformation = 0;
-
-                $total_volume_billon = $registry->getRepository(Billon::class)->findAll();
-                foreach ($total_volume_billon as $billon){
-                    $total_transformation = $total_transformation + $billon->getVolume();
-                }
-
-                $cubage= 0;
-
-                $billes = $registry->getRepository(Lignepagebrh::class)->findBy(['exercice'=>$this->administrationService->getAnnee()]);
-                $billes_bcbgfh = $registry->getRepository(Lignepagebcbgfh::class)->findBy(['exercice'=>$this->administrationService->getAnnee()]);
-                foreach ($billes as $bille){
-                    $cubage = $cubage + $bille->getCubageLignepagebrh();
-                }
-                foreach ($billes_bcbgfh as $bille){
-                    $cubage = $cubage + $bille->getCubageLignepagebcbgfh();
-                }
-
-
-
+                $stats_autorisations = array();
                 $stats_autorisations[] = array(
                     'nb_auto'=>$total_autorisations,
                     'nb_agrements'=>$total_agreements,
@@ -1690,98 +1634,32 @@ class TdbAdminController extends AbstractController
                 $exercice = $this->administrationService->getAnnee();
                 $typedocs = $registry->getRepository(TypeDocumentStatistique::class)->findBy(['statut'=>'ACTIF']);
 
+                // Correspondance type de document -> entité, pour compter en base (COUNT).
+                $classes_documents = [
+                    1 => Documentcp::class,
+                    2 => Documentbrh::class,
+                    3 => Documentbcbp::class,
+                    4 => Documentetatb::class,
+                    5 => Documentlje::class,
+                    6 => Documentbtgu::class,
+                    7 => Documentfp::class,
+                    8 => Documentetate::class,
+                    9 => Documentetate2::class,
+                    10 => Documentetatg::class,
+                    11 => Documentetath::class,
+                    12 => Documentdmp::class,
+                    13 => Documentdmv::class,
+                    15 => Documentpdtdrv::class,
+                    18 => Documentbcburb::class,
+                    19 => Documentbrepf::class,
+                    20 => Documentrsdpf::class,
+                    21 => Documentbcbgfh::class,
+                ];
+
                 foreach ($typedocs as $typedoc){
                     $nb_docs = 0;
-                    if ($typedoc->getId() == 1){
-                        $mes_doccps = $registry->getRepository(Documentcp::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_doccps as $doccp) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 2){
-                        $mes_docbrhs = $registry->getRepository(Documentbrh::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docbrhs as $docbrh) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 3){
-                        $mes_docbcbps = $registry->getRepository(Documentbcbp::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docbcbps as $mes_docbcbp) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 4){
-                        $mes_docebs = $registry->getRepository(Documentetatb::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docebs as $mes_doceb) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 5){
-                        $mes_docljes = $registry->getRepository(Documentlje::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docljes as $mes_doclje) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 6){
-                        $mes_docbtgus = $registry->getRepository(Documentbtgu::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docbtgus as $mes_docbtgu) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 7){
-                        $mes_docfps = $registry->getRepository(Documentfp::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docfps as $mes_docfp) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 8){
-                        $mes_docetates = $registry->getRepository(Documentetate::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docetates as $mes_docetate) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 9){
-                        $mes_docetate2s = $registry->getRepository(Documentetate2::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docetate2s as $mes_docetate2) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 10){
-                        $mes_docetatgs = $registry->getRepository(Documentetatg::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docetatgs as $mes_docetatg) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 11){
-                        $mes_docetaths = $registry->getRepository(Documentetath::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docetaths as $mes_docetath) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 12){
-                        $mes_docdmps = $registry->getRepository(Documentdmp::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docdmps as $mes_docdmp) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 13){
-                        $mes_docdmvs = $registry->getRepository(Documentdmv::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docdmvs as $mes_docdmv) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 15){
-                        $mes_docpdtdrvs = $registry->getRepository(Documentpdtdrv::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docpdtdrvs as $mes_docpdtdrv) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 18){
-                        $mes_docbcburbs = $registry->getRepository(Documentbcburb::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docbcburbs as $mes_docbcburb) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 19){
-                        $mes_docbrepfs = $registry->getRepository(Documentbrepf::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docbrepfs as $docbrepf) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 20){
-                        $mes_docrsdpfs = $registry->getRepository(Documentrsdpf::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docrsdpfs as $mes_docrsdpf) {
-                            $nb_docs = $nb_docs + 1;
-                        }
-                    } elseif ($typedoc->getId() == 21){
-                        $mes_docbcbgfhs = $registry->getRepository(Documentbcbgfh::class)->findBy(['exercice'=>$exercice]);
-                        foreach ($mes_docbcbgfhs as $mes_docbcbgfh) {
-                            $nb_docs = $nb_docs + 1;
-                        }
+                    if (isset($classes_documents[$typedoc->getId()])) {
+                        $nb_docs = (int) $registry->getRepository($classes_documents[$typedoc->getId()])->count(['exercice' => $exercice]);
                     }
                     $liste_documents[] = array(
                         'document'=>$typedoc->getAbv(),
@@ -1984,5 +1862,24 @@ class TdbAdminController extends AbstractController
         }
         //dd($volumes);
         return $volumes;
+    }
+
+    /**
+     * Somme une colonne en base (SUM) sans charger les entités.
+     */
+    private function sommeColonne(ManagerRegistry $registry, string $classe, string $champ, array $criteres = []): float
+    {
+        $qb = $registry->getManager()->createQueryBuilder()
+            ->select(sprintf('COALESCE(SUM(e.%s), 0)', $champ))
+            ->from($classe, 'e');
+
+        $i = 0;
+        foreach ($criteres as $cle => $valeur) {
+            $parametre = 'p' . $i++;
+            $qb->andWhere(sprintf('e.%s = :%s', $cle, $parametre))
+                ->setParameter($parametre, $valeur);
+        }
+
+        return (float) $qb->getQuery()->getSingleScalarResult();
     }
 }

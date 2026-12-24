@@ -22,13 +22,20 @@ class LocaleListener
     {
 
         $request = $event->getRequest();
-        if ($request->getSession()->has("langue")){
-            $locale = $request->getSession()->get("langue");
-
-            $request->setLocale($locale);
-
-        // Your logic to determine the user's locale
-
+        if (!$request->hasSession()) {
+            $request->setLocale('fr');
+            return;
         }
+
+        $session = $request->getSession();
+
+        // Le français est la langue de référence : on ne l'écarte que si
+        // l'utilisateur a explicitement choisi une autre langue.
+        $locale = $session->get('langue') ?: $session->get('_locale');
+        if (!$locale) {
+            $locale = 'fr';
+        }
+
+        $request->setLocale($locale);
     }
 }

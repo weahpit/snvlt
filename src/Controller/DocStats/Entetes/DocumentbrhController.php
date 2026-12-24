@@ -589,14 +589,9 @@ class DocumentbrhController extends AbstractController
                             $page_brh = $registry->getRepository(Pagebrh::class)->findBy(['confirmation_usine'=>false, 'code_docbrh'=>$documentbrh]);
                             foreach($page_brh as $page){
 
-                                $billes = $registry->getRepository(Lignepagebrh::class)->findBy(['code_pagebrh'=>$page]);
-                                $nb_biolles = 0;
-                                $volume = 0;
-
-                                foreach($billes as $bille){
-                                    $nb_biolles = $nb_biolles + 1;
-                                    $volume = $volume + $bille->getCubageLignepagebrh();
-                                }
+                                $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.cubage_lignepagebrh), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebrh l WHERE l.code_pagebrh = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_biolles = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                                 $usine = "-";
                                 if($page->getParcUsineBrh()){
                                     if ($page->getParcUsineBrh()->getSigle()){
@@ -615,7 +610,7 @@ class DocumentbrhController extends AbstractController
                                     $etat = "PARC CHANTIER";
                                 }
 
-                                if ($page->getDateChargementbrh() && $page->getParcUsineBrh() && $page->getLignepagebrhs()->count() > 0){
+                                if ($page->getDateChargementbrh() && $page->getParcUsineBrh() && $nb_biolles > 0){
                                     $liste_chargements[] = array(
                                         'id_page'=>$page->getId(),
                                         'type_doc'=>'BCBGFH',
@@ -652,14 +647,9 @@ class DocumentbrhController extends AbstractController
 
                             foreach($page_bcbp as $page){
 
-                                $billes = $registry->getRepository(Lignepagebcbp::class)->findBy(['code_pagebcbp'=>$page]);
-                                $nb_biolles = 0;
-                                $volume = 0;
-
-                                foreach($billes as $bille){
-                                    $nb_biolles = $nb_biolles + 1;
-                                    $volume = $volume + $bille->getVolume();
-                                }
+                                $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.volume), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebcbp l WHERE l.code_pagebcbp = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_biolles = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                                 $usine = "-";
                                 if($page->getParcUsine()){
                                     if ($page->getParcUsine()->getSigle()){
@@ -678,7 +668,7 @@ class DocumentbrhController extends AbstractController
                                     $etat = "PARC CHANTIER";
                                 }
 
-                                if ($page->getDateChargement() && $page->getParcUsine() && $page->getLignepagebcbps()->count() > 0){
+                                if ($page->getDateChargement() && $page->getParcUsine() && $nb_biolles > 0){
                                     $liste_chargements[] = array(
                                         'id_page'=>$page->getId(),
                                         'type_doc'=>'BCBP',
@@ -710,14 +700,9 @@ class DocumentbrhController extends AbstractController
                         $page_bcbgfhs = $registry->getRepository(Pagebcbgfh::class)->findBy(['confirmation_usine'=>false, 'code_docbcbgfh'=>$documentbcbgfc]);
                         foreach($page_bcbgfhs as $page){
 
-                            $billes = $registry->getRepository(Lignepagebcbgfh::class)->findBy(['code_pagebcbgfh'=>$page]);
-                            $nb_billes = 0;
-                            $volume = 0;
-
-                            foreach($billes as $bille){
-                                $nb_billes = $nb_billes + 1;
-                                $volume = $volume + $bille->getCubageLignepagebcbgfh();
-                            }
+                            $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.cubage_lignepagebcbgfh), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebcbgfh l WHERE l.code_pagebcbgfh = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_billes = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                             $usine = "-";
                             if($page->getParcUsineBcbgfh()){
                                 if ($page->getParcUsineBcbgfh()->getSigle()){
@@ -736,7 +721,7 @@ class DocumentbrhController extends AbstractController
                                 $etat = "PARC CHANTIER";
                             }
 
-                            if ($page->getDateChargementbcbgfh() && $page->getParcUsineBcbgfh() && $page->getLignepagebcbgfhs()->count() > 0){
+                            if ($page->getDateChargementbcbgfh() && $page->getParcUsineBcbgfh() && $nb_billes > 0){
                                 $liste_chargements[] = array(
                                 'id_page'=>$page->getId(),
                                 'type_doc'=>'BCBGFH-FC',
@@ -774,14 +759,9 @@ class DocumentbrhController extends AbstractController
                                     $page_brh = $registry->getRepository(Pagebrh::class)->findBy(['confirmation_usine'=>false, 'soumettre'=>true, 'code_docbrh'=>$documentbrh]);
                                     foreach($page_brh as $page){
 
-                                        $billes = $registry->getRepository(Lignepagebrh::class)->findBy(['code_pagebrh'=>$page]);
-                                        $nb_biolles = 0;
-                                        $volume = 0;
-
-                                        foreach($billes as $bille){
-                                            $nb_biolles = $nb_biolles + 1;
-                                            $volume = $volume + $bille->getCubageLignepagebrh();
-                                        }
+                                        $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.cubage_lignepagebrh), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebrh l WHERE l.code_pagebrh = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_biolles = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                                         $usine = "-";
                                         if($page->getParcUsineBrh()){
                                             if ($page->getParcUsineBrh()->getSigle()){
@@ -800,7 +780,7 @@ class DocumentbrhController extends AbstractController
                                             $etat = "PARC CHANTIER";
                                         }
 
-                                        if ($page->getDateChargementbrh() && $page->getParcUsineBrh() && $page->getLignepagebrhs()->count() > 0){
+                                        if ($page->getDateChargementbrh() && $page->getParcUsineBrh() && $nb_biolles > 0){
                                             $liste_chargements[] = array(
                                             'id_page'=>$page->getId(),
                                             'type_doc'=>'BCBGFH',
@@ -832,14 +812,9 @@ class DocumentbrhController extends AbstractController
                                 $page_bcbp = $registry->getRepository(Pagebcbp::class)->findBy(['confirmation_usine'=>false, 'soumettre'=>true, 'code_docbcbp'=>$docbcbp]);
                                 foreach($page_bcbp as $page){
 
-                                    $billes = $registry->getRepository(Lignepagebcbp::class)->findBy(['code_pagebcbp'=>$page]);
-                                    $nb_biolles = 0;
-                                    $volume = 0;
-
-                                    foreach($billes as $bille){
-                                        $nb_biolles = $nb_biolles + 1;
-                                        $volume = $volume + $bille->getVolume();
-                                    }
+                                    $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.volume), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebcbp l WHERE l.code_pagebcbp = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_biolles = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                                     $usine = "-";
                                     if($page->getParcUsine()){
                                         if ($page->getParcUsine()->getSigle()){
@@ -858,7 +833,7 @@ class DocumentbrhController extends AbstractController
                                         $etat = "PARC CHANTIER";
                                     }
 
-                                    if ($page->getDateChargement() && $page->getParcUsine() && $page->getLignepagebcbps()->count() > 0){
+                                    if ($page->getDateChargement() && $page->getParcUsine() && $nb_biolles > 0){
                                         $liste_chargements[] = array(
                                         'id_page'=>$page->getId(),
                                         'type_doc'=>'BCBP',
@@ -889,14 +864,9 @@ class DocumentbrhController extends AbstractController
                                 $page_bcbgfhs = $registry->getRepository(Pagebcbgfh::class)->findBy(['confirmation_usine'=>false, 'soumettre'=>true, 'code_docbcbgfh'=>$documentbcbgfc]);
                                 foreach($page_bcbgfhs as $page){
 
-                                    $billes = $registry->getRepository(Lignepagebcbgfh::class)->findBy(['code_pagebcbgfh'=>$page]);
-                                    $nb_billes = 0;
-                                    $volume = 0;
-
-                                    foreach($billes as $bille){
-                                        $nb_billes = $nb_billes + 1;
-                                        $volume = $volume + $bille->getCubageLignepagebcbgfh();
-                                    }
+                                    $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.cubage_lignepagebcbgfh), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebcbgfh l WHERE l.code_pagebcbgfh = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_billes = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                                     $usine = "-";
                                     if($page->getParcUsineBcbgfh()){
                                         if ($page->getParcUsineBcbgfh()->getSigle()){
@@ -915,7 +885,7 @@ class DocumentbrhController extends AbstractController
                                         $etat = "PARC CHANTIER";
                                     }
 
-                                    if ($page->getDateChargementbcbgfh() && $page->getParcUsineBcbgfh() && $page->getLignepagebcbgfhs()->count() > 0){
+                                    if ($page->getDateChargementbcbgfh() && $page->getParcUsineBcbgfh() && $nb_billes > 0){
                                         $liste_chargements[] = array(
                                         'id_page'=>$page->getId(),
                                         'type_doc'=>'BCBGFH-FC',
@@ -953,14 +923,9 @@ class DocumentbrhController extends AbstractController
                 $page_brh = $registry->getRepository(Pagebrh::class)->findBy(['confirmation_usine'=>false]);
                 foreach($page_brh as $page){
 
-                    $billes = $registry->getRepository(Lignepagebrh::class)->findBy(['code_pagebrh'=>$page]);
-                    $nb_biolles = 0;
-                    $volume = 0;
-
-                    foreach($billes as $bille){
-                        $nb_biolles = $nb_biolles + 1;
-                        $volume = $volume + $bille->getCubageLignepagebrh();
-                    }
+                    $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.cubage_lignepagebrh), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebrh l WHERE l.code_pagebrh = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_biolles = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                     $usine = "-";
                     if($page->getParcUsineBrh()){
                         if ($page->getParcUsineBrh()->getSigle()){
@@ -979,7 +944,7 @@ class DocumentbrhController extends AbstractController
                         $etat = "PARC CHANTIER";
                     }
 
-                    if ($page->getDateChargementbrh() && $page->getParcUsineBrh() && $page->getLignepagebrhs()->count() > 0){
+                    if ($page->getDateChargementbrh() && $page->getParcUsineBrh() && $nb_biolles > 0){
                         $liste_chargements[] = array(
                             'strtotime'=>strtotime($page->getDateChargementbrh()->format('d m Y')),
                             'date_chargement'=>$page->getDateChargementbrh()->format('d m Y'),
@@ -1008,14 +973,9 @@ class DocumentbrhController extends AbstractController
 
                 foreach($page_bcbp as $page){
 
-                    $billes = $registry->getRepository(Lignepagebcbp::class)->findBy(['code_pagebcbp'=>$page]);
-                    $nb_biolles = 0;
-                    $volume = 0;
-
-                    foreach($billes as $bille){
-                        $nb_biolles = $nb_biolles + 1;
-                        $volume = $volume + $bille->getVolume();
-                    }
+                    $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.volume), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebcbp l WHERE l.code_pagebcbp = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_biolles = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
 
                     $usine = "-";
                     if($page->getParcUsine()){
@@ -1035,7 +995,7 @@ class DocumentbrhController extends AbstractController
                         $etat = "PARC CHANTIER";
                     }
 
-                    if ($page->getDateChargement() && $page->getParcUsine() && $page->getLignepagebcbps()->count() > 0){
+                    if ($page->getDateChargement() && $page->getParcUsine() && $nb_biolles > 0){
                         $liste_chargements[] = array(
                             'strtotime'=>strtotime($page->getDateChargement()->format('d m Y')),
                             'date_chargement'=>$page->getDateChargement()->format('d m Y'),
@@ -1063,14 +1023,9 @@ class DocumentbrhController extends AbstractController
                 $page_bcbgfhs = $registry->getRepository(Pagebcbgfh::class)->findBy(['confirmation_usine'=>false]);
                 foreach($page_bcbgfhs as $page){
 
-                    $billes = $registry->getRepository(Lignepagebcbgfh::class)->findBy(['code_pagebcbgfh'=>$page]);
-                    $nb_billes = 0;
-                    $volume = 0;
-
-                    foreach($billes as $bille){
-                        $nb_billes = $nb_billes + 1;
-                        $volume = $volume + $bille->getCubageLignepagebcbgfh();
-                    }
+                    $agg = $registry->getManager()->createQuery("SELECT COUNT(l) AS nb, COALESCE(SUM(l.cubage_lignepagebcbgfh), 0) AS vol FROM App\Entity\DocStats\Saisie\Lignepagebcbgfh l WHERE l.code_pagebcbgfh = :page")->setParameter('page', $page)->getSingleResult();
+                                $nb_billes = (int) $agg['nb'];
+                                $volume = (float) $agg['vol'];
                     $usine = "-";
                     if($page->getParcUsineBcbgfh()){
                         if ($page->getParcUsineBcbgfh()->getSigle()){
@@ -1089,7 +1044,7 @@ class DocumentbrhController extends AbstractController
                         $etat = "PARC CHANTIER";
                     }
 
-                    if ($page->getDateChargementbcbgfh() && $page->getParcUsineBcbgfh() && $page->getLignepagebcbgfhs()->count() > 0){
+                    if ($page->getDateChargementbcbgfh() && $page->getParcUsineBcbgfh() && $nb_billes > 0){
                         $liste_chargements[] = array(
                             'strtotime'=>strtotime($page->getDateChargementbcbgfh()->format('d m Y')),
                             'date_chargement'=>$page->getDateChargementbcbgfh()->format('d m Y'),

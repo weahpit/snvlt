@@ -1,0 +1,109 @@
+<div class="content" id="auth_panel">
+    <a class="text-center" href="{{ url('app_portail') }}"><img height="64" style="width:256px;" src="{{ asset('assets/images/') }}boislegal_logo.png" alt="Logo Bois légal" class="logo_snvlt"></a>
+
+    <div id="auth_error" class="alert alert-danger text-center" style="display:none;border-radius:12px;margin:12px 0;" role="alert"></div>
+
+    {% if mode_selection_exercice %}
+        <div class="form-bg-blue exercice-panel">
+            <p class="title">Sélectionnez l'exercice forestier</p>
+            <p class="user-connected">
+                Connecté en tant que {{ app.user.prenomsUtilisateur }} {{ app.user.nomUtilisateur }}
+            </p>
+
+            <form class="connect" id="form_selection_exercice" method="post" novalidate>
+                <div id="selection_content">
+                    <div class="exercice-select-wrap">
+                        <label for="select_exercice" class="placeholder-in-border" style="position:static;display:block;text-align:left;margin-bottom:6px;">
+                            Exercice forestier
+                        </label>
+                        <select class="exercice-select" id="select_exercice" name="exercice" required>
+                            <option value="">Choisissez l'exercice</option>
+                            {% set roleuser = "ROLE_GESTIONNAIRE" %}
+                            {% if (app.user.codeGroupe and app.user.codeGroupe.id == 1) or (roleuser in app.user.roles) %}
+                                {% for exo in exercices %}
+                                    <option value="{{ exo.id }}">{{ exo.annee }}</option>
+                                {% endfor %}
+                            {% else %}
+                                {% if exo_en_cours %}
+                                    <option value="{{ exo_en_cours.id }}">{{ exo_en_cours.annee }}</option>
+                                {% endif %}
+                                {% if is_rallonge and rallonge and (not exo_en_cours or rallonge.id != exo_en_cours.id) %}
+                                    <option value="{{ rallonge.id }}">{{ rallonge.annee }}</option>
+                                {% endif %}
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    {% if exercices is empty %}
+                        <p class="exercice-empty">Aucun exercice n'est disponible pour le moment.</p>
+                    {% endif %}
+
+                    <div class="exercice-actions">
+                        <button type="submit" id="btn_tdb" class="btn btn-primary btn-lg btn-block">
+                            Accéder
+                        </button>
+                        <a href="{{ path('app_logout') }}" id="btn_logout" class="btn btn-danger btn-lg btn-block">
+                            Sortir
+                        </a>
+                    </div>
+                </div>
+
+                <div class="spinload_snvlt" style="display: none">
+                    <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="160">
+                    <h3 class="text-danger font-weight-bold text-center mt-2">Patientez...</h3>
+                </div>
+                <input type="hidden" id="logout_csrf" value="{{ csrf_token('logout_ajax') }}">
+            </form>
+        </div>
+    {% else %}
+        <div class="form-bg-blue" style="border-top: darkgreen solid 4px;">
+            <p class="title">Se connecter</p>
+
+            {% if app.request.query.get('inactivity') %}
+                <div class="alert alert-warning text-center" role="alert" style="border-radius:12px;margin:12px 0;">
+                    Votre session a expiré après une période d'inactivité. Veuillez vous reconnecter.
+                </div>
+            {% endif %}
+
+            <form class="connect" id="form_identification" name="form1" method="post">
+                <!-- Add Class error si ce champ est en erreur -->
+                <div class="form-field">
+                    {% for message in app.session.flashBag.get('error') %}
+                        <div class="alert bg-danger text-white">Vos accès ont été restreints par votre administrateur</div>
+                    {% endfor %}
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                    {% endif %}
+                    <input class="f-elem" value="{{ last_username }}" type="text" placeholder="votre mail" name="email" {#id="inputEmail"#} id="inputEmail" autocomplete="off" required="">
+                    <div class="placeholder-in-border">votre mail</div>
+                    <div class="error-message">
+                        <img class="warning" src="{{ asset('assets/login_files/') }}warning_rouge.svg" alt="attention">
+                        <p>Merci d'entrer vos identifiants</p>
+                    </div>
+                </div>
+
+                <!-- Add Class error si ce champ est en erreur -->
+                <div class="form-field password-field">
+                    <input class="f-elem" type="password" placeholder="Mot de passe" name="password" id="inputPassword"  autocomplete="off" required="">
+                    <div class="placeholder-in-border">Mot de passe</div>
+                    <img width="20" height="20" class="eye close-eye" src="{{ asset('assets/login_files/') }}oeil_ferme.svg" alt="Afficher le mot de passe">
+                    <div class="error-message">
+                        <img class="warning" src="{{ asset('assets/login_files/') }}warning_rouge.svg" alt="attention">
+                        <p><strong>Vérifiez la validité de votre mot de passe</strong>, surtout si vous avez plusieurs comptes LWS</p>
+                    </div>
+                </div>
+                <input name="passevc" type="hidden" value="ok">
+                <input type="hidden" id="recaptchaResponse" name="g-recaptcha-response">
+                <div class="btn-submit">
+                    <input id="submit" type="submit" value="Connexion" class="btnlogin">
+                    <img src="{{ asset('assets/login_files/tail-spin.svg') }}">
+                </div>
+                <input type="hidden" name="_csrf_token"  value="{{ csrf_token('authenticate') }}">
+            </form>
+
+            <a href="{{ path('app_forgot_password_request') }}">Identifiant ou mot de passe oublié ?</a>
+            <hr>
+            <p class="under-hr">Pas encore inscrit ? Envoyez votre demande d'adhésion  <a href="{{ path('register_new') }}">ici</a></p>
+        </div>
+    {% endif %}
+</div>
