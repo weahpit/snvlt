@@ -90,7 +90,7 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
         return new RedirectResponse($this->urlGenerator->generate('app_login'));
     }
 
-    public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
+    public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
         if ($request->isXmlHttpRequest()) {
             return new JsonResponse([
