@@ -1,0 +1,224 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Profil de votre Organisation
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/organisation_profil.png') }}" alt="profil" height="64">  Mon organisation
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+    <style>
+        .loader {
+            border: 6px solid #f3f3f3; /* couleur de fond */
+            border-top: 6px solid #3498db; /* couleur du spinner */
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            position: relative;
+           /* top: 50%;*/
+            /*left: 10%;*/
+            transform: translate(-50%, -50%);
+            display: none; /* caché par défaut */
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        input{
+            font-family: "Century Gothic";
+            font-size: 16px;
+            letter-spacing: 2px;
+            color: darkgreen;
+            font-weight: lighter;
+        }
+        .file-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #fefef0;
+            color: #282a2d;
+            border: 1px solid #d1d1d1;
+            border-radius: 12px;
+        }
+        .file-label {
+            /*background: #f5e978;*/
+            color: #0b1309;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 300;
+            cursor:pointer;
+            box-shadow: 0 6px 4px rgba(199, 234, 212, 0.25);
+            cursor: pointer;
+        }
+        .file-input {
+            position: absolute;
+            inset: auto;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            padding: 0;
+            cursor: pointer;
+        }
+        .file-name {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+    </style>
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
+        <div class="card">
+            <div class="card-body">
+                <div class="w3-container">
+                    <div class="w3-bar w3-green" style="margin-bottom: 2px">
+                        <button class="w3-bar-item w3-button tablink w3-orange m-2" onclick="openDiv(event,'Profile')" style="font-size: 16px;">Profil</button>
+                        <button class="w3-bar-item w3-button tablink  m-2" onclick="openDiv(event,'Options')" style="font-size: 16px;">Options</button>
+                    </div>
+
+                    <div id="Profile" class="w3-container w3-border div_tab p-2" style="min-height: 400px;">
+                        <div id="loader" class="loader mx-auto"></div>
+                    </div>
+
+                    <div id="Options" class="w3-container w3-border div_tab" style="display:none;height: 400px;">
+                        <h2>Options</h2>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="{{ asset('assets/Js/organisation/generate.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+
+    <script>
+        let idOperateur = 0;
+        let codeOperateur = 0;
+        const LOGO_PATH = "{{ asset('uploads/logos/') }}"
+        setIdOperator()
+
+        getOrganisationInfos(codeOperateur, idOperateur)
+        function openDiv(evt, value) {
+            var i, x, tablinks;
+            x = document.getElementsByClassName("div_tab");
+            for (i = 0; i < x.length; i++) {
+                x[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablink");
+            for (i = 0; i < x.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" w3-orange", "");
+            }
+            document.getElementById(value).style.display = "block";
+            evt.currentTarget.className += " w3-orange";
+        }
+
+        function getOrganisationInfos(codeOperateur, id_organisation){
+            // document.querySelector("#Profile").innerHTML = ''
+            showLoader();
+            $.ajax({
+                url : '{{ url('app_portail') }}snvlt/getOrganisationInfos/' + codeOperateur + '/' + id_organisation,
+                type : 'POST',
+                success : function(response){
+
+                    if (codeOperateur === 1){
+                        {%  if ( app.user.codeService )%}
+                        /*generateFormDirection(response)*/
+                        {% else %}
+                        generateFormDirection(response)
+                         {% endif %}
+                    } else if (codeOperateur === 2){
+                            generateFormExploitant(response)
+                    }else if (codeOperateur === 3){
+                            generateFormIndustriel(response)
+                    }else if (codeOperateur === 4){
+                            generateFormExportateur(response)
+                    }
+                }
+            })
+        }
+        function saveOrganisation(){
+
+        }
+
+        function showLoader() {
+            document.getElementById("loader").style.display = "block";
+        }
+
+        function hideLoader() {
+            document.getElementById("loader").style.display = "none";
+        }
+
+        function setIdOperator() {
+            codeOperateur = {{ app.user.codeOperateur.id }}
+                    {% if (app.user.codeOperateur.id == 1) %}
+                        {% if ( app.user.codeService ) %}
+                            idOperateur = {{ app.user.codeService.id }}
+                        {% else %}
+                            idOperateur = {{ app.user.codeDirection.id }}
+                       {% endif %}
+                    {% elseif(app.user.codeOperateur.id == 2) %}
+                        idOperateur = {{ app.user.codeexploitant.id }}
+                    {% elseif(app.user.codeOperateur.id == 3) %}
+                            idOperateur = {{ app.user.codeindustriel.id }}
+                                    {% elseif(app.user.codeOperateur.id == 4) %}
+                                idOperateur = {{ app.user.codeexportateur.id }}
+                                        {% elseif(app.user.codeOperateur.id == 5) %}
+                                    idOperateur = {{ app.user.codeDr.id }}
+                                            {% elseif(app.user.codeOperateur.id == 6) %}
+                                        idOperateur = {{ app.user.codeDdef.id }}
+                                                {% elseif(app.user.codeOperateur.id == 7) %}
+                                            idOperateur = {{ app.user.CodeCantonnement.id }}
+                                                    {% elseif(app.user.codeOperateur.id == 8) %}
+                                                idOperateur = {{ app.user.codeCommercant.id }}
+                                                        {% elseif(app.user.codeOperateur.id == 9) %}
+                                                    idOperateur = {{ app.user.codeOi.id }}
+                                                            {% elseif(app.user.codeOperateur.id == 10) %}
+                                                        idOperateur = {{ app.user.codePosteControle.id }}
+            {% endif %}
+        }
+
+        $("body").on('click', '.btn_enr', function (){
+            let codeOperateur = {{ app.user.codeOperateur.id }}
+
+            let url = "{{ path('app_portail') }}snvlt/saveOrganisation/"
+            if (codeOperateur === 2){
+                saveExploitant(url, idOperateur)
+            } else if (codeOperateur === 3){
+                saveIndustriel(url, idOperateur)
+            } else if (codeOperateur === 4){
+                saveExportateur(url, idOperateur)
+            } else if (codeOperateur === 9){
+                saveExportateur(url, idOperateur)
+            }
+
+        })
+    </script>
+{% endblock %}
+

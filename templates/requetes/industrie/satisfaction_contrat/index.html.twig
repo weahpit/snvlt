@@ -1,0 +1,502 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Documents délivrés
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/search_doc.png') }}" height="64" alt="requetes">  Documents délivrés
+    </h2>
+
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+
+    <div class="bg-white" style="min-height: 500px; border: 1px lightblue solid;">
+        <div class="p-1 alert-primary text-center">
+            <label class="ms-2" for="critere" style="font-size: 13px;">Critère</label>
+            <select class="ms-2" name="critere" id="critere" style="height: 30px;max-width: 175px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">
+                <option value="0">Statistiques générales</option>
+                <option value="1">Par Opérateur</option>
+                <option value="2">Par Type de documents</option>
+            </select>
+
+            <div class="type_op" style="display: none;">
+                <label class="ms-2" for="type_op" style="font-size: 14px;">Opérateur</label>
+                <select class="ms-2" name="type_op" id="type_op" style="height: 30px;max-width: 175px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">
+                    {% for type_operateur in type_operateurs %}
+                        {% if type_operateur.id == 2 or type_operateur.id == 3 or type_operateur.id == 4 or type_operateur.id == 8 %}
+                            <option value="{{ type_operateur.id }}">{{ type_operateur.libelleOperateur }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="type_doc" style="display: none;">
+                <label class="ms-2" for="type_doc" style="font-size: 13px;">Type Documents</label>
+                <select class="ms-2" name="type_doc" id="type_doc" style="height: 30px;max-width: 175px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">
+                    {% for type_doc in type_docs %}
+                        <option value="{{ type_doc.id }}">{{ type_doc.abv }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="op" style="display: none;">
+{#                <label class="ms-2" for="op" style="font-size: 14px;">Opérateur</label>#}
+                <select class="ms-2" name="op" id="op" style="height: 30px;max-width: 200px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">
+                </select>
+            </div>
+
+                <label for="first_date" class=" ms-4 mt-2" style="font-size: 14px;margin-left: 50px;">Période</label>
+                <input type="date" class="ms-2 text-center my-auto" id="first_date" style="height: 30px;width: 110px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;" placeholder="Date Début">
+                <input type="date" class="ms-2 text-center my-auto" id="last_date"  style="height: 30px;width: 110px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;" placeholder="Date Fin">
+
+            <a class="btn btn-primary btn-sm font-weight-light" style="height: 30px;font-size: 14px;margin-left:15px;" id="btn_rechercher">Rechercher</a>
+        </div>
+
+        <hr>
+        <div class="text-center">
+            <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">
+        </div>
+        <div class="contenu_div p-2">
+
+        </div>
+    </div>
+
+    <!-- Modal Affichage documents-->
+    <div class="modal fade" id="details_docs"  tabindex="-1">
+        <div class="modal-dialog modal-xl" style="border: 2px solid #0a430c;">
+            <form class="modal-content">
+                <div class="modal-header" style="border-bottom: 4px solid darkgreen;">
+                    <h5 class="modal-title ms-2 text-center text-danger" id="backDropModalTitle"></h5>
+                </div>
+                <div class="modal-body">
+                    <div class="div_data ms-2 p-4" style="height: 500px;overflow: scroll;">
+
+                    </div>
+                    <a  class="btn font-weight-light " data-bs-dismiss="modal" id=""  style="font-size: 16px;background: #0a430c;color: white;">
+                        Fermer
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+
+    <script>
+        let my_json = "";
+        document.querySelector('.spinload').style = "display:none";
+        document.querySelector('#critere').value = 0;
+
+        $('#critere').on('change', function () {
+            let value = this.value
+            document.querySelector('.type_op').style= "display:none;"
+            document.querySelector('#type_op').value= null
+
+            document.querySelector('.type_doc').style= "display:none;"
+            document.querySelector('#type_doc').value= null
+            document.querySelector('.op').style= "display:none;"
+            document.querySelector('#op').value= null
+            document.querySelector('.contenu_div').innerHTML = "";
+            document.querySelector('#first_date').value = ""
+            document.querySelector('#last_date').value = ""
+            // document.querySelector('#first_date').disabled = true;
+            // document.querySelector('#last_date').disabled = true;
+
+            if(value === "1" ){
+                document.querySelector('.type_op').style= "display:inline;"
+                document.querySelector('.op').style= "display:inline;"
+                document.querySelector('#op').innerHTML = "";
+                // document.querySelector('#first_date').setAttribute("enabled", true)
+                // document.querySelector('#last_date').setAttribute("enabled", true)
+            } else if (value === "2" ){
+                document.querySelector('.type_doc').style= "display:inline;"
+                // document.querySelector('#first_date').setAttribute("enabled", true)
+                // document.querySelector('#last_date').setAttribute("enabled", true)
+            }
+        });
+
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, "Données Documents");
+        });
+
+        $('#type_op').on('change', function () {
+
+            document.querySelector('.contenu_div').innerHTML = "";
+            document.querySelector('#first_date').value = ""
+            document.querySelector('#last_date').value = ""
+
+            let value = this.value;
+            if (value === "2" ){
+                //document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+                getExploitants()
+            } else if (value === "3" ){
+                getUsines()
+            } else if (value === "4" ){
+                getExportateurs()
+            } else if (value === "8" ){
+                getCommercants()
+            }
+        });
+        function getExploitants(){
+
+            let contenu = '<option value="0">-- Exploitant Forestier --</option>';
+            $.ajax({
+                url :'{{ path('json_exploitants') }}',
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    for(var i = 0; i < lignes.length ; i++){
+                        contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                    }
+                    document.querySelector('#op').innerHTML = contenu;
+                }
+            })
+        }
+        function getUsines(){
+            let contenu = '<option value="0">-- Usines --</option>';
+            $.ajax({
+                url :'{{ path('json_usines') }}',
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    for(var i = 0; i < lignes.length ; i++){
+                        contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                    }
+                    document.querySelector('#op').innerHTML = contenu;
+                }
+            })
+        }
+
+            function getExportateurs(){
+
+                let contenu = '<option value="0">-- Exportateurs --</option>';
+                $.ajax({
+                    url :'{{ path('json_exportateurs') }}',
+                    type : 'POST',
+                    success : function (response){
+                        let lignes = JSON.parse(response);
+                        for(var i = 0; i < lignes.length ; i++){
+                            contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                        }
+                        document.querySelector('#op').innerHTML = contenu;
+                    }
+                })
+            }
+
+            function getCommercants(){
+
+                let contenu = '<option value="0">-- Commerçants --</option>';
+                $.ajax({
+                    url :'{{ path('json_commercants') }}',
+                    type : 'POST',
+                    success : function (response){
+                        let lignes = JSON.parse(response);
+                        for(var i = 0; i < lignes.length ; i++){
+                            contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                        }
+                        document.querySelector('#op').innerHTML = contenu;
+                    }
+                })
+            }
+
+            $('#btn_rechercher').on('click', function (){
+                let critere = document.getElementById('critere').value;
+                let type_op = document.getElementById('type_op').value;
+                let op = document.getElementById('op').value;
+                 let date_debut = document.getElementById('first_date').value;
+                 let date_fin = document.getElementById('last_date').value;
+                if (date_debut === "" || date_fin === "" || critere === ""){
+                    render_toast_value("Sélectionnez un critère et une période avant de continuer SVP!", 0)
+                }else if (date_debut > date_fin ){
+                    render_toast_value("Attention!!!! la date de début ne peut être supérieure à la date de fin!", 2)
+                } else{
+                    if (critere === "0"){
+                        stats_generales(date_debut, date_fin)
+                     } else if (critere === "1"){
+                        if (op === "" || op === null || op === "0" || type_op === "" || type_op === null || type_op === "0"){
+                            render_toast_value("Sélectionnez SVP l'opérateur", 2)
+                        } else{
+                            getOperateurDocuments(type_op, op, date_debut, date_fin)
+                        }
+
+                    }
+                }
+
+            });
+
+            $('body').on('click','.link_doc', function (){
+                let id_doc = this.id;
+                let date_debut = document.getElementById('first_date').value;
+                let date_fin = document.getElementById('last_date').value;
+                $("#details_docs").modal('show')
+                $(".modal-header").html('<h3 class="text-center">Détails Documents</h3>')
+                details_delivrance(id_doc, date_debut, date_fin)
+            });
+
+            $('body').on('click','.link_doc_op', function (){
+                let id_doc = this.id;
+                let type_op = document.getElementById('type_op').value;
+                let op = document.getElementById('op').value;
+                let date_debut = document.getElementById('first_date').value;
+                let date_fin = document.getElementById('last_date').value;
+                $("#details_docs").modal('show')
+                $(".modal-header").html('<h3 class="text-center">Détails Documents</h3>')
+                details_delivrance_op(type_op, op, id_doc, date_debut, date_fin)
+            });
+
+        function stats_generales(date_debut, date_fin){
+            let contenu = "";
+            let denomination = "";
+            let nb_docs = 0;
+
+            document.querySelector(".contenu_div").innerHTML ='<h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/docs_generated/stats/' + date_debut + '/' + date_fin ,
+                type : 'POST',
+                success : function (response){
+
+                    let liste_docs = JSON.parse(response);
+                    my_json = liste_docs;
+
+                    if (liste_docs.length > 0){
+
+
+                            contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                            contenu = contenu + '<div class="container">' +
+                                '<table class="table border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                            contenu = contenu + '<thead>';
+                            contenu = contenu + '<tr style="background: #2d3542;color:white;">';
+                            contenu = contenu + '<th class="">Type Document</th>';
+                            contenu = contenu + '<th class="text-center">Nombre Générés</th>';
+                            contenu = contenu + '<th class="text-center">Nombre saisis</th>';
+                            contenu = contenu + '</tr>';
+                            contenu = contenu + '</thead>';
+                            contenu = contenu + '<tbody>';
+
+                            for(var i=0; i< liste_docs.length; i++){
+                                contenu = contenu + '<tr>';
+                                contenu = contenu + '<td class="font-weight-bold text-primary"><a class="link_doc" href="#" id="' + liste_docs[i].type_doc + '">' + liste_docs[i].doc + '</a></td>';
+                                contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].generes + '</td>';
+                                contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].utilises + '</td>';
+                                contenu = contenu + '</tr>';
+                                nb_docs = nb_docs + liste_docs[i].generes;
+                            }
+                            contenu = contenu + '</tbody>';
+                            contenu = contenu + '</table></div>';
+                            denomination = 'Statistiques générales';
+                            document.querySelector('.contenu_div').innerHTML = contenu;
+
+                            dataTableSnvltNoButton("#tbl_donnees", 10)
+                            document.querySelector('.spinload').style = "display:none;";
+
+                        } else {
+                            document.querySelector(".contenu_div").innerHTML ='<h2 class="text-danger text-center">Une erreur est survenue lors du chargement des données! <br> Veuillez SVP sélectionner une période moins longue.</h2>';
+                            document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+                        }
+
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+
+        function details_delivrance(code_doc, date_debut, date_fin){
+            let contenu = "";
+            let denomination = "";
+            let nb_docs = 0;
+            document.querySelector('.div_data').innerHTML  ='<div class="text-center"><img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;"></div>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/docs_generated/DetailsDocs/' + code_doc + '/' + date_debut + '/' + date_fin ,
+                type : 'POST',
+                success : function (response){
+
+                    let liste_docs = JSON.parse(response);
+
+
+                    if (liste_docs.length > 0){
+                            $(".modal-header").html('<h3 class="text-center">Détails Documents ' + liste_docs[0].type_doc + '</h3>')
+                            contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                            contenu = contenu + '<table class="table border-2" style="border:solid lightgrey 1px;" id="tbl_details">'
+                            contenu = contenu + '<thead>';
+                            contenu = contenu + '<tr style="background: #344e4b;color:white;">';
+                            contenu = contenu + '<th class="">N° Document</th>';
+                            contenu = contenu + '<th class="text-center">Date de délivrance</th>';
+                            contenu = contenu + '<th class="text-center">Opérateur</th>';
+                            contenu = contenu + '<th class="text-center">Saisi</th>';
+                            contenu = contenu + '</tr>';
+                            contenu = contenu + '</thead>';
+                            contenu = contenu + '<tbody>';
+
+                            for(var i=0; i< liste_docs.length; i++){
+                                contenu = contenu + '<tr>';
+                                contenu = contenu + '<td class="font-weight-bold text-primary">' + liste_docs[i].numero + '</td>';
+                                contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].date_delivrance + '</td>';
+                                contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].exploitant + '</td>';
+                                if (liste_docs[i].volume > 0){
+                                    contenu = contenu + '<td class="text-center font-weight-bold">SAISI</td>';
+                                } else {
+                                    contenu = contenu + '<td class="text-center font-weight-bold">-</td>';
+                                }
+
+                                contenu = contenu + '</tr>';
+
+                            }
+                            contenu = contenu + '</tbody>';
+                            contenu = contenu + '</table>';
+                            denomination = 'Détails ' + liste_docs[0].type_doc;
+
+                            document.querySelector('.div_data').innerHTML = contenu;
+                            dataTableSnvltNoButton("#tbl_details", 10)
+
+                        } else {
+                            document.querySelector(".div_data").innerHTML ='<h2 class="text-danger text-center">Aucune donnée disponible pour le type de docment sélectionné!</h2>';
+                        }
+
+
+                }
+            })
+        }
+        function details_delivrance_op(type_op, op,  code_doc, date_debut, date_fin){
+            let contenu = "";
+            let denomination = "";
+            let nb_docs = 0;
+            document.querySelector('.div_data').innerHTML  ='<div class="text-center"><img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;"></div>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/docs_generated/DetailsDocs/op/' + type_op + '/' + op + '/' + code_doc + '/' + date_debut + '/' + date_fin ,
+                type : 'POST',
+                success : function (response){
+
+                    let liste_docs = JSON.parse(response);
+
+
+                    if (liste_docs.length > 0){
+                        $(".modal-header").html('<h3 class="text-center">Détails Documents ' + liste_docs[0].type_doc + '</h3>')
+                        contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                        contenu = contenu + '<table class="table border-2" style="border:solid lightgrey 1px;" id="tbl_details">'
+                        contenu = contenu + '<thead>';
+                        contenu = contenu + '<tr style="background: #344e4b;color:white;">';
+                        contenu = contenu + '<th class="">N° Document</th>';
+                        contenu = contenu + '<th class="text-center">Date de délivrance</th>';
+                        contenu = contenu + '<th class="text-center">Opérateur</th>';
+                        contenu = contenu + '<th class="text-center">Saisi</th>';
+                        contenu = contenu + '</tr>';
+                        contenu = contenu + '</thead>';
+                        contenu = contenu + '<tbody>';
+
+                        for(var i=0; i< liste_docs.length; i++){
+                            contenu = contenu + '<tr>';
+                            contenu = contenu + '<td class="font-weight-bold text-primary">' + liste_docs[i].numero + '</td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].date_delivrance + '</td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].exploitant + '</td>';
+                            if (liste_docs[i].volume > 0){
+                                contenu = contenu + '<td class="text-center font-weight-bold">SAISI</td>';
+                            } else {
+                                contenu = contenu + '<td class="text-center font-weight-bold">-</td>';
+                            }
+
+                            contenu = contenu + '</tr>';
+
+                        }
+                        contenu = contenu + '</tbody>';
+                        contenu = contenu + '</table>';
+                        denomination = 'Détails ' + liste_docs[0].type_doc;
+
+                        document.querySelector('.div_data').innerHTML = contenu;
+                        dataTableSnvltNoButton("#tbl_details", 10)
+
+                    } else {
+                        document.querySelector(".div_data").innerHTML ='<h2 class="text-danger text-center">Aucune donnée disponible pour le type de docment sélectionné!</h2>';
+                    }
+
+
+                }
+            })
+        }
+        function getOperateurDocuments(type_op, code_op, date_debut, date_fin){
+            let contenu = "";
+            let denomination = "";
+            let nb_docs = 0;
+            document.querySelector(".contenu_div").innerHTML ='<h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/docs_generated/OperateursDocs/' + type_op + '/' + code_op + '/' + date_debut + '/' + date_fin ,
+                type : 'POST',
+                success : function (response){
+
+                    let liste_docs = JSON.parse(response);
+
+
+                    if (liste_docs.length > 0){
+
+
+                        contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        contenu = contenu + '<div class="container">' +
+                            '<table class="table border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<thead>';
+                        contenu = contenu + '<tr style="background: #2d3542;color:white;">';
+                        contenu = contenu + '<th class="">Type Document</th>';
+                        contenu = contenu + '<th class="text-center">Nombre Générés</th>';
+                        contenu = contenu + '<th class="text-center">Nombre saisis</th>';
+                        contenu = contenu + '</tr>';
+                        contenu = contenu + '</thead>';
+                        contenu = contenu + '<tbody>';
+
+                        for(var i=0; i< liste_docs.length; i++){
+                            contenu = contenu + '<tr>';
+                            contenu = contenu + '<td class="font-weight-bold text-primary"><a class="link_doc_op" href="#" id="' + liste_docs[i].type_doc + '">' + liste_docs[i].doc + '</a></td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].generes + '</td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold">' + liste_docs[i].utilises + '</td>';
+                            contenu = contenu + '</tr>';
+                            nb_docs = nb_docs + liste_docs[i].generes;
+                        }
+                        contenu = contenu + '</tbody>';
+                        contenu = contenu + '</table></div>';
+                        denomination = 'Statistiques générales';
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+
+                        dataTableSnvltNoButton("#tbl_donnees", 20)
+                        document.querySelector('.spinload').style = "display:none;";
+
+                    } else {
+                        document.querySelector(".contenu_div").innerHTML ='<h2 class="text-danger text-center">Une erreur est survenue lors du chargement des données! <br> Veuillez SVP sélectionner une période moins longue.</h2>';
+                        document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+                    }
+
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+
+    </script>
+
+{% endblock %}

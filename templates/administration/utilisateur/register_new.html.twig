@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Enregistrement SNVLT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{#    <link rel="stylesheet" crossorigin="anonymous" href="{{ asset('assets/login_files/') }}main.css">#}
+{#    <link href="{{ asset('assets/login_files/') }}connexion_002.css" rel="stylesheet">#}
+{#    <style type="text/css" class="abn_style" nonce=""></style>#}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+{#    <link rel="stylesheet" href="{{ asset('assets/Js/pwdstrengh/style.css') }}">#}
+    <!-- STYLE CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ asset('assets/suscribe/css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="wrapper">
+    <div class="inner">
+        <div class="image-holder" style="background-color: #ccf1d5">
+            <img class="mx-auto py-auto" src="{{ asset('assets/images/logo_snvlt - Copie.png') }}" alt="snvlt">
+            <a href="{{ path('app_login') }}" class="btn btn-danger" style="width: 120px;">Retour</a>
+        </div>
+
+        <form class="connect" id="form_identification" name="form1" method="post">
+            <h3 class="sticky-top">S'Identifier</h3>
+            <!-- Add Class error si ce champ est en erreur -->
+            <div class="form-holder active">
+                <input class="form-control text-uppercase f-elem" type="text" name="nom_utilisateur" id="nom_utilisateur" style="width:100%;text-transform:uppercase;"  placeholder="Nom">
+            </div>
+            <div class="form-holder">
+                <input class="form-control form-control-sm  text-uppercase f-elem" type="text" name="prenoms_utilisateur" id="prenoms_utilisateur" style="width:100%;text-transform:uppercase;"  placeholder="Prenoms">
+            </div>
+            <div class="form-holder">
+                <input class="form-control form-control-sm text-lowercase  f-elem" type="text" name="email_utilisateur" style="width:100%" id="email_utilisateur" placeholder="email">
+            </div>
+            <div class="form-holder">
+                <input class="form-control form-control-sm  f-elem" type="text" name="mobile" id="mobile" placeholder="téléphone" style="width:100%">
+            </div>
+            <div class="form-holder">
+                <input class="form-control form-control-sm  f-elem" type="text" name="fonction" id="fonction" placeholder="fonction" style="width:100%;text-transform:uppercase;">
+            </div>
+            <div class="form-holder">
+                <span class="text-dark">Mot de passe<span class="etoile"> <span class="btn" id="toggle" onclick="toggle()">
+                            <i class="fas fa-eye" style="color: orangered;"></i>
+                        </span> </span></span>
+                <input class="form-control" type="password" id="mpd" oninput="strengthChecker()" style="width:100%">
+
+                <div id="strength-bar" style="width:100%"></div>
+                {# <p id="msg"></p>#}
+            </div>
+
+            <div class="form-holder">
+                <span class="text-dark">Confirmer Mot de passe<span class="etoile">*</span></span><input class="form-control f-elem" type="password" name="c_mpd" id="c_mpd" placeholder="" style="width:100%">
+            </div>
+            <div class="form-holder titre">
+                <select class="form-control"  name="titre" id="titre" style="">
+                    <option value="0">-- Vous êtes ---</option>
+                    {% for titre in titres %}
+                        <option value="{{ titre.id }}">{{ titre.libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder">
+                <select class="form-control"  name="langue" id="langue" style="width:100%">
+                    <option value="fr">Français</option>
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                </select>
+            </div>
+
+            <div class="form-holder operateur">
+                <select class="form-control"  name="operateur" id="operateur" style="">
+                    <option value="0">-- Sélectionnez l'opérateur ---</option>
+                    {% for operateur in operateurs %}
+                        <option value="{{ operateur.id }}">{{ operateur.libelleOperateur }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder exploitant">
+                <select class="form-control"  name="exploitant" id="exploitant" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez le forestier ---</option>
+                    {% for exploitant in exploitants %}
+                        {% if(exploitant.sigle) %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
+                        {% else %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.raisonSocialeExploitant }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder usine">
+                <select class="form-control"  name="usine" id="usine" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez une usine ---</option>
+                    {% for usine in usines %}
+                        {% if(usine.sigle) %}
+                            <option value="{{ usine.id }}">{{ usine.sigle }}</option>
+                        {% else %}
+                            <option value="{{ usine.id }}">{{ usine.raisonSocialeUsine }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder exportateur">
+                <select class="form-control"  name="exportateur" id="exportateur" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez un exportateur ---</option>
+                    {% for exportateur in exportateurs %}
+                        <option value="{{ exportateur.id }}">{{ exportateur.raisonSocialeExportateur }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder dr">
+                <select class="form-control"  name="dr" id="dr" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez une direction régionale ---</option>
+                    {% for dr in drs %}
+                        <option value="{{ dr.id }}">{{ dr.denomination }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder cef">
+                <select class="form-control"  name="cef" id="cef" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez un cantonnement ---</option>
+                    {% for cef in cefs %}
+                        <option value="{{ cef.id }}">{{ cef.nomCantonnement }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder dd">
+                <select class="form-control"  name="dd" id="dd" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez une direction départementale---</option>
+                    {% for ddef in ddefs %}
+                        <option value="{{ ddef.id }}">{{ ddef.nomDdef }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder pf">
+                <select class="form-control"  name="pf" id="pf" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez un poste forestier ---</option>
+                    {% for pf in pfs %}
+                        <option value="{{ pf.id }}">{{ pf.denomination }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-holder select_minef">
+                 <select class="form-control"  name="select_minef" id="select_minef" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">Sélectionnez l'entité</option>
+                    <option value="1">Direction</option>
+                    <option value="2">Service</option>
+                </select>
+            </div>
+            <br>
+            <div class="form-holder direction">
+                <select class="form-control"  name="direction" id="direction" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez une direction ---</option>
+                    {% for direction in directions %}
+                        <option value="{{ direction.id }}">{{ direction.sigle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-holder service_minef">
+                <select class="form-control"  name="service_minef" id="service_minef" style="background: linear-gradient(lightgrey, #e9f6fa);">
+                    <option value="0">-- Sélectionnez un service ---</option>
+                </select>
+            </div>
+
+            {% set ab = antibot_challenge('register_member') %}
+            <div class="form-holder snvlt-ab-field" style="display:block;padding:10px 18px;">
+                <label for="ab_answer" style="display:block;font-size:13px;font-weight:600;color:#0b3d0b;margin-bottom:5px;">
+                    Vérification anti-robot : combien font <span id="ab_question">{{ ab.question }}</span> ?
+                </label>
+                <input type="text" id="ab_answer" name="ab_answer" inputmode="numeric" autocomplete="off"
+                       class="form-control" placeholder="Votre réponse" required
+                       style="width:100%;padding:9px 11px;border:1px solid #c4d4c4;border-radius:7px;font-size:14px;background:#fbfdfb;color:#0b3d0b;">
+                <input type="hidden" id="ab_token" name="ab_token" value="{{ ab.token }}">
+                <div style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                    <label for="ab_website">Ne pas remplir</label>
+                    <input type="text" id="ab_website" name="ab_website" tabindex="-1" autocomplete="off" value="">
+                </div>
+            </div>
+
+            <div class="form-login">
+                <a href="#" id="btn_send">J'envoie ma requête</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<div class="modal fade" id="chargement_snvlt"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white">
+            <div class="modal-body text-center" style="border: 3px solid #004803">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="display: none;"></button>
+                <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="250" style="margin-top: -8px;">
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ asset('assets/bootstrap-5.3.2/dist/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('assets/suscribe/js/jquery-3.3.1.min.js') }}"></script>
+<script src="{{ asset('assets/suscribe/js/main.js') }}"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Script JS Lang - Choice Lang -->
+<script>
+    let exploitant = document.querySelector(".exploitant");
+    let service_minef = document.querySelector(".service_minef");
+    let usine = document.querySelector(".usine");
+    let direction = document.querySelector(".direction");
+    let select_minef = document.querySelector(".select_minef");
+    let dr = document.querySelector(".dr");
+    let cef = document.querySelector(".cef");
+    let dd = document.querySelector(".dd");
+    let pf = document.querySelector(".pf");
+    let exportateur = document.querySelector(".exportateur");
+    //let roller = document.querySelector("#roller");
+
+    let CHECK_EMAIL = "";
+    let CHECK_PHONE = "";
+
+
+    $(document).ready(function () {
+
+        {#{% if not (app.user.actif) %}#}
+        {#document.location.href = "{{ path('user_not_active') }}"#}
+        {#{% else %}#}
+        {#$("#flash").delay(4000).fadeOut("slow");#}
+        {#{% endif %}#}
+
+
+        {% for message in app.session.flashBag.get('info') %}
+        render_toast_value("{{ message }}", 3)
+        {% endfor %}
+
+        {% for message in app.session.flashBag.get('success') %}
+        render_toast_value("{{ message }}", 1)
+        {% endfor %}
+        {% for message in app.session.flashBag.get('error') %}
+        render_toast_value("{{ message }}", 0)
+        {% endfor %}
+    });
+
+
+    $(document).ready(function() {
+        $('#operateur').val(0).trigger('change');
+        initialise();
+    });
+
+    $("#operateur").on('change', function () {
+        var me = this.value;
+
+        initialise();
+
+        $('#exploitant').val(null).trigger('change');
+        $('#usine').val(null).trigger('change');
+        $('#dr').val(null).trigger('change');
+        $('#cef').val(null).trigger('change');
+        $('#dd').val(null).trigger('change');
+        $('#pf').val(null).trigger('change');
+        $('#service_minef').val(null).trigger('change');
+        $('#select_minef').val(null).trigger('change');
+        $('#direction').val(null).trigger('change');
+        service_minef.style = 'display:none';
+        direction.style = 'display:none';
+        switch(me) {
+            case "1":
+                select_minef.style = 'display:inline';
+                /* $('#select_minef').selectedIndex = -1;
+                 $('#select_minef').focus();*/
+                direction.style = "display:none"
+                service_minef.style = "display:none"
+                break;
+            case "2":
+                exploitant.style = 'display:inline';
+                break;
+            case "3":
+                usine.style = 'display:inline';
+                break;
+
+            case "4":
+                exportateur.style = 'display:inline';
+                break;
+
+            case "5":
+                dr.style = 'display:inline';
+                break;
+
+            case "7":
+                cef.style = 'display:inline';
+                break;
+
+            case "6":
+                dd.style = 'display:inline';
+                break;
+
+            case "10":
+                pf.style = 'display:inline';
+                $('.pf').select2('open');;
+                break;
+
+        }
+    });
+
+    $("#btn_send").on('click', function (){
+
+
+        let nom = $('#nom_utilisateur').val();
+        let prenoms = $('#prenoms_utilisateur').val();
+        let fonction = $('#fonction').val();
+        let email = $('#email_utilisateur').val();
+        let tel = $('#mobile').val();
+        let mpd = $('#mpd').val();
+        let c_mpd = $('#c_mpd').val();
+
+        let operateur = $('#operateur').val();
+        let titre = $('#titre').val();
+
+        let exploitant = $('#exploitant').val();
+        let exportateur = $('#exportateur').val();
+        let usine = $('#usine').val();
+        let dr = $('#dr').val();
+        let dd = $('#dd').val();
+        let cef = $('#cef').val();
+        let pf = $('#pf').val();
+        let direct = $('#direction').val();
+        let servicem = $('#service_minef').val();
+        let selectminef = $('#select_minef').val();
+
+
+
+        if (nom === "" ||
+            prenoms === "" ||
+            fonction === "" ||
+            email === "" ||
+            tel === "" ||
+            mpd === "" ||
+            titre === "0" ||
+            titre === null ||
+            c_mpd === "" ){
+
+            render_toast_value("Renseignez SVP les champs étoilés avant de continuer", 0)
+
+        } else if (mpd !== c_mpd){
+            render_toast_value("Merci de confirmer votre mot de passe SVP", 0)
+
+            $('#mpd').val("");
+            $('#c_mpd').val("");
+            $('#mpd').focus();
+        } else if (operateur === "0" || operateur === null){
+            render_toast_value("Sélectionnez le type Opérateur SVP!", 0)
+        } else {
+            switch(operateur) {
+                case "1":
+                    if (direct === "0" || direct === null){
+                        render_toast_value("Sélectionnez une direction SVP!", 0)
+                    } else {
+                        send_request();
+                    }
+                    break;
+
+                case "2":
+                    if (exploitant === "0" || exploitant === null){
+                        render_toast_value("Sélectionnez une société forestière SVP!", 0)
+                    } else {
+                        send_request();
+                    }
+                    break;
+                case "3":
+                    if (usine === "0" || usine === null){
+                        render_toast_value("Sélectionnez une usine SVP!", 0)
+                    }else {
+                        send_request();
+                    }
+                    break;
+
+                case "4":
+                    if (exportateur === "0" || exportateur === null){
+                        render_toast_value("Sélectionnez un exportateur SVP!", 0)
+                    }else {
+                        send_request();
+                    }
+                    break;
+
+                case "5":
+                    if (dr === "0" || dr === null){
+                        render_toast_value("Sélectionnez une direction régionale SVP!", 0)
+                    }else {
+                        send_request();
+                    }
+                    break;
+
+                case "7":
+                    if (cef === "0" || cef === null){
+                        render_toast_value("Sélectionnez un cantonnement forestier SVP!", 0)
+                    }else {
+                        send_request();
+                    }
+                    break;
+
+                case "6":
+                    if (dd === "0" || dd === null){
+                        render_toast_value("Sélectionnez une direction départementale SVP!", 0)
+                    }else {
+                        send_request();
+                    }
+                    break;
+
+                case "10":
+                    if (pf === "0" || pf === null){
+                        render_toast_value("Sélectionnez un poste forestier SVP!", 0)
+                    }else {
+
+                        send_request();
+                    }
+                    break;
+
+
+                default:
+                // code block
+            }
+        }
+
+    })
+
+    $("#select_minef").on('change', function (){
+        //initialise le combo
+        $('#service_minef').val(null).trigger('change');
+        $('#direction').val(null).trigger('change');
+
+        direction.style = "display:none"
+        service_minef.style = "display:none"
+        direction.selectedIndex = -1
+        service_minef.selectedIndex = -1
+        select_minef.selectecIndex = -1
+
+        if (this.value === "0") {
+            direction.style = "display:none"
+            service_minef.style = "display:none"
+        } else if (this.value === "1") {
+            direction.style = "display:inline"
+            service_minef.style = "display:none"
+        } else {
+            direction.style = "display:inline"
+            service_minef.style = "display:inline"
+        }
+    })
+
+    $("#direction").on('change', function (){
+
+        if ($("#select_minef").val() === "2") {
+            charger_service(this.value)
+        }
+    })
+
+
+
+    function check_email(value)
+    {
+        $.ajax({
+            url: '{{path('app_portail')}}snvlt/check_email/' + value,
+            type : 'POST',
+            success: function (response){
+                let reponse = JSON.parse(response);
+                if (response[0].valeur === "true"){
+                    CHECK_EMAIL = "true"
+                    return CHECK_EMAIL;
+                } else if(response[0].valeur === "false") {
+                    CHECK_EMAIL = "false"
+                    return  CHECK_EMAIL;
+                } else {
+                    CHECK_EMAIL = "BAD_REQUEST";
+                    return  CHECK_EMAIL;
+                }
+            }
+        })
+    }
+
+    function charger_service(id_dir){
+        $.ajax({
+            url: '{{path('app_portail')}}snvlt/serviceminef/directions/' + id_dir,
+            type : 'POST',
+            success: function (response){
+                let reponse = JSON.parse(response);
+
+                var contenu = "";
+                for (let i = 0; i < reponse.length ; i++){
+                    contenu = contenu + '<option value="' + reponse[i].id + '">' + reponse[i].libelle_service + '</option>'
+                }
+                document.querySelector('#service_minef').innerHTML = contenu;
+            }
+        })
+    }
+    function check_password(value){
+        if(value.length < 8){
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+
+    function send_request(){
+
+
+        let email_utilisateur = $('#email_utilisateur').val();
+        let tel = $('#mobile').val();
+        let mpd = $('#mpd').val();
+        let c_mpd = $('#c_mpd').val();
+        let nom = $('#nom_utilisateur').val();
+        let prenoms = $('#prenoms_utilisateur').val();
+        let fonction = $('#fonction').val();
+        let langue = $('#langue').val();
+
+
+        let operateur = $('#operateur').val();
+        let titre = $('#titre').val();
+
+        let exploitant = $('#exploitant').val();
+        let exportateur = $('#exportateur').val();
+        let usine = $('#usine').val();
+        let dr = $('#dr').val();
+        let dd = $('#dd').val();
+        let cef = $('#cef').val();
+        let pf = $('#pf').val();
+        let direction = $('#direction').val();
+        let service_minef = $('#service_minef').val();
+        let select_minef = $('#select_minef').val();
+
+        //roller.style = "display:inline"
+        if (check_password(mpd) === false || check_password(c_mpd)===false){
+            render_toast_value("Attention! Votre mot de passe doit être supérieur ou égal à 8 caractères", 2)
+            //roller.style = "display:none"
+        } else {
+            /*Vérifie si l'email est existant dans la base de données*/
+            $("#chargement_snvlt").modal('show')
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/check_email/' + email_utilisateur,
+                type : 'POST',
+                success: function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].valeur === true){
+                        render_toast_value("Cet email est déjà en utilisation dans le système!", 0)
+                        $("#chargement_snvlt .btn-close").click()
+                    } else if(reponse[0].valeur === "BAD_REQUEST") {
+                        render_toast_value("Erreur d'envoi de données! Vérifiez les valeurs soumises", 0)
+                        $("#chargement_snvlt .btn-close").click()
+                    } else {
+                        /*Vérifie si le téléphone mobile est existant dans la base de données*/
+                        $.ajax({
+                            url: '{{path('app_portail')}}snvlt/check_phone/' + tel,
+                            type : 'POST',
+                            success: function (response){
+                                let reponse = JSON.parse(response);
+                                if (reponse[0].valeur === true){
+                                    render_toast_value("Le numéro de téléphone est déjà en utilisation dans le système", 0)
+                                    $("#chargement_snvlt .btn-close").click()
+                                    //.style = "display:none"
+                                } else if(reponse[0].valeur === "BAD_REQUEST") {
+                                    render_toast_value("Erreur d'envoi de données! Vérifiez les valeurs soumises", 0)
+                                    $("#chargement_snvlt .btn-close").click()
+                                    //roller.style = "display:none"
+                                } else {
+                                    //Envoi des données vers le serveur
+                                    let obj = {};
+                                    obj.nom = nom;
+                                    obj.prenoms = prenoms;
+                                    obj.fonction = fonction;
+                                    obj.mobile = tel;
+                                    obj.langue = langue;
+                                    obj.mpd = mpd.replace("#", "|||");
+                                    obj.email = email_utilisateur;
+                                    obj.operateur = operateur;
+                                    obj.titre = titre;
+                                    obj.exploitant = exploitant;
+                                    obj.exportateur = exportateur;
+                                    obj.usine = usine;
+                                    obj.dr = dr;
+                                    obj.cef = cef;
+                                    obj.dd = dd;
+                                    obj.pf = pf;
+                                    obj.direction = direction;
+                                    obj.service_minef = service_minef;
+                                    obj.select_minef = select_minef;
+                                    obj.ab_answer = $.trim($('#ab_answer').val()).replace(/[^0-9]/g, '');
+                                    obj.ab_token = $('#ab_token').val();
+                                    obj.ab_website = $('#ab_website').val();
+
+                                    var data = JSON.stringify(obj);
+
+                                    $.ajax({
+                                        'url': '{{path('app_portail')}}snvlt/user/op/save_member/data/' + data,
+                                        'type': 'POST',
+
+                                        success: function(response) {
+                                            let reponse = JSON.parse(response);
+                                            if (typeof reponse === 'string') {
+                                                try { reponse = JSON.parse(reponse); } catch (e) { reponse = null; }
+                                            }
+                                            if (reponse && typeof reponse === 'object' && reponse.status === 'ANTIBOT_FAILED') {
+                                                $('#ab_question').text(reponse.question || '');
+                                                $('#ab_token').val(reponse.token || '');
+                                                $('#ab_answer').val('').focus();
+                                                render_toast_value(reponse.message || "La vérification anti-robot a échoué", 0);
+                                                $("#chargement_snvlt .btn-close").click();
+                                                return;
+                                            }
+                                            render_toast_value("Votre demande d'adhésion a été soumise à votre administrateur", 3)
+                                            $("#chargement_snvlt .btn-close").click()
+                                            document.location.href = '{{ path('request_submitted')}}'
+                                        }
+                                    })
+                                }
+                            }
+                        })
+                    }
+                }
+            })
+        }
+
+    }
+
+    function initialise(){
+        exploitant.style = 'display:none';
+        service_minef.style = 'display:none';
+        direction.style = 'display:none';
+        usine.style = 'display:none';
+        dr.style = 'display:none';
+        cef.style = 'display:none';
+        dd.style = 'display:none';
+        pf.style = 'display:none';
+        exportateur.style = 'display:none';
+        select_minef.style = 'display:none';
+    }
+    function expand(obj)
+    {
+        obj.size = 10;
+    }
+
+    function unexpand(obj)
+    {
+        obj.size = 1;
+    }
+
+
+
+
+</script>
+<script src="{{ asset('assets/Js/pwdstrengh/script.js') }}"></script>
+<script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+</body>
+</html>

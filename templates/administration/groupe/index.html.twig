@@ -1,0 +1,369 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Administrator Groups{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/groupe.png') }}" alt="groupe">  Gestion des groupes
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-primary p-2 mt-2" id="btn-add-group" style="border: 0; font-size: 16px;" href="#" data-bs-toggle="modal" data-bs-target="#edition_groupes"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>{% trans %}Add{% endtrans %}</a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/css/bootstrap.css') }}">
+    <style>
+        .row {
+            margin: 10px;
+        }
+
+        .btnMenu  {
+
+        }
+
+        .btnMenu hover {
+            border-bottom: #0a53be 2px solid;
+        }
+
+        .txt-input {
+            border: 1px lightgrey solid;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 5px;
+            border-radius: 0;
+        }
+        .txt-input select, input:focus{
+            border-bottom: 2px #0241ff solid;
+        }
+        .txt-input label{
+            font-weight: bold;
+        }
+    </style>
+<h3 class="text-center text-danger lbl_enr"></h3>
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;height: 500px;overflow-y: scroll;">
+        <div class="card">
+            <div class="row">
+            <div class="col-md-9">
+                    <div class="p-2 div_groupes" style="height: 450px;overflow-y: scroll">
+                            <div class="w-100 text-center">
+                                <h2 class="fw-light text-center mt-4 text-secondary">Chargement des groupes systèmes</h2>
+                                <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="200" style="margin-top: -8px;">
+                            </div>
+
+                    </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-2" style="height: 450px;overflow-y: scroll;background: #e1eef2">
+                    <div class="liste_menus ">
+                        <h6 class="text-dark fw-light text-center mt-2 bg-white border-1 border-secondary">Cliquez sur le groupe  à gauche pour afficher les menus</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </section>
+
+    <div class="modal" tabindex="-1" id="edition_groupes" data-bs-backdrop="static">
+        <div class="modal-dialog  modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <img src="{{ asset('assets/images/webapp/groupe.png') }}" alt="groupe" height="32">
+                    <h6 class="modal-title"></h6>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="font-size: 14px;">
+                    <div class="container p-1">
+                        <div class="mb-2"><label class="font-weight-bold" for="nom_group">Nom du groupe </label><input class="ms-2 w-100 txt-input" id="nom_group" style="text-transform: uppercase;" type="text" placeholder="Nom du groupe"></div>
+                        <hr>
+                        <label class="p-1 w-100 d-inline-flex" style="border-radius: 25px;background: linear-gradient(#ebefeb,#c3d0c3)" for="select_operator"><span class="font-weight-bold" style="min-width: 125px;">En relation avec...</span><select class="ms-2 w-75 bg-white" style="border:0;border-bottom: 2px solid darkgreen;border-radius: 25px;" id="select_operator"></select></label>
+                        <label class="p-1 w-100 d-inline-flex" style="border-radius: 25px;background: linear-gradient(#ebefeb,#c3d0c3)" for="select_operator"><span class="font-weight-bold" style="min-width: 125px;">Hérite de...</span><select class="ms-2 w-75 bg-white" style="border:0;border-bottom: 2px solid darkgreen;border-radius: 25px;" id="select_groupe_parent"></select></label>
+                    </div>
+                    <hr>
+                    <a href="#" class="btn btn-sm bg-danger p-2 me-2  text-white" style="font-weight: lighter;width:150px;font-size: 14px;"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
+                    <a href="#" class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter;width:150px;" id="enr_group"><i class="mdi mdi-check" style="margin-right: 10px;font-size: 14px;">Valider</i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+
+        let listeMenus = document.querySelector('.liste_menus');
+        let htmlParent ='';
+        let id_group = 0;
+        let id_group_heritage = 0;
+        let nom_menu = "";
+
+        getGroupes()
+
+        $('body').on('click', '.btnMenu', function(e){
+            id_group = this.id;
+            nom_menu = this.innerText
+            getMenusGroup(id_group)
+        })
+
+        $('#btn-add-group').on('click', function(e){
+            id_group = 0;
+            reinitialise_modal ()
+            getTypeOp()
+            getGroupesHeritage()
+            $('.modal-title').text("Ajouter un groupe " + nom_menu )
+        })
+
+        $('body').on('click', '.edit_group', function(e){
+            id_group = this.id;
+            reinitialise_modal ()
+            getTypeOp()
+            getGroupesHeritage()
+            getSingleGroup(id_group)
+        })
+
+        $('.a_menu').on('click', function(){
+           let id_menu = this.id;
+            addMenusGroup(id_group,id_menu)
+        })
+
+        $('#enr_group').on('click', function(){
+            id_group_heritage = 0;
+           let nom_groupe = document.querySelector("#nom_group").value;
+           let operateur = document.querySelector("#select_operator").value;
+           let heritage_groupe = document.querySelector("#select_groupe_parent").value;
+           if (nom_groupe === "" || operateur === "0"|| operateur === null){
+               render_toast_value("Merci de renseigner tous les champs",2)
+           } else {
+               if (heritage_groupe > 0){
+                   id_group_heritage = heritage_groupe
+               }
+               addSingleGroup(id_group, nom_groupe, operateur, id_group_heritage)
+           }
+        })
+
+        $('body').on('click', '.remove_menu',  function(e){
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/ref/r_menu/' + this.id ,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    render_toast_value(reponse.msg, reponse.code)
+                    getMenusGroup(id_group)
+                    getGroupes()
+                }
+            })
+        })
+        $('body').on('click', '.btn_cocher_menu',  function(e){
+            let valeur = this.id
+            var liste = $('input[name="' + valeur+ '"]:checked').map(function(){
+                return this.id
+        }).get();
+            if(liste.length > 0){
+                addMenusGroup(valeur, liste)
+            }
+        })
+
+        function getMenusGroup(id_group){
+            $.ajax({
+                url:'{{ path('ref_groupe_show_menu') }}/' + id_group ,
+                type : 'POST',
+                success: function(response){
+                    //console.log(response);
+                    let parentMenuInfo = JSON.parse(response);
+                    htmlParent = "<aside class='bd-aside  alert-light-secondary text-muted align-self-start mb-3 mb-xl-5 px-2 bg-white' style='height: 700px;overflow-y: auto;'>" +
+                        "<h5 class=' p-2 m-2 border-bottom sticky-top font-weight-bold text-center text-danger alert-warning sticky-top' id='roleLbl'></h5>" +
+                        "<nav class='small alert-light-secondary' id='toc'>" +
+                        "<ul class='list-unstyled alert-light-success'>";
+                    for(var i=0; i< parentMenuInfo.length; i++ ) {
+                        htmlParent = htmlParent + '<li class="my-2">' +
+                            '<a class="btn d-inline-flex align-items-center collapsed fw-light" data-bs-toggle="collapse" aria-expanded="false" data-bs-target="#contents-collapse" aria-controls="contents-collapse" style="font-size:11px;"><i class="text-primary fa fa-file" style="font-size:16px;margin-right:5px;"></i>' + parentMenuInfo[i].nommenu + '<a class="remove_menu" href="#" id="'+ parentMenuInfo[i].id +'" ><img class="ms-2"  id="'+parentMenuInfo[i].id+'" src="{{ asset('assets/icons/16x16/delete.png') }}'+ '"></a></a>';
+                    }
+                    htmlParent = htmlParent + '</ul></nav></aside>';
+                    listeMenus.innerHTML = htmlParent;
+                    document.querySelector("#roleLbl").innerText = nom_menu
+                    //listeMenus.append(htmlParent);
+                }
+            })
+        }
+        function addMenusGroup(id_group, liste){
+            document.querySelector('.lbl_enr').innerText = "enregistrement en cours, patientez... !"
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/ref/p_menu/' + id_group + "/" + liste,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    render_toast_value(reponse.msg, reponse.code)
+                    getMenusGroup(id_group)
+                    getGroupes()
+                    document.querySelector('.lbl_enr').innerText = ""
+                }
+            })
+        }
+
+
+        function getGroupes(){
+            let contenu = "";
+
+            $.ajax({
+                url:'{{ path('ref_groupe_show_all') }}' ,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    contenu += '<table class="table" id="groupes">'
+                    contenu += '<thead>'
+                    contenu += '<tr class="alert-info  sticky-top">'
+                    contenu += '<th class="font-weight-bold">Groupes</th>'
+                    contenu += '<th class="font-weight-bold">Nombre Utilisateurs</th>'
+                    contenu += '<th class="font-weight-bold">Modifier</th>'
+                    contenu += '</tr>'
+                    contenu += '</thead>'
+                    contenu += '<tbody>'
+
+                    for (var i=0; i < reponse.length; i++){
+                        if (reponse[i].id > 0){
+                        contenu += '<tr>'
+                        contenu += '<td class="text-dark font-weight-bold">'
+                        contenu += '<div class="dropdown">'
+                        contenu += '<i class="fa fa-users text-primary"></i><button class="btnMenu btn alert-light p-1 dropdown-toggle" id="' + reponse[i].id+ '" data-toggle="dropdown" type="button" aria-haspopup="true" aria-expanded="false" style="font-size: 13px;border-radius: 0;font-weight: lighter;">' + reponse[i].nom_groupe+ ' </button>'
+                        contenu += '<ul  class="dropdown-menu alert-primary mt-2" style="border-top: 2px solid darkblue;max-height: 250px;overflow-y: scroll;" aria-labelledby="' + reponse[i].id+ '">'
+                        contenu += '<li class="text-center sticky-top p-1 mb-2 bg-light" style=""><a class="btn btn-outline-secondary p-0 border-1 btn_cocher_menu" id="' + reponse[i].id + '" style="font-size: 14px;padding-left: 10px;padding-right: 10px;width: 100%;border-radius:25px;">Ajouter les menus</a></li>'
+
+
+                            for (var j=0; j < reponse[i].data.length; j++){
+                            contenu += '<li class="d-flex" style="width: 100%">'
+                            contenu += '<input class="ms-2 me-2" type="checkbox" name="' + reponse[i].id + '" style="margin-right: 5px;" id="' + reponse[i].data[j].id_menu + '">'
+                            contenu += '<a class="dropdown-item menuBtn text-dark a_menu" id="' + reponse[i].data[j].id_menu + '" href="#">'
+                            /*contenu += '<img src="{{ asset('assets/icons/16x16/') }}' + reponse[i].data[j].icon_menu  + '.png" style="height: 24px; width: 24px;"  alt="">'*/
+                            contenu += '<span class="ms-2">' + reponse[i].data[j].nom_menu + '</span>'
+                            contenu += '</a>'
+                            contenu += '</li>'
+                        }
+
+
+                        contenu += '</ul >'
+                        contenu += '</td>'
+                        contenu += '<td>' + reponse[i].nb_users +'</td>'
+                        contenu += '<td><a href="#" class="edit_group" id="' + reponse[i].id+ '" data-bs-toggle="modal" data-bs-target="#edition_groupes"><i class="mdi mdi-pencil" style="height: 32px;"></i></a></td>'
+                        contenu +='</tr>'
+
+
+                        }
+                    }
+                    contenu += '</tbody>'
+                    contenu += '</table>'
+
+                    document.querySelector(".div_groupes").innerHTML = contenu
+                }
+            })
+
+        }
+        function getGroupesHeritage(){
+            let contenu_heritage = "";
+            $.ajax({
+                url:'{{ path('ref_groupe_show_all') }}' ,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    contenu_heritage += '<option value="0">Sélectionner le groupe parent</option>'
+
+                    for (var i=0; i < reponse.length; i++){
+                        contenu_heritage += '<option value="' + reponse[i].id+ '">' +reponse[i].nom_groupe +'</option>'
+                    }
+                    document.querySelector("#select_groupe_parent").innerHTML = contenu_heritage
+                }
+            })
+        }
+
+        function getSubMenu(id_group){
+            let contenu = ''
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/ref/showAvailableMenuByGroup/' + id_group,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    for(var i=0; i < reponse.length ; i++){
+
+                        contenu += '<li style="width: 100%">'
+                        contenu += '<a class="dropdown-item menuBtn text-dark a_menu" id="' + reponse[i].id_menu + '" href="#">'
+                        contenu += '<img src="{{ asset('assets/icons/16x16/') }}' + reponse[i].icon_menu  + '.png" style="height: 24px; width: 24px;"  alt="">'
+                        contenu += '<span class="ms-2">' + reponse[i].nom_menu + '</span>'
+                        contenu += '</a>'
+                        contenu += '</li>'
+                        /*contenu += '<li><a class="dropdown-item" href="#" id ="' + reponse[i].id_menu + '">' + reponse[i].nom_menu + '</a></li>'*/
+                    }
+                    document.querySelector(".dropdown-menu").innerHTML = contenu;
+                }
+            })
+        }
+
+        function getTypeOp(){
+            let contenu = ''
+            $.ajax({
+                url:'{{ path('get_type_op') }}',
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    contenu += '<option value="0">Sélection l\'opérateur</option>'
+                    for(var i=0; i < reponse.length ; i++){
+                        contenu += '<option value="' + reponse[i].id_op+ '">' + reponse[i].libelle+ '</option>'
+                    }
+                    document.querySelector("#select_operator").innerHTML = contenu;
+                }
+            })
+        }
+
+        function getSingleGroup(id_group){
+            let contenu = ''
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/ref/getSingleGroup/' + id_group,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    document.querySelector(".modal-title").innerText = reponse.libelle;
+                    document.querySelector("#nom_group").value = reponse.libelle;
+                    document.querySelector("#select_operator").value = reponse.code_operateur;
+                }
+            })
+        }
+
+        function addSingleGroup(id_group, nom_groupe, operateur, groupe_heritage){
+            document.querySelector('.lbl_enr').innerText = "enregistrement en cours, patientez... !"
+            let contenu = ''
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/ref/AddOrEditSingleGroup/' + id_group + '/' + nom_groupe + '/' + operateur + '/' + groupe_heritage,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    render_toast_value(reponse.msg, reponse.code)
+                    getGroupes()
+                    $("#edition_groupes .close").click()
+                    document.querySelector('.lbl_enr').innerText = ""
+                }
+            })
+        }
+
+        function reinitialise_modal (){
+            document.querySelector(".modal-title").innerText = "";
+            document.querySelector("#nom_group").value = null;
+            document.querySelector("#select_operator").value = 0;
+        }
+    </script>
+
+{% endblock %}

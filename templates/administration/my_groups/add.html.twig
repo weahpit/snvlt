@@ -1,0 +1,245 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}My Groups{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/groupe.png') }}" alt="{% trans %}documents_requests{% endtrans %}">  {% trans %}My Groups{% endtrans %} - {% trans %}Add{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+
+    </div>
+
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    {% set util = util_service %}
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .checked-it {
+            height: 24px;
+            width: 24px;
+            background-color: #f9fafb;
+            color: white;
+        }
+        .checked-it input:checked{
+            height: 24px;
+            width: 24px;
+            background-color: #0a53be;
+            color: white;
+        }
+    </style>
+    <section class="section bg-white">
+        <div class="card  bg-white">
+
+            <div class="card-body">
+
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="col-md-10 mx-auto">
+                    <label for="" id="lbl_grp"></label>
+
+                <div class="row p-3 bg-white m-1 my-auto">
+                    {% if (app.user) %}
+                    {% if (app.user.codeindustriel) %}
+                        <div class="col-md-9">
+                            {{ form_row(form.nom_groupe) }}
+                        </div>
+                        <div class="col-md-3">
+                                    {% if (app.user.codeindustriel.codeExploitant) %}
+                                        <select class="mb-4 mt-4 p-2 text-center" name="structure" id="structure"  style="background: #3b5b3b;color: white;font-size: 20px;margin: 5px;border:4px solid #060606;border-radius: 25px;">
+                                            <option value="2-{{ app.user.codeindustriel.codeExploitant.id}}">[Exploitation] - {{app.user.codeindustriel.codeExploitant.sigle  }}</option>
+                                            <option value="3-{{app.user.codeindustriel.id  }}">[Industriel] - {{app.user.codeindustriel.sigle  }}</option>
+                                        </select>
+                                    {% endif %}
+                            </div>
+
+                    {% else %}
+                        <div class="col-md-12">
+                            {{ form_row(form.nom_groupe) }}
+                        </div>
+                    {% endif %}
+                    {% endif %}
+
+                    <hr>
+                    <div class="row col-md-12" id="div_traitement" >
+                    <div class="col-md-4 mt-4 text-center mb-3 mt3 alert-primary " style="height: 400px;">
+                        <span style="background-image: linear-gradient(rgba(178,224,245,0.8),rgba(182,202,244,0.8), rgba(197,187,245,0.7));color:#232121;border: 0px;width: 100%;font-size: 20px;" class="font-weight-bold text-dark text-center p-2 mb-2">{% trans %}Modules Disponibles{% endtrans %}</span>
+                        <ul class="list-group ul_dispo bg-white"  style="height: 300px;overflow-y: auto;">
+                            <li><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" class="mt-1" height="24"><span class="font-weight-bold ms-2 mt-4 text-danger" style="font-size: 24px;"> chargement...</span></li>
+                        </ul>
+                    </div>
+                    <div class="col-4 text-center mt-5">
+
+                        <br>
+                        <hr>
+                        <i class="mdi mdi-arrow-right" style="font-size: 72px;margin-top: 200px;"></i>
+                        <div class="text-center spinload ">
+
+                        </div>
+                    </div>
+                    <div class="col-md-4 p-2 mt-4  text-center mb-3 mt3  alert-success" style="height: 400px;">
+                        <span style="background-image: linear-gradient(rgba(208,245,178,0.8),rgba(210,244,182,0.8), rgba(187,245,201,0.7));color:#232121;border: 0px;width: 100%;font-size: 20px;" class="font-weight-bold text-dark text-center p-2 mb-2">{% trans %}Modules Sélectionnés{% endtrans %}</span>
+                        <ul class="list-group my_ul"  style="height: 300px;overflow-y: auto;">
+                            <li><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" class="mt-1" height="24"><span class="font-weight-bold ms-2 mt-4 text-danger" style="font-size: 24px;"> chargement...</span></li>
+                        </ul>
+                    </div>
+                    </div>
+                </div>
+                <hr>
+                    <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+                        <a href="{{ path('my_groups') }}" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white" style="font-weight: lighter"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
+                        <button type="submit"  class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter">
+
+                            {% if (grp == 0) %}
+                                <i class="fa fa-users-rectangle" style="font-size: 18px;margin-right: 10px"></i>Créer le groupe
+                            {% else %}
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>Modifier le groupe
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+
+
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="{{ asset('assets/webapp/table/assets/jquery-3.3.1.min.js') }}"></script>
+    <script src="{{ asset('assets/webapp/table/assets/popper.min.js') }}"></script>
+    <script src="{{ asset('assets/webapp/table/assets/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('assets/webapp/table/dist/bootstrap-table.min.js') }}"></script>
+    <script src="{{ asset('assets/webapp/table/dist/extensions/toolbar/bootstrap-table-toolbar.min.js') }}"></script>
+    <script src="{{ asset('assets/webapp/table/dist/extensions/filter-control/bootstrap-table-filter-control.min.js') }}"></script>
+    
+    <script>
+        //Recupère le ID du groupe sélectionné
+        let id_grp = {{ grp }};
+
+        {% if (grp == 0) %}
+            document.querySelector('#div_traitement').style = "display:none;"
+            document.querySelector('#lbl_grp').innerHTML = '<h3 class="ms-4">Après avoir créé le groupe, Cliquez sur celui-ci dans la liste des groupes pour ajouter ses modules !</h3>'
+            $('#lbl_grp').addClass("text-danger mt-2 font-weight-light ms-4");
+        {% else %}
+
+        {% if (app.user.codeindustriel) %}
+             {% if (app.user.codeindustriel.codeExploitant) %}
+                    document.querySelector('#structure').disabled = true;
+             {% endif %}
+        {% endif %}
+
+            menu_disponibles(id_grp)
+            mes_menu(id_grp)
+        {% endif %}
+
+        {% if (app.user.codeindustriel) %}
+             {% if (app.user.codeindustriel.codeExploitant) %}
+                getInfosGroupes();
+                    function getInfosGroupes(){
+                    let structure = document.querySelector('#structure');
+                    let select_structure = structure[structure.selectedIndex].text;
+                    if (select_structure.value === "[Industriel] - {{app.user.codeindustriel.sigle }}"){
+                        id_grp = {{ grp }}; // Cas ou la structure est un industriel
+                    } else { // Cas ou la structure est un iexploitant
+                        id_grp = structure.value;
+                        }
+                    }
+             {% endif %}
+        {% else %}
+                    id_grp = {{ grp }};
+        {% endif %}
+
+
+
+
+       $('body').on('click','.dispo', function (){
+           let id_dispo = this.id;
+           let id_groupe = {{ grp }};
+           if (id_dispo){
+               ajouter_permissions(id_groupe,  id_dispo)
+           }
+       })
+
+        $('body').on('click','.non_dispo', function (){
+            let id_dispo = this.id;
+            let id_groupe = {{ grp }};
+                   if (id_dispo){
+                       retirer_permission(id_groupe, id_dispo)
+                   }
+               })
+
+
+       // functions Groupes
+        function ajouter_permissions(id_groupe, id_menu){
+            $.ajax({
+                url:'{{path('app_portail')}}snvlt/my_groups/prms/add/' + id_groupe + '/' + id_menu ,
+                type : 'POST',
+                success: function(response){
+                    menu_disponibles(id_groupe)
+                    mes_menu(id_groupe)
+                }
+            })
+        }
+
+
+        function retirer_permission(id_groupe, id_menu){
+            $.ajax({
+                url:'{{path('app_portail')}}snvlt/my_groups/prms/rem/' + id_groupe + '/' + id_menu ,
+                type : 'POST',
+                success: function(response){
+                    menu_disponibles(id_groupe)
+                    mes_menu(id_groupe)
+                }
+            })
+        }
+
+        function menu_disponibles(id_groupe){
+           let contenu = '';
+           document.querySelector('.spinload').innerHTML = '<img class="my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="92" style="margin-top: -8px;">'
+            $.ajax({
+                url:'{{path('app_portail')}}snvlt/permission_par_groupe/all/' + id_groupe ,
+                type : 'POST',
+                success: function(response){
+                   let reponse = JSON.parse(response);
+                    for (var i = 0; i < reponse.length; i++){
+                        contenu = contenu + '<li class="list-group-item list-group-item-action text-center font-weight-bold"><a class="dispo" href="#" style="color: #4404f5; font-size: 20px;" id="' + reponse[i].id_menu + '" >' + reponse[i].nom_menu + '</a></li>'
+                    }
+                    document.querySelector('.spinload').innerHTML = ''
+                    document.querySelector('.ul_dispo').innerHTML = contenu;
+                }
+            });
+        }
+
+        function mes_menu(id_groupe){
+            document.querySelector('.spinload').innerHTML = '<img class="my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="92" style="margin-top: -8px;">'
+            let contenu = '';
+            $.ajax({
+                url:'{{path('app_portail')}}snvlt/permission_my_groupe/all/' + id_groupe ,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    for (var i = 0; i < reponse.length; i++){
+                        contenu = contenu + '<li class="list-group-item list-group-item-action text-center font-weight-bold"><a class="non_dispo" href="#" style="color: #4404f5; font-size: 20px;" id="' + reponse[i].id_menu + '" >' + reponse[i].nom_menu + '</a></li>'
+                    }
+                    document.querySelector('.spinload').innerHTML = ''
+                    document.querySelector('.my_ul').innerHTML = contenu;
+                }
+            });
+        }
+
+    </script>
+{% endblock %}

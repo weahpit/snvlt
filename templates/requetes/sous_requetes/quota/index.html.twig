@@ -1,0 +1,317 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Quotas d'exploitation
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/search_doc.png') }}" height="64" alt="requetes">  Quotas d'exploitation
+    </h2>
+
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <div class="bg-white" style="min-height: 500px; border: 1px lightblue solid;">
+        <div class="p-1 alert-primary text-center">
+            <label class="ms-2" for="foret" style="font-size: 19px;">Critère</label>
+            <select class="ms-2" name="critere" id="critere" style="height: 30px;max-width: 250px;background: white;font-size: 19px;border:1px lightgrey solid;margin-left: 5px;">
+                <option value="0">Toutes les forêts</option>
+                <option value="1">Par Exploitant</option>
+            </select>
+
+            <div class="exploitant" style="display: none;">
+                <label class="ms-2" for="foret" style="font-size: 19px;">Forêt</label>
+                <select class="ms-2" name="exploitant" id="exploitant" style="height: 30px;max-width: 250px;background: white;font-size: 19px;border:1px lightgrey solid;margin-left: 5px;">
+                    {% for exploitant in exploitants %}
+                        {% if (exploitant.sigle) %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
+                        {% else %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.raisonSocialeExploitant }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <label for="foret ms-4 mt-2" style="font-size: 19px;margin-left: 50px;">Exercice</label>
+            <select class="ms-2 text-center"  name="exercice" id="exercice" style="height: 30px;width: 100px;background: white;font-size: 18px;border:1px lightgrey solid;margin-left: 5px;">
+                {% for exercice in exercices %}
+                    <option value="{{ exercice.id }}">{{ exercice.annee }}</option>
+                {% endfor %}
+            </select>
+            <a class="btn btn-primary btn-sm" style="height: 30px;font-size: 16px;margin-left:15px;" id="btn_rechercher">Rechercher</a>
+        </div>
+
+        <hr>
+        <div class="text-center">
+            <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">
+        </div>
+        <div class="contenu_div p-2 container">
+            <div class="text-center">
+                <img class="mx-auto" src="{{ asset('assets/images/quota.png') }}"  alt="stock_image">
+                <h3 class="text-danger">Quotas Superfice</h3>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+    <script>
+        let my_json = "";
+        let nom = "";
+
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, "Quotas Superficie - " + nom);
+        });
+        document.querySelector('.spinload').style = "display:none";
+
+
+        $('#critere').on('change', function () {
+            let value = this.value
+            document.querySelector('.exploitant').style= "display:none;"
+            document.querySelector('#exploitant').value= null
+            document.querySelector('.contenu_div').innerHTML = "";
+            if(value === "0" ){
+                document.querySelector('.exploitant').style= "display:none;"
+            } else if (value === "1" ){
+                document.querySelector('.exploitant').style= "display:inline;"
+            }
+        });
+            $('#btn_rechercher').on('click', function (){
+
+                let critere = document.getElementById('critere').value;
+                let exploitant = document.getElementById('exploitant').value;
+                let exercice = document.getElementById('exercice').value;
+
+                if (critere === ""){
+                    Swal.fire({
+                        toast: true,
+                        background: '#f8e9e9',
+                        icon: "error",
+                        allowEscapeKey: false,
+                        title: 'Liste des arbres',
+                        html: "<h4 class='text-danger'>Sélectionnez un critère et une période avant de continuer SVP!</h4>",
+                        padding: '1em'
+                    });
+                } else {
+                    document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+                    if (critere === "0"){
+                        rechercher_quotas(exercice)
+                    } else {
+                        rechercher_quotas_exploitant(exploitant, exercice)
+                    }
+
+                }
+
+            });
+
+        function rechercher_quotas(exercice){
+            let contenu = "";
+            let denomination = "";
+            let nb_billes = 0;
+            let volume_billes = 0;
+
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Quotas Superficie sur la période sélectionnée.</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/exploitation/quota/all/' + exercice ,
+                type : 'POST',
+                success : function (response){
+
+                    let reponse = JSON.parse(response);
+
+                    my_json = reponse;
+
+                    if (reponse.length > 0){
+
+                        contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                        contenu = contenu +'<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        contenu  = '<table class="table" id="tbl_donnees" style="border: 1px solid lightgrey;">' +
+                            '<thead>' +
+                            '<tr class="text-dark  alert-light">' +
+                            '<th class="text-center">Foret</th>' +
+                            '<th>Superficie</th>' +
+                            '<th>Exploitant</th>' +
+                            '<th class="text-center">Quota</th>' +
+                            '<th class="text-center alert-warning">consommation (%)</th>' +
+                            '<th class="text-center alert-warning">Volume billes</th>' +
+                            '</tr>' +
+                            '</thead>' +
+                            '<tbody class="body_exploitation">';
+
+
+                        for (var i = 0; i < reponse.length; i++){
+                            if (reponse[i].volume === 0){
+                                contenu = contenu + '<tr class="text-danger font-weight-bold" style="font-size: 9px;">';
+                            } else {
+                                contenu = contenu + '<tr style="font-size: 9px;">';
+                            }
+
+                            contenu = contenu + '<td class="text-center" style="font-size: 12px;">' + reponse[i].numero_foret + '</td>';
+                            contenu = contenu + '<td style="font-size: 12px;">' + (reponse[i].superficie).toLocaleString() + '</td>';
+                            contenu = contenu + '<td style="font-size: 12px;">' + reponse[i].exploitant + '</td>';
+                            contenu = contenu + '<td class="text-center" style="font-size: 12px;">' + (reponse[i].quota).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold" style="font-size: 12px;">' + reponse[i].pourcentage ;
+                            contenu = contenu + '<div class="row"> <div class="col-md-9 progress custom-progress-success">' ;
+
+                            if (reponse[i].pourcentage >= 0 && reponse[i].pourcentage < 50 ){
+                                contenu = contenu +'<div class="progress-bar bg-primary" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                    '<div class="col-md-2"><i class="mdi mdi-arrow-down text-primary font-weight-bold" style="font-size: 20px;"></i> </div></div>'
+                            } else if (reponse[i].pourcentage > 49 && reponse[i].pourcentage < 80 ) {
+                                contenu = contenu +'<div class="progress-bar bg-warning" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                    '<div class="col-md-2"><i class="mdi mdi-arrow-down text-primary font-weight-bold" style="font-size: 20px;"></i> </div></div>'
+                            } else {
+
+                                if (reponse[i].pourcentage > 99) {
+                                    contenu = contenu +'<div class="progress-bar bg-danger" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                        '<div class="col-md-2"><i class="mdi mdi-arrow-up text-danger font-weight-bold" style="font-size: 32px;"></i> </div></div>'
+                                } else {
+                                    contenu = contenu +'<div class="progress-bar bg-danger" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                        '<div class="col-md-2"><i class="mdi mdi-arrow-down text-primary font-weight-bold" style="font-size: 20px;"></i> </div></div>'
+                                }
+                            }
+
+                            contenu = contenu + '</td>'
+                            contenu = contenu + '<td class="text-center" style="font-size: 12px;">' + (reponse[i].volume).toLocaleString()+ '</td>';
+                            contenu = contenu + '</tr>';
+
+
+                            nb_billes = nb_billes + reponse[i].nb_billes;
+                            volume_billes = (volume_billes + reponse[i].volume).toLocaleString();
+
+                        }
+                        contenu = contenu + '</tbody></table>'
+                        nom = ""
+
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                       /* document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2"> Nombre de billes : <span class="h4 font-weight-bold">'+ nb_billes.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;">Volume total : <span class="font-weight-bold">'+ volume_billes.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+*/
+                        dataTableSnvltNoButton("#tbl_donnees", 20)
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucune donnée pour ces critères</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+
+        function rechercher_quotas_exploitant(exploitant, exercice){
+
+            let contenu = "";
+            let denomination = "";
+            let nb_billes = 0;
+            let volume_billes = 0;
+
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Quotas Superficie sur la période sélectionnée et par Exploitant.</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/exploitation/quota/exploitant/'+  exploitant + '/' + exercice ,
+                type : 'POST',
+                success : function (response){
+
+                    let reponse = JSON.parse(response);
+
+                    my_json = reponse;
+
+                    if (reponse.length > 0){
+
+                        contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                        contenu = contenu +'<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        contenu  = '<table class="table" id="tbl_donnees" style="border: 1px solid lightgrey;">' +
+                            '<thead>' +
+                            '<tr class="text-dark  alert-light">' +
+                            '<th class="text-center">Foret</th>' +
+                            '<th>Superficie</th>' +
+                            '<th>Exploitant</th>' +
+                            '<th class="text-center">Quota</th>' +
+                            '<th class="text-center">consommation</th>' +
+                            '<th class="text-center">Volume billes</th>' +
+                            '</tr>' +
+                            '</thead>' +
+                            '<tbody class="body_exploitation">';
+
+
+                        for (var i = 0; i < reponse.length; i++){
+                            if (reponse[i].volume === 0){
+                                contenu = contenu + '<tr class="text-danger font-weight-bold" style="font-size: 9px;">';
+                            } else {
+                                contenu = contenu + '<tr style="font-size: 9px;">';
+                            }
+
+                            contenu = contenu + '<td class="text-center" style="font-size: 12px;">' + reponse[i].numero_foret + '</td>';
+                            contenu = contenu + '<td style="font-size: 12px;">' + (reponse[i].superficie).toLocaleString() + '</td>';
+                            contenu = contenu + '<td style="font-size: 12px;">' + reponse[i].exploitant + '</td>';
+                            contenu = contenu + '<td class="text-center" style="font-size: 12px;">' + reponse[i].quota + '</td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold" style="font-size: 12px;">' + reponse[i].pourcentage ;
+                            contenu = contenu + '<div class="row"> <div class="col-md-9 progress custom-progress-success">' ;
+
+                            if (reponse[i].pourcentage >= 0 && reponse[i].pourcentage < 50 ){
+                                contenu = contenu +'<div class="progress-bar bg-primary" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                    '<div class="col-md-2"><i class="mdi mdi-arrow-down text-primary font-weight-bold" style="font-size: 20px;"></i> </div></div>'
+                            } else if (reponse[i].pourcentage > 49 && reponse[i].pourcentage < 80 ) {
+                                contenu = contenu +'<div class="progress-bar bg-warning" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                    '<div class="col-md-2"><i class="mdi mdi-arrow-down text-primary font-weight-bold" style="font-size: 20px;"></i> </div></div>'
+                            } else {
+
+                                if (reponse[i].pourcentage > 99) {
+                                    contenu = contenu +'<div class="progress-bar bg-danger" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                        '<div class="col-md-2"><i class="mdi mdi-arrow-up text-danger font-weight-bold" style="font-size: 32px;"></i> </div></div>'
+                                } else {
+                                    contenu = contenu +'<div class="progress-bar bg-danger" role="progressbar" style="width: ' + reponse[i].pourcentage  + '%" aria-valuenow="' + reponse[i].pourcentage  + '" aria-valuemin="0" aria-valuemax="100"></div></div>' +
+                                        '<div class="col-md-2"><i class="mdi mdi-arrow-down text-primary font-weight-bold" style="font-size: 20px;"></i> </div></div>'
+                                }
+                            }
+
+                            contenu = contenu + '</td>'
+                            contenu = contenu + '<td class="text-center" style="font-size: 12px;">' + (reponse[i].volume).toLocaleString() + '</td>';
+                            contenu = contenu + '</tr>';
+
+
+                            nb_billes = nb_billes + reponse[i].nb_billes;
+                            volume_billes = (volume_billes + reponse[i].volume).toLocaleString();
+
+                        }
+                        contenu = contenu + '</tbody></table>'
+                        nom = reponse[0].exploitant
+
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        /* document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2"> Nombre de billes : <span class="h4 font-weight-bold">'+ nb_billes.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;">Volume total : <span class="font-weight-bold">'+ volume_billes.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+ */
+                        dataTableSnvltNoButton("#tbl_donnees", 20)
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucune donnée pour ces critères</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+
+    </script>
+
+{% endblock %}

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="{{ app.user.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Impression Fiche Colis N° {{ mon_colis.reference }}</title>
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/style.css') }}" />
+    <style type="text/css" media="print">
+        @page { size: landscape; }
+        /* Footer styling */
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            background-color: #f1f1f1;
+            padding: 10px 0;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            footer {
+                position: fixed;
+                bottom: 0;
+                width: 100%;
+                background-color: white; /* Optional: Adjust for print clarity */
+            }
+
+
+            /*body::after {*/
+            /*    content: "Page " counter(page) " sur " counter(pages);*/
+            /*    position: fixed;*/
+            /*    bottom: 0;*/
+            /*    left: 0;*/
+            /*    right: 0;*/
+            /*    text-align: center;*/
+            /*    font-size: 12px;*/
+            /*    color: gray;*/
+            /*}*/
+
+            /*body {*/
+            /*    counter-reset: page;*/
+            /*}*/
+        }
+
+    </style>
+    <div>
+        <center><img class="img-responsive img-fluid" style="height: 48px;" src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo_SNVLT" height="64">
+            <span class="mx-auto font-weight-bold text-center" style="font-size: 24px;text-shadow: 2px 2px grey">Système National de Vérification de la Légalité et la Traçabilité du bois</span></center>
+        <hr>
+    </div>
+</head>
+<body class="alert-light">
+<section class="section" >
+
+    <div class="card" style="border: lightslategrey solid 1px;padding: 10px;border-top: 4px solid lightslategrey; border-top-left-radius: 10px;border-top-right-radius: 10px; ">
+{#        <center><h4 style="color : black; font-weight: bold"> <span>Statut : </span><span style="color : red; font-weight: bold">#}
+{#                    {% if(mon_colis.cloture == true) %}#}
+{#                        PRÊT POUR EXPORT#}
+{#                    {% else %}#}
+{#                        EN COURS DE CONFECTION#}
+{#                    {% endif %}#}
+{#                </span></h4></center>#}
+        <div style="display: flex;margin-left: 25px;padding-top: 5px;">
+            <h2 style="flex: 1;">Fiche Colis N° {{ mon_colis.reference }}</h2>
+            <h2 style="flex: 1;text-align: center;">{{ mon_colis.codeContrat.codeUsine.sigle }}</h2>
+            <h6 style="flex: 1;color : black; font-weight: bold;margin-top: 10px;text-align: right;"> <span>Statut : </span><span style="color : red; font-weight: bold">
+                    {% if(mon_colis.cloture == true) %}
+                        PRÊT POUR EXPORT
+                    {% else %}
+                        EN COURS DE CONFECTION
+                    {% endif %}
+                </span></h6>
+        </div>
+
+        <div style="margin-left: 25px;padding: 5px;"></div>
+            <div  style="margin-bottom: 25px;background-color: lightgrey;margin-left: 25px;">
+                <div class="row justify-content-start" style="display: flex;">
+                    <div class="col-md-6" style="flex: 1;padding: 10px;border-top: 2px grey solid;border-bottom: 2px grey solid;">
+                        <div class="col-md-8 " style="width: 100%;">
+                            <div class="row">
+                                <span class="col-6">Contrat</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.numeroContrat }}"  style="font-size: 13px;color: #fc4513;font-weight: bold; border: 1px solid white;">
+                            </div>
+                        </div>
+                        <div class="col-md-8" style="width: 100%;">
+                            <div class="row">
+                                <span class="col-6">Transformation</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.typeTransfo.libelle }}" readonly style="font-size: 13px;background-color: #fcf378;font-weight: bold; border: 1px solid white;">
+                            </div>
+                            <div class="row">
+                                <span class="col-6">Essence </span>
+                                <input type="text" value="{%if (mon_colis.codeEssence) %}{{ mon_colis.codeEssence.nomVernaculaire }}{% endif %}" style="font-size: 13px;background-color: #fcf378; font-weight: bold; border: 1px solid white;">
+                            </div>
+                        </div>
+                        <div class="col-md-8" style="width: 100%;">
+                            <div class="row">
+                                <span class="col-6">Date confection</span>
+                                <input type="text" value="{{ mon_colis.dateConfection | date('d/m/Y') }}" readonly style="font-size: 13px;background-color: #fcf378;font-weight: bold; border: 1px solid white;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="flex: 1;padding: 10px;border-top: 2px grey solid;border-bottom: 2px grey solid;">
+                        <div class="col-md-8" style="width: 100%;">
+                            <div class="row">
+                                <span class="col-6">Client</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.raisonSocialeClt }}" readonly style="font-size: 13px;background-color: #fcf378;font-weight: bold; border: 1px solid white;">
+                            </div>
+                        </div>
+                        <div class="col-md-8" style="width: 100%;">
+                            <div class="row">
+                                <span class="col-6">Pays</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.pays }}" readonly style="font-size: 13px;background-color: #fcf378;font-weight: bold; border: 1px solid white;">
+                            </div>
+                        </div>
+                        <div class="col-md-8" style="width: 100%;">
+                            <div class="row">
+                                <span class="col-6">Adresse</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.destinationColis }}" readonly style="font-size: 13px;background-color: #fcf378;font-weight: bold; border: 1px solid white;">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding: 10px;"><div id="qrcode" style=""></div></div>
+                    <hr>
+                </div>
+            </div>
+            <div class="p-2" id="colis" style="border: 1px solid lightgrey;min-height: 300px;">
+                <table class="table" id="elements" style="border: 1px solid lightgrey">
+                    <thead>
+                    {#<tr style="background: #8ff0b4">#}
+                    <tr style="border-bottom: 2px solid black;">
+                        <th >{{ 'Length' | trans}}</th>
+                        <th>{{ 'Width' | trans}}</th>
+                        <th>{{ 'Thickness' | trans}}</th>
+                        <th>{{ 'Number' | trans}}</th>
+                        <th>{{ 'Volume' | trans}} (m<sup>3</sup>)</th>
+                        <th>{{ 'Reference' | trans}}</th>
+                        <th>{{ 'Arbre' | trans}}</th>
+                        <th>{{ 'Document' | trans}}</th>
+                        <th>{{ 'Forest' | trans}}</th>
+                        <th>Exploitant</th>
+                    </tr>
+
+                    </thead>
+                    <tbody>
+                    {% for element in mon_colis.elementsColis %}
+
+                        <tr style="background-color: #f5f5f5; width: 100%;">
+                            <td>{{ element.lng }}</td>
+                            <td>{{ element.lrg }}</td>
+                            <td>{{ element.ep }}</td>
+                            <td>{{ element.nombre }}</td>
+                            <td>{{ element.volume | number_format(3, '.', '') }}</td>
+                            {% if (element.codeColis.codeContrat.typeTransfo.id == 1 or element.codeColis.codeContrat.typeTransfo.id == 3) %}
+                                <td>{{ element.codeElements.codeBillon.numeroBillon }}</td>
+                                <td>{{ element.codeElements.codeBillon.codeLignepagelje.numeroArbre }}</td>
+                                <td>{{element.codeElements.codeBillon.codeLignepagelje.documentSource}}</td>
+                                <td>{{element.codeElements.codeBillon.codeLignepagelje.foret}}</td>
+                                {% if (element.codeElements.codeBillon.codeLignepagelje.rsOrigine.sigle) %}
+                                    <td>{{ element.codeElements.codeBillon.codeLignepagelje.rsOrigine.sigle }}</td>
+                                {% else %}
+                                    <td>{{ element.codeElements.codeBillon.codeLignepagelje.rsOrigine.raisonSocialeExploitant }}</td>
+                                {% endif %}
+                            {% else %}
+                                {% if (element.codeFicheLotProd) %}
+                                    <td>
+                                        {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                            <span >{{ billon.numeroBillon }}</span><br>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                            <span >{{ billon.codeLignepagelje.numeroArbre }}</span><br>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                            <span >{{ billon.codeLignepagelje.documentSource }}</span><br>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                            <span >{{ billon.codeLignepagelje.foret  }}</span><br>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                            {% if (billon.codeLignepagelje.rsOrigine.sigle) %}
+                                                <span >{{ billon.codeLignepagelje.rsOrigine.sigle }}</span><br>
+                                            {% else %}
+                                                <span >{{ billon.codeLignepagelje.rsOrigine.raisonSocialeExploitant }}</span><br>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                {% endif %}
+                            {% endif %}
+
+
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+    </div>
+
+</section>
+
+        <footer>
+            <small></small>
+        </footer>
+        <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+        <script src="https://cdn.datatables.net/2.0.3/js/dataTables.js"></script>
+
+        <script src="https://cdn.datatables.net/buttons/3.0.1/js/dataTables.buttons.js"></script>
+        <script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.dataTables.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+        <script src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+        <script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.html5.min.js"></script>
+        <script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.print.min.js"></script>
+
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                window.print();
+
+                const footer = document.querySelector('footer');
+                footer.innerHTML = `SNVLT - Fiche Colis N° {{ mon_colis.reference }} - imprimé le  ${new Date().toLocaleDateString()} par {{ app.user.prenomsUtilisateur }} {{ app.user.nomUtilisateur }}  |  www.boislegal.ci`;
+
+                var qr = new QRCode(document.getElementById("qrcode"), {
+                    text: "{{ url('get_colis_fiche', {'id_colis' : mon_colis.id}) }}",
+                    width: 128,
+                    height: 128,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            })
+        </script>
+</body>
+</html>

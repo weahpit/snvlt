@@ -1,0 +1,64 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Observation Indépendante{% endtrans %}
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/observation.png') }}" alt="direction">  {% trans %}Observation Indépendante{% endtrans %} - {% trans %}[ADD]{% endtrans %}
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    {% set i = 0 %}
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
+
+    <section class="section">
+        <div class="card">
+
+            <div class="card" style="border-top: solid 3px #024202">
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="row p-3 bg-white m-1">
+                    <div class="col-md-6">
+                        <div class="">{{ form_row(form.code) }}</div>
+                        <div class="">{{ form_row(form.raisonSociale) }}</div>
+                        <div class="">{{ form_row(form.sigle) }}</div>
+                        <div class="">{{ form_row(form.email) }}</div>
+                        <div class="">{{ form_row(form.adresse) }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="">{{ form_row(form.personneRessource) }}</div>
+                        <div class="">{{ form_row(form.emailPersonneRessource) }}</div>
+                        <div class="">{{ form_row(form.mobilePersonneRessource) }}</div>
+                        <hr>
+                        <a href="{{ path('ref_ois') }}" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white" style="font-weight: lighter"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
+                        <button type="submit"  class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter">
+
+                            {% if (titre is same as "Ajouter un Observateur Indépendant") %}
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>{% trans %}Ajouter un Observateur Indépendant{% endtrans %}
+                            {% else %}
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>{% trans %}Modifier un Observateur Indépendant{% endtrans %}
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}
+

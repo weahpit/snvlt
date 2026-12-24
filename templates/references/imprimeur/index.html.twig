@@ -1,0 +1,67 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Printers{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/imprimeur.png') }}" alt="{% trans %}Imprimeur{% endtrans %}">  {% trans %}Printers{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-inverse-danger p-2 mt-2" style="border: 0px; font-size: 16px;" href="{{ path('imprimeur.edit') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>{% trans %}Add{% endtrans %}</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <section class="section">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-responsive" id="imprimeurs">
+                    <thead>
+                    <tr style="background: #f55e04;color: #fcf8f8">
+                        <th>{% trans %}Code{% endtrans %}</th>
+                        <th>{% trans %}Name{% endtrans %}</th>
+                        <th>{% trans %}Address{% endtrans %}</th>
+                        <th>{% trans %}City{% endtrans %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for imprimeur in imprimeurs %}
+
+                        <tr style="background-color: #e6f8e7">
+                            <td class="text-dark font-weight-bold"><a class="link-dark editBtn" style="font-weight: bold;color: #370905" href="{{ path('imprimeur.edit', {'id_imprimeur': imprimeur.id })}}" id="{{ imprimeur.id }}">{{ imprimeur.codeImprimeur }}</a></td>
+                            <td>{{ imprimeur.raisonSocialeImprimeur }}</td>
+                            <td>{{ imprimeur.adresse }}</td>
+                            <td>{{ imprimeur.ville }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script>
+        // Simple Datatable
+        let table1 = document.querySelector('#imprimeurs');
+        let dataTable = new simpleDatatables.DataTable(table1);
+    </script>
+{% endblock %}
+

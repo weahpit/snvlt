@@ -1,0 +1,324 @@
+
+<div class="col-md-8 bg-white" style="border-right: 2px solid lightgrey;">
+    <div class="card m-2" style="border: 2px black solid;background: linear-gradient(#f5fbf5,#eeeeee);">
+{#        {{ dump(app.user.codeexploitant.exploitants.count) }}#}
+        {% if (app.user.codeexploitant) %}
+            {% if (app.user.codeexploitant.exploitants.count > 0) %}
+                <div class="card-title text-white p-2 m-1" style="background: linear-gradient(#438321, #226904)">
+                    Quotas d'exploitation
+                </div>
+                <div class="mb-2" id="donnees_quotas" style="min-height: 250px;font-size: 12px;"></div>
+            {% else %}
+                <div class="card-title text-white p-2" style="background: #f3031a">
+                    Essences les plus exploitées (<span style="text-transform: lowercase;">m<sup>3</sup></span>)
+                </div>
+                <div class="alert-secondary mb-2" id="donnees_essences" style="min-height: 250px;"></div>
+            {% endif %}
+        {% endif %}
+{#        <div class="alert-secondary mb-2" id="donnees_essences" style="min-height: 350px;"></div>#}
+
+    </div>
+
+    <div class="card m-2" style="border: 2px black solid;background: linear-gradient(#ffffff,#f4f4f4);">
+        <div class="card-title text-white p-2 m-1" style="background: linear-gradient(#2e5a17, #133b02)">
+            Chargements en cours <i class="fa fa-refresh text-white ms-4 refresh" style="font-size: 24px;cursor: pointer;"></i>
+        </div>
+        <table class="table table-responsive m-2" style="height: 300px;width: 98%;overflow-y: scroll;">
+                <thead>
+                <tr class="font-weight-bold h3 text-white" style="background: #105a66; font-size: 12px;font-weight: bold;">
+                    <th style="font-size: 12px;font-weight: bold">Etat</th>
+                    <th style="font-size: 12px;font-weight: bold">N° CNT</th>
+                    <th style="font-size: 12px;font-weight: bold">Doc</th>
+                    <th style="font-size: 12px;font-weight: bold">N° Doc</th>
+                    <th style="font-size: 12px;font-weight: bold">Forêt</th>
+                    <th style="font-size: 12px;font-weight: bold">Destination</th>
+                    <th style="font-size: 12px;font-weight: bold">Usine</th>
+                    <th style="font-size: 12px;font-weight: bold">Chargé le</th>
+                    <th style="font-size: 12px;font-weight: bold">Nb billes</th>
+                    <th style="font-size: 12px;font-weight: bold">Volume (m<sup>3</sup>))</th>
+                    <th style="font-size: 12px;font-weight: bold">Immatriculation</th>
+                    <th style="font-size: 12px;font-weight: bold">Chauffeur</th>
+                </tr>
+                </thead>
+                <tbody id="body_contenu">
+
+                </tbody>
+            </table>
+    </div>
+
+</div>
+
+<div class="card col-md-4 " style="border: 1px;">
+    {% if (app.user.codeexploitant.exploitants.count > 0) %}
+    <select class="mt-2 text-dark font-weight-bold border-0 p-2 select_op" style="background: linear-gradient(#81e6ff, #3b98ca) ;" name="select_societes" id="select_societes">
+        <option style="background: #a9e7f7;" value="{{ app.user.codeExploitant.id }}">{{ app.user.codeExploitant.sigle }}</option>
+        {% for exploit in  app.user.codeExploitant.exploitants %}
+            <option style="background: #73afbf;" value="{{ exploit.id }}">{{ exploit.sigle }}</option>
+        {% endfor %}
+    </select>
+    {% endif %}
+    <div class="bg-white">
+        <div class="card" style="border: 1px;">
+            <div class="card-title p-2 mt-2 text-white font-weight-light " style="background-color: #025e27">
+                chiffres clés{% if (app.user.codeexploitant.exploitants.count > 0) %} par structure {% endif %}
+            </div>
+            <div class="chiffres_cles">
+
+            </div>
+        </div>
+        <div class="card" style="border: 1px;">
+            {% if (app.user.codeexploitant.exploitants.count > 0) %}
+                <div class="card-title text-white font-weight-light p-2" style="background-color: #025e27">Essences Exploitées pour le groupement</div>
+                        <div class="alert-secondary mb-2 w-100" id="donnees_essences" style="min-height: 250px;"></div>
+                </div>
+            {% else %}
+            <div class="card-title text-white font-weight-light p-2" style="background-color: #025e27">Quotas d'exploitation</div>
+            <div class="" style="height: 250px;overflow-y: scroll;">
+                <table class="table">
+                    <thead>
+                    <tr class="alert-success">
+                        <th>Forêt</th>
+                        <th>Quota</th>
+                        <th>Volume exploité</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for quota in quotas %}
+                        <tr>
+                            <td class="font-weight-bold"><span class="badge p-1 bg-dark text-white">{{ quota.foret }}</span></td>
+                            <td class="font-weight-bold text-danger">{{ quota.quota_val }}</td>
+                            <td class="font-weight-bold">{{ quota.cubage }} m<sup>3</sup></td>
+                        </tr>
+
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+            {% endif %}
+
+    </div>
+</div>
+<script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+<script src="{{ asset('assets/apexcharts-bundle/dist/apexcharts.min.js') }}"></script>
+<script>
+
+    {% if (app.user.codeExploitant) %}
+        getInfosOp({{ app.user.codeExploitant.id }})
+        mes_chargements()
+    {% endif %}
+
+
+    $('.select_op').on('change', function (){
+        getInfosOp(this.value)
+    })
+    $('.refresh').on('click', function (){
+        mes_chargements()
+    })
+
+    function getInfosOp(id_op){
+        let contenu = "";
+        document.querySelector('.chiffres_cles').innerHTML = '<span class="font-weight-bold text-danger">chargement...</span>'
+        $.ajax({
+            'url' : '{{ path('app_portail') }}getInfosExploitations/' + id_op,
+            type: 'POST',
+            success : function (response){
+                let reponse = JSON.parse(response);
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold nb_reprises" style="color: #6c6d6f"><span class="font-weight-bold text-danger">' + reponse.nb_reprises + '</span> reprise(s)</span><br>';
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold mt-3 nb_auto_pv" style="color: #6c6d6f"><span class="font-weight-bold text-danger">' + reponse.nb_auto_pvs + '</span> autorisation(s) BCBP</span><br>';
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold mt-3 nb_contrats" style="color: #6c6d6f"><span class="font-weight-bold text-danger">' + reponse.nb_contrats + '</span> contrat(s) BCBGFH-FC</span><br>';
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_cp_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_cp_op + '</span> CC</span><br>';
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_brh_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_brh_op + '</span> BCBGFH-PEF</span><br>';
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_bcbp_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_bcbp_op + '</span> BCBP</span><br>';
+                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_bcbgfh_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_bcbgfh_op + '</span> BCBGFH-FC</span>';
+                document.querySelector('.chiffres_cles').innerHTML = contenu
+            }
+        })
+    }
+    function getEssencesVolumes(id_op){
+        let contenu = "";
+        //document.querySelector('#donnees_essences').innerHTML = '<span class="font-weight-bold text-danger">chargement...</span>'
+        $.ajax({
+            'url' : '{{ path('app_portail') }}volumesEssences/' + id_op,
+            type: 'POST',
+            success : function (response){
+                let reponse = JSON.parse(response);
+                console.log(response)
+                let volume_ess = "";
+                let nom_essence = "";
+                for (var i=0; i < 3; i++){
+                    nom_essence = nom_essence + "'" + reponse[i].nom_vernaculaire +  "',"
+                    volume_ess = volume_ess  + reponse[i].vol +  ","
+                }
+
+                console.log(volume_ess)
+                var options_op_essences = {
+                    series: [
+                        $.ajax({
+                            'url' : '{{ path('app_portail') }}volumesEssences/' + id_op,
+                            type: 'POST',
+                            success : function (response){
+                                let reponse = JSON.parse(response);
+                                let volume_ess = "";
+                                        for (var i=0; i < 3; i++){
+                                        volume_ess = volume_ess  + reponse[i].vol +  ","
+                                        }
+                                    }
+                                })
+
+                    ],
+                    labels: [  $('#essence').val()  ],
+                    chart: {
+                        width: 500,
+                        height: 350,
+                        type: 'donut',
+                    },
+                    plotOptions: {
+                        pie: {
+                            startAngle: -90,
+                            endAngle: 270
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    fill: {
+                        type: 'gradient',
+                    },
+                    legend: {
+                        formatter: function(val, opts) {
+                            // return val + " - " + Math.round(opts.w.globals.series[opts.seriesIndex])
+                            return val
+                        }
+                    },
+                    title: {
+                        text: 'Top 10 Essences forestières et volumes exploités (m3)'
+                    },
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                width: 300
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }]
+                };
+
+                //var chart_op_essence = new ApexCharts(document.querySelector("#donnees_essences"), options_op_essences);
+                //chart_op_essence.render();
+            }
+        })
+    }
+    function mes_chargements(){
+        document.querySelector('#body_contenu').innerHTML = '<h3>Chargement...</h3>';
+        $.ajax({
+            url: '{{ path('chrEnCours') }}',
+            type: 'POST',
+            success: function(response) {
+
+                let brh_liste = JSON.parse(response);
+                let contenu = "";
+                let table = document.querySelector("#my_brhs");
+                if (brh_liste.length > 0){
+                    for(var i = 0; i < brh_liste.length ; i++){
+
+                        contenu = contenu +'<tr class="bg-white " style="border-bottom: 1px solid lightgrey; font-size: 12px;">';
+                        if (brh_liste[i].etat === "VALIDATION USINE"){
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  font-weight-bold w-100 text-dark text-left" style="font-size: 12px;background: linear-gradient(#b8f1ec,#50edf5);border: solid 1px #032b03;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 16px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        } else if (brh_liste[i].etat === "VALIDATION RESPO EXPLOITATION") {
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  text-dark font-weight-bold w-100 text-dark text-left" style="font-size: 12px;border: solid 1px #aa4b03;background: linear-gradient(#f9e9bb,#eace7d)"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 16px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        } else if (brh_liste[i].etat === "PARC CHANTIER") {
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  font-weight-bold w-100 text-dark text-left" style="font-size: 12px;background: linear-gradient(#84b187,#acf57e);border: solid 1px #03434a;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 16px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        }
+
+                        if (brh_liste[i].type_doc === "BCBGFH"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_brh" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-info font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-info font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        } else if (brh_liste[i].type_doc === "BCBP"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_bcbp" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbp">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-primary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-primary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        } else if (brh_liste[i].type_doc === "BCBGFH-FC"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_bcbgfh" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbgfh">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-secondary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-secondary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        }
+
+                        contenu = contenu + '<td class=""><span class="badge p-1 bg-dark font-weight-bold w-100 text-white" style="font-size: 12px;">' + brh_liste[i].foret  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].destination_brh  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;font-weight: bold; color: red;">' + brh_liste[i].usine_dest  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].date_chargement  + '</span></td>'+
+                            '<td class  ="text-center "><span class="text-danger font-weight-bold" style="font-size: 12px;">' + brh_liste[i].nb_billes  + '</span></td>'+
+                            '<td class="text-center "><span class="bg-danger p-1 text-white font-weight-bold text-center" style="font-size: 12px;">' + brh_liste[i].volume_brh  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].immat  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].conducteur  + '</span></td>';
+                        // '<td class="text-center"><a href="#" class="modifier_chargement"  data-bs-toggle="modal" data-bs-target="#load_chargement" id="' + brh_liste[i].id_page + '"><i class="mdi mdi-hand-okay text-danger" style="font-size: 32px;"></i></a></td>';
+                    }
+                    document.querySelector('#body_contenu').innerHTML = contenu;
+
+                    // Simple Datatable
+                    let table1 = document.querySelector('#my_validations_loading');
+                    let dataTable = new simpleDatatables.DataTable(table1);
+                } else {
+                    document.querySelector('#body_contenu').innerHTML = '<h3 class="text-danger">Aucun connaissement disponible</h3>';
+                }
+
+            },
+            error: function(error) {
+                console.log(error);
+            }
+        })
+    }
+
+    var options = {
+        series: [
+            {
+                name: 'Volumes exploités',
+                data: [
+                    {% for infos_quota in quotas %}
+                    {
+                        x: '{{ infos_quota.foret }}', // PEF
+                        y: {{ infos_quota.cubage }},  // Volume exploite
+                        goals: [
+                            {
+                                name: 'Quota',
+                                value: {{ infos_quota.quota_val }}, // Quota
+                                strokeHeight: 2,
+                                strokeColor: '#f90c0c'
+                            }
+                        ]
+                    },
+                    {% endfor %}
+                ]
+            }
+        ],
+        chart: {
+            height: 350,
+            type: 'bar'
+        },
+        plotOptions: {
+            bar: {
+                columnWidth: '50%'
+            }
+        },
+        colors: ['#08553b'],
+        dataLabels: {
+            enabled: false
+        },
+        legend: {
+            show: true,
+            showForSingleSeries: true,
+            customLegendItems: ['Volumes exploités', 'Qoutas'],
+            markers: {
+                fillColors: ['#08553b', '#f90c0c']
+            }
+        }
+    };
+
+    var chart = new ApexCharts(document.querySelector("#donnees_quotas"), options);
+    chart.render();
+</script>

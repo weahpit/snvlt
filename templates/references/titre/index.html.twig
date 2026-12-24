@@ -1,0 +1,347 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Titres
+{% endblock %}
+
+{% block titre_page %}
+    <link rel="stylesheet"  href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/titre.png') }}" alt="{% trans %}Direction{% endtrans %}">  TITRES
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="#">
+            <a class="btn  p-2 mt-2 text-white h5 font-weight-light btn-reorganiser" style="border: 0px; font-size: 16px;background: #044f21;margin-right: 10px;" href="#">Réorganiser la liste</a>
+            <a class="btn  p-2 mt-2 ms-4 text-white h5 font-weight-light btn-ajoutr" style="border: 0px; font-size: 16px;background: #03317b" href="#"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>Ajouter un titre</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    <section class="section bg-white p-2" style="border-top: 3px solid #3b82f6;">
+        <div class=" p-2">
+            <h5 class="font-weight-normal text-danger">Cliquez sur les flèches Haut et Bas pour changer l'ordre des titres!</h5>
+            <table class="table" id="titres">
+                    <thead>
+                    <tr style="background: #e5e5e5;color: #110f0f">
+                        <th style="width: 5%;">Ordre</th>
+                        <th>Titres</th>
+                        <th class="float-end text-right">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="contenu">
+
+                    </tbody>
+                </table>
+        </div>
+
+    </section>
+
+    {# Ajouter ou modifiez titre #}
+    <div class="modal fade" id="modal_ajout" tabindex="-1" aria-labelledby="modal_ajout" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog  modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="titre_lbl">Ajouter un Titre</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group mb-2 d-inline-flex" disabled style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Ordre</span>
+                        <select class="form-control h4 border-0" name="selectOrdre" id="selectOrdre"  style="font-size: large;width: fit-content"></select>
+                        {#<input type="number" value="0" class="form-control h4 border-0" disabled style="font-size: large;text-transform: uppercase;width: fit-content" id="ordre"  aria-label="Ordre" aria-describedby="Ordre">#}
+                    </div>
+
+                    <div class="input-group mb-2 d-inline-flex" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Titre</span>
+                        <input type="text" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="titre"  aria-label="titre" aria-describedby="titre">
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger font-weight-light" style="background: #c40101;" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary font-weight-light valider_ajout" style="background: #04388d;">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {#Supprimer titre #}
+    <div class="modal fade" id="modal_supprimer" tabindex="-1" aria-labelledby="modal_supprimer" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog  modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Supprimer le Titre</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-inline-flex">
+                    <img src="{{ asset('assets/images/webapp/attention.png') }}" height="48" alt="attention">
+                    <h3 class="text-danger font-weight-light ms-2 mt-2" style="margin-left: 20px;">Voulez-vous vraiment supprimer le titre sélectionné ?</h3>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger font-weight-light" style="background: #c40101;" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary font-weight-light valider_suppression" style="background: #04388d;">Oui, Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+
+    <script>
+        let id_titre = 0;
+        let objTitre = {}
+
+        getAllTitres()
+        $("body").on('click','.supprimerTitre',  function(){
+            id_titre = this.id;
+            $('#modal_supprimer').modal('show');
+        })
+        $("body").on('click','.modifier_titre',  function(){
+            id_titre = this.id;
+            $('#titre_lbl').text("Modifier le titre");
+            $('#modal_ajout').modal('show');
+            $('#selectOrdre').val(null)
+            $('#titre').val("")
+            document.querySelector('#titre').disabled = true
+            document.querySelector('#selectOrdre').disabled = true
+            afficheTitre(this.id)
+
+        })
+
+        $("body").on('click','.btn-ajoutr',  function(){
+            id_titre = 0;
+            $('#modal_ajout').modal('show');
+        })
+
+         $("body").on('click','.up_titre',  function(){
+                   upTitre(this.id)
+                })
+
+         $("body").on('click','.down_titre',  function(){
+                    downTitre(this.id)
+                })
+
+
+        $(".valider_suppression").on('click', function(){
+            supprimer_titre(id_titre)
+        })
+        $(".btn-reorganiser").on('click', function(){
+            reorganise()
+        })
+
+        $(".valider_ajout").on('click', function(){
+            let libelle = $('#titre').val();
+            let ordre = $('#selectOrdre').val();
+            if (!libelle){
+                render_toast_value("Merci de renseigner le le titre SVP !", 2)
+                $('#titre').focus()
+            } else {
+                ajouter_or_editer_titre(id_titre, libelle, ordre)
+            }
+        })
+
+        function getAllTitres(){
+            let contenu = "";
+            let contenu_ordre = "";
+            $.ajax({
+                url : '{{ path("get_all_titres") }}',
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.length > 0){
+                        for (var i=0; i < rep.length; i++){
+                            contenu += '<tr>'
+                            contenu += '<td style="font-size: 16px;"><span class="text-danger font-weight-bold p-2 alert-primary">' + rep[i].ordre + '</span></td>'
+                            contenu += '<td class="text-dark font-weight-bold"><h5 class="link-dark editBtn" style="font-weight: bold;color: #370905" id="' + rep[i].id  + '">' + rep[i].libelle  + '</h5></td>'
+                            contenu += '<td class=" text-right">'
+                            if (rep[i].ordre === 1){
+                                contenu += '<i class="m-1 ms-2 p-2" style="font-size: 18px;color: white;"></i>'
+                                contenu += '<i class="fa-solid fa-arrow-down m-1 ms-4 p-2 down_titre" id="' + rep[i].id_titre + '"   style="font-size: 18px;background: #3b82f6;color: white;border-radius: 4px;box-shadow: 2px 2px #d3d1d1;cursor: pointer;" title="Descendre d\'un rang"></i>'
+                            } else if (rep[i].ordre === rep.length){
+                                contenu += '<i class="fa-solid fa-arrow-up m-1 ms-2 p-2 up_titre" id="' + rep[i].id_titre + '"  style="font-size: 18px;background: #3b82f6;color: white;border-radius: 4px;box-shadow: 2px 2px #d3d1d1;cursor: pointer;" title="Monter d\'un rang"></i>'
+                                contenu += '<i class="m-1 ms-2 p-2" style="font-size: 18px;color: white;"></i>'
+                            } else {
+                                contenu += '<i class="fa-solid fa-arrow-up m-1 ms-2 p-2 up_titre" id="' + rep[i].id_titre + '"  style="font-size: 18px;background: #3b82f6;color: white;border-radius: 4px;box-shadow: 2px 2px #d3d1d1;cursor: pointer;" title="Monter d\'un rang"></i>'
+                                contenu += '<i class="fa-solid fa-arrow-down m-1 ms-2 p-2 down_titre" id="' + rep[i].id_titre + '"   style="font-size: 18px;background: #3b82f6;color: white;border-radius: 4px;box-shadow: 2px 2px #d3d1d1;cursor: pointer;" title="Descendre d\'un rang"></i>'
+                            }
+                            contenu += '<i class="fa-solid fa-edit m-1 p-2 modifier_titre" id="' + rep[i].id_titre + '" style="margin-left: 25px;font-size: 18px;background: #044f21;color: white;border-radius: 4px;box-shadow: 2px 2px #d3d1d1;cursor: pointer;" title="Modifier le titre"></i>'
+                            contenu += '<a class="supprimerTitre  p-2  m-1 ms-2" href="#" id="' + rep[i].id_titre + '" style="font-size: 18px;background: #f80425;color: white;border-radius: 4px;box-shadow: 2px 2px #d3d1d1;cursor: pointer;" title="Supprimer le titre">'
+                            contenu += '<i class="fa-solid fa-trash" ></i>'
+                            contenu += '</a>'
+                            contenu += '</td>'
+                            contenu += '</tr>'
+
+                            contenu_ordre += '<option value="' + rep[i].ordre + '">' + rep[i].ordre + '</option>'
+                        }
+                        document.querySelector('.contenu').innerHTML = contenu;
+                        document.querySelector('#selectOrdre').innerHTML = contenu_ordre;
+                        /*var table = new DataTable('#titres', {
+                            responsive: true,
+                            pageLength: 20,
+
+                            language: {
+                                processing:     "Traitement en cours...",
+                                search:         "Rechercher&nbsp;:",
+                                lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                                info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                                infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                                infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                                infoPostFix:    "",
+                                loadingRecords: "Chargement en cours...",
+                                zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                                emptyTable:     "Aucune donnée disponible dans le tableau",
+                                paginate: {
+                                    first:      "Premier",
+                                    previous:   "Pr&eacute;c&eacute;dent",
+                                    next:       "Suivant",
+                                    last:       "Dernier"
+                                },
+                                aria: {
+                                    sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                                    sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                                }
+                            }
+                        });*/
+                    } else{
+                        render_toast_value("Erreur Affichage liste!   ", 0)
+                    }
+                }
+            })
+        }
+
+        function supprimer_titre(id_titre){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/titre/deleteTitre/'+ id_titre,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        render_toast_value("Titre supprimé !", 1)
+                        getAllTitres()
+                    } else if (rep.code === "HAS_USERS"){
+                        render_toast_value("Ce titre est en relation avec des utilisateurs !", 2)
+                    } else {
+                        render_toast_value("Une erreur s'est produite !", 0)
+                    }
+                    $('#modal_supprimer .btn-close').click()
+                }
+            })
+        }
+        function ajouter_or_editer_titre(id_titre, libelle, ordre){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/titre/editTitre/'+ id_titre + '/' + libelle + '/' + ordre,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        getAllTitres()
+                        render_toast_value("Titre ajouté !", 1)
+                    } else  if (rep.code === "EXISTS"){
+                        render_toast_value("Ce titre existe déjà !", 2)
+                    } else{
+                        render_toast_value("Erreur !   " + rep.code, 0)
+                    }
+                    $('#modal_ajout .btn-close').click()
+                }
+            })
+        }
+        function upTitre(id_titre){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/titre/ordreHaut/'+ id_titre,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        getAllTitres()
+                        render_toast_value("Titres rafraichis !", 1)
+                    } else{
+                        render_toast_value("Erreur !   " , 0)
+                    }
+                }
+            })
+        }
+        function downTitre(id_titre){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/titre/ordreBas/'+ id_titre,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        getAllTitres()
+                        render_toast_value("Titres rafraichis !", 1)
+                    } else{
+                        render_toast_value("Erreur !   " , 0)
+                    }
+                }
+            })
+        }
+        function reorganise(){
+            $.ajax({
+                url : '{{ path("order_all") }}',
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        getAllTitres()
+                        render_toast_value("Titres réorganisés !", 1)
+                    } else{
+                        render_toast_value("Erreur !   " , 0)
+                    }
+                }
+            })
+        }
+
+        function afficheTitre(id_titre){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/titre/afficheTitre/'+ id_titre,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        objTitre.id = rep.id_titre;
+                        objTitre.ordre = rep.ordre;
+                        objTitre.libelle = rep.libelle
+
+                        $('#selectOrdre').val(objTitre.ordre)
+                        $('#titre').val(objTitre.libelle)
+
+                        document.querySelector('#titre').disabled = false
+                        document.querySelector('#selectOrdre').disabled = false
+
+                    } else{
+                        render_toast_value("Erreur dans la récupération des infos !   " , 0)
+                    }
+                }
+            })
+        }
+    </script>
+
+{% endblock %}

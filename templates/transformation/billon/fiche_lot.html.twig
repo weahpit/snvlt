@@ -1,0 +1,449 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Fiche Tronçonnage{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/billons.png') }}" height="92" alt="{% trans %}Direction{% endtrans %}">  {% trans %}Fiche Journalière de tronçonnage{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="#">
+            <a class="btn btn-primary p-2 mt-2 font-weight-light" style="border: 0px; font-size: 16px;" href="#" data-bs-toggle="modal" data-bs-target="#fiches_cloturees">Fiches clôturées</a>
+       </div>
+       </div>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+
+    {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+   <section class="section bg-white" style="font-size: 16px;border-top: 2px solid darkgreen;">
+        <div class="card">
+            <h5 class="alert-success p-1 mb-2">Cliquez sur une date de tronçonnage pour afficher les billons</h5>
+            <div class="row p-3">
+                <div class="col-md-3 p-1" style="height: 500px; overflow-y: scroll;">
+                    <h6 class="text-center bg-success p-1 text-white sticky-top m-1">Fiches non clôturées</h6>
+                    {% if not app.user.codeindustriel %}
+                        <select name="usines" id="usines" class="m-2 bg-white mb-3 font-weight-bold" style="border:1px lightgrey solid;font-size: 14px;padding: 4px;width: 95%;color: #393939">
+                        <option value="0">Sélectionnez une usine</option>
+                        {% for usine in usines %}
+                            <option value="{{ usine.id }}">{{ usine.sigle ? usine.sigle : usine.raisonSocialeUsine}}</option>
+                        {% endfor %}
+                    </select>
+
+                    {% endif %}
+                    <div class="">
+                        <table class="table w-100 m-1" style="font-size: 18px;">
+                            <tbody class="body_fiches">
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+                <div class="col-md-9" style="height: 500px; border: 1px solid lightgray;overflow-y: scroll;background-color: #e2e8ec">
+                    <div class="card-body text-center  alert-info m-1" id="body_contenu" style="height: 680px;overflow-y: scroll;background-color: #e2e8ec"><img class="img-responsive img-fluid mx-auto my-auto" src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo_SNVLT" style="height: 256px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Type Transfo-->
+        <div class="modal fade" id="edit_transfo" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/wood.png') }}" alt="daily_sheet" style="margin-right: 10px; height: 32px;">Type transformation</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <select class="form-control alert-warning" style="font-size: 14px;" name="id_transfo" id="id_transfo">
+                        </select>
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-primary font-weight-light  accept_loading" id="valider_transfo" style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Sélectionner
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+       <!-- Cloturer la fiche de tronconnage-->
+       <div class="modal fade" id="cloturer_fiche" data-bs-backdrop="static" tabindex="-1">
+           <div class="modal-dialog">
+               <form class="modal-content">
+                   <div class="modal-header alert-success">
+                       <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/wood.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> {{ 'Production daily sheet' | trans}}</h5>
+                       <button
+                               type="button"
+                               class="btn-close"
+                               data-bs-dismiss="modal"
+                               aria-label="Close"
+                               style="display: none;"
+                       ></button>
+                   </div>
+                   <div class="modal-body">
+                       <div class="justify-content-start d-inline-flex">
+                           <div class="m-2">
+                               <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                           </div>
+                           <div class="m-2">
+                               <label for="motif" class="font-weight-bold  text-center alert-danger text-danger">Attention !!! </label>
+                               <label for="motif" class="text-dark font-weight-bold">Vous allez clôturer cette fiche</label>
+                               <p class="text-danger">Vous ne pourrez plus ajouter de nouvelles billes à la découpe</p>
+                               <h6  class="font-weight-bold mt-5 text-primary">Voulez-vous clôturer cete fiche ?</h6>
+                           </div>
+                       </div>
+
+                       <div class="text-center mt-3">
+                           <a type="button" class="btn btn-danger text-white font-weight-light refuser" data-bs-dismiss="modal" id="#"  style="font-size: 18px;">
+                               <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>{{ 'Cancel'|trans }}
+                           </a>
+                           <a type="button" class="btn btn-success accepter font-weight-light  terminate" id="terminate" style="font-size: 18px;margin-left: 15px;">
+                               <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> {{ 'Terminate'|trans }}
+                           </a>
+                       </div>
+                   </div>
+               </form>
+           </div>
+       </div>
+
+{#       Modal Fiches cloturées#}
+       <!-- Large modal -->
+       <div class="modal fade" id="fiches_cloturees" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+           <div class="modal-dialog modal-xl bg-white">
+               <div class="modal-header">
+                   <h5 class="modal-title"><i class="fa fa-file-archive text-secondary me-2"></i>Fiches clôturées</h5>
+                   <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                       <span aria-hidden="true">&times;</span>
+                   </button>
+               </div>
+               <div class="modal-content p-2" style="height: 400px;">
+                   <select class="" name="select_fiches" id="select_fiches" style="width: 200px;font-size: 16px;padding: 0;">
+
+
+                   </select>
+                   <div class="mt-2 p-2" style="height: 380px;border: 1px solid darkblue;overflow-y: scroll" id="div_fc">
+                       <h1 class="font-weight-light mt-5 text-center">Contenu des fiches de tronçonnage</h1>
+                   </div>
+               </div>
+           </div>
+       </div>
+
+    </section>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+{#    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>#}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+
+        let id_billon = 0;
+        let id_fiche_tr= 0;
+        let id_usine= 0;
+
+
+        {% if app.user.codeIndustriel %}
+        id_usine = {{ app.user.codeindustriel.id }};
+            liste_fiches()
+
+        {% else %}
+            $('#usines').val("0")
+
+        $('#usines').on('change', function (){
+            id_usine = this.value;
+            if (id_usine > 0){
+                liste_fiches();
+            }
+        })
+
+        {% endif %}
+
+
+
+
+        $('body').on('click','.date_tronconnage', function(){
+            id_fiche_tr = this.id;
+            document.querySelector('#body_contenu').innerHTML = '<h3 class="text-dark">Récupération des billons ...</h3>';
+            affiche_billons(this.id)
+
+        })
+        $('#select_fiches').on('change', function(){
+            affiche_billons_clotures(this.value)
+        })
+
+        $('body').on('click', '.edit_transfo', function (){
+            id_billon = this.id;
+        });
+
+        $('body').on('click', '.refuser', function (){
+            document.querySelector('.chk_fiche').checked = false;
+        });
+
+        $('body').on('click', '.label_fiche', function (){
+            document.querySelector('.chk_fiche').checked = true;
+        });
+
+        $('#terminate').on('click',  function (){
+            clotuer_tronconnage(id_fiche_tr);
+        });
+
+        function liste_fiches(){
+            let contenu = ''
+            let contenu_cloture = '<option value="0" class="font-weight-light">Fiches</option>'
+            document.querySelector(".body_fiches").innerHTML = '<h5 class="text-danger">Chargement...</h5>';
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/liste_fiches_tronconnage/' + id_usine,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                    if (reponse.code === 1) {
+                        if (reponse.data.length > 0) {
+
+                            for (var i = 0; i < reponse.data.length; i++) {
+                                if (reponse.data[i].cloture === "NON"){
+                                    contenu =contenu + '<tr>'
+                                    contenu =contenu + '<td><a class="date_tronconnage font-weight-bold" href="#" id="' + reponse.data[i].id + '">' + reponse.data[i].fiche + '</a><td>'
+                                    contenu =contenu + '</tr>'
+                                } else {
+                                    contenu_cloture += '<option value="' + reponse.data[i].id + '">' + reponse.data[i].fiche + '</option>'
+                                }
+                            }
+
+                            document.querySelector(".body_fiches").innerHTML = contenu;
+                            document.querySelector("#select_fiches").innerHTML = contenu_cloture;
+
+
+                        } else {
+                            document.querySelector(".body_fiches").innerHTML = '<h5 class="text-primary font-weight-bold">Aucune fiche trouvée !</h5>';
+                        }
+                    } else {
+                        render_toast_value(reponse.msg, reponse.code)
+                    }
+                    type_transfo()
+                }
+            });
+        }
+        function type_transfo(){
+            let contenu = ''
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/type_transfo/' + id_usine,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                    if (reponse.code === 1) {
+                        if (reponse.data.length > 0) {
+                            for (var i = 0; i < reponse.data.length; i++) {
+
+                                contenu += '<option value="' + reponse.data[i].id + '">' + reponse.data[i].type + '</option>'
+
+                            }
+                            document.querySelector("#id_transfo").innerHTML = contenu;
+                        } else {
+                            document.querySelector("#id_transfo").innerHTML = '<h5 class="text-primary font-weight-bold">Aucune fiche trouvée !</h5>';
+                        }
+                    } else {
+                        render_toast_value(reponse.msg, reponse.code)
+                    }
+                }
+            });
+        }
+
+        function affiche_billons(id_fiche){
+            let contenu = "";
+            let contenu_cloture = "";
+                $.ajax({
+                    url : '{{ path('app_portail') }}snvlt/liste_billons/fiche_lot/' + id_fiche,
+                    type: 'POST',
+                    success : function (response){
+                        let valeur = JSON.parse(response);
+                        if (valeur.code === 1) {
+                            if (valeur.data.length > 0) {
+                                contenu = '<div><a class="btn p-1 mb-1 text-white" style="background: orangered;font-size:18px;"> Fiche Tronçonnage du ' + valeur.data[0].date_billonnage + '</a>'
+                                contenu = contenu + '<div class="form-check form-switch bg-warning div_cloture" style="border: 2px solid darkgreen;"></div>';
+                                contenu = contenu + '<h6 class="text-danger font-weight-bold mt-1">Vous devez sélectionner pour le billon souhaité, le type de transformation</h6>';
+                                contenu = contenu + '<table class="table" style="border: 2px solid black;">' +
+                                    '<thead class="font-weight-bold bg-secondary text-white" style="border: 2px solid black;">' +
+                                    '<th  class="text-left" style="width: 20%;">Billon</th>' +
+                                    '<th  class="text-left" style="width: 20%;">Essence</th>' +
+                                    '<th  class="text-center" style="width: 5%;">Lng</th>' +
+                                    '<th  class="text-center" style="width: 5%;">Dm</th>' +
+                                    '<th  class="text-left" style="width: 20%;">Transformation</th>' +
+                                    '</thead>' +
+                                    '<tbody>';
+
+                                    for (var i = 0; i < valeur.data.length; i++) {
+                                        contenu = contenu + '<tr class="bg-white">';
+                                        contenu = contenu + '<td class="text-left"><span class="badge alert-success font-weight-bold text-dark" style="font-size: 14px;">' + valeur.data[i].numero_billon + '</span></td>';
+                                        contenu = contenu + '<td class="font-weight-bold text-left">' + valeur.data[i].essence + '</td>';
+                                        contenu = contenu + '<td class="font-weight-bold text-center">' + valeur.data[i].lng + '</td>';
+                                        contenu = contenu + '<td class="font-weight-bold text-center">' + valeur.data[i].dm + '</td>';
+                                        if (valeur.data[i].type_transfo === "") {
+                                            contenu = contenu + '<td class="text-left">' +
+                                                '<select class="mb-1 select_transfo" style="font-size:18px;border: solid 2px black;" value="' + valeur.data[i].type_transfo + '" id="' + valeur.data[i].id_billon + '">' +
+                                                '<option value="0">Type Transfo</option>';
+                                            for (var j = 0; j < valeur.transfo.length; j++) {
+                                                contenu += '<option value="' + valeur.transfo[j].id + '">' + valeur.transfo[j].type + '</option>';
+                                            }
+                                            contenu += '</select></td>';
+                                        } else {
+                                            if (valeur.data[i].type_transfo === "DEROULAGE") {
+                                                if (valeur.data[i].billon_produit === false) {
+                                                    contenu = contenu + '<td class="text-left"><span class="badge p-2 bg-primary font-weight-bold text-white" style="font-size: 14px;">' + valeur.data[i].type_transfo + '</span><a class="btn edit_transfo" style="margin-left:5px;" data-bs-target="#edit_transfo" data-bs-toggle="modal" id="' + valeur.data[i].id_billon + '"><i class="fa fa-pen text-success" style="font-size: 18px;"></i></a></td>';
+                                                } else {
+                                                    contenu = contenu + '<td class="text-left"><span class="badge p-2 bg-primary font-weight-bold text-white" style="font-size: 14px;">' + valeur.data[i].type_transfo + '</span></td>';
+                                                }
+
+                                            } else if (valeur.data[i].type_transfo === "SCIAGE" || valeur.data[i].type_transfo === "TRANCHAGE") {
+                                                if (valeur.data[i].billon_produit === false) {
+                                                    contenu = contenu + '<td class="text-left"><span class="badge p-2 bg-danger font-weight-bold text-white" style="font-size: 14px;">' + valeur.data[i].type_transfo + '</span><a class="btn edit_transfo" style="margin-left:5px;" data-bs-target="#edit_transfo" data-bs-toggle="modal" id="' + valeur.data[i].id_billon + '"><i class="fa fa-pen text-success" style="font-size: 24px;"></i></a></td>';
+                                                } else {
+                                                    contenu = contenu + '<td class="text-left"><span class="badge p-2 bg-danger font-weight-bold text-white" style="font-size: 14px;">' + valeur.data[i].type_transfo + '</span></td>';
+                                                }
+                                            }
+                                        }
+
+                                        contenu = contenu + '</tr>';
+                                    }
+                                    if (valeur.data[0].cloture === true) {
+                                        contenu_cloture = contenu_cloture + '<h2 class="alert-info font-weight-bold p-1">Cette fiche est cloturée</h2>'
+                                    } else {
+                                        contenu_cloture = contenu_cloture + '<input class="alert-success form-check-input chk_fiche" data-bs-target="#cloturer_fiche" data-bs-toggle="modal" type="checkbox" id="' + id_fiche + '" name="darkmode" value="no" style="cursor: pointer;">'
+                                        contenu_cloture = contenu_cloture + '<label class="font-weight-bold text-dark label_fiche" data-bs-target="#cloturer_fiche" data-bs-toggle="modal" for="cloture_tr" style="cursor: pointer;">Cloturer Tronçonnage</label>'
+                                        contenu_cloture = contenu_cloture + '</div>'
+                                    }
+
+                                document.querySelector('#body_contenu').innerHTML = contenu;
+                                document.querySelector('.div_cloture').innerHTML = contenu_cloture;
+                            } else {
+                                document.querySelector('#body_contenu').innerHTML = '<h3 class="text-danger">Aucune fiche trouvée !</h3>';
+                            }
+                        } else {
+                            render_toast_value(valeur.msg, valeur.code)
+                        }
+                    }
+                })
+        }
+
+        function affiche_billons_clotures(id_fiche){
+
+            let contenu = "";
+                $.ajax({
+                    url : '{{ path('app_portail') }}snvlt/liste_billons/fiche_lot/' + id_fiche,
+                    type: 'POST',
+                    success : function (response){
+                        let valeur = JSON.parse(response);
+                        if (valeur.data.length > 0){
+                            contenu = contenu +'<table class="table" style="border: 2px solid black;">' +
+                                        '<thead class="font-weight-bold bg-primary text-white" style="border: 2px solid black;">' +
+                                        '<th style="width: 20%;">Billon</th>' +
+                                        '<th style="width: 20%;">Essence</th>' +
+                                        '<th style="width: 5%;">Lng</th>' +
+                                        '<th style="width: 5%;">Dm</th>' +
+                                        '<th class="" style="width: 20%;">Transformation</th>' +
+                                        '</thead>' +
+                                        '<tbody>';
+
+                                                for(var i=0;i<valeur.data.length;i++){
+                                                    contenu = contenu + '<tr class="bg-white" style="border: 1px solid lightgray;">';
+                                                    contenu = contenu + '<td><span class="font-weight-bold text-dark" style="font-size: 14px;">' + valeur.data[i].numero_billon + '</span></td>';
+                                                    contenu = contenu + '<td class="font-weight-bold">' + valeur.data[i].essence + '</td>';
+                                                    contenu = contenu + '<td class="font-weight-bold">' + valeur.data[i].lng + '</td>';
+                                                    contenu = contenu + '<td class="font-weight-bold">' + valeur.data[i].dm + '</td>';
+                                                    if (valeur.data[i].type_transfo === ""){
+                                                        contenu = contenu + '<td class="alert-warning">Aucune</td>';
+                                                    } else {
+                                                        if (valeur.data[i].type_transfo === "DEROULAGE" ){
+                                                            contenu = contenu + '<td><span class="badge text-primary font-weight-bold" style="font-size: 18px;">' + valeur.data[i].type_transfo + '</span></td>';
+                                                        } else if (valeur.data[i].type_transfo === "SCIAGE" || valeur.data[i].type_transfo === "TRANCHAGE" ){
+                                                            contenu = contenu + '<td><span class="badge text-danger font-weight-bold" style="font-size: 18px;">' + valeur.data[i].type_transfo + '</span></td>';
+                                                        }
+                                                    }
+
+                                                    contenu = contenu + '</tr>';
+                                                }
+                            document.querySelector('#div_fc').innerHTML = contenu;
+                        }
+                    }
+                })
+        }
+
+        $('body').on('change', '.select_transfo', function (){
+            let id_billon = this.id;
+            let id_type_transfo = this.value;
+            if (id_type_transfo >0){
+                $.ajax({
+                    url: '{{ path('app_portail') }}snvlt/liste_billons/fiche_lot/billon/maj_transfo/' + id_billon + '/' + id_type_transfo,
+                    type: 'POST',
+                    success: function (response) {
+                        let reponse = JSON.parse(response);
+                        if (reponse[0].code === "SUCCESS"){
+                            let date_tronconnage = $('#date_tronconnage').val();
+                            affiche_billons(id_fiche_tr)
+                            render_toast_value('Transformation mise à jour', 1)
+                        }
+                    }
+                });
+            }
+
+
+        })
+
+        $('body').on('click', '#valider_transfo', function (){
+            let id_type_transfo = $('#id_transfo').val();
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/liste_billons/fiche_lot/billon/maj_transfo/' + id_billon + '/' + id_type_transfo,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].code === "SUCCESS"){
+                        let date_tronconnage = $('#date_tronconnage').val();
+
+                        affiche_billons(id_fiche_tr)
+                        $('#edit_transfo .btn-close').click()
+                    }
+                }
+            });
+
+        })
+
+        function clotuer_tronconnage(){
+            if (id_fiche_tr > 0){
+                $.ajax({
+                    url: '{{ path('app_portail') }}snvlt/fiche_lot/billon/cloture/'   + id_fiche_tr,
+                    type: 'POST',
+                    success: function (response) {
+                        let reponse = JSON.parse(response);
+                        if (reponse[0].CODE === "SUCCESS"){
+                             id_billon = 0;
+                            document.querySelector('#body_contenu').innerHTML = '<img class="img-responsive img-fluid mx-auto my-auto" src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo_SNVLT" style="height: 256px;">'
+                            liste_fiches(id_fiche_tr)
+
+
+                            render_toast_value('FICHE TRONCONNAGE  CLÔTUREE', 3)
+                            $('#cloturer_fiche .btn-close').click()
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+
+
+
+{% endblock %}

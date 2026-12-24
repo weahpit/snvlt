@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Impression Fiche Colis N° {{ colis.reference}} </title>
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/style.css') }}" />
+    <style>
+        @page {
+            size: landscape;
+            margin: 10px;
+        }
+        @media print {
+            footer {
+                position: fixed;
+                bottom: 10px;
+                width: 100%;
+                text-align: center;
+                font-size: 12px;
+                color: gray;
+            }
+            body {
+                margin-bottom: 50px; /* espace pour le footer */
+                -webkit-print-color-adjust: exact; /* Pour Chrome et Safari */
+                print-color-adjust: exact; /* Pour Firefox */
+                font-family: "Century Gothic";
+                justify-content: center;
+            }
+        }
+    </style>
+    
+</head>
+<body class="alert-light" style='font-family: "Century Gothic";'>
+
+    {% set volume = 0 %}
+    {% set nombre = 0 %}
+    {% for elt in colis.elementsColis %}
+        {% set volume = volume + elt.volume %}
+        {% set nombre = nombre + elt.nombre %}
+    {% endfor %}
+
+<div class=" mx-auto bg-white">
+    <div class="mb-2">
+        <img class="img-responsive img-fluid" style="height: 64px;" src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo_SNVLT" height="48">
+        <span class="mx-auto font-weight-bold p-1  text-black" style="font-size: 20px;">Système National de Vérification de la Légalité et la Traçabilité du bois</span>
+        <hr>
+
+    </div>
+    <div class="bg-white  text-dark text-center" style="border: 1px black solid;font-size: 28px;margin: 25px">Informations Colis</div>
+    <h2 class="text-center" style="color:black;font-weight: bold;">{{ colis.codeContrat.codeUsine.raisonSocialeUsine }}</h2>
+    <hr>
+    <div class="contenu_div container">
+        <div class="mt-2">
+{#            <h2 class="text-white text-center p-2" style="background: #044804">Chargement des informations de la fiche colis</h2>#}
+            <div class="row mb-2" style="border: 2px solid #004803;margin-left: 10px;">
+                <div class="col-md-4">
+                    <span style="width:250px"><b>N° Colis : </b></span><span style="width:400px;color:#03829c;font-weight:bold;">{{ colis.reference }}</span></br>
+                    <span style="width:250px"><b>Date Production : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">{{ colis.dateConfection | date('d/m/Y') }}</span></br>
+                    <span style="width:250px"><b>Type Transformation : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">{{ colis.codeContrat.typeTransfo.libelle}}</span>
+                </div>
+                <div class="col-md-4">
+                    <span style="width:250px"><b>Nombre Eléments : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">
+                       {{ nombre }}
+                    </span></br>
+                    <span style="width:250px"><b>Volume : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">
+
+                        {{ volume | round(3, 'floor')}}
+                        m<sup>3</sup>
+                    </span></br>
+                    <span style="width:250px"><b>Essences : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">{{ colis.codeEssence.nomScientifique}}</span></br></span>
+                </div>
+                <div class="col-md-4">
+                    <span style="width:250px"><b>Client : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">{{ colis.codeContrat.raisonSocialeClt }} </span></br>
+                    <span style="width:250px"><b>Addresse : </b></span><span style="width:400px;color:#03829c;font-weight:lighter;">{{ colis.codeContrat.adresse}}</span></br></span>
+                </div>
+            </div>
+            <div class="m-2">
+                <table class=" table table-responsive" id="tbl_elts" style="width: 100%">
+                <thead><tr class="" style="background: #e6e7e7">
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">L</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">l</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Ep</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Nb</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Vol</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Billons</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Entrée Usine</td>
+                    {#<td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Doc LJE</td>#}
+                    <td class="t font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Source</td>
+                    <td class="font-weight-bold" style="font-weight:bold;border: 1px solid black;">Doc Exploitation</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Bille</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Forêt</td>
+                    <td class="font-weight-bold" style="font-weight:bold;font-size: 12px;border: 1px solid black;">Exploitant</td>
+                    </tr></thead>
+                <tbody style="font-size:12px;">
+                {% for element in colis.elementsColis %}
+                    <tr style="font-size: 12px;">
+                    <td style="font-size: 12px;border: 1px solid black;"> {{ element.lng }}</td>
+                    <td style="font-size: 12px;border: 1px solid black;"> {{ element.lrg }}</td>
+                    <td style="font-size: 12px;border: 1px solid black;">{{ element.ep }}</td>
+                    <td style="font-size: 12px;border: 1px solid black;">{{ element.nombre }}</td>
+                    <td style="font-size: 12px;border: 1px solid black;">{{ element.volume }}</td>
+                        {% if (colis.codeContrat.typeTransfo.id == 1 or colis.codeContrat.typeTransfo.id == 3) %}
+                            <td style="border: 1px solid black;font-size: 12px;"> {{ element.codeElements.codeBillon.numeroBillon }} </td>
+                            <td style="border: 1px solid black;font-size: 12px;"> {{  element.codeElements.codeBillon.codeLignepagelje.dateDechargement | date('d/m/Y') }}</td>
+                            {#<td style="border: 1px solid black;font-size: 12px;"> {{  element.codeElements.codeBillon.codeLignepagelje.codePagelje.codeDoclje.numeroDoclje }}</td>#}
+                            <td style="border: 1px solid black;font-size: 12px;"> {{  element.codeElements.codeBillon.codeLignepagelje.codeTypeDoc.abv }}</td>
+                            <td style="border: 1px solid black;font-size: 12px;"> {{  element.codeElements.codeBillon.codeLignepagelje.documentSource }}</td>
+                            <td style="border: 1px solid black;font-size: 12px;"> {{  element.codeElements.codeBillon.codeLignepagelje.numeroArbre }}{{  element.codeElements.codeBillon.codeLignepagelje.lettre }}</td>
+                            <td style="border: 1px solid black;font-size: 12px;"> {{  element.codeElements.codeBillon.codeLignepagelje.foret }}</td>
+                            <td style="border: 1px solid black;font-size: 12px;">
+                                {% if (element.codeElements.codeBillon.codeLignepagelje.rsOrigine) %}
+                                    {% if  (element.codeElements.codeBillon.codeLignepagelje.rsOrigine.sigle) %}
+                                        {{  element.codeElements.codeBillon.codeLignepagelje.rsOrigine.sigle }}
+                                    {% else %}
+                                        {{  element.codeElements.codeBillon.codeLignepagelje.rsOrigine.raisonSocialeUsine }}
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        {% else %}
+                            {% if (element.codeFicheLotProd) %}
+
+                                    {% set bill = '' %}
+                                    {% set date_dechargement = '' %}
+                                    <td style="font-size: 12px;border: 1px solid black;">
+                                        {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                            {% if (billon.typeTransformation) %}
+                                                {% set bill =  billon.numeroBillon %}
+                                                {{ bill }} <br>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td style="font-size: 12px;border: 1px solid black;">
+                                        {% set dechargementArray = [] %}
+                                        {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                            {% if billon.codeLignepagelje.dateDechargement | date('d/m/Y') not in dechargementArray %}
+                                                {% set dechargementArray = dechargementArray|merge([billon.codeLignepagelje.dateDechargement | date('d/m/Y')]) %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% for dechargement in  dechargementArray%}
+                                        {{ dechargement }}<br>
+                                        {% endfor %}
+                                    </td>
+
+                                    {#<td style="font-size: 12px;border: 1px solid black;">
+                                        {% set numeroDocljeArray = [] %}
+                                        {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                            {% if billon.codeLignepagelje.codePagelje.codeDoclje.numeroDoclje not in numeroDocljeArray %}
+                                                {% set numeroDocljeArray = numeroDocljeArray|merge([billon.codeLignepagelje.codePagelje.codeDoclje.numeroDoclje]) %}
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        {% for numeroDoc in  numeroDocljeArray%}
+                                            {{ numeroDoc }}<br>
+                                        {% endfor %}
+                                    </td>#}
+
+                                <td style="font-size: 12px;border: 1px solid black;">
+{#                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}#}
+{#                                        {{ billon.codeLignepagelje.codeTypeDoc.abv }} <br>#}
+{#                                    {% endfor %}#}
+                                    {% set abvArray = [] %}
+                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                        {% if billon.codeLignepagelje.codeTypeDoc.abv not in abvArray %}
+                                            {% set abvArray = abvArray|merge([billon.codeLignepagelje.codeTypeDoc.abv]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% for abv in  abvArray%}
+                                        {{ abv }}<br>
+                                    {% endfor %}
+                                </td>
+                                <td style="font-size: 12px;border: 1px solid black;">
+                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                        {{ billon.codeLignepagelje.documentSource }} <br>
+                                    {% endfor %}
+                                    {% set docExpArray = [] %}
+                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                        {% if billon.codeLignepagelje.documentSource not in docExpArray %}
+                                            {% set docExpArray = docExpArray|merge([billon.codeLignepagelje.documentSource]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% for doc in  docExpArray%}
+                                        {{ doc }}<br>
+                                    {% endfor %}
+                                </td>
+                                <td style="font-size: 12px;border: 1px solid black;">
+{#                                   {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}#}
+{#                                        {{ billon.codeLignepagelje.numeroArbre }}{{ billon.codeLignepagelje.lettre }} <br>#}
+{#                                   {% endfor %}#}
+                                    {% set billeArray = [] %}
+                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                        {% if (  [billon.codeLignepagelje.numeroArbre, billon.codeLignepagelje.lettre] | join) not in billeArray %}
+                                            {% set billeArray = billeArray |merge([ [billon.codeLignepagelje.numeroArbre, billon.codeLignepagelje.lettre] | join ]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% for bille in  billeArray%}
+                                        {{ bille }}<br>
+                                    {% endfor %}
+                                </td>
+                                <td style="font-size: 12px;border: 1px solid black;">
+{#                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}#}
+{#                                        {{ billon.codeLignepagelje.foret }} <br>#}
+{#                                    {% endfor %}#}
+                                    {% set foretArray = [] %}
+                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                        {% if billon.codeLignepagelje.foret not in foretArray %}
+                                            {% set foretArray = foretArray|merge([billon.codeLignepagelje.foret]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% for foret in  foretArray%}
+                                        {{ foret }}<br>
+                                    {% endfor %}
+                                </td>
+                                <td style="font-size: 12px;border: 1px solid black;">
+{#                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}#}
+{#                                        {% if (billon.codeLignepagelje.rsOrigine) %}#}
+{#                                            {% if  (billon.codeLignepagelje.rsOrigine.sigle) %}#}
+{#                                                {{  billon.codeLignepagelje.rsOrigine.sigle }} <br>#}
+{#                                            {% else %}#}
+{#                                                {{  billon.codeLignepagelje.rsOrigine.raisonSocialeUsine }} <br>#}
+{#                                            {% endif %}#}
+{#                                        {% endif %}#}
+{#                                    {% endfor %}#}
+
+                                    {% set rsArray = [] %}
+                                    {% for billon in  element.codeFicheLotProd.codeFicheLot.billons %}
+                                        {% set sigle = billon.codeLignepagelje.rsOrigine.raisonSocialeExploitant %}
+                                        {% if  (billon.codeLignepagelje.rsOrigine.sigle) %}
+                                            {% set sigle = billon.codeLignepagelje.rsOrigine.sigle %}
+                                        {% endif %}
+
+                                        {% if sigle not in rsArray %}
+                                            {% set rsArray = rsArray|merge([sigle]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% for rs in  rsArray%}
+                                        {{ rs }}<br>
+                                    {% endfor %}
+
+                                </td>
+                            {% endif %}
+                        {% endif %}
+
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+    </div>
+</div>
+
+</div>
+    <footer>
+        <p>&copy; 2025 www.boislegal.ci - Page imprimée le <span class="datelbl"></span> par {{ app.user.email }}</p>
+    </footer>
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+<script src="https://cdn.datatables.net/2.0.3/js/dataTables.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/dataTables.buttons.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.dataTables.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.print.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+
+    <script>
+        $('.datelbl').text(new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString());
+        window.print()
+        window.onafterprint = function () {
+            window.close();
+        };
+    </script>
+</body>
+</html>

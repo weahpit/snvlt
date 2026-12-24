@@ -1,0 +1,516 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Tronçonnage
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold">
+        <img src="{{ asset('assets/images/webapp/tronconnage.png') }}" alt="{% trans %}clipping-tool{% endtrans %}">  Tronçonnage
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+
+            <span class="font-weight-bold m-2"> Date</span><input class="form-control mt-2 mb-2 text-dark alert-success " id="date_tronconnage"  type="date" style="margin-left: 5px;width: 200px;font-size: 16px;border: solid green 1px;" placeholder="Date">
+            <button  id="btn_cloturer" class="m-2 btn btn-sm text-white font-weight-bold "  style="background-color: red;"><i class="mdi mdi-close-box-multiple" style="font-size: 20px;"></i> Clôturer Découpage</button>
+        </div>
+    </div>
+
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <section class="section" style="border-top: 2px solid darkblue;">
+        {% if not app.user.codeindustriel %}
+            <label for="usines" class="font-weight-bold">Usines</label><select name="usines" id="usines" class="ms-2 bg-white mt-2 mb-3" style="border:1px black solid;color:blue;font-size: 16px;padding: 5px;">
+                <option value="0">Sélectionnez une usine</option>
+                    {% for usine in usines %}
+                            <option value="{{ usine.id }}">{{ usine.sigle ? usine.sigle : usine.raisonSocialeUsine}}</option>
+                    {% endfor %}
+            </select>
+
+        {% endif %}
+
+        <div class="alert-danger div_date"></div>
+        <div class="row decoupage">
+            <div class="col-md-4 p-2 bg-white">
+                <table class="table table-responsive bg-white" style="max-height: 800px; border: 1px solid grey; width: 100%;" id="liste_billes">
+                    <thead>
+                    <h4 class="p-1" style="background-color: #0a53be; color: white;">{{ 'Logs Stock' | trans }}</h4>
+                    <small class="font-weight-bold text-danger">Cliquer sur le N° de bille pour afficher les détails</small>
+                    <tr style="background: #cce6ef;color: darkgreen;width: 100%;">
+                        <th>Bille</th>
+                        <th>Lng</th>
+                        <th>Dm</th>
+                        <th>Vol</th>
+                        <th>Forêt</th>
+                        <th>Essences</th>
+                    </tr>
+                    </thead>
+                    <tbody id="body_bille">
+
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-8 p-2 bg-white" id="div_content" style="">
+                <h4 class="p-1"  style="background-color: orangered; color: white;">Détails Billonnage</h4>
+                <div class="alert-success" style="color: black;">
+                    <div class="alert-warning">
+                        <input class="mt-2 mb-2 font-weight-bold text-danger text-center" id="numero_bille" type="text" style="width: 120px;font-size: 16px;margin-left: 10px; text-transform: uppercase" placeholder="{% trans %}N° de la Bille{% endtrans %}">
+                        <select class="contenu_source" name="select_source" id="select_source">
+
+                        </select>
+                        <button  id="btn_search_bille" class=" mt-2 mb-2 btn btn-sm text-dark alert-primary" style="margin-left: 5px;border: blue 1px solid;font-size: 14px; border-radius: 10px;"> <i class="mdi mdi-file-search" style="font-size: 16px;"></i> Rechercher</button>
+
+                        <label for="" id="lbl_longueur" class="text-danger font-weight-bold" style="margin-right: 10px;" ></label>
+                        <label for="" id="lbl_essence" class="text-primary font-weight-bold" style="margin-right: 10px;" ></label>
+
+                        <label for="" id="lbl_infos" class="alert-success p-2 font-weight-bold" style="margin-right: 10px;font-size: 18px" ></label>
+
+                    </div>
+
+                </div>
+
+                <div class="alert-secondary   m-2 p-1">
+                    <input class=" mt-2 mb-2 text-dark font-weight-bold text-center" id="txt_lng" type="number" style="margin-left: 10px;font-size: 16px;width: 150px" placeholder="Longueur Billon" disabled>
+                    <span class="font-weight-bold m-3"> X </span>
+                    <input class=" mt-2 mb-2 text-danger text-center"  id="txt_times"  type="number" value="0" style="margin-left: 5px;font-size: 16px;width: 100px;" disabled>
+                    <span class="font-weight-bold m-3"> = </span>
+                    <input class=" mt-2 mb-2 text-dark font-weight-bold text-center" id="txt_result" type="number" value="0" style="margin-left: 10px;font-size: 16px;width: 150px" readonly>
+                    <button id="btn_decoupe" class="font-weight-light mt-1 mb-2 btn btn-sm text-dark font-weight-bold" style="margin-left: 5px;border: 0;font-size: 16px;padding: 2px 5px 5px; border-radius: 25px;background: linear-gradient(#eaf2fd,#aec7ee);border-bottom: 2px solid darkblue;">  Découper</button>
+                    <span class="text-white bg-danger badge p-1 mb-3 mt-2" style="margin-left: 20px;font-size: 18px; border-radius: 20px;" id="lbl_lng_restant"></span>
+
+                    <hr>
+                </div>
+                <table class="table m-2" id="liste_billons" style="">
+                    <thead>
+                    <tr style="background: #7e7d7c;color: #fbf9f9">
+                        <th>{% trans %}Billon No{% endtrans %}</th>
+                        <th>L (cm)</th>
+                        <th>D (cm)</th>
+                        <th>Vol (m<sup>3</sup>)</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody class="body_billons">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cloturer le la bille-->
+        <div class="modal fade" id="cloturer_bille" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/tronconnage.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> {{ 'Cutting sheet' | trans}}</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                                style="display: none;"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="justify-content-start d-inline-flex">
+                            <div class="m-2">
+                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                            </div>
+                            <div class="m-2">
+                                <label for="motif" class="text-dark font-weight-bold">Nous avons besoin de votre approbation</label>
+                                <h6  class="text-danger ">Voulez-vous clôturer ce tronçonnage ?</h6>
+                                <p class="text-dark">Cette opération créera un bout ou rebus</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading" data-bs-dismiss="modal" id="refuse_loading"  style="font-size: 16px;">
+                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>Annuler
+                            </a>
+                            <a type="button" class="btn btn-success accepter font-weight-light  terminate" id="terminate" style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Terminer
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </section>
+    <div class="modal fade" id="chargement"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center" style="border: 3px solid #05d010">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="display: none;"></button>
+                    <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+
+        let numero_bille = 0;
+        let code_bille_lje = 0;
+        let lng_remaining = 0; // Longueur restante de la bille sélectionnée
+        let cloture_date = false;
+        var input = document.getElementById("numero_bille");
+        let id_usine = 0;
+
+        {% if app.user.codeIndustriel %}
+            id_usine = {{ app.user.codeindustriel.id }};
+            liste_billes_dispo()
+        {% endif %}
+
+        $('#usines').val("0")
+        $('#txt_times').val("0")
+        $('#txt_lng').val("")
+        $('#numero_bille').val("")
+        $('#txt_result').val("0")
+
+        $('#usines').on('change', function (){
+            id_usine = this.value;
+           if (id_usine > 0){
+               liste_billes_dispo();
+           }
+        })
+
+        $('body').on('click', '.bille_select', function (){
+            let valeur =this.id ;
+            $('#numero_bille').val(valeur);
+            document.querySelector('#btn_search_bille').click();
+        })
+
+        $('#btn_search_bille').on('click', function (){
+            document.querySelector("#lbl_infos").innerText = "";
+            if (!document.querySelector('#numero_bille').value){
+                render_toast_value("Renseignez SVP le N° de la bille", 2)
+                document.querySelector('#numero_bille').focus()
+            } else {
+                numero_bille = document.querySelector('#numero_bille').value;
+                recherche_bille(numero_bille);
+            }
+        })
+        $('#date_tronconnage').on('change', function (){
+            verifie_date_tr(this.value);
+            active_btn()
+        }
+        )
+        $('#btn_cloturer').on('click', function (){
+            active_btn()
+        })
+        function active_btn(){
+            let nb_lignes = document.querySelector('#liste_billons').rows.length;
+            const date = new Date($('#date_tronconnage').val());
+
+            // Vérifie que la conversion est valide
+           /* if (isNaN(date.getTime())) {
+                return false;
+            }*/
+            if (document.querySelector('#date_tronconnage').value && nb_lignes > 1){
+                //$('#btn_cloturer').prop("disabled",false);
+                $("#cloturer_bille").modal("show")
+            } else {
+                render_toast_value('Aucun billon produit ! Merci de découper la bille.<br> Vérifier aussi que vous ayez saisi la date de tronçonnage', 2)
+            }
+        }
+
+        function verifie_date_tr(valeur){
+            let contenu = "";
+            document.querySelector('.div_date').innerHTML = '';
+            $('#numero_bille').prop("disabled",false);
+            $('#select_source').prop("disabled",false);
+            $('#btn_search_bille').prop("disabled",false);
+            $('#btn_cloturer').prop("disabled",false);
+            $('#btn_decoupe').prop("disabled",false);
+            $('#liste_billes').find('*').removeAttr('disabled');
+             
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/fiche_lot/chk/' + valeur,
+                type : 'POST',
+                success : function (response){
+                    let info_cloture = JSON.parse(response);
+                    if (info_cloture[0].CODE === true){
+                        cloture_date = true;
+                        document.querySelector('.div_date').innerHTML = '<h1 class="alert-danger">Cette fiche Jour de tronçonnage est déjà cloturée</h1>';
+                        $('#numero_bille').prop("disabled",true);
+                        $('#select_source').prop("disabled",true);
+                        $('#btn_cloturer').prop("disabled",true);
+                        $('#btn_decoupe').prop("disabled",true);
+                        $('#liste_billes').find('*').attr('disabled', 'disabled')
+                        //$('#').disabled();
+                        document.querySelector('#btn_search_bille').disabled = true
+                        $('#liste_billes').disabled = true
+                    }
+                }
+            })
+        }
+
+        input.addEventListener("keypress", function (event){
+            if(event.key === "Enter"){
+                event.preventDefault();
+                document.querySelector('#numero_bille').click();
+            }
+        });
+        $('#txt_lng').on('input', function (){
+            $("#txt_result").val(this.value *  $("#txt_times").val());
+        });
+
+        $('#txt_times').on('input', function (){
+            $("#txt_result").val(this.value *  $("#txt_lng").val());
+        });
+
+        $('#btn_decoupe').on('click', function (){
+            if (!document.querySelector('#date_tronconnage').value || !document.querySelector('#txt_lng').value || !document.querySelector('#txt_times').value ){
+                render_toast_value("Merci de renseignez tous les champs requis", 2)
+            } else if(getNbJours(new Date(document.querySelector('#date_tronconnage').value), new Date()) < 0) {
+                render_toast_value("Attention! la date de tronçonnage ne peut être postérieure à la date actuelle.", 2)
+            } else {
+                let lng_demande  = $('#txt_lng').val() * $('#txt_times').val();
+
+                if (lng_remaining < lng_demande){
+                    render_toast_value("La longueur saisie ne peut être supérieure à celle disponible", 0)
+                    $('#txt_lng').val("");
+                    $('#txt_times').val(1);
+                    document.querySelector('#txt_lng').focus();
+                } else {
+                    let date_tronconnage = document.querySelector('#date_tronconnage').value;
+                    let d = new Date()
+                    let lng = document.querySelector('#txt_lng').value;
+                    let nb = document.querySelector('#txt_times').value;
+
+                    if (new Date(date_tronconnage) > d){
+                        render_toast_value("La date sélectionnée doit être inférieure ou égale à la date d'aujourd'hui", 2)
+                    } else {
+                        add_billons(lng, nb, code_bille_lje, date_tronconnage);
+                    }
+
+                }
+
+            }
+        });
+
+        $('body').on('click','#terminate', function (){
+            var nb_billons = document.querySelector('#liste_billons').rows
+            //alert(nb_billons.length );
+            if (document.querySelector('#numero_bille').value === "" && document.querySelector('#liste_billons').rows.length === 0){
+                render_toast_value("Désolé! Aucune bille sélectionnée", 0)
+                $('#numero_bille').focus();
+            } else {
+                cloturer();
+            }
+        })
+        $('body').on('click','.retire_billon', function (){
+            retireb(this.id)
+        })
+
+        //Functions
+        function liste_billes_dispo(){
+            let contenu = "";
+            document.querySelector('#body_bille').innerHTML = "<h3>Chargement...</h3>";
+            $.ajax({
+                url : '{{ path('liste_billes_dispo_lje') }}' + '/' + id_usine,
+                type : 'POST',
+                success : function (response){
+                    let liste_billes = JSON.parse(response);
+                    if (liste_billes.code === 1){
+                        if (liste_billes.data.length > 0) {
+                            for (let i = 0; i < liste_billes.data.length; i++) {
+                                contenu = contenu + '<tr style="padding: 0;"><td class="font-weight-bold"><a class="bille_select text-center w-100 text-dark font-weight-bold" href="#" style="" id="' + liste_billes.data[i].numero + '"> ' + liste_billes.data[i].numero + '</a></td>';
+                                contenu = contenu + '<td class="alert-warning">' + liste_billes.data[i].lng_lje + '</td>';
+                                contenu = contenu + '<td class="alert-warning">' + liste_billes.data[i].dm_lje + '</td>';
+                                contenu = contenu + '<td class="alert-warning">' + liste_billes.data[i].vol_lje + '</td>';
+                                contenu = contenu + '<td>' + liste_billes.data[i].foret + '</td>';
+                                contenu = contenu + '<td>' + liste_billes.data[i].essence + '</td><tr>';
+                            }
+                            document.querySelector('#body_bille').innerHTML = contenu;
+                            let table1 = document.querySelector('#liste_billes');
+                            let dataTable = new simpleDatatables.DataTable(table1);
+                        } else {
+                            document.querySelector('#body_bille').innerHTML = '<span class="font-weight-bold text-danger">Aucune bille disponible</span>';
+                        }
+                    } else {
+                        render_toast_value(liste_billes.msg, liste_billes.code)
+                    }
+                },
+                error : function (erreur){
+                    document.querySelector('#body_bille').innerHTML = "<h3>Erreur chargement...</h3>";
+                }
+            })
+        }
+        function liste_billons_dispo(id_billon){
+            let contenu = "";
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/liste_billons/' + id_billon,
+                type : 'POST',
+                success : function (response){
+                    let liste_billes = JSON.parse(response);
+                    for (let i = 0;  i < liste_billes.length; i++){
+                        if ( liste_billes[i].rebus === true){
+                            contenu = contenu + '<tr class="alert-danger">';
+                        } else {
+                            contenu = contenu + '<tr class="bg-white">';
+                        }
+                        contenu = contenu + '<td class="font-weight-bold">' + liste_billes[i].numero_billon + '</td>';
+                        contenu = contenu + '<td class="font-weight-bold">' + liste_billes[i].lng_billon + '</td>';
+                        contenu = contenu + '<td class="font-weight-bold">' + liste_billes[i].dm_billon + '</td>';
+                        contenu = contenu + '<td class="font-weight-bold">' +  liste_billes[i].volume_billon + '</td>';
+                        contenu = contenu + '<td class="font-weight-bold">' + liste_billes[i].date_billon + '</td>';
+                        if (liste_billes[0].cloture === false){
+                            contenu = contenu + '<td class="font-weight-bold"><a href="#" class="btn btn-inverse-danger retire_billon" title="retirer le billon" id="' + liste_billes[i].id_billon + '" ><i class="fa fa-trash"></i> </td><tr>';
+                        } else {
+                            contenu = contenu + '<td class="font-weight-bold"></td><tr>'
+                        }
+
+                    }
+                    document.querySelector('.body_billons').innerHTML = contenu;
+                }
+            })
+        }
+        function initialise(){
+            document.querySelector('#txt_lng').disabled = true;
+            document.querySelector('#txt_times').disabled = true;
+            document.querySelector('#btn_decoupe').disabled = true;
+            document.querySelector('#lbl_longueur').innerText = "" ;
+            document.querySelector('#lbl_essence').innerText = "";
+        }
+        function restaure(){
+            document.querySelector('#txt_lng').disabled = false;
+            document.querySelector('#txt_times').disabled = false;
+            document.querySelector('#btn_decoupe').disabled = false;
+        }
+        function recherche_bille(numero_bille){
+            let contenu = "";
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/search_bille/clipping/' + numero_bille + '/' + id_usine,
+                type: 'POST',
+                success: function (response) {
+                    let liste_forets = JSON.parse(response)
+                    if ( liste_forets.length > 0){
+                        for (let i=0; i< liste_forets.length; i++){
+                            contenu = contenu + '<option>' + liste_forets[0].foret + '</option>'
+                        }
+                        document.querySelector(".contenu_source").innerHTML = contenu;
+
+
+                        document.querySelector('#lbl_longueur').innerHTML = liste_forets[0].lng + " cm" ;
+                        document.querySelector('#lbl_essence').innerHTML = liste_forets[0].essence ;
+
+                        code_bille_lje = liste_forets[0].code_bille_lje;
+                        lng_restante(code_bille_lje);
+                        liste_billons_dispo(code_bille_lje);
+                        //alert(liste_forets[0].tronconnee)
+                        if(liste_forets[0].tronconnee === true){
+                            initialise();
+                            document.querySelector('.body_billons').disabled = true;
+                            document.querySelector('#lbl_infos').innerHTML = "Cette bille a déjà terminé le processus de découpage";
+
+                            //alert("ok")
+                        } else {
+                            restaure();
+                            document.querySelector('.body_billons').disabled = false;
+                            document.querySelector('#lbl_infos').innerHTML = "";
+                            document.querySelector('#txt_lng').focus();
+                        }
+
+                        //document.querySelector('#lbl_lng_restant').innerText =  liste_forets[0].lng_restant + " {{ ' cm remaining' | trans }}";
+
+                    } else {
+                        render_toast_value("Une erreur s'est produite. \n\n Cette bille présente des données incompatibles. Merci de contacter votre administrateur.!", 0)
+                        initialise();
+                        document.querySelector(".contenu_source").listindex = -1
+                        document.querySelector('#txt_lng').focus();
+                        document.querySelector('#text_search').focus();
+                    }
+
+                }
+            });
+        }
+
+        function add_billons (longueur, nombre, code_bille_lje, date_tronconnage){
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/billon/add_data/' + longueur + '/' + nombre + '/' + code_bille_lje + '/' + date_tronconnage ,
+                type: 'POST',
+                success: function(){
+                    liste_billons_dispo(code_bille_lje);
+                    lng_restante(code_bille_lje)
+                    //liste_billes_dispo();
+                    render_toast_value("Opération réussie", 1)
+
+                    $('#txt_lng').val("");
+                    $('#txt_times').val(0);
+                    $('#txt_result').val(0);
+                    document.querySelector('#txt_lng').focus();
+                }
+            });
+
+        }
+        function lng_restante (code_bille_lje){
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/lje_bille/lng_rest/' +  code_bille_lje,
+                type: 'POST',
+                success: function(response){
+                    let valeur = JSON.parse(response)
+                    lng_remaining = valeur[0].lng_restant;
+                    let content_lng = valeur[0].lng_restant  + '{{ ' cm remaining'  | trans}}';
+                    document.querySelector('#lbl_lng_restant').innerHTML = content_lng;
+                }
+            });
+        }
+
+        function cloturer (){
+            $('#chargement').modal('show');
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/billon/clb/' +  code_bille_lje + '/' + id_usine,
+                type: 'POST',
+                success: function(response){
+
+                    $('.btn-close').click()
+                    liste_billes_dispo();
+                    initialise();
+                    $('#btn_search_bille').click()
+                    $('#chargement .btn-close').click();
+                },
+                error: function (erreur){
+                    console.log(erreur)
+                    $('#chargement .btn-close').click();
+                }
+            });
+        }
+
+
+        function retireb (id_billon){
+            $('#chargement').modal('show');
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/billon/del/' +  id_billon,
+                type: 'POST',
+                success: function(response){
+                    $('#btn_search_bille').click()
+                    $('#chargement .btn-close').click();
+                    render_toast_value("Bille retirée avec succès", 3)
+                },
+                error: function (erreur){
+                    console.log(erreur)
+                    $('#chargement .btn-close').click();
+                }
+            });
+        }
+    </script>
+{% endblock %}

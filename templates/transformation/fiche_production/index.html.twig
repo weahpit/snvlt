@@ -1,0 +1,314 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Fiche Production{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/wood.png') }}" height="92" alt="fiche_prod">  {% trans %}Fiche Journalière de Production{% endtrans %}
+    </h2>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.0.1/css/buttons.dataTables.css">
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <style>
+        /* Add this in a <style> block or your CSS file */
+        .selected-date {
+            background-color: #ff9800 !important;
+            color: #fff !important;
+            border-radius: 5px;
+        }
+    </style>
+    <section class="section bg-white" style="font-size: 16px;border-top: 2px solid darkgreen;">
+        <div class="card">
+            <h4 class="alert-info p-1 mb-2">Cliquez sur une date de production pour afficher les billons</h4>
+            <div class="row p-2">
+                <div class="col-md-3 " style="height: 550px; border: 1px solid lightgrey">
+                    <h6 class="text-center bg-alert p-1 text-white sticky-top m-1">Fiches</h6>
+                    {% if not app.user.codeindustriel %}
+                        <select name="usines" id="usines" class="m-2 bg-white mb-3 font-weight-bold" style="border:1px lightgrey solid;font-size: 14px;padding: 4px;width: 95%;color: #393939">
+                            <option value="0">Sélectionnez une usine</option>
+                            {% for usine in usines %}
+                                <option value="{{ usine.id }}">{{ usine.sigle ? usine.sigle : usine.raisonSocialeUsine}}</option>
+                            {% endfor %}
+                        </select>
+
+                    {% endif %}
+                    <div class="p-1"  style="height: 400px;overflow-y: scroll;">
+                        <table class="table table-responsive w-100" style="font-size: 18px;">
+                            <tbody class="body_fiches">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-9" style="height: 550px; border: 1px solid lightgrey;background-color: #e2e8ec">
+                    <div class="card-body text-center  alert-info" id="body_contenu" style="height: 500px;overflow-y: scroll;background-color: #e2e8ec"><img class="img-responsive img-fluid mx-auto my-auto" src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo_SNVLT" style="height: 256px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Type Transfo-->
+        <div class="modal fade" id="edit_transfo" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/wood.png') }}" alt="daily_sheet" style="margin-right: 10px; height: 32px;">Type transformation</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+
+                        <select class="form-control alert-warning" style="font-size: 18px;" name="id_transfo" id="id_transfo">
+                            <option value="0">Sélectionner le type de transformation</option>
+                            {% if (app.user.codeindustriel) %}
+                                {% for transfo in app.user.codeindustriel.typeTransformation %}
+                                    <option value="{{ transfo.id }}">{{ transfo.libelle }}</option> +
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                        <div class="text-center mt-3">
+
+                            <a type="button" class="btn btn-primary font-weight-light  accept_loading" id="valider_transfo" style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Sélectionner
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.datatables.net/2.0.3/js/dataTables.js"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.0.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.print.min.js"></script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+
+    <script>
+
+        let id_billon = 0;
+        let id_usine= 0;
+
+        {% if app.user.codeIndustriel %}
+        id_usine = {{ app.user.codeindustriel.id }};
+        liste_fiches()
+
+        {% else %}
+        $('#usines').val("0")
+
+        $('#usines').on('change', function (){
+            id_usine = this.value;
+            if (id_usine > 0){
+                liste_fiches();
+            }
+        })
+
+        {% endif %}
+
+        $('body').on('click','.date_prod', function(e){
+            e.preventDefault();
+            // Remove selection from all
+            $('.date_prod').removeClass('selected-date');
+            // Add selection to clicked
+            $(this).addClass('selected-date');
+            affiche_billons(this.id);
+        })
+
+        $('#usines').on('change', function (){
+            id_usine = this.value;
+            if (id_usine > 0){
+                liste_fiches();
+            }
+        })
+
+        function liste_fiches(){
+            let contenu = ''
+            let contenu_cloture = '<option value="0" class="font-weight-light">Fiches</option>'
+            document.querySelector(".body_fiches").innerHTML = '<h5 class="text-danger">Chargement...</h5>';
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/liste_fiches_production/' + id_usine,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                    if (reponse.code === 1) {
+                        if (reponse.data.length > 0) {
+
+                            for (var i = 0; i < reponse.data.length; i++) {
+                                    contenu =contenu + '<tr>'
+                                    contenu =contenu + '<td class="p-1"><a class="date_prod font-weight-bold w-100  btn btn alert-success p-2" href="#" id="' + reponse.data[i].id + '">' + reponse.data[i].fiche + '</a><td>'
+                                    contenu =contenu + '</tr>'
+                            }
+
+                            document.querySelector(".body_fiches").innerHTML = contenu;
+
+
+                        } else {
+                            document.querySelector(".body_fiches").innerHTML = '<h5 class="text-primary font-weight-bold">Aucune fiche trouvée !</h5>';
+                        }
+                    } else {
+                        render_toast_value(reponse.msg, reponse.code)
+                    }
+                   // type_transfo()
+                }
+            });
+        }
+
+        function affiche_billons(id_fiche){
+
+            let contenu = "";
+            $.ajax({
+    url: '{{ path('app_portail') }}snvlt/prod/ficheProd/' + id_fiche,
+    type: 'POST',
+    dataType: 'json',
+    success: function(resp) {
+        // 1. Parse JSON
+        //let resp = JSON.parse(response);
+        let elements = resp.infos_fiche;   // toujours un tableau
+        let dateFiche = resp.dateFiche;    // string
+
+        // 2. Génération du contenu si on a bien des éléments
+        if (elements.length > 0) {
+            // 2.1. Bouton d'impression
+            let contenu = '';
+            contenu += '<a class="btn p-1 mb-2 text-white btn_imprimer" '
+                     + 'href="{{ path('app_portail') }}snvlt/PrintFicheProd/' + id_fiche + '" '
+                     + 'target="_blank" style="background: orangered;font-size:18px;" '
+                     + 'id="' + id_fiche + '">'
+                     + '<i class="mdi mdi-printer me-2"></i> '
+                     + 'Imprimer la fiche du ' + dateFiche
+                     + '</a>';
+
+            // 2.2. Début du tableau
+            contenu += '<div class="mx-auto text-center">'
+                     + '<table class="table" style="border:#0a0a0a solid 1px;">'
+                     + '<thead class="font-weight-bold alert-light mx-auto">'
+                     +   '<th>Essence</th>'
+                     +   '<th>Lng</th>'
+                     +   '<th>Lrg</th>'
+                     +   '<th>Ep</th>'
+                     +   '<th>Nbre Elts</th>'
+                     +   '<th>Volume</th>'
+                     +   '<th>Transformation</th>'
+                     +   '<th>Billons</th>'
+                     + '</thead>'
+                     + '<tbody class="mx-auto">';
+
+            // 2.3. Lignes du tableau
+            elements.forEach(function(el) {
+                contenu += '<tr class="bg-white">';
+                contenu +=   '<td class="font-weight-bold" style="font-size:18px;">' + el.essence + '</td>';
+                contenu +=   '<td style="font-size:18px;">' + el.lng + '</td>';
+                contenu +=   '<td style="font-size:18px;">' + el.lrg + '</td>';
+                contenu +=   '<td style="font-size:18px;">' + el.ep + '</td>';
+                contenu +=   '<td style="font-size:18px;">' + el.nb + '</td>';
+                contenu +=   '<td style="font-size:18px;">' + el.vol + '</td>';
+                contenu +=   '<td style="font-size:18px;">' + el.type_transfo + '</td>';
+                contenu +=   '<td class="text-left" style="font-size:18px;">';
+
+                if (el.type_transfo === "DEROULAGE") {
+                    // plusieurs billons
+                    el.billons.forEach(function(billon) {
+                        contenu += '<span class="badge bg-dark text-white font-weight-bold me-2" '
+                                 + 'style="font-size:18px;">'
+                                 + billon.numero_billon
+                                 + '</span> ';
+                    });
+                } else {
+                    // un seul billon
+                    contenu += '<span class="font-weight-bold me-2">' + el.billons + '</span>';
+                }
+
+                contenu +=   '</td>';
+                contenu += '</tr>';
+            });
+
+            // 2.4. Fin du tableau
+            contenu += '</tbody></table></div>';
+
+            // 3. Injection dans le DOM
+            document.querySelector('#body_contenu').innerHTML = contenu;
+        }
+    }
+});
+
+        }
+
+        $('body').on('click', '.btn_imprimer', function (){
+            let id_fiche = this.id;
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/PrintPdf/FicheProd/' + id_fiche,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                }
+            });
+
+        });
+
+        $('body').on('change', '.select_transfo', function (){
+            let id_billon = this.id;
+            let id_type_transfo = this.value;
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/liste_billons/fiche_lot/billon/maj_transfo/' + id_billon + '/' + id_type_transfo,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].code === "SUCCESS"){
+                        let date_tronconnage = $('#date_tronconnage').val();
+                        affiche_billons(date_tronconnage)
+                        alert('Transformation mise à jour');
+                    }
+                }
+            });
+
+        })
+        $('body').on('click', '.edit_transfo', function (){
+            id_billon = this.id;
+        })
+        $('body').on('click', '#valider_transfo', function (){
+            let id_type_transfo = $('#id_transfo').val();
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/liste_billons/fiche_lot/billon/maj_transfo/' + id_billon + '/' + id_type_transfo,
+                type: 'POST',
+                success: function (response) {
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].code === "SUCCESS"){
+                        let date_tronconnage = $('#date_tronconnage').val();
+                        affiche_billons(date_tronconnage)
+                        $('#edit_transfo').modal('hide')
+                    }
+                }
+            });
+
+        })
+    </script>
+{% endblock %}

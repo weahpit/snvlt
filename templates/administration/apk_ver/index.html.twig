@@ -1,0 +1,98 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - APK SNVLT
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/android.png') }}" height="64" alt="attribution">  Versions APK SNVLT
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-outline-primary p-2 mt-2" style="border: 0; font-size: 16px;" href="{{ path('add_apk') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>Nouvelle version</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <section class="section">
+            <div class="">
+                <table class="table" id="apk_versions">
+                    <thead>
+                    <tr style="background: #1e773c;color: white;">
+                        <th style="font-size: 24px;font-weight: lighter;">Version</th>
+                        <th style="font-size: 24px;font-weight: lighter;">Date Déploiement</th>
+                        <th class="text-center" style="font-size: 24px;font-weight: lighter;">Fichier</th>
+                        <th style="font-size: 24px;font-weight: lighter;">Observation</th>
+                        <th style="font-size: 24px;font-weight: lighter;"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for apk in versions_apk %}
+
+                        <tr>
+                            <td class="text-dark fw-bold">
+                                {% if (apk.statut) %}
+                                    <img src="{{ asset('assets/images/new.gif') }}" alt="" style="margin-right: 10px;">
+                                {% endif %}
+                                <a class="link-dark editBtn" style="font-weight: bold;color: #370905" href="{{ path('add_apk', {'id_apk': apk.id })}}" id="{{ apk.id }}">{{ apk.version }}</a>
+                            </td>
+                            <td>{{ apk.dateDeploiement | date('d/m/Y') }}</td>
+                            <td class="text-center">
+                                {% if (apk.fichier) %}
+                                    <a href="{{ asset('uploads/apk_snvlt/') }}{{ apk.fichier }}"><i class="fa fa-download" style="font-size: 32px;"></i> </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ apk.observations | slice(0, 100) }}</td>
+                            <td>
+                                <a class="supprimer" href="#" id="{{ apk.id }}">
+                                    <i class="fa fa-trash text-danger" style="font-size: 32px;"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script>
+        // Simple Datatable
+        let table1 = document.querySelector('#apk_versions');
+        let dataTable = new simpleDatatables.DataTable(table1);
+
+        $('.supprimer').on("click", function (){
+            deleteApk(this.id)
+        })
+        
+        function deleteApk(id_apk){
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/deleteAPK/'+ id_apk,
+                type: 'POST',
+                success : function (){
+                    document.location.reload()
+                    render_toast_value("APK supprimé avec succès", 1)
+                }
+            })
+        }
+    </script>
+
+{% endblock %}

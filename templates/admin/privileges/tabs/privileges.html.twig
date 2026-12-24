@@ -1,0 +1,163 @@
+<style>
+    @import "compass/css3";
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /*body {*/
+    /*    background: url(https://subtlepatterns.com/patterns/use_your_illusion.png);*/
+    /*    color: #eee;*/
+    /*    font: 1em 'PT Sans', sans-serif;*/
+    /*}*/
+
+    ::selection {
+        background-color: #4ede66;
+    }
+
+    .tabbed {
+        width: 100%;
+        margin: 50px auto;
+    }
+
+    .tabbed > input {
+        display: none;
+    }
+
+    .tabbed > label {
+        display: block;
+        float: left;
+        padding: 12px 20px;
+        margin-right: 5px;
+        cursor: pointer;
+        transition: background-color .3s;
+    }
+
+    .tabbed > label:hover,
+    .tabbed > input:checked + label {
+        background: #0b4410;
+        color: white;
+    }
+
+    .tabs {
+        clear: both;
+        perspective: 600px;
+    }
+
+    .tabs > div {
+        width: 95%;
+        position: absolute;
+        margin-left: 10px;
+        margin-right: 20px;
+        min-height: 400px;
+        border: 1px solid lightgrey;
+        padding: 10px 30px 40px;
+        line-height: 1.4em;
+        opacity: 0;
+        transform: rotateX(-20deg);
+        transform-origin: top center;
+        transition: opacity .3s, transform 1s;
+        z-index: 0;
+    }
+
+    #tab-nav-1:checked ~ .tabs > div:nth-of-type(1),
+    #tab-nav-2:checked ~ .tabs > div:nth-of-type(2),
+    #tab-nav-3:checked ~ .tabs > div:nth-of-type(3),
+    #tab-nav-4:checked ~ .tabs > div:nth-of-type(4),
+    #tab-nav-4:checked ~ .tabs > div:nth-of-type(5),
+    #tab-nav-4:checked ~ .tabs > div:nth-of-type(6)
+    {
+        transform: rotateX(0);
+        opacity: 1;
+        z-index: 1;
+    }
+
+    @media screen and (max-width: 700px) {
+        .tabbed { width: 400px }
+        .tabbed > label { display: none }
+        .tabs > div {
+            width: 400px;
+            border: none;
+            padding: 0;
+            opacity: 1;
+            position: relative;
+            transform: none;
+            margin-bottom: 60px;
+        }
+        .tabs > div h2 {
+            border-bottom: 1px solid #8a8989;
+            padding-bottom: .5em;
+        }
+    }
+
+    #radioBtn .notActive{
+        color: #ff0000;
+        background-color: #ffffff;
+    }
+    #radioBtn .active{
+        color: #ffffff;
+        background-color: #068526;
+    }
+    input > checkbox {
+        border: 2px solid black;height: 25px;
+    }
+</style>
+
+<div class="tabbed" style="font-size: 16px;">
+    <input type="radio" name="tabs" id="tab-nav-1" checked>
+    <label for="tab-nav-1" style="font-weight:bold; font-size: 20px;">Administration</label>
+    <input type="radio" name="tabs" id="tab-nav-2">
+    <label for="tab-nav-2" style="font-weight:bold; font-size: 20px;">Exploitation forestière</label>
+    <input type="radio" name="tabs" id="tab-nav-3">
+    <label for="tab-nav-3" style="font-weight:bold; font-size: 20px;">Transformation</label>
+    <input type="radio" name="tabs" id="tab-nav-4">
+    <label for="tab-nav-4" style="font-weight:bold; font-size: 20px;">Observation Indépendante</label>
+    <input type="radio" name="tabs" id="tab-nav-5">
+    <label for="tab-nav-5" style="font-weight:bold; font-size: 20px;">Requêtes / Etats</label>
+    <input type="radio" name="tabs" id="tab-nav-6">
+    <label for="tab-nav-6" style="font-weight:bold; font-size: 20px;">Cartographie</label>
+    <div class="tabs">
+        <div>
+            <h2>Administration</h2>
+            <h4 class="p-2 alert-primary">Tables de Référence</h4>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th></th>
+                    <th class="text-center" style="border: 1px solid lightgrey">Visualisation</th>
+                    <th class="text-center" style="border: 1px solid lightgrey">Création</th>
+                    <th class="text-center" style="border: 1px solid lightgrey">Modification</th>
+                    <th class="text-center" style="border: 1px solid lightgrey">Suppression</th>
+                </tr>
+                </thead>
+                <tbody>
+                    <tr style="border: 1px solid lightgrey">
+                        <td style="border: 1px solid lightgrey"><h4>Attributaire PS</h4></td>
+                        <td class="text-center" style="border: 1px solid lightgrey"><input type="checkbox" class="form-control"></td>
+                        <td class="text-center" style="border: 1px solid lightgrey"><input type="checkbox" class="form-control"></td>
+                        <td class="text-center" style="border: 1px solid lightgrey"><input type="checkbox" class="form-control"></td>
+                        <td class="text-center" style="border: 1px solid lightgrey"><input type="checkbox" class="form-control"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div><h2>CSS</h2><p>Maecenas dictum, urna ut consequat condimentum, est dui commodo diam, ac pretium dui ante eu quam. Curabitur posuere metus nec tellus venenatis placerat. Ut egestas neque in odio vulputate gravida. In at justo ac est laoreet eleifend vel quis arcu. Aliquam erat volutpat. Proin vitae vehicula neque. Nam tempus erat ac ante tincidunt tincidunt. Pellentesque eu nibh sapien. Nunc augue magna, lacinia eget congue eget, mattis id tortor. Fusce id vestibulum neque. Proin tincidunt tellus ut risus lobortis cursus. Duis sit amet urna vel sapien ullamcorper varius.</p></div>
+        <div><h2>Javascript</h2><p>Duis luctus dolor ac erat luctus hendrerit. Aenean id congue magna. Proin sit amet elit vel lacus ornare dignissim imperdiet nec odio. Maecenas condimentum egestas lorem et laoreet. Donec ut leo non purus rutrum euismod vel faucibus nunc. Curabitur vel mauris nisi, vitae laoreet erat. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Maecenas ipsum odio, iaculis id vulputate vitae, vestibulum at nunc. Integer non nisl lorem. Quisque lobortis congue semper. Nunc neque nisi, consequat id egestas vitae, porta vel sem.</p></div>
+        <div><h2>Output</h2><p>Fusce vel eros eu lectus ultricies fermentum vestibulum adipiscing odio. Suspendisse ultricies, metus nec dapibus pharetra, quam arcu vulputate nisl, a pretium nisi velit id ante. Nunc auctor augue sit amet orci vestibulum id placerat nulla pellentesque. Duis vel quam velit. Ut auctor ipsum quis lacus semper non pretium mi dignissim. Morbi ultrices augue eget nisi hendrerit placerat. Mauris rhoncus urna quis metus congue quis condimentum risus interdum. Nam lobortis lectus et enim laoreet mattis. Integer faucibus ullamcorper erat, at rhoncus leo bibendum sed. Mauris libero urna, placerat non pretium ac, elementum et arcu. Aliquam non tellus diam, vel scelerisque odio. Etiam a quam et enim vehicula feugiat posuere at dui. Phasellus at nisl quam. Integer nisi mi, varius vitae placerat viverra, dapibus vitae massa. Nullam ut orci vitae nisi ornare aliquam in eget orci.</p></div>
+        <div><h2>Output</h2><p>Fusce vel eros eu lectus ultricies fermentum vestibulum adipiscing odio. Suspendisse ultricies, metus nec dapibus pharetra, quam arcu vulputate nisl, a pretium nisi velit id ante. Nunc auctor augue sit amet orci vestibulum id placerat nulla pellentesque. Duis vel quam velit. Ut auctor ipsum quis lacus semper non pretium mi dignissim. Morbi ultrices augue eget nisi hendrerit placerat. Mauris rhoncus urna quis metus congue quis condimentum risus interdum. Nam lobortis lectus et enim laoreet mattis. Integer faucibus ullamcorper erat, at rhoncus leo bibendum sed. Mauris libero urna, placerat non pretium ac, elementum et arcu. Aliquam non tellus diam, vel scelerisque odio. Etiam a quam et enim vehicula feugiat posuere at dui. Phasellus at nisl quam. Integer nisi mi, varius vitae placerat viverra, dapibus vitae massa. Nullam ut orci vitae nisi ornare aliquam in eget orci.</p></div>
+        <div><h2>Output</h2><p>Fusce vel eros eu lectus ultricies fermentum vestibulum adipiscing odio. Suspendisse ultricies, metus nec dapibus pharetra, quam arcu vulputate nisl, a pretium nisi velit id ante. Nunc auctor augue sit amet orci vestibulum id placerat nulla pellentesque. Duis vel quam velit. Ut auctor ipsum quis lacus semper non pretium mi dignissim. Morbi ultrices augue eget nisi hendrerit placerat. Mauris rhoncus urna quis metus congue quis condimentum risus interdum. Nam lobortis lectus et enim laoreet mattis. Integer faucibus ullamcorper erat, at rhoncus leo bibendum sed. Mauris libero urna, placerat non pretium ac, elementum et arcu. Aliquam non tellus diam, vel scelerisque odio. Etiam a quam et enim vehicula feugiat posuere at dui. Phasellus at nisl quam. Integer nisi mi, varius vitae placerat viverra, dapibus vitae massa. Nullam ut orci vitae nisi ornare aliquam in eget orci.</p></div>
+
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.6/prefixfree.min.js"></script>
+<script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+<script>
+    $('#radioBtn a').on('click', function(){
+        var sel = $(this).data('title');
+        var tog = $(this).data('toggle');
+        $('#'+tog).prop('value', sel);
+
+        $('a[data-toggle="'+tog+'"]').not('[data-title="'+sel+'"]').removeClass('active').addClass('notActive');
+        $('a[data-toggle="'+tog+'"][data-title="'+sel+'"]').removeClass('notActive').addClass('active');
+    })
+</script>

@@ -1,0 +1,328 @@
+{% extends 'base_coupon.html.twig' %}
+
+{% block Titre %}My Coupon
+    {% if(code == "SUCCESS" )%}
+        {{ coupon.codeCoupon }}
+    {% endif %}
+{% endblock %}
+
+{% block Contenu %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% if(code == "EXPIRED" )%}
+                <h1 class="text-danger alert-danger p-4 text-center"> This link has expired.</h1>
+            {% elseif(code == "SIGNATURE" )%}
+                <h1 class="text-danger alert-danger p-4 text-center"> This voucher is not signed.</h1>
+            {% else %}
+    <div class="h-100 border-1  p-2 ms-5" style="min-height: 400px;">
+        {% if(code == "SUCCESS" )%}<h3 style="color: #027a7a;">Informations about Coupon {{ coupon.codeCoupon }}</h3>{% endif %}
+        <hr>
+
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="contract-tab" data-bs-toggle="tab" data-bs-target="#contract" type="button" role="tab" aria-controls="home" aria-selected="true">Contract informations</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="documents-tab" data-bs-toggle="tab" data-bs-target="#documents" type="button" role="tab" aria-controls="profile" aria-selected="false">Supplier Documentation</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="packages-tab" data-bs-toggle="tab" data-bs-target="#packages" type="button" role="tab" aria-controls="contact" aria-selected="false">Packages</button>
+            </li>
+        </ul>
+
+        <!-- Tab panes -->
+        <div class="tab-content  m-2 p-2" style="font-size: 18px;min-height: 500px;border: 1px solid lightgrey;">
+            
+            <div class="tab-pane bg-white active" style="min-height: 400px;" id="contract">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h3 style="color: #9a2502;background: #e9fcf5;">Supplier</h3><hr>
+                        <h4><span style="min-width: 200px;">Name : </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.raisonSocialeUsine }}</span></h4>
+                        <h4><span style="min-width: 200px;">Phone : </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.telUsine }}</span></h4>
+
+                        <h4><span style="min-width: 200px;">Country : </span><span class="text-danger">Côte d'Ivoire</span></h4>
+                        <h4><span style="min-width: 200px;">Adress : </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.adresseUsine }}</span></h4>
+                        <h4><span style="min-width: 200px;">Local code : </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.numeroUsine }}</span></h4>
+                        <h4><span style="min-width: 200px;">Lead name: </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.personneRessource }}</span></h4>
+                        <h4><span style="min-width: 200px;">Lead phone: </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.mobilePersonneRessource }}</span></h4>
+                        <h4><span style="min-width: 200px;">Lead email: </span><span class="text-danger">{{ coupon.codeContrat.codeUsine.emailPersonneRessource }}</span></h4>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 style="color: #9a2502;background: #e9fcf5;">Contract</h3><hr>
+                        <h4><span style="min-width: 200px;">Code : </span><span class="text-danger">{{ coupon.codeContrat.numeroContrat }}</span></h4>
+                        <h4><span style="min-width: 200px;">Transformation : </span><span class="text-danger">{{ coupon.codeContrat.typeTransfo.libelle }}</span></h4>
+
+                        <h4><span style="min-width: 200px;">Species : </span>
+                            {% for ess in  coupon.codeContrat.essence%}
+                                <span class="badge bg-warning p-1 m-1 text-dark fw-bold">
+                                    {{ ess.nomVernaculaire }}
+                                </span>
+                            {% endfor %}
+                        </h4>
+
+                        <h4><span style="min-width: 200px;">Established : </span><span class="text-danger">{{ coupon.codeContrat.dateContrat | date('m-d-Y')}}</span></h4>
+                        <h4><span style="min-width: 200px;">Destination : </span><span class="text-danger">{{ coupon.codeContrat.destinationColis }}</span></h4>
+                        <h4><span style="min-width: 200px;">Volume : </span><span class="text-danger">{{ coupon.codeContrat.volumeDemande }}</span></h4>
+                        <h4><span style="min-width: 200px;">Lead : </span><span class="text-danger">{{ coupon.codeContrat.personneResource }}  {{ coupon.codeContrat.contactPersonneRessource }}</span></h4>
+                        <h4><span style="min-width: 200px;">Conditions: </span><span class="text-danger">{{ coupon.codeContrat.conditions }}</span></h4>
+                        {% if (coupon.codeContrat.cloture) %}
+                            <h4><span style="min-width: 200px;">State: </span><span class="text-danger">closed</span></h4>
+                        {% else %}
+                            <h4><span style="min-width: 200px;">State: </span><span class="text-success">in process</span></h4>
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="#" class="btn btn-primary p-1" >Print informations</a>
+            </div>
+
+            {# Documents#}
+            <div class="tab-pane fade" id="documents">
+                <div class="row">
+                    <div class="col-md-9">
+                        <h3 class="p-1" style="background: #bdfade;">List of required documents</h3>
+                        <p>Click on doucument name to display content</p><hr>
+                        <table class="table table-responsive m-3 table-striped" style="max-height: 400px;width:95%;">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Establishment Date</th>
+                                    <th>Expired Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            <tbody>
+                                {% for doc in coupon.documentsCoupons %}
+                                    <tr>
+                                        <td><a class="doc_name" id ="{{ doc.codeDocOp.id }}" href="#" data-bs-target=".affiche_doc" data-bs-toggle="modal">{{ doc.codeDocOp.codeDocumentGrille.libelleDocument }}</a></td>
+                                        <td>{{ doc.codeDocOp.dateEtablissement | date('m-d-Y') }}</td>
+                                        <td>{{ doc.codeDocOp.dateExpiration | date('m-d-Y') }}</td>
+                                        <td>{{ doc.codeDocOp.statut }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            </thead>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="packages">
+                    <h1 class="alert-success p-1 text-center">Contract {{ coupon.codeContrat.numeroContrat }}</h1>
+                <div class="row p-2">
+                    <div class="col-md-2" style="border: 1px solid lightgray;height:700px;">
+                        <h5 class="bg-secondary p-1 text-white mt-1">{{ 'Package N°' | trans}}</h5>
+                        <table class="table table-responsive" style="" id="mes_colis">
+                                    
+                                    </thead>
+                                    <tbody id="body_colis" class="bg-white">
+                                        <tr><td class="text-center"><a href="#" id="btn-all-packages" class="btn btn-primary">All packages</a></td></tr>
+                                        {% if (coupon) %}
+                                            {% if (coupon.codeContrat) %}
+                                                {% for colis in coupon.codeContrat.getColis %}
+                                                        <tr>
+                                                            <td><a class="colis" id="{{ colis.id }}" href="#">{{ colis.reference }}</a></td>
+                                                        </tr>
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                    </div>
+                    <div class="col-md-10" style="border: 1px solid lightgray;height:700px;">
+                        <h4 class=" bg-secondary p-1 text-white mt-1">{{ 'Details' | trans}}</h4>
+                        <div class="div_infos_colis">
+                        </div>
+                        <div class="div_content mt-2" style="min-height:300px;border: 1px solid lightgrey;overflow-y:scroll;">
+                        <p class="text-danger">Click on package N° to display related details !</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+
+{#    Modal Documents#}
+    <div class="modal fade affiche_doc" tabindex="-1" role="dialog" data-bs-backdrop="static"  aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered  bg-light" style="min-height: 800px;">
+
+            <div class="modal-content">
+                <h5 class="modal-title ms-2 text-center text-danger" id="backDropModalTitle"></h5>
+                <br>
+
+                <div id="div_fichier ms-2">
+                    <iframe id="fr_doc" src="" height="500" width="95%" style="border: 0; box-shadow: 10px 10px lightgrey;margin:15px;"></iframe>
+                    <a class="btn btn-danger mx-auto ms-2 mt-2"  href="#" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#affiche_doc">Close</a>
+                    <a href="#"  class="btn btn-success mx-auto mt-2 btn-print" download>Download</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script>
+        let id_doc = 0;
+        let fichier = "";
+
+        $('.doc_name').on('click', function (){
+            id_doc = this.id;
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/doc_op/inf/' + id_doc + '/{{ coupon.id }}',
+                type: 'POST',
+                success : function (response){
+                    let infos_doc = JSON.parse(response);
+                    if (infos_doc.length > 0){
+                        $('.modal-title').text(infos_doc[0].doc_name);
+                        fichier = '{{ asset('images/doc_operateurs/') }}' + infos_doc[0].fichier;
+                        document.querySelector('#fr_doc').setAttribute("src", fichier );
+                        document.querySelector('.btn-print').setAttribute("href", fichier );
+                    }
+                }
+            })
+        })
+
+        $('#btn-all-packages').on('click', function (){
+            Allpackages({{ coupon.codeContrat.id }})
+        });
+
+        $('.colis').on('click', function (){
+
+            id_colis = this.id;
+            let contenu = "";
+            let contenu_colis = "";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/colis/tracabilite/' + id_colis,
+                type: 'POST',
+                success : function (response){
+                    let infos_colis = JSON.parse(response);
+                    if (infos_colis[0].code == "SUCCESS"){
+                        contenu = contenu +  '<div class="row"><div class="col-md-4"><span style="width:250px"><b>Package N° : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].ref_colis + '</span></br>'
+                        contenu = contenu +  '<span style="width:250px"><b>Date of manufacture : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].date_confection + '</span></br>'
+                        contenu = contenu +  '<span style="width:250px"><b>Transformation : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].transformation + '</span></br></div>'
+                        contenu = contenu +  '<div class="col-md-4"><span style="width:250px"><b>Total of Elements : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].nb_elts + '</span></br>'
+                        contenu = contenu +  '<span style="width:250px"><b>volume : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].vol_elt + ' m<sup>3</sup></span></br>'
+                        contenu = contenu +  '<span style="width:250px"><b>Species : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].code_essence + '</span></br></div></div>'
+                    
+                    contenu_colis =  contenu_colis  + '<table class="table table-responsive" id="tbl_elts">'
+                    contenu_colis =  contenu_colis  + '<thead><tr class="alert-light">' 
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Length</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">width</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Thickness</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Nb</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Volume</td>' 
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Billons</td>' 
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Product date</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Document</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Source</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Log</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Forest</td>'
+                    contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Logger</td>'
+                    contenu_colis =  contenu_colis  + '</tr></thead>'
+                    contenu_colis =  contenu_colis  + '<tbody style="font-size:13px;">'
+                    for(var i = 0; i < infos_colis.length; i++){
+                        contenu_colis =  contenu_colis  + '<tr>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].lng + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].lrg + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].ep + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].nombre + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].volume + '</td>'
+                        contenu_colis =  contenu_colis  + '<td style="font-weight:bold;">' + infos_colis[i].numero_billon + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].dates_prod + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].numero_doc_lje + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].doc + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].numero_bille + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].foret + '</td>'
+                        contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].exp + '</td>'
+                        contenu_colis =  contenu_colis  + '</tr>'
+                    }
+                    contenu_colis =  contenu_colis + '</tbody>'  
+                    contenu_colis =  contenu_colis + '</table>'    
+                    contenu_colis =  contenu_colis + '<hr class="border-success mt-4"><div class="mt-2 text-center"><a class="btn btn-success btn-sm btn_imprimer" style="width:200px;" id="' + infos_colis[0].id_colis +  '" href="{{ path('app_portail') }}transformation/colis/details/print/' + infos_colis[0].id_colis + '" target="_blank"><i class="me-2 fa fa-print"></i>Imprimer</a></div>'
+
+                    } else {
+                        contenu += '<h1 class="text-danger text-center">No data available</h1>'
+                    }
+                    document.querySelector('.div_infos_colis').innerHTML = contenu;
+                    document.querySelector('.div_content').innerHTML = contenu_colis;
+                },
+                error: function(){
+                    contenu += '<h1 class="text-danger text-center">An error has occured...</h1>'
+                }
+            })
+        });
+
+        function Allpackages(id_contrat){
+
+            let contenu = "";
+            let contenu_colis = "";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/colis/tracabilite/Allpackages/' + id_contrat,
+                type: 'POST',
+                success : function (response){
+                    let infos_colis = JSON.parse(response);
+                    if (infos_colis[0].code == "SUCCESS"){
+                        contenu = contenu +  '<div class="row"><div class="col-md-6"><span style="width:250px"><b>Contract N° : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].contrat + '</span></br>'
+                        contenu = contenu +  '<div class="col-md-6"><span style="width:250px"><b>Total of Elements : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].nombre + '</span></br>'
+                        contenu = contenu +  '<span style="width:250px"><b>volume : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].volume + ' m<sup>3</sup></span></br>'
+
+                        contenu_colis =  contenu_colis  + '<table class="table table-responsive" id="tbl_elts">'
+                        contenu_colis =  contenu_colis  + '<thead><tr class="bg-light">'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Package</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Date</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Transfo.</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Nb Elts</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Volume</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">L</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">w</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Th</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Nb</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Billons</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Product Date</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">LJE</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Source Doc</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">log</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Forest</td>'
+                        contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Logger</td>'
+                        contenu_colis =  contenu_colis  + '</tr></thead>'
+                        contenu_colis =  contenu_colis  + '<tbody style="font-size:13px;">'
+                        for(var i = 0; i < infos_colis.length; i++){
+                            contenu_colis =  contenu_colis  + '<tr>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].ref_colis + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].date_confection + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].transformation + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].nombre + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].volume + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].lng + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].lrg + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].ep + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].nombre + '</td>'
+                            contenu_colis =  contenu_colis  + '<td style="font-weight:bold;">' + infos_colis[i].numero_billon + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].dates_prod + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].numero_doc_lje + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].doc + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].numero_bille + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].foret + '</td>'
+                            contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].exp + '</td>'
+                            contenu_colis =  contenu_colis  + '</tr>'
+                        }
+                        contenu_colis =  contenu_colis + '</tbody>'
+                        contenu_colis =  contenu_colis + '</table>'
+                        contenu_colis =  contenu_colis + '<hr class="border-success mt-4"><div class="mt-2 text-center"><a class="btn btn-success btn-sm btn_imprimer" style="width:200px;" id="' + infos_colis[0].id_colis +  '" href="{{ path('app_portail') }}snvlt/requetes/colis/print/' + infos_colis[0].id_colis + '" target="_blank"><i class="me-2 fa fa-print"></i>Imprimer</a></div>'
+
+                    } else {
+                        contenu += '<h1 class="text-danger text-center">No data available</h1>'
+                    }
+                    document.querySelector('.div_infos_colis').innerHTML = contenu;
+                    document.querySelector('.div_content').innerHTML = contenu_colis;
+                },
+                error: function(){
+                    contenu += '<h1 class="text-danger text-center">An error has occured...</h1>'
+                }
+            })
+        };
+    </script>
+{% endif %}
+{% endblock %}

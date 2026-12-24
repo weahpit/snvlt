@@ -1,0 +1,111 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Stock Rebus{% endtrans %}
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/rebus.png') }}" height="64" alt="rebus">  Rebus { <span class="text-danger">Issus du tronçonnage</span> }
+    </h2>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    <section class="section" style="border-top: 3px solid darkgreen;">
+        <div class="card">
+
+            <div class="card-body">
+                <h1 class="font-weight-light text-primary text-center alert-primary p-1 w-50 mx-auto">Stock Rebus à ce jour</h1>
+                <div class="p1 export_div text-center"></div>
+                <div class="row" style="min-height: 500px;">
+                    <div class="col-md-6 mx-auto" style="border: lightgrey solid 1px;">
+                        <table class="table w-100 mt-2">
+                            <thead>
+                                <tr class="alert-light w-100">
+                                    <th>Essence</th>
+                                    <th>Volume (m<sup>3</sup>)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="essences">
+
+                            </tbody>
+                        </table>
+                    </div>
+{#                    <div class="col-md-8 m-2" style="border: lightgrey solid 1px;">#}
+{#                        <table class="table w-100 mt-2">#}
+{#                            <thead>#}
+{#                                <tr class="alert-light w-100">#}
+{#                                    <th>N° Billon</th>#}
+{#                                    <th>Longueur</th>#}
+{#                                    <th>Diamètre</th>#}
+{#                                    <th>Volume (m<sup>3</sup>)</th>#}
+{#                                    <th>Date Tronçonnage</th>#}
+{#                                </tr>#}
+{#                            </thead>#}
+{#                            <tbody class="details">#}
+
+{#                            </tbody>#}
+{#                        </table>#}
+{#                    </div>#}
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/terraformer@1.0.8/terraformer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/terraformer-wkt-parser@1.1.2/terraformer-wkt-parser.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <script>
+        let my_json = "";
+        liste_essence()
+        $('body').on('click','#btn-export', function () {
+            json_to_csv(my_json, "Données Rebus");
+        });
+        function liste_essence(){
+            let contenu = '';
+            document.querySelector(".essences").innerHTML = '<h5 class="text-primary">Chargement...</h5>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/EssenceTransfo/',
+                type : 'POST',
+                success : function (response){
+                    let liste_essences = JSON.parse(response);
+                    my_json = liste_essences;
+                    for (var i =0; i < liste_essences.length; i++ ){
+                        contenu = contenu + '<tr  style="font-size: 18px;">';
+                        contenu = contenu + '<td class="font-weight-bold"><a href="#">' + liste_essences[i].essence + '</a></td>';
+                        contenu = contenu + '<td class="font-weight-bold text-danger">' + liste_essences[i].volume + '</td>';
+                        contenu = contenu + '</tr>';
+                    }
+
+                    document.querySelector(".essences").innerHTML = contenu;
+                    document.querySelector(".export_div").innerHTML  = '<button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button>';
+
+                },
+                error : function(erreur){
+                    document.querySelector(".essences").innerHTML = '<h5 class="text-danger">Erreur chargement !<br>' + erreur.msg + '</h5>';
+                }
+            })
+        }
+
+    </script>
+
+
+
+{% endblock %}

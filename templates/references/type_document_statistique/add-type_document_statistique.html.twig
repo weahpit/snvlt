@@ -1,0 +1,102 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Type Documents
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/type_doc_stats.png') }}" alt="{% trans %}Statistical_Document_Type{% endtrans %}"> Ajout de Types de Documents
+    </h2>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+
+{% block page_content %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body">
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="row p-3 bg-white m-1">
+                    <div class="col-md-6">
+                        <div class="">{{ form_row(form.abv) }}</div>
+                        <div class="">{{ form_row(form.denomination) }}</div>
+                        <div class="">{{ form_row(form.description) }}</div>
+                        <div class="">{{ form_row(form.lettre) }}</div>
+                        <div class="row">
+                            <div class="col-md-7">{{ form_row(form.limitation_pages) }}</div>
+                            <div class="col-md-5">{{ form_row(form.nb_lignes) }}</div>
+                        </div>
+                        <hr>
+                        <a href="{{ path('ref_type_document_statistiques') }}" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white" style="font-weight: lighter"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
+                        <button type="submit"  class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter">
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>Enregistrer
+                        </button>
+
+                    </div>
+                    <div class="col-md-6">
+                        <div class="">{{ form_row(form.nb_pages) }}</div>
+                        <div class="">{{ form_row(form.tarif) }}</div>
+                        <div class="">{{ form_row(form.stock_alert) }}</div>
+                        <div class="">{{ form_row(form.statut) }}</div>
+                        <div class="">{{ form_row(form.code_type_operateur) }}</div>
+                    </div>
+                </div>
+                <br>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+
+        <!--Modification de l'dr -->
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+
+    <script>
+        // Simple Datatable
+        let table1 = document.querySelector('#drs');
+        let dataTable = new simpleDatatables.DataTable(table1);
+    </script>
+    <script>
+
+        $(document).ready(function() {
+            check_limitation();
+        });
+         $('.limitation').on('change', function() {
+            check_limitation();
+        });
+
+
+        function check_limitation(){
+            let limitation = document.querySelector('.limitation');
+            let nb_lignes = document.querySelector('.nb_lignes');
+            if (limitation.checked === true) {
+                nb_lignes.style = 'display:inline;background-color:lightyellow'
+            } else {
+                nb_lignes.style = 'display:none;'
+                $('.nb_lignes').focus()
+            }
+        }
+    </script>
+    <script src="{{ asset('assets/webapp/assets/js/main.js') }}"></script>
+
+
+{% endblock %}
+

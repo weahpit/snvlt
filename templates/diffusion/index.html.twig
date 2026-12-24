@@ -1,0 +1,139 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Informations à diffuser
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/diffusion.png') }}" height="64" alt="{% trans %}Direction{% endtrans %}">  Espace Diffusion Infos.
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="#">
+            <a class="btn  p-2 mt-2"  style="background: #0d3f06;color: #fcf8f8; font-size: 16px;" href="{{ path('diffusion.add') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>Ajouter</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <style>
+        .btr {
+            font-size: 16px;
+            border: 0;
+            border-bottom: 1px solid darkgreen;
+        }
+    </style>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-striped" id="diffusions">
+                    <thead>
+                    <tr style="background: #0d3f06;color: #fcf8f8">
+                        <th>Titre</th>
+                        <th>Type</th>
+                        <th>Durée (jours)</th>
+                        <th>date Expiration</th>
+                        <th>Contenu</th>
+                        <th>Action</th>
+                    </tr>
+
+                    </thead>
+                    <tbody class="body_contenu">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+
+    <script>
+
+        getDiffusion()
+
+        function getDiffusion(){
+            let contenu = '';
+            $.ajax({
+                url : '{{ path('app_portail') }}ListeDiffusion',
+                type : 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse.length > 0){
+                        for (let i = 0;  i < reponse.length; i++){
+                            contenu = '<tr>';
+                            contenu = contenu + '<td class="btr font-weight-bold"><a class="text-dark" href="#" id="+' + reponse[i].id + '">' + reponse[i].titre + '</a></td>'
+                            contenu = contenu + '<td class="btr">' + reponse[i].type_diffusion + '</td>'
+                            contenu = contenu + '<td class="btr">' + reponse[i].duree + '</td>'
+                            contenu = contenu + '<td class="btr">' + reponse[i].date_arret + '</td>'
+                            contenu = contenu + '<td class="btr">' + reponse[i].contenu + '</td>'
+                            contenu = contenu + '<td class="btr"><a href="#" id ="' + reponse[i].id + '"<i class="fa fa-remove text-danger" style="font-size: 24px;"></i> </td>'
+                            contenu = contenu + '</tr>';
+                        }
+
+                    } else {
+                        contenu ='<h3 class="text-danger">Aucune information à diffuser</h3>'
+                    }
+
+                    document.querySelector('.body_contenu').innerHTML = contenu;
+
+                    let table = new DataTable('#diffusions ', {
+                        responsive: true,
+                        pageLength: 10,
+                        colReorder: true,
+                        language: {
+                            processing:     "Traitement en cours...",
+                            search:         "Rechercher&nbsp;:",
+                            lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                            info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                            infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                            infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                            infoPostFix:    "",
+                            loadingRecords: "Chargement en cours...",
+                            zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                            emptyTable:     "Aucune donnée disponible dans le tableau",
+                            paginate: {
+                                first:      "Premier",
+                                previous:   "Pr&eacute;c&eacute;dent",
+                                next:       "Suivant",
+                                last:       "Dernier"
+                            },
+                            aria: {
+                                sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                                sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                            }
+                        }
+                    });
+                },
+                error : function (erreur){
+
+                }
+            })
+        }
+    </script>
+
+
+
+{% endblock %}

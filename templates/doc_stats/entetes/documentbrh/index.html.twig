@@ -1,0 +1,447 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% if (app.user.codeexploitant) %}
+        {% trans %}SNVLT{% endtrans %} - Mes BCBGFH [PEF]
+    {% else %}
+        {% trans %}SNVLT{% endtrans %} - Mes BCBGFH [PEF]
+    {% endif %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}Direction{% endtrans %}">
+        {% if (app.user.codeexploitant) %}
+            Mes BCBGFH [PEF]
+        {% else %}
+            {% trans %}DOCUMENTS BCBGFH [PEF]{% endtrans %}
+        {% endif %}
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+
+    <style>
+        .combo {
+            min-width: 150px;
+            font-size: large;padding: 0;
+            border: 1px solid #0a430c;
+            background: linear-gradient(#f0eded, white);
+            font-weight: bold;
+            border-bottom: 4px solid darkcyan;
+        }
+    </style>
+    <section class="section">
+        <div class="alert-success" style="height: 40px;"></div>
+        <div class="bg-white p-2">
+            {% if( app.user.codeOperateur.id == 1
+                or app.user.codeOperateur.id == 5
+                or app.user.codeOperateur.id == 6
+                or app.user.codeOperateur.id ==  7
+                or app.user.codeOperateur.id ==  10
+                or app.user.codeOperateur.id ==  2
+                or app.user.codeOperateur.id ==  3
+                ) %}
+                <div class="p-1 alert-light">
+                    <select class="foret combo bg-white" name="foret" id="foret">
+                        <option value="0">Tous les PEF</option>
+                        {% for fore in liste_forets %}
+                            <option value="{{ fore.id }}">{{ fore.numeroForet }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            <div class="div_contenu m-2" style="min-height: 400px;border: lightgrey solid 1px;">
+                <h1 class="text-secondary font-weight-light text-center mt-5">Sélectionnez une forêt pour afficher ses BCBGFH-PEF</h1>
+            </div>
+
+        </div>
+
+    </section>
+
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+    <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js'></script>
+    <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css' rel='stylesheet' />
+    <script>
+        let my_json = "";
+
+        //Chargement de la liste des BCBGFH [PEF] pour l'opérateur
+        //mes_brh();
+        $('#foret').val("0")
+        mes_brh(0);
+
+        $('#foret').on('change', function (){
+            document.querySelector('.div_contenu').innerHTML = "";
+            if (this.value === ""){
+                document.querySelector('.div_contenu').innerHTML = '<h1 class="text-secondary font-weight-light text-center mt-5">Sélectionnez une forêt pour afficher ses BCBGFH-PEF</h1>'
+            } else {
+                mes_brh(this.value);
+            }
+        })
+
+        $('#filiale').on('change', function (){
+            document.querySelector('.div_contenu').innerHTML = "";
+            if (this.value === "0"){
+                mes_brh(this.value);
+            } else {
+                brhs_groupement(this.value);
+            }
+        })
+
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, "Données BCBGFH");
+        });
+
+        function mes_brh(id_foret){
+            document.querySelector('.div_contenu').innerHTML = '<div class="text-center mt-2">' +
+                '<img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">' +
+                '</div>';
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbrh/op/' + id_foret,
+                type: 'POST',
+                success: function(response) {
+
+                    let docbrh_liste = JSON.parse(response);
+                    my_json = docbrh_liste;
+                    let contenu = "";
+                    contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                    contenu = contenu + '<table class="table table-responsive" id="my_brhs" style="width: 100%;border:lightgrey 1px solid;">'
+                    contenu = contenu + '<thead>'
+                    contenu = contenu + '<tr style="background: #4d7304;color: #fffefe; font-weight: bold;width: 100%;">'
+                    contenu = contenu + '<th>BCBGFH N°</th>'
+                    contenu = contenu + '<th>{% trans %}Forest{% endtrans %}</th>'
+                    {#                    {% if app.user.codeGroupe.id == 1 %}#}
+                    contenu = contenu + '<th>Avancement</th>'
+                    contenu = contenu + '<th>Etat</th>'
+                    {#                    {% endif %}#}
+                    contenu = contenu + '<th>{% trans %}Cantonment{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Regional Direction{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Delivery date{% endtrans %}</th>'
+                    {% if not app.user.codeexploitant  or app.user.codeexploitant.exploitants %}
+                    contenu = contenu + '<th>{% trans %}Logger{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Code Logger{% endtrans %}</th>'
+                    {% endif %}
+                    contenu = contenu + '<th>{% trans %}Nb billes{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Nb arbres{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Volume{% endtrans %}</th>'
+                    contenu = contenu + '</tr>'
+                    contenu = contenu + '</thead>'
+                    contenu = contenu + '<tbody>'
+                    for(var i = 0; i < docbrh_liste.length ; i++){
+                        if(docbrh_liste[i].etat === false){
+                            contenu = contenu +'<tr class="alert-danger">';
+                        } else if(docbrh_liste[i].volume_brh > 0) {
+                            contenu = contenu +'<tr class="text-dark" style="background: #fcfcda">';
+                        }else  {
+                            contenu = contenu +'<tr>';
+                        }
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{ path('app_portail') }}snvlt/docbrh/op/pages/' + docbrh_liste[i].id_document_brh + '" id="' + docbrh_liste[i].id_document_brh + '">' + docbrh_liste[i].numero_docbrh + '</a></td>' +
+                            '<td><span class="badge p-1 bg-info text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + docbrh_liste[i].foret  + '</span></td>';
+                        {#                        {% if app.user.codeGroupe.id == 1 %}#}
+                        contenu = contenu + '<td>';
+                        contenu = contenu + '<div class="progress custom-progress-success">' ;
+
+                        if (docbrh_liste[i].nb_pages > 0 && docbrh_liste[i].nb_pages < 10 ){
+                            contenu = contenu +'<div class="progress-bar bg-warning" role="progressbar" style="width: ' + docbrh_liste[i].nb_pages * 10  + '%" aria-valuenow="' + docbrh_liste[i].nb_pages * 10  + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+
+                        } else if (docbrh_liste[i].nb_pages === 10){
+                            contenu = contenu +'<div class="progress-bar bg-success" role="progressbar" style="width: ' + docbrh_liste[i].nb_pages * 10  + '%" aria-valuenow="' + docbrh_liste[i].nb_pages * 10  + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+                        } else {
+                            contenu = contenu +'<div class="progress-bar bg-danger" role="progressbar" style="width: ' + docbrh_liste[i].nb_pages * 10  + '%" aria-valuenow="' + docbrh_liste[i].nb_pages * 10  + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+                        }
+                        {#                        {% endif %}#}
+                        contenu = contenu + '</td>' ;
+
+                        if (docbrh_liste[i].nb_pages === 0){
+                            contenu = contenu + '<td class="text-danger font-weight-bold">VIDE</td>';
+                        } else if (docbrh_liste[i].nb_pages > 0 && docbrh_liste[i].nb_pages < 10 ){
+                            contenu = contenu + '<td class="text-primary font-weight-bold">EN COURS</td>';
+                        } else if (docbrh_liste[i].nb_pages === 10 ){
+                            contenu = contenu + '<td class="text-success font-weight-bold">TERMINE</td>';
+                        }
+
+                        contenu = contenu + '<td><span>' + docbrh_liste[i].cantonnement  + '</span></td>'+
+                            '<td><span>' + docbrh_liste[i].dr  + '</span></td>'+
+                            '<td><span>' + docbrh_liste[i].date_delivrance  + '</span></td>';
+                        {% if not app.user.codeexploitant or app.user.codeexploitant.exploitants %}
+                        if (docbrh_liste[i].sigle !== "-"){
+                            contenu = contenu +'<td><span class="text-danger font-weight-bold">' + docbrh_liste[i].sigle  + '</span></td>';
+                        } else {
+                            contenu = contenu +'<td><span>' + docbrh_liste[i].exploitant  + '</span></td>';
+                        }
+                        contenu = contenu +'<td><span>' + docbrh_liste[i].code_exploitant  + '</span></td>';
+                        {% endif %}
+                        contenu = contenu +'<td>'+ docbrh_liste[i].nb_billes + '</td>';
+                        contenu = contenu +'<td>'+ docbrh_liste[i].nb_arbres + '</td>';
+                        contenu = contenu +'<td>'+ docbrh_liste[i].volume_brh + '</td></tr>';
+                    }
+                    contenu = contenu + '</tbody>'
+                    contenu = contenu + '</table>'
+
+                    document.querySelector('.div_contenu').innerHTML = contenu;
+
+                    // Simple Datatable
+
+                    let aujourdhui = new Date()
+                    dataTableSnvlt("#my_brhs", 'Documents BCBGFH', 20)
+                    let table = new DataTable('#exploitants', {
+                        responsive: true,
+                        layout: {
+                            topStart: {
+                                buttons: [
+                                    {
+                                        extend: 'excelHtml5',
+                                        title: 'Exploitants',
+                                        text: 'Exporter en excel',
+
+                                    }
+                                ]
+                            }
+                        },
+                        pageLength: 10,
+                        colReorder: true,
+                        language: {
+                            processing:     "Traitement en cours...",
+                            search:         "Rechercher&nbsp;:",
+                            lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                            info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                            infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                            infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                            infoPostFix:    "",
+                            loadingRecords: "Chargement en cours...",
+                            zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                            emptyTable:     "Aucune donnée disponible dans le tableau",
+                            paginate: {
+                                first:      "Premier",
+                                previous:   "Pr&eacute;c&eacute;dent",
+                                next:       "Suivant",
+                                last:       "Dernier"
+                            },
+                            aria: {
+                                sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                                sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                            }
+                        }
+                    });
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+
+        function brhs_groupement(id_exploitant){
+            document.querySelector('.div_contenu').innerHTML = '<div class="text-center mt-2">' +
+                '<img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">' +
+                '</div>';
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbrh/op/brhParExploitant/' + id_exploitant,
+                type: 'POST',
+                success: function(response) {
+
+                    let docbrh_liste = JSON.parse(response);
+                    my_json = docbrh_liste;
+                    let contenu = "";
+                    contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                    contenu = contenu + '<table class="table table-responsive" id="my_brhs" style="width: 100%;border:lightgrey 1px solid;">'
+                    contenu = contenu + '<thead>'
+                    contenu = contenu + '<tr style="background: #4d7304;color: #fffefe; font-weight: bold;width: 100%;">'
+                    contenu = contenu + '<th>BCBGFH N°</th>'
+                    contenu = contenu + '<th>{% trans %}Forest{% endtrans %}</th>'
+                    {#                    {% if app.user.codeGroupe.id == 1 %}#}
+                    contenu = contenu + '<th>Avancement</th>'
+                    contenu = contenu + '<th>Etat</th>'
+                    {#                    {% endif %}#}
+                    contenu = contenu + '<th>{% trans %}Cantonment{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Regional Direction{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Delivery date{% endtrans %}</th>'
+                    {% if not app.user.codeexploitant  or app.user.codeexploitant.exploitants %}
+                    contenu = contenu + '<th>{% trans %}Logger{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Code Logger{% endtrans %}</th>'
+                    {% endif %}
+                    contenu = contenu + '<th>{% trans %}Nb billes{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Nb arbres{% endtrans %}</th>'
+                    contenu = contenu + '<th>{% trans %}Volume{% endtrans %}</th>'
+                    contenu = contenu + '</tr>'
+                    contenu = contenu + '</thead>'
+                    contenu = contenu + '<tbody>'
+                    for(var i = 0; i < docbrh_liste.length ; i++){
+                        if(docbrh_liste[i].etat === false){
+                            contenu = contenu +'<tr class="alert-danger">';
+                        } else if(docbrh_liste[i].volume_brh > 0) {
+                            contenu = contenu +'<tr class="text-dark" style="background: #fcfcda">';
+                        } else if(docbrh_liste[i].nb_pages === 10) {
+                            contenu = contenu +'<tr class="text-danger font-weight-bold" style="background: #fcfcda;color: darkred; font-weight: bold;">';
+                        }else  {
+                            contenu = contenu +'<tr>';
+                        }
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{ path('app_portail') }}snvlt/docbrh/op/pages/' + docbrh_liste[i].id_document_brh + '" id="' + docbrh_liste[i].id_document_brh + '">' + docbrh_liste[i].numero_docbrh + '</a></td>' +
+                            '<td><span class="badge p-1 bg-info text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + docbrh_liste[i].foret  + '</span></td>';
+                        {#                        {% if app.user.codeGroupe.id == 1 %}#}
+                        contenu = contenu + '<td>';
+                        contenu = contenu + '<div class="progress custom-progress-success">' ;
+
+                        if (docbrh_liste[i].nb_pages > 0 && docbrh_liste[i].nb_pages < 10 ){
+                            contenu = contenu +'<div class="progress-bar bg-warning" role="progressbar" style="width: ' + docbrh_liste[i].nb_pages * 10  + '%" aria-valuenow="' + docbrh_liste[i].nb_pages * 10  + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+
+                        } else if (docbrh_liste[i].nb_pages === 10){
+                            contenu = contenu +'<div class="progress-bar bg-success" role="progressbar" style="width: ' + docbrh_liste[i].nb_pages * 10  + '%" aria-valuenow="' + docbrh_liste[i].nb_pages * 10  + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+                        } else {
+                            contenu = contenu +'<div class="progress-bar bg-danger" role="progressbar" style="width: ' + docbrh_liste[i].nb_pages * 10  + '%" aria-valuenow="' + docbrh_liste[i].nb_pages * 10  + '" aria-valuemin="0" aria-valuemax="100"></div></div>'
+                        }
+                        {#                        {% endif %}#}
+                        contenu = contenu + '</td>' ;
+                        if (docbrh_liste[i].nb_pages === 0){
+                            contenu = contenu + '<td class="text-danger font-weight-bold">VIDE</td>';
+                        } else if (docbrh_liste[i].nb_pages > 0 && docbrh_liste[i].nb_pages < 10 ){
+                            contenu = contenu + '<td class="text-primary font-weight-bold">EN COURS</td>';
+                        } else if (docbrh_liste[i].nb_pages === 10 ){
+                            contenu = contenu + '<td class="text-success font-weight-bold">TERMINE</td>';
+                        }
+
+                        contenu = contenu + '<td><span>' + docbrh_liste[i].cantonnement  + '</span></td>'+
+                            '<td><span>' + docbrh_liste[i].dr  + '</span></td>'+
+                            '<td><span>' + docbrh_liste[i].date_delivrance  + '</span></td>';
+                        {% if not app.user.codeexploitant or app.user.codeexploitant.exploitants %}
+                        if (docbrh_liste[i].sigle){
+                            contenu = contenu +'<td><span class="text-danger font-weight-bold">' + docbrh_liste[i].sigle  + '</span></td>';
+                        } else {
+                            contenu = contenu +'<td><span>' + docbrh_liste[i].exploitant  + '</span></td>';
+                        }
+                        contenu = contenu +'<td><span>' + docbrh_liste[i].code_exploitant  + '</span></td>';
+                        {% endif %}
+                        contenu = contenu +'<td>'+ docbrh_liste[i].nb_billes + '</td>';
+                        contenu = contenu +'<td>'+ docbrh_liste[i].nb_arbres + '</td>';
+                        contenu = contenu +'<td>'+ docbrh_liste[i].volume_brh + '</td></tr>';
+                    }
+                    contenu = contenu + '</tbody>'
+                    contenu = contenu + '</table>'
+
+                    document.querySelector('.div_contenu').innerHTML = contenu;
+
+                    // Simple Datatable
+
+                    let aujourdhui = new Date()
+                    dataTableSnvlt("#my_brhs", 'Documents BCBGFH', 20)
+                    let table = new DataTable('#exploitants', {
+                        responsive: true,
+                        layout: {
+                            topStart: {
+                                buttons: [
+                                    {
+                                        extend: 'excelHtml5',
+                                        title: 'Exploitants',
+                                        text: 'Exporter en excel',
+
+                                    }
+                                ]
+                            }
+                        },
+                        pageLength: 10,
+                        colReorder: true,
+                        language: {
+                            processing:     "Traitement en cours...",
+                            search:         "Rechercher&nbsp;:",
+                            lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                            info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                            infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                            infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                            infoPostFix:    "",
+                            loadingRecords: "Chargement en cours...",
+                            zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                            emptyTable:     "Aucune donnée disponible dans le tableau",
+                            paginate: {
+                                first:      "Premier",
+                                previous:   "Pr&eacute;c&eacute;dent",
+                                next:       "Suivant",
+                                last:       "Dernier"
+                            },
+                            aria: {
+                                sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                                sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                            }
+                        }
+                    });
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+        function dataTableSnvlt(name, title, taille){
+            let table = new DataTable(name, {
+                columnDefs: [{
+                    "defaultContent": "-",
+                    "targets": "_all"
+                }],
+                responsive: true,
+                pageLength: taille,
+
+                colReorder: true,
+                language: {
+                    processing:     "Traitement en cours...",
+                    search:         "Rechercher&nbsp;:",
+                    lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                    info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                    infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                    infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                    infoPostFix:    "",
+                    loadingRecords: "Chargement en cours...",
+                    zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                    emptyTable:     "Aucune donnée disponible dans le tableau",
+                    paginate: {
+                        first:      "Premier",
+                        previous:   "Pr&eacute;c&eacute;dent",
+                        next:       "Suivant",
+                        last:       "Dernier"
+                    },
+                    aria: {
+                        sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                        sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                    }
+                }
+            });
+        }
+
+        function html_table_to_excel(type)
+        {
+            var data = document.getElementById('tbldepots');
+
+            var file = XLSX.utils.table_to_book(data, {sheet: "sheet1"});
+
+            XLSX.write(file, { bookType: type, bookSST: true, type: 'base64' });
+
+            XLSX.writeFile(file, 'liste dépots.' + type);
+        }
+    </script>
+{% endblock %}

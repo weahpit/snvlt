@@ -1,0 +1,129 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}OI | Rapports{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/publish_report.png') }}" alt="{% trans %}Direction{% endtrans %}">  {% trans %}Publication de rapports{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-warning text-dark font-weight-light p-2 mt-2" style="border: 0px; font-size: 16px;" href="{{ path('add_rapport') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>{% trans %}Ajouter un rapport{% endtrans %}</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <section class="section">
+
+        <div class="card" style="border-top: 2px solid #084408">
+            <div class="card-body">
+                <table class="table table-responsive" id="oi">
+                    <thead>
+                    <tr class="font-weight-light" style="background: linear-gradient(#2d6a63,#3f8e85);color: #ffffff">
+                        <th>{% trans %}N°{% endtrans %}</th>
+                        <th>{% trans %}Sujet{% endtrans %}</th>
+                        <th class="text-center">{% trans %}Status{% endtrans %}</th>
+                        <th class="text-center">{% trans %}Recipiendaires{% endtrans %}</th>
+                        <th class="text-center">{% trans %}File{% endtrans %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        {% for rp in mes_rapports %}
+                            <tr>
+                                <td class="font-weight-bold text-danger" style="font-size: 18px;">{{ rp.id }}</td>
+                                <td><a class=" p-1 font-bold" style="font-size: 18px;color: #0b3564;" href="{{ path('infos_admin_analyse_fiche_oi_respond', {'id_rapport': rp.id })}}" title="{{ rp.libelle }}">
+                                        {% if (rp.libelle | length > 75 ) %}
+                                        {{ rp.libelle | slice(0,75)}}...
+                                        {% else %}
+                                         {{ rp.libelle }}
+                                        {% endif %}
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    {% if (rp.statut == "1") %}
+                                        {% if (app.user.codeOperateur.id == 9) %}
+                                            <span class="bg-secondary p-2" style="border-radius: 10px;">Soumission Rapport</span>
+                                        {% else %}
+                                            <span class="bg-secondary p-2" style="border-radius: 10px;">Recommendations en attente</span>
+                                        {% endif %}
+                                    {% elseif (rp.statut == "2") %}
+                                        {% if (app.user.codeOperateur.id == 9) %}
+                                            <span class="bg-warning p-2" style="border-radius: 10px;">Recommendations reçues</span>
+                                        {% else %}
+                                            <span class="bg-warning p-2" style="border-radius: 10px;">En attente Corrections OI</span>
+                                        {% endif %}
+                                    {% elseif (rp.statut == "3") %}
+                                        {% if (app.user.codeOperateur.id == 9) %}
+                                            <span class="bg-info p-2" style="border-radius: 10px;">En attente Décision CAROI</span>
+                                        {% else %}
+                                            <span class="bg-info p-2" style="border-radius: 10px;">En attente Publication</span>
+                                        {% endif %}
+                                    {% elseif (rp.statut == "4") %}
+                                        <span class="bg-success p-2 font-weight-bold" style="border-radius: 10px;">Rapport OI publié</span>
+                                    {% endif %}
+                                </td>
+                                <td style="border: 1px solid lightgrey;background: #fbfcf4;width: 300px;">
+                                    {% for dr_rec in rp.codeDirection %}
+                                        <span class="badge text-dark font-weight-bold" style="font-size: 11px;">{{ dr_rec.sigle }} </span><br>
+                                    {% endfor %}
+                                    {% for dr_rec in rp.codeServiceMinef %}
+                                        <span class="badge text-dark font-weight-bold" style="font-size: 11px;">{{ dr_rec.sigle }} </span><br>
+                                    {% endfor %}
+                                    {% for dr_rec in rp.codeDr %}
+                                        <span class="badge text-dark font-weight-bold" style="font-size: 11px;">{{ dr_rec.denomination }}</span><br>
+                                    {% endfor %}
+                                    {% for dr_rec in rp.codeCef %}
+                                        <span class="badge text-dark font-weight-bold" style="font-size: 11px;">{{ dr_rec.nomCantonnement }}</span><br>
+                                    {% endfor %}
+
+                                        {% for fc in rp.codeforet %}
+                                            {% if (fc.codeUgf) %}
+                                                <span class="badge text-dark font-weight-bold" style="font-size: 11px;">{{ fc.codeUgf.denomination }} </span><br>
+                                                <span class="badge text-dark font-weight-bold" style="font-size: 11px;">{{ fc.codeUgf.codeDcg.denomination }} </span>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                </td>
+
+                                <td><a href="{{ asset('images/uploads/reports/') }}{{ rp.fichier }}" target="_blank"><img src="{{ asset('assets/icons/pdf_download.png') }}" alt="ficher"></a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+    <script>
+        // Simple Datatable
+
+        dataTableSnvlt("#oi", "Rapports OI",20)
+    </script>
+{% endblock %}

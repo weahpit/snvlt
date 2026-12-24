@@ -1,0 +1,660 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% if (app.user.codeexploitant) %}
+        {% trans %}SNVLT{% endtrans %} - Validation de Chargements
+    {% else %}
+        {% trans %}SNVLT{% endtrans %} - Validation de Chargements
+    {% endif %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/validation_respo.png') }}" alt="validation">
+        Validation de Chargements
+    </h2>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    <style>
+        .table_bt {
+            border-bottom: 1px solid lightgrey;
+        }
+
+    </style>
+    <section class="section">
+        <div class="alert-success" style="height: 40px;">
+            <h4 class="text-danger font-weight-bold ms-2 mt-2">Cliquez SVP sur le N° du chargement pour afficher les détails</h4>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-responsive" id="my_validations_loading" style="width: 100%;">
+                    <thead>
+                    <tr style="background: #4d7304;color: #fffefe; font-weight: bold;">
+                        <th>N° Connaissement</th>
+                        <th>Type Document</th>
+                        <th>N° Document</th>
+                        <th>Raison Sociale</th>
+                        <th>Forêt</th>
+                        <th>Destination</th>
+                        <th>Usine</th>
+                        <th>Date Chargement</th>
+                        <th>Nombre de billes</th>
+                        <th>Volume (m<sup>3</sup>))</th>
+                        <th>Immatriculation</th>
+                        <th>Chauffeur</th>
+                    </tr>
+                    </thead>
+                    <tbody  id="body_contenu">';
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+       {# Modal Validation Chargement#}
+        <div class="modal fade" id="load_chargement" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <form class="modal-content">
+                    <div class="modal-header  alert-secondary">
+                        <h5 class="modal-title text-dark titre" id="backDropModalTitle">{{ 'Validate BCBGFH Data' | trans}}</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+
+
+                        <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
+
+                            <div class="card-body p-2" style="background: #f4f2f2">
+                                <div class="alert-warning mb-3">
+
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Forêt</span>
+                                        <label class="text-dark font-weight-bold badge alert-dark p-1" id="foret" style="font-size: 16px;margin-left: 10px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Document</span>
+                                        <label class="text-dark font-weight-bold badge alert-dark p-1" id="doc_brh" style="font-size: 16px;margin-left: 10px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Date de chargement</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="date_chr" style="font-size: 16px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Destination</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="dest" style="font-size: 16px;"></label>
+                                    </div>
+
+                                </div>
+                                <table class="table table-responsive" id="data_brh">
+                                    <thead>
+                                    <tr class="alert-primary">
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Arbre N°</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Lettre</th>
+                                        <th class="font-weight-bold" style="font-size: 20px;width: 15%;">{{ 'species' |trans }}</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Zone H.</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">X</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Y</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Longueur</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Diamètre</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Volume (m<sup>3</sup>)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody class="bg-white text-center" id="body_chargement">
+
+                                    </tbody>
+                                </table>
+
+                                    <hr>
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#acceptRequest" class="btn btn-sm bg-primary p-2 me-2 ms-5 text-white font-weight-light" style="font-size: 16px;font-weight: lighter"><i class="mdi mdi-check-circle" style="font-size: 24px;margin-right: 10px;"></i>Valider le chargement</a>
+                                    <a href="#" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white font-weight-light" data-bs-dismiss="modal"  style="font-size: 16px;font-weight: lighter"><i class="mdi mdi-cancel" style="font-size: 24px;margin-right: 10px;"></i>Annuler</a>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        {# Modal Validation Chargement BCBP#}
+        <div class="modal fade" id="load_chargement_bcbp" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <form class="modal-content">
+                    <div class="modal-header  alert-secondary">
+                        <h5 class="modal-title text-dark titre" id="backDropModalTitle">Valider les données BCBP</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+
+
+                        <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
+
+                            <div class="card-body p-2" style="background: #f4f2f2">
+                               <div class="alert-warning mb-3">
+                                    <div class="alert-primary p-1 mb-2 "><h3>Information sur le chargement BCBP</h3></div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Forêt</span>
+                                        <label class="text-dark font-weight-bold badge alert-dark p-1" id="foret_bcbp" style="font-size: 16px;margin-left: 10px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Document</span>
+                                        <label class="text-dark font-weight-bold badge alert-dark p-1" id="doc_bcbp" style="font-size: 16px;margin-left: 10px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Date de chargement</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="date_chr_bcbp" style="font-size: 16px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Destination</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="dest_bcbp" style="font-size: 16px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Essences</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="essence_bcbp" style="font-size: 16px;"></label>
+                                    </div>
+                                </div>
+                                <table class="table table-responsive" id="data_brh">
+                                    <thead>
+                                    <tr class="alert-primary">
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Arbre N°</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Lettre</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Zone H.</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">X</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Y</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Longueur</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Diamètre</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Volume (m<sup>3</sup>)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody class="bg-white text-center" id="body_chargement_bcbp">
+
+                                    </tbody>
+                                </table>
+
+                                <hr>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#acceptRequestBcbp" class="btn btn-sm bg-primary p-2 me-2 ms-5 text-white font-weight-light" style="font-size: 16px;font-weight: lighter"><i class="mdi mdi-check-circle" style="font-size: 24px;margin-right: 10px;"></i>Valider le chargement</a>
+                                <a href="#" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white font-weight-light" data-bs-dismiss="modal"  style="font-size: 16px;font-weight: lighter"><i class="mdi mdi-cancel" style="font-size: 24px;margin-right: 10px;"></i>Annuler</a>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        {# Modal Validation Chargement BCBGFH-FC#}
+        <div class="modal fade" id="load_chargement_bcbgfh" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <form class="modal-content">
+                    <div class="modal-header  alert-secondary">
+                        <h5 class="modal-title text-dark titre" id="backDropModalTitle">Valider les données BCBGFH-FC</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+
+
+                        <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
+
+                            <div class="card-body p-2" style="background: #f4f2f2">
+                                <div class="alert-warning mb-3">
+                                    <div class="alert-warning p-1 mb-2 "><h3>Information sur le chargement BCBGFH-FC</h3></div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Forêt</span>
+                                        <label class="text-dark font-weight-bold badge alert-dark p-1" id="foret_bcbgfh" style="font-size: 16px;margin-left: 10px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Document</span>
+                                        <label class="text-dark font-weight-bold badge alert-dark p-1" id="doc_bcbgfh" style="font-size: 16px;margin-left: 10px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Date de chargement</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="date_chr_bcbgfh" style="font-size: 16px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Destination</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="dest_bcbgfh" style="font-size: 16px;"></label>
+                                    </div>
+                                    <div class="row alert-secondary ">
+                                        <span class="col-md-2" style="font-size: 16px;">Essences</span>
+                                        <label class="text-dark font-weight-bold col-md-9"  id="essence_bcbgfh" style="font-size: 16px;"></label>
+                                    </div>
+                                </div>
+                                <table class="table table-responsive" id="data_brh">
+                                    <thead>
+                                    <tr class="bg-warning">
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Arbre N°</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Lettre</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Zone H.</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">X</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Y</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Longueur</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">Diamètre</th>
+                                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">Volume (m<sup>3</sup>)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody class="bg-white text-center" id="body_chargement_bcbgfh">
+
+                                    </tbody>
+                                </table>
+
+                                <hr>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#acceptRequestBcbgfh" class="btn btn-sm bg-primary p-2 me-2 ms-5 text-white font-weight-light" style="font-size: 16px;font-weight: lighter"><i class="mdi mdi-check-circle" style="font-size: 24px;margin-right: 10px;"></i>Valider le chargement</a>
+                                <a href="#" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white font-weight-light" data-bs-dismiss="modal"  style="font-size: 16px;font-weight: lighter"><i class="mdi mdi-cancel" style="font-size: 24px;margin-right: 10px;"></i>Annuler</a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal ACCEPT-->
+        <div class="modal fade" id="acceptRequest" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> Validation Chargement</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                                style="display: none;"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="justify-content-start d-inline-flex">
+                            <div class="m-2">
+                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                            </div>
+                            <div class="m-2">
+                                <label for="motif" class="text-dark font-weight-bold">Nous avons besoin de votre approbation</label>
+                                <h6  class="text-danger ">Voulez-vous autoriser ce chargement à l'usine indiquée ?</h6>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading" data-bs-dismiss="modal"  style="font-size: 16px;">
+                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>Annuler
+                            </a>
+                            <a type="button" class="btn btn-success accepter font-weight-light  accept_loading"  style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Autoriser
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal ACCEPT BCBP-->
+        <div class="modal fade" id="acceptRequestBcbp" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> Validation Chargement</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                                style="display: none;"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="justify-content-start d-inline-flex">
+                            <div class="m-2">
+                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                            </div>
+                            <div class="m-2">
+                                <label for="motif" class="text-dark font-weight-bold">Nous avons besoin de votre approbation</label>
+                                <h6  class="text-danger ">Voulez-vous autoriser ce chargement à l'usine indiquée ?</h6>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading" data-bs-dismiss="modal"  style="font-size: 16px;">
+                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>Annuler
+                            </a>
+                            <a type="button" class="btn btn-success accepter_bcbp font-weight-light  accept_loading_bcbp"  style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Autoriser
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal ACCEPT BCBGFH-->
+        <div class="modal fade" id="acceptRequestBcbgfh" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> Validation Chargement</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                                style="display: none;"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="justify-content-start d-inline-flex">
+                            <div class="m-2">
+                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                            </div>
+                            <div class="m-2">
+                                <label for="motif" class="text-dark font-weight-bold">Nous avons besoin de votre approbation</label>
+                                <h6  class="text-danger ">Voulez-vous autoriser ce chargement à l'usine indiquée ?</h6>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading"  style="font-size: 16px;">
+                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>Annuler
+                            </a>
+                            <a type="button" class="btn btn-success accepter_bcbgfh font-weight-light  accept_loading_bcbgfh"  style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Autoriser
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+
+        let index_page = 0;
+        let photo = "";
+        //Chargement de la liste des chargements BCBGFH à valider par le responsable
+        mes_chargements();
+
+        $('body').on('click', '.modifier_chargement', function (){
+            index_page = this.id;
+            load_chargements(index_page)
+        })
+
+        function load_chargements(id_page){
+
+
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbrh/validate_chargement/page/' + id_page,
+                type: 'POST',
+                success: function(response) {
+                    let info_chr = JSON.parse(response);
+                    let contenu = "";
+
+
+                    for(var i = 0; i < info_chr.length ; i++){
+                        contenu = contenu +'<tr class="alert-success">';
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="#" id="' + info_chr[i].id_arbre + '">' + info_chr[i].numero_arbre + '</a></td>' +
+                            '<td><span>' + info_chr[i].lettre_arbre  + '</span></td>'+
+                            '<td><span>' + info_chr[i].essence  + '</span></td>'+
+                            '<td><span>' + info_chr[i].zone  + '</span></td>'+
+                            '<td><span>' + info_chr[i].x  + '</span></td>'+
+                            '<td><span>' + info_chr[i].y  + '</span></td>'+
+                            '<td><span>' + info_chr[i].lng  + '</span></td>'+
+                            '<td><span>' + info_chr[i].dm  + '</span></td>'+
+                            '<td><span>' + info_chr[i].vol  + '</span></td>';
+
+                    }
+                    document.querySelector('#body_chargement').innerHTML = contenu;
+                    document.querySelector('#foret').innerHTML = info_chr[0].foret;
+                    document.querySelector('#doc_brh').innerHTML = info_chr[0].numero_doc;
+                    document.querySelector('#date_chr').innerHTML = info_chr[0].date_chargement;
+                    document.querySelector('#dest').innerHTML = info_chr[0].destination;
+                    if (info_chr[0].photo) {
+                        photo = "{{ asset('images/uploads/brh') }}/" + info_chr[0].photo;
+                        document.querySelector('.div_photo').innerHTML = '<a class="btn btn-primary p-2" href="'+photo+'" target="_blank">Afficher la photo</a>'
+                    }
+
+
+                }
+            })
+
+        }
+
+        function load_chargements_bcbp(id_page){
+
+
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbcbp/validate_chargement/page/' + id_page,
+                type: 'POST',
+                success: function(response) {
+                    let info_chr = JSON.parse(response);
+                    let contenu = "";
+
+
+                    for(var i = 0; i < info_chr.length ; i++){
+                        contenu = contenu +'<tr class="alert-success">';
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="#" id="' + info_chr[i].id_arbre + '">' + info_chr[i].numero_arbre + '</a></td>' +
+                            '<td><span>' + info_chr[i].lettre_arbre  + '</span></td>'+
+                            '<td><span>' + info_chr[i].zone  + '</span></td>'+
+                            '<td><span>' + info_chr[i].x  + '</span></td>'+
+                            '<td><span>' + info_chr[i].y  + '</span></td>'+
+                            '<td><span>' + info_chr[i].lng  + '</span></td>'+
+                            '<td><span>' + info_chr[i].dm  + '</span></td>'+
+                            '<td><span>' + info_chr[i].vol  + '</span></td>';
+
+                    }
+                    document.querySelector('#body_chargement_bcbp').innerHTML = contenu;
+                    document.querySelector('#foret_bcbp').innerHTML = info_chr[0].foret;
+                    document.querySelector('#doc_bcbp').innerHTML = info_chr[0].numero_doc;
+                    document.querySelector('#date_chr_bcbp').innerHTML = info_chr[0].date_chargement;
+                    document.querySelector('#dest_bcbp').innerHTML = info_chr[0].destination;
+                    document.querySelector('#essence').innerHTML = info_chr[0].essence;
+                    photo = "{{ asset('images/uploads/bcbp') }}/" + info_chr[0].photo;
+
+                    document.querySelector('.div_photo').innerHTML = '<a class="btn btn-primary p-2" href="'+photo+'" target="_blank">Afficher la photo</a>'
+                }
+            })
+
+        }
+
+        function load_chargements_bcbgfh(id_page){
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbcbgfh/validate_chargement/page/' + id_page,
+                type: 'POST',
+                success: function(response) {
+                    let info_chr = JSON.parse(response);
+                    let contenu = "";
+
+
+                    for(var i = 0; i < info_chr.length ; i++){
+                        contenu = contenu +'<tr class="alert-warning text-dark">';
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="#" id="' + info_chr[i].id_arbre + '">' + info_chr[i].numero_arbre + '</a></td>' +
+                            '<td><span>' + info_chr[i].lettre_arbre  + '</span></td>'+
+                            '<td><span>' + info_chr[i].zone  + '</span></td>'+
+                            '<td><span>' + info_chr[i].x  + '</span></td>'+
+                            '<td><span>' + info_chr[i].y  + '</span></td>'+
+                            '<td><span>' + info_chr[i].lng  + '</span></td>'+
+                            '<td><span>' + info_chr[i].dm  + '</span></td>'+
+                            '<td><span>' + info_chr[i].vol  + '</span></td>';
+
+                    }
+                    document.querySelector('#body_chargement_bcbgfh').innerHTML = contenu;
+                    document.querySelector('#foret_bcbgfh').innerHTML = info_chr[0].foret;
+                    document.querySelector('#doc_bcbgfh').innerHTML = info_chr[0].numero_doc;
+                    document.querySelector('#date_chr_bcbgfh').innerHTML = info_chr[0].date_chargement;
+                    document.querySelector('#dest_bcbgfh').innerHTML = info_chr[0].destination;
+                    document.querySelector('#essence').innerHTML = info_chr[0].essence;
+                    photo = "{{ asset('images/uploads/bcbgfh') }}/" + info_chr[0].photo;
+
+                    document.querySelector('.div_photo').innerHTML = '<a class="btn btn-primary p-2" href="'+photo+'" target="_blank">Afficher la photo</a>'
+                }
+            })
+        }
+
+        function mes_chargements(){
+            document.querySelector('#body_contenu').innerHTML = '<h3>Chargement...</h3>';
+            $.ajax({
+                url: '{{ path('app_validation_chargements') }}',
+                type: 'POST',
+                success: function(response) {
+
+                    let brh_liste = JSON.parse(response);
+                    let contenu = "";
+                    let table = document.querySelector("#my_brhs");
+                    if (brh_liste.length > 0){
+                        for(var i = 0; i < brh_liste.length ; i++){
+
+                            contenu = contenu +'<tr class="bg-white table_bt" style="border-bottom: 1px solid lightgrey;">';
+
+
+                            if (brh_liste[i].type_doc === "BCBGFH"){
+                                contenu = contenu + '<td class="table_bt"><a class="text-dark font-weight-bold numero_brh" style="font-size: 14px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement">' + brh_liste[i].numero_page + '</a></td>' ;
+                                contenu = contenu + '<td class="table_bt"><span class="badge p-1 bg-info text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                    '<td class="table_bt"><span class="badge p-1 bg-info text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                            } else if (brh_liste[i].type_doc === "BCBP"){
+                                contenu = contenu + '<td class="table_bt"><a class="text-dark font-weight-bold numero_bcbp" style="font-size: 14px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbp">' + brh_liste[i].numero_page + '</a></td>' ;
+                                contenu = contenu + '<td class="table_bt"><span class="badge p-1 bg-primary text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                    '<td class="table_bt"><span class="badge p-1 bg-primary text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                            } else if (brh_liste[i].type_doc === "BCBGFH-FC"){
+                                contenu = contenu + '<td class="table_bt"><a class="text-dark font-weight-bold numero_bcbgfh" style="font-size: 14px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbgfh">' + brh_liste[i].numero_page + '</a></td>' ;
+                                contenu = contenu + '<td class="table_bt"><span class="badge p-1 bg-warning text-dark font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                    '<td class="table_bt"><span class="badge p-1 bg-warning text-dark font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                            }
+
+                            contenu = contenu + '<td class="table_bt"><span class="badge p-1 bg-dark font-weight-bold w-100 text-white">' + brh_liste[i].exploitant  + '</span></td>'+
+                                '<td class="table_bt"><span>' + brh_liste[i].foret  + '</span></td>'+
+                                '<td class="table_bt"><span>' + brh_liste[i].destination_brh  + '</span></td>'+
+                                '<td class="table_bt"><span>' + brh_liste[i].usine_dest  + '</span></td>'+
+                                '<td class="table_bt"><span>' + brh_liste[i].date_chargement  + '</span></td>'+
+                                '<td class  ="text-center table_bt"><span class="text-danger font-weight-bold">' + brh_liste[i].nb_billes  + '</span></td>'+
+                                '<td class="text-center table_bt"><span class="bg-danger p-1 text-white font-weight-bold text-center">' + brh_liste[i].volume_brh  + '</span></td>'+
+                                '<td class="table_bt"><span>' + brh_liste[i].immat  + '</span></td>'+
+                                '<td class="table_bt"><span>' + brh_liste[i].conducteur  + '</span></td>';
+                            // '<td class="text-center"><a href="#" class="modifier_chargement"  data-bs-toggle="modal" data-bs-target="#load_chargement" id="' + brh_liste[i].id_page + '"><i class="mdi mdi-hand-okay text-danger" style="font-size: 32px;"></i></a></td>';
+                        }
+                        document.querySelector('#body_contenu').innerHTML = contenu;
+
+                        // Simple Datatable
+                        let table1 = document.querySelector('#my_validations_loading');
+                        let dataTable = new simpleDatatables.DataTable(table1);
+                    } else {
+                        document.querySelector('#body_contenu').innerHTML = '<h3 class="text-danger">Aucun connaissement disponible</h3>';
+                    }
+
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+        $('.accepter').on('click', function (){
+            validate_pagebrh()
+        })
+        $('.accepter_bcbp').on('click', function (){
+            validate_pagebcbp()
+        })
+        $('.accepter_bcbgfh').on('click', function (){
+            validate_pagebcbgfh()
+        })
+        $('.refuse_loading').on('click', function (){
+            $(".btn-close").click()
+        })
+
+        $('body').on('click', '.numero_brh', function (){
+            index_page = this.id
+            load_chargements(index_page);
+        });
+        $('body').on('click', '.numero_bcbp', function (){
+            index_page = this.id
+            load_chargements_bcbp(index_page);
+        });
+        $('body').on('click', '.numero_bcbgfh', function (){
+            index_page = this.id
+            load_chargements_bcbgfh(index_page);
+        });
+
+        function validate_pagebrh()
+        {
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/brh/validate_form/' + index_page ,
+                type : 'POST',
+                success: function(response){
+                    console.log(response);
+                    let valeur = JSON.parse(response);
+
+                    render_toast_value("Succès! Le chargement BCBGFH-PEF est validé.", 1)
+                    mes_chargements();
+                    $(".btn-close").click()
+                },
+                error : function(response){
+                    render_toast_value('Une erreur s\'est produite', 0)
+                    console.log(response.errMsg())
+                }
+            });
+        }
+
+        function validate_pagebcbp()
+        {
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/bcbp/validate_form/' + index_page ,
+                type : 'POST',
+                data : {id_page: index_page},
+                success: function(response){
+                    console.log(response);
+                    let valeur = JSON.parse(response);
+                    render_toast_value("Succès! Le chargement BCBP est validé.", 1)
+                    mes_chargements();
+                    $(".btn-close").click()
+                }
+            });
+        }
+
+        function validate_pagebcbgfh()
+        {
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/bcbgfh/validate_form/' + index_page ,
+                type : 'POST',
+                data : {id_page: index_page},
+                success: function(response){
+                    console.log(response);
+                    let valeur = JSON.parse(response);
+                    render_toast_value("Succès! Le chargement BCBGFH-FC est validé.", 1)
+                    mes_chargements();
+                    $(".btn-close").click()
+                }
+            });
+        }
+    </script>
+{% endblock %}

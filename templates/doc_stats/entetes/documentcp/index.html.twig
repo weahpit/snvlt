@@ -1,0 +1,262 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} -
+    {% if (app.user.codeexploitant) %}
+        Mes Carnets de Chantier [CC]
+    {% else %}
+        Carnets de Chantier
+    {% endif %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}Direction{% endtrans %}">
+        {% if (app.user.codeexploitant) %}
+            Mes Carnets de Chantier [CC]
+        {% else %}
+            Carnets de Chantier
+        {% endif %}
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <style>
+        .combo {
+            min-width: 150px;
+            font-size: large;padding: 0;
+            border: 1px solid #0a430c;
+            background: linear-gradient(#f0eded, white);
+            font-weight: bold;
+            border-bottom: 4px solid darkcyan;
+        }
+    </style>
+
+    <section class="section">
+        <div class="" style="min-height: 40px;">
+            <div class="p-2">
+                {% if( app.user.codeOperateur.id == 1) %}
+                    <div class="p-1">
+                        <select class="foret combo bg-white" name="foret" id="foret">
+                            <option value="0">Tous les PEF</option>
+                            {% for fore in liste_forets %}
+                                <option value="{{ fore.id }}">{{ fore.numeroForet }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% elseif( app.user.codeExploitant) %}
+                    {% if( app.user.codeExploitant.exploitants) %}
+                        <div class="p-1">
+                            <select class="filiale combo form-control alert-secondary border-4 p-1 mb-1 text-dark font-weight-bold" style="border: 2px solid black;font-size: 20px;" name="filiale" id="filiale">
+                                <option value="0">Tous mes CC</option>
+                                <option value="{{ app.user.codeExploitant.id }}">{{ app.user.codeExploitant.sigle }}</option>
+                                {% for exp in app.user.codeExploitant.exploitants %}
+                                    <option value="{{ exp.id }}">{{ exp.sigle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+                {% endif %}
+                <div class="div_contenu text-center p-2" style="min-height: 400px;border: lightgrey solid 1px;background-color: white;">
+
+                </div>
+
+            </div>
+        </div>
+{#        <div class="card">#}
+{#            <div class="card-body"  id="body_contenu">#}
+{#                <h2 class="text-danger">Chargement CC</h2>#}
+{#            </div>#}
+{#        </div>#}
+
+    </section>
+    <div class="modal fade" id="chargement_snvlt"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-white">
+                <div class="modal-body text-center" style="border: 3px solid #004803">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="display: none;"></button>
+                    <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="250" style="margin-top: -8px;">
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+      <script>
+          let my_json = "";
+        function chargement(){
+            document.querySelector(".div_contenu").innerHTML = '<img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="250" style="margin-top: -8px;"><h1 class="text-secondary font-weight-light text-center mt-5">Chargement des CC !</h1><h4 class="text-danger">Patientez...</h4>'
+        }
+        //Chargement de la liste des CC pour l'opérateur
+        $(document).ready(function () {
+            mes_cp(0);
+        })
+
+        $('#foret').on('change', function (){
+            document.querySelector('.div_contenu').innerHTML = "";
+            mes_cp(this.value);
+        })
+          $('body').on('click','#btn-export', function () {
+              exportJsonToExcel(my_json, "Données CC");
+          });
+
+        $('#filiale').on('change', function (){
+            chargement()
+            if (this.value === "0"){
+                mes_cp(this.value);
+            } else {
+                cps_groupement(this.value);
+            }
+        })
+
+        function mes_cp(id_foret){
+            chargement()
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/doccp/op/' + id_foret,
+                type: 'POST',
+                success: function(response) {
+
+                    let doccp_liste = JSON.parse(response);
+                    my_json = doccp_liste;
+                    let contenu = ""
+                    contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#f1f1f2, #eef9f6)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                    contenu = contenu + '<table class="table table-responsive m-2" id="my_cps" style="width: 100%;border: solid 1px lightgrey">' +
+                        '<thead>' +
+                    '<tr style="background: lightgrey;color: black; font-weight: bold;">' +
+                    '<th>CC N°</th>' +
+                    '<th class="text-center">{% trans %}Forest{% endtrans %}</th>' +
+                    '<th>{% trans %}Cantonment{% endtrans %}</th>' +
+                    '<th>{% trans %}Regional Direction{% endtrans %}</th>' +
+                    '<th>{% trans %}Delivery date{% endtrans %}</th>' +
+                            {% if not app.user.codeexploitant  or app.user.codeexploitant.exploitants %}
+                    '<th>{% trans %}Logger{% endtrans %}</th>' +
+                    '<th>{% trans %}Code Logger{% endtrans %}</th>' +
+                                {% endif %}
+                    '<th>{% trans %}Volume{% endtrans %}</th>' +
+                    '<th>{% trans %}Number of trees{% endtrans %}</th>' +
+                    '</tr>' +
+                    '</thead>' +
+                    '<tbody>';
+
+
+                    for(var i = 0; i < doccp_liste.length ; i++){
+                        if(doccp_liste[i].etat === false){
+                        contenu = contenu +'<tr class="alert-danger">';
+                        } else if(doccp_liste[i].volume_arbre > 0) {
+                            contenu = contenu +'<tr class="text-dark" style="background: #fcfcda">';
+                        }else  {
+                            contenu = contenu +'<tr>';
+                        }
+
+                                contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{ path('app_portail') }}snvlt/doccp/op/pages/' + doccp_liste[i].id_document_cp + '" id="' + doccp_liste[i].id_document_cp + '">' + doccp_liste[i].numero_doccp + '</a></td>' +
+                                '<td><span class="badge p-1 font-weight-bold text-center text-white" style="font-size: 16px;background:darkgreen"> ' + doccp_liste[i].foret  + '</span></td>'+
+                                '<td><span>' + doccp_liste[i].cantonnement  + '</span></td>'+
+                                '<td><span>' + doccp_liste[i].dr  + '</span></td>'+
+                                '<td><span>' + doccp_liste[i].date_delivrance  + '</span></td>';
+                                {% if not app.user.codeexploitant  or app.user.codeexploitant.exploitants %}
+                                contenu = contenu +'<td><span class="text-danger font-weight-bold">' + doccp_liste[i].exploitant  + '</span></td>'+
+                                                    '<td><span>' + doccp_liste[i].code_exploitant  + '</span></td>';
+                                {% endif %}
+                                contenu = contenu +'<td>'+ doccp_liste[i].volume_arbre + '</td>';
+                                contenu = contenu +'<td class="font-weight-bold text-danger">'+ doccp_liste[i].nb_arbres + '</td></tr>';
+                    }
+                    contenu = contenu +'</tbody></table>';
+
+                    document.querySelector('.div_contenu').innerHTML = contenu;
+
+                    dataTableSnvltNoButton("#my_cps", 20)
+                    $('#chargement_snvlt .btn-close').click();
+                },
+                error: function(error) {
+                    console.log(error);
+                    render_toast_value("Erreur dans le chargement des données CP", 0)
+                    $('#chargement_snvlt .btn-close').click();
+                }
+            })
+
+        }
+        function cps_groupement(id_exploitant){
+            chargement()
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/doccp/op/cpParExploitant/' + id_exploitant,
+                type: 'POST',
+                success: function(response) {
+
+                    let doccp_liste = JSON.parse(response);
+                    my_json = doccp_liste;
+                    let contenu = ""
+                    contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#f1f1f2, #eef9f6)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                    contenu = contenu + '<table class="table table-responsive m-2" id="my_cps" style="width: 100%;border: solid 1px lightgrey">' +
+                        '<thead>' +
+                        '<tr style="background: lightgreen;color: #3f3e3e; font-weight: bold;">' +
+                        '<th>CC N°</th>' +
+                        '<th class="text-center">{% trans %}Forest{% endtrans %}</th>' +
+                        '<th>{% trans %}Cantonment{% endtrans %}</th>' +
+                        '<th>{% trans %}Regional Direction{% endtrans %}</th>' +
+                        '<th>{% trans %}Delivery date{% endtrans %}</th>' +
+                            {% if not app.user.codeexploitant  or app.user.codeexploitant.exploitants %}
+                        '<th>{% trans %}Logger{% endtrans %}</th>' +
+                        '<th>{% trans %}Code Logger{% endtrans %}</th>' +
+                            {% endif %}
+                        '<th>{% trans %}Volume{% endtrans %}</th>' +
+                        '<th>{% trans %}Number of trees{% endtrans %}</th>' +
+                        '</tr>' +
+                        '</thead>' +
+                        '<tbody>';
+
+
+                    for(var i = 0; i < doccp_liste.length ; i++){
+                        if(doccp_liste[i].etat === false){
+                            contenu = contenu +'<tr class="alert-danger">';
+                        } else if(doccp_liste[i].volume_arbre > 0) {
+                            contenu = contenu +'<tr class="text-dark" style="background: #fcfcda">';
+                        }else  {
+                            contenu = contenu +'<tr>';
+                        }
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{ path('app_portail') }}snvlt/doccp/op/pages/' + doccp_liste[i].id_document_cp + '" id="' + doccp_liste[i].id_document_cp + '">' + doccp_liste[i].numero_doccp + '</a></td>' +
+                            '<td><span class="badge p-1 font-weight-bold text-center text-white" style="font-size: 16px;background:darkgreen"> ' + doccp_liste[i].foret  + '</span></td>'+
+                            '<td><span>' + doccp_liste[i].cantonnement  + '</span></td>'+
+                            '<td><span>' + doccp_liste[i].dr  + '</span></td>'+
+                            '<td><span>' + doccp_liste[i].date_delivrance  + '</span></td>';
+                        {% if not app.user.codeexploitant  or app.user.codeexploitant.exploitants %}
+                        contenu = contenu +'<td><span>' + doccp_liste[i].exploitant  + '</span></td>'+
+                            '<td><span>' + doccp_liste[i].code_exploitant  + '</span></td>';
+                        {% endif %}
+                        contenu = contenu +'<td>'+ doccp_liste[i].volume_arbre + '</td>';
+                        contenu = contenu +'<td class="font-weight-bold text-danger">'+ doccp_liste[i].nb_arbres + '</td></tr>';
+                    }
+                    contenu = contenu +'</tbody></table>';
+
+                    document.querySelector('.div_contenu').innerHTML = contenu;
+
+                    dataTableSnvltNoButton("#my_cps", 20)
+                    $('#chargement_snvlt .btn-close').click();
+                },
+                error: function(error) {
+                    console.log(error);
+                    render_toast_value("Erreur dans le chargement des données CP", 0)
+                    $('#chargement_snvlt .btn-close').click();
+                }
+            })
+        }
+    </script>
+{% endblock %}

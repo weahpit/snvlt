@@ -1,0 +1,264 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Loading logs{% endtrans %} - [ Api Call]
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/e-bordereau.png') }}"  alt="attribution" height="96">  Importation Données <span style="background-color: darkgreen;color: white; border-radius: 25px; border-bottom: white solid 2px;padding-left: 10px; padding-right: 10px;">e-bordereau</span>
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="#">
+            <a class="btn btn-inverse-primary font-weight-light border border-2 border-secondary p-2 mt-2" style="font-size: 16px;" href="{{ asset('data/modele-e-bordereau.zip') }}"> <i class="mdi mdi-globe-model" style="font-size: 20px;"></i>Télécharger le modèle</a>
+        </div>
+    </div>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}.
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+<div class="bg-white p-4" style="border:1px solid lightseagreen;border-top:3px solid darkblue;box-shadow: 8px 8px #e0dcdc;">
+
+
+
+    <link rel="stylesheet" href="{{asset('assets/assets/css/api_file_style.css') }}">
+
+
+
+    <h1 class="font-weight-light text-center p-2 m-2" style="background-color: #e6e8eb">Chargement des données e-bordereu</h1>
+<div class="elegant-container text-center">
+    <div class="upload-container">
+        <div id="upload-zone" class="upload-zone">
+            <svg class="upload-icon" viewBox="0 0 24 24">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            <h3>Glissez-déposez votre fichier CSV ici</h3>
+            <p class="subtext">
+                Taille maximale : 4 Mo
+            </p>
+            <div class="file-requirements">
+                <span>Formats acceptés : .csv</span>
+            </div>
+            <input type="file" id="file-input" accept=".csv" hidden>
+            <button id="browse-btn" class="browse-btn">Parcourir les fichiers</button>
+        </div>
+        <div id="progress-container" class="progress-container hidden">
+            <div id="progress-bar" class="progress-bar"></div>
+            <span id="progress-text" class="progress-text">0%</span>
+        </div>
+    </div>
+
+    <p id="EndLabel" style="display:none;">Traitement terminé.</p>
+
+
+    <div id="notification-bar" class="notification-fixed" role="alert" aria-live="polite">
+  <div class="notification-content">
+    <span class="notification-icon">✓</span>
+    <span>Traitement terminé.</span>
+  </div>
+  <button class="notification-close" aria-label="Fermer">&times;</button>
+</div>
+
+
+
+
+    <div class="cta-container">
+        <button class="cta">
+            <span >Charger maintenant</span>
+            <svg width="15px" height="10px" viewBox="0 0 13 10">
+                <path d="M1,5 L11,5"></path>
+                <polyline points="8 1 12 5 8 9"></polyline>
+            </svg>
+        </button>
+    </div>
+</div>
+
+
+
+
+
+</div>
+
+
+
+
+    <!-- Button trigger modal -->
+    <button type="button" id="btn-sodef" class="btn btn-primary" style="display:none" data-bs-toggle="modal" data-bs-target="#donnesSF">
+
+    </button>
+
+    <!-- Afficher les données chargées -->
+    <div class="modal fade" id="donnesSF" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel">Données chargées</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body contenu" style="height: 400px; overflow-y: scroll;">
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+    <script src="{{ asset('assets/Js/api_file_script.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+    const ctaButton = document.querySelector('.cta');
+    const fileInput = document.getElementById('file-input');
+
+    if (!ctaButton || !fileInput) {
+        console.error("Bouton ou input non trouvé dans le DOM");
+        return;
+    }
+
+    // Attache le bouton "Parcourir"
+    const browseBtn = document.getElementById('browse-btn');
+    if (browseBtn) {
+        browseBtn.addEventListener('click', () => fileInput.click());
+    }
+
+    
+    ctaButton.addEventListener('click', function () {
+    const file = fileInput.files?.[0];
+
+    if (!file) {
+        render_toast_value('Veuillez sélectionner un fichier CSV SVP !', 2);
+        return;
+    }
+
+    this.disabled = true;
+    ctaButton.textContent = "Traitement en cours ...";
+    ctaButton.style.color = "blue";
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('{{ path('app_doc_stats_entetes_document_api_add_brh') }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.ok ? response.json() : response.json().then(err => { throw err; }))
+    .then(data => {
+        if (data.success) {
+            document.getElementById("EndLabel").style.maxWidth = "480px";
+            document.getElementById("EndLabel").style.display = "block";
+            document.getElementById("EndLabel").style.border = "1px #0aeb9e solid";
+            document.getElementById("EndLabel").style.textAlign = "center";
+            document.getElementById("EndLabel").style.backgroundColor = "#cffdec";
+            document.getElementById("EndLabel").style.color = "#000";
+            document.getElementById("EndLabel").style.padding = "5px";
+            document.getElementById("EndLabel").style.borderRadius = "4px";
+            document.getElementById("EndLabel").textContent = data.message;
+            this.style.display = "none";
+            document.getElementById('progress-container').classList.add('hidden');
+
+            // Afficher les données existantes si elles existent
+            //     if (data.existingData && data.existingData.length > 0) {
+            // let datafinal = JSON.parse(data.existingData)
+
+                if (data.data && data.data.length > 0) {
+
+                const container = document.querySelector('.elegant-container');
+                
+                // Créer un titre pour le tableau
+                const title = document.createElement('h3');
+                title.textContent = 'Données existantes';
+                title.style.marginTop = '20px';
+                container.appendChild(title);
+                
+                // Créer le tableau
+                const table = document.createElement('table');
+                table.style.width = '100%';
+                table.style.borderCollapse = 'collapse';
+                table.style.marginTop = '10px';
+                table.classList.add('table');
+                table.classList.add('table-responsive');
+
+                // Créer l'en-tête du tableau
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                
+                // Supposons que les données sont des objets avec les mêmes clés
+                // On crée les en-têtes de colonnes à partir des clés du premier élément
+                const keys = Object.keys(data.data[0]);
+                
+                keys.forEach(key => {
+                    const th = document.createElement('th');
+                    th.textContent = key;
+                    th.style.border = '1px solid #ddd';
+                    th.style.padding = '8px';
+                    th.style.textAlign = 'left';
+                    th.style.backgroundColor = '#f2f2f2';
+                    headerRow.appendChild(th);
+                });
+                
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+                
+                // Créer le corps du tableau
+                const tbody = document.createElement('tbody');
+                
+                data.data.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    keys.forEach(key => {
+                        const td = document.createElement('td');
+                        td.textContent = item[key];
+                        td.style.border = '1px solid #ddd';
+                        td.style.padding = '8px';
+                        row.appendChild(td);
+                    });
+                    
+                    tbody.appendChild(row);
+                });
+                
+                table.appendChild(tbody);
+                $('#btn-sodef').click()
+                document.querySelector(".contenu").appendChild(table)
+                //container.appendChild(table);
+            }
+        } else {
+            throw new Error(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        render_toast_value('Erreur: ' + error.message, 0)
+        this.disabled = false;
+    });
+});
+
+});
+</script>
+
+
+
+{% endblock %}
+
+
+
+

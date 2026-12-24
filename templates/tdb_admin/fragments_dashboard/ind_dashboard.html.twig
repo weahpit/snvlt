@@ -1,0 +1,539 @@
+<link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+<script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+<link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+<link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css" />
+
+{% if (app.user.isIsresponsable) %}
+    {% for ess in volume_prod %}
+       {{ ess.essence}} {{ ess.volume }},
+    {% endfor %}
+
+<div class="col-md-12 row p-4" style="border: 1px;min-height:500px;">
+    <div class="col-md-8 alert-light p-1 " style="min-height: 610px;">
+        <div class="bg-white p-1 chrs_usine" style="min-height: 250px;overflow-y: scroll;">
+
+        </div>
+        <div class="row">
+            <div class="col-md-12" style="">
+                <h4 class="card-title p-2 text-dark font-weight-bold w-100" style="background-color: #c1e3b9;width:100%;">Volumes Production</h4>
+                <div id="chart_vol_prod"></div>
+            </div>
+            <div class="col-md-12  bg-white p-1" style="min-height: 300px;">
+                <h4 class="card-title p-2 text-dark font-weight-bold w-100" style="background-color: #c1e3b9;width:100%;">Colis en cours de confection</h4>
+                <div class="" style="height: 200px;border: 1px solid lightgrey;">
+                    <table class="table" style="max-height: 250px;border: 1px solid lightgrey;">
+                        <thead>
+                            <tr class="alert-light text-dark font-weight-bold">
+                                <td>N° Colis</td>
+                                <td>N° Contrat</td>
+                                <td>Date Confection</td>
+                                <td>Essence</td>
+                                <td>Nb Eléments</td>
+                                <td>Volume</td>
+                            </tr>
+                        </thead>
+                        <tbody class="body_colis">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+      </div>
+    </div>
+    <div class="col-md-4 p-1 bg-white " style="border-bottom: 2px solid darkblue;">
+        <h4 class="card-title p-2 font-weight-light w-100 bg-primary text-white">Disponibilité du parc</h4>
+        <div class="">
+
+            <div class="p-2 bg-white"  style="max-height: 250px; overflow-y: scroll;">
+
+                <h3 class="card-title text-white font-weight-light w-100 text-center" style="background-color: #fc5402;width:100%;">
+                    Billes
+                </h3>
+                <table class="table tbl_parc mb-2" style="max-height: 200px;">
+                    <thead>
+                    <tr class="alert-secondary text-dark w-100">
+                        <th >Essence</th>
+                        <th class="text-center">Nb Billes</th>
+                        <th class="text-center">Volume</th>
+                    </tr>
+                    </thead>
+                    <tbody style="overflow-y: scroll;">
+
+                    {% for parc in essences_dispo %}
+
+                        <tr class="bg-white">
+                            <td><a class="fw-bold text-dark" href="#" >{{ parc.essence }}</a></td>
+                            <td class="text-center">{{ parc.nb }}</td>
+                            <td class="text-center">{{ parc.volume }}</td>
+                        </tr>
+                    {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+                <div class="p-1" style="max-height: 250px;overflow-y: scroll;">
+                    <h3 class="card-title text-dark font-weight-light w-100 text-center" style="background-color: #fcd202;width:100%;">
+                        Billons
+                    </h3>
+                    <table class="table tbl_parc_billons mb-2" style="height: 200px;overflow-y: scroll;">
+                        <thead>
+                        <tr class="alert-secondary text-dark sticky-top" style="overflow-y: scroll;">
+                            <th >Essence</th>
+                            <th class="text-center">Nb Billons</th>
+                            <th class="text-center">Volume</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        {% for parc in billons_dispo %}
+
+                            <tr class="bg-white">
+                                <td><a class="fw-bold text-dark" href="#" >{{ parc.essence }}</a></td>
+                                <td class="text-center">{{ parc.nb }}</td>
+                                <td class="text-center">{{ parc.volume }}</td>
+                            </tr>
+                        {% endfor %}
+
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-1" style="max-height: 250px;overflow-y: scroll;">
+                    <h3 class="card-title text-dark font-weight-light w-100 text-center" style="background-color: #fcd202;width:100%;">
+                        Billons
+                    </h3>
+
+                    <table class="table m-2 table-responsive " style="height: 300px;width: 98%;overflow-y: scroll;">
+                        <thead>
+                        <tr class="font-weight-bold h3 text-white" style="background: #105a66; font-size: 12px;font-weight: bold;">
+                            <th style="font-size: 12px;font-weight: bold">Etat</th>
+                            <th style="font-size: 12px;font-weight: bold">N° CNT</th>
+                            <th style="font-size: 12px;font-weight: bold">Doc</th>
+                            <th style="font-size: 12px;font-weight: bold">N° Doc</th>
+                            <th style="font-size: 12px;font-weight: bold">Forêt</th>
+                            <th style="font-size: 12px;font-weight: bold">Destination</th>
+                            <th style="font-size: 12px;font-weight: bold">Usine</th>
+                            <th style="font-size: 12px;font-weight: bold">Chargé le</th>
+                            <th style="font-size: 12px;font-weight: bold">Nb billes</th>
+                            <th style="font-size: 12px;font-weight: bold">Volume (m<sup>3</sup>))</th>
+                            <th style="font-size: 12px;font-weight: bold">Immatriculation</th>
+                            <th style="font-size: 12px;font-weight: bold">Chauffeur</th>
+                        </tr>
+                        </thead>
+                        <tbody id="body_contenu">
+
+                        </tbody>
+                    </table>
+                </div>
+        </div>
+    </div>
+</div>
+{% else %}
+    <h3 class="p-2 mb-2 alert-primary w-100 text-center" style="max-height: 500px;">Bienvenue dans votre espace de transformateur de bois</h3>
+    <div class="mx-auto mt-2">
+        <img src="{{ asset('assets/images/industriel_bois_wp.png') }}" alt="">
+    </div>
+{% endif %}
+
+<script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('assets/webapp/assets/vendors/apexcharts/apexcharts.js') }}"></script>
+<script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+<script>
+    let infos_connaisserment = "";
+    let essences = "[";
+    let volumes = "[";
+    //getVolumesProd();
+    {% if(app.user.codeindustriel) %}
+        load_chargements({{ app.user.codeindustriel.id }});
+            mes_chargements()
+
+    {% endif %}
+    mes_colis_en_cours()
+    // setInterval(function() {
+    //    {% if(app.user.codeindustriel) %}
+    //        load_body_chargements({{ app.user.codeindustriel.id }});
+    //    {% endif %}
+    //}, 10000);
+
+    function accepter_tous() {
+        let contenu = '';
+        Swal.fire({
+            html: "<h4 class='alert-success text-dark font-weight-bold p-3'>Voulez-vous accepter tous les chargements sur votre parc ?</h4>",
+            imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+            showCancelButton: true,
+            confirmButtonColor: '#23850a',
+            cancelButtonColor: '#fb0000',
+            background: '#f3f8e9',
+            confirmButtonText: 'Oui, Accepter!',
+            cancelButtonText: 'Annuler',
+            toast: true,
+            padding: '1em'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '{{ path('app_portail') }}doc/stats/lje/acceptAllFromSource',
+                    type: 'POST',
+                    success: function (response) {
+                        let reponse = JSON.parse(response);
+                        if (reponse[0].nb > 0){
+                            load_chargements({{ app.user.codeindustriel.id }});
+                            render_toast_value("Tous les chargements ont été acceptés!", 1);
+                        } else {
+                            render_toast_value("Vous n'avez aucun connaissement en attente", 3);
+                        }
+                    }
+                });
+            }
+        });
+
+    }
+
+    function load_chargements(id_usine){
+        let contenu = '';
+        document.querySelector('.chrs_usine').innerHTML = '<h4 class="card-title p-2 text-white font-weight-light w-100" style="background-color: #145b04;width:100%;">Chargements Grumes en destination de mon usine </h4><h3 class="p-2 alert-primary m-2 infos_connaissement">Aucun connaissement disponible</h3>'
+        $.ajax({
+            url : '{{ path('app_portail') }}snvlt/admin/chr_usine/' + id_usine,
+            type : 'POST',
+            success: function (response){
+                let reponse = JSON.parse(response);
+
+                if (reponse.length > 0){
+                    contenu = '<h3 class="card-title p-2 text-white font-weight-light w-100" style="background-color: #145b04;width:100%;">Chargements Grumes en destination de mon usine </h3>';
+                    contenu = contenu + '<div class="bg-white p-2"><div class="text-center"><a class="btn btn-sm btn-inverse-danger font-weight-light p-2 m-2" href="#" id="btn_accept_chr" style="font-size: 13px;border:2px solid black">Accepter tous les chargements</a></div>'
+                    contenu = contenu + '<table class="table table-responsive tbl_chr m-2 bg-white" style="width: 98%;">'
+                    contenu = contenu + '<thead>'
+                    contenu = contenu + '<tr class="alert-secondary">'
+                    contenu = contenu + '<th class="text-center">N° Feuillet</th>'
+                    contenu = contenu + '<th class="text-center">Date</th>'
+                    contenu = contenu + '<th class="text-center">Document</th>'
+                    contenu = contenu + '<th class="text-center">Source</th>'
+                    contenu = contenu + '<th class="text-center">Immat. Camion</th>'
+                    contenu = contenu + '<th class="text-center">Essences</th>'
+                    contenu = contenu + '<th class="text-center">NB Billes</th>'
+                    contenu = contenu + '<th class="text-center">Volume</th>'
+                    contenu = contenu + '<th>Fournisseur</th>'
+                    contenu = contenu + '<th class="text-center">Provenance</th>'
+                    contenu = contenu + '</tr>'
+                    contenu = contenu + '</thead>'
+                    contenu = contenu + '<tbody class="body_chargement">';
+
+                        for(var i=0; i < reponse.length; i++){
+                            if (reponse[i].id_source === 2 ){
+                                contenu = contenu + '<tr style="background: lightyellow;font-size: 13px;">'
+                                contenu = contenu + '<td class="text-center"><a class="badge w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_brh_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                            } else if (reponse[i].id_source === 3 ){
+                                contenu = contenu + '<tr style="background: #ffffb6;font-size: 13px;">'
+                                contenu = contenu + '<td class="text-center"><a class="badge w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_bcbp_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                            }  else if (reponse[i].id_source === 6 ){
+                                contenu = contenu + '<tr style="background: #d2f0f6;font-size: 13px;">'
+                                contenu = contenu + '<td class="text-center"><a class="badge w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_btgu_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                            } else if (reponse[i].id_source === 21 ){
+                                contenu = contenu + '<tr style="background: #fafffe;font-size: 13px;">'
+                                contenu = contenu + '<td class="text-center"><a class="badge w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_bcbgfh_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                            }  else {
+                                contenu = contenu + '<tr style="background: white;font-size: 13px;">'
+                            }
+                            contenu = contenu + '<td class="text-center">' + reponse[i].date_chr + '</td>';
+                            contenu = contenu + '<td class="text-center">' + reponse[i].document + '</td>';
+                            contenu = contenu + '<td class="text-center font-weight-bold">' + reponse[i].source + '</td>';
+                            contenu = contenu + '<td class="text-center">' + reponse[i].immat + '</td>';
+                            contenu = contenu + '<td class="">' + reponse[i].essences + '</td>';
+                            contenu = contenu + '<td class="text-center">' + reponse[i].nb_billes + '</td>';
+                            contenu = contenu + '<td class="text-center">' + reponse[i].volume + '</td>';
+                            contenu = contenu + '<td class="">' + reponse[i].exploitant + '</td>';
+                            contenu = contenu + '<td class="text-center">' + reponse[i].foret + '</td>';
+                            contenu = contenu + '</tr>';
+                        }
+
+                    contenu = contenu + '</tbody>';
+                    contenu = contenu + '</table></div>';
+
+                    document.querySelector('.chrs_usine').innerHTML = contenu;
+                    infos_connaisserment = document.querySelector(".infos_connaissement").innerText;
+                }
+                    }
+                });
+            }
+
+    function load_body_chargements(id_usine){
+            let contenu = '';
+            let contenu_pied = '';
+
+
+            if (infos_connaisserment === "Aucun connaissement disponible"){
+                load_chargements(id_usine)
+            } else {
+                $.ajax({
+                    url : '{{ path('app_portail') }}snvlt/admin/chr_usine/' + id_usine,
+                    type : 'POST',
+                    success: function (response){
+                        let reponse = JSON.parse(response);
+                        if (reponse.length > 0){
+                            for(var i=0; i < reponse.length; i++){
+                                if (reponse[i].id_source === 2 ){
+                                    contenu = contenu + '<tr style="background: lightyellow;font-size: 13px;">'
+                                    contenu = contenu + '<td class="text-center"><a class="badge p-2 w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_brh_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                                } else if (reponse[i].id_source === 3 ){
+                                    contenu = contenu + '<tr style="background: #ffffb6;font-size: 13px;">'
+                                    contenu = contenu + '<td class="text-center"><a class="badge p-2 w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_bcbp_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                                }  else if (reponse[i].id_source === 6 ){
+                                    contenu = contenu + '<tr style="background: #ebf7fa;font-size: 13px;">'
+                                    contenu = contenu + '<td class="text-center"><a class="badge p-2 w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_btgu_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                                } else if (reponse[i].id_source === 21 ){
+                                    contenu = contenu + '<tr style="background: #fafffe;font-size: 13px;">'
+                                    contenu = contenu + '<td class="text-center"><a class="badge p-2 w-100 bg-danger font-weight-bold text-white" href="{{ path('app_portail') }}snvlt/detail_bcbgfh_loading/details/' + reponse[i].id + '" id="' + reponse[i].id + '">' + reponse[i].numero + '</a></td>'
+                                } else {
+                                    contenu = contenu + '<tr style="background: white;font-size: 13px;">'
+                                }
+
+                                contenu = contenu + '<td class="text-center">' + reponse[i].date_chr + '</td>';
+                                contenu = contenu + '<td class="text-center">' + reponse[i].document + '</td>';
+                                contenu = contenu + '<td class="text-center font-weight-bold">' + reponse[i].source + '</td>';
+                                contenu = contenu + '<td class="text-center">' + reponse[i].immat + '</td>';
+                                contenu = contenu + '<td class="">' + reponse[i].essences + '</td>';
+                                contenu = contenu + '<td class="text-center">' + reponse[i].nb_billes + '</td>';
+                                contenu = contenu + '<td class="text-center">' + reponse[i].volume + '</td>';
+                                contenu = contenu + '<td class="">' + reponse[i].exploitant + '</td>';
+                                contenu = contenu + '<td class="text-center">' + reponse[i].foret + '</td>';
+                                contenu = contenu + '</tr>';
+                            }
+
+                            document.querySelector('.body_chargement').innerHTML = contenu;
+
+                        }
+                    }
+                });
+            }
+
+        }
+        $('body').on('click', '#btn_accept_chr', function (){
+            accepter_tous();
+        });
+
+    function getVolumesProd(){
+
+        //document.querySelector("#chart_vol_prod").innerHTML = '<h3 class="text-danger">Chargement des données...</h3>'
+        $.ajax({
+            url : '{{ path('app_portail') }}snvlt/Industriel/getEssenceProd/Volumes/{{ app.user.codeindustriel.id }}',
+            type : 'POST',
+            success: function (response){
+                let reponse = JSON.parse(response);
+
+                   for(var i=0; i < reponse.length; i++){
+                       essences = essences + '"' + reponse[i].essence + '",';
+                       volumes = volumes +  reponse[i].volume + ',';
+                   }
+
+                   essences = essences + "]";
+                   volumes = volumes + "]";
+            }
+        });
+    }
+
+    var options = {
+        series: [{
+            name: 'Déroulage',
+            type: 'column',
+            data: [
+                {% for prod in prod_mois %}
+                {{ prod.volume_deroulage }},
+                {% endfor %}
+            ]
+        }, {
+            name: 'Sciage',
+            type: 'column',
+            data: [
+                {% for prod in prod_mois %}
+                {{ prod.volume_sciage }},
+                {% endfor %}
+            ]
+        }],
+        chart: {
+            height: 250,
+            stacked: false
+        },
+        dataLabels: {
+            enabled: false
+        },
+        stroke: {
+            width: [1, 1]
+        },
+        title: {
+            text: 'Productions mensuelles',
+            align: 'left',
+            offsetX: 110
+        },
+        xaxis: {
+            categories: [{% for prod in prod_mois %}
+                '{{ prod.mois }}',
+                {% endfor %}],
+        },
+        yaxis: [
+            {
+                seriesName: 'Déroulage',
+                axisTicks: {
+                    show: true,
+                },
+                axisBorder: {
+                    show: true,
+                    color: '#008FFB'
+                },
+                labels: {
+                    style: {
+                        colors: '#008FFB',
+                    }
+                },
+                title: {
+                    text: "Volumes Déroulage (m3)",
+                    style: {
+                        color: '#008FFB',
+                    }
+                },
+                tooltip: {
+                    enabled: true
+                }
+            },
+            {
+                seriesName: 'Sciage',
+                opposite: true,
+                axisTicks: {
+                    show: true,
+                },
+                axisBorder: {
+                    show: true,
+                    color: '#0a4a35'
+                },
+                labels: {
+                    style: {
+                        colors: '#0a4a35',
+                    }
+                },
+                title: {
+                    text: "Volume Sciage (m3)",
+                    style: {
+                        color: '#0a4a35',
+                    }
+                },
+            }
+
+        ],
+        tooltip: {
+            fixed: {
+                enabled: true,
+                position: 'topLeft', // topRight, topLeft, bottomRight, bottomLeft
+                offsetY: 30,
+                offsetX: 60
+            },
+        },
+        legend: {
+            horizontalAlign: 'left',
+            offsetX: 40
+        }
+    };
+
+    var chart = new ApexCharts(document.querySelector("#chart_vol_prod"), options);
+    chart.render();
+
+
+    function mes_chargements(){
+        document.querySelector('#body_contenu').innerHTML = '<h3>Chargement...</h3>';
+        $.ajax({
+            url: '{{ path('chrEnCours') }}',
+            type: 'POST',
+            success: function(response) {
+
+                let brh_liste = JSON.parse(response);
+                let contenu = "";
+                let table = document.querySelector("#my_brhs");
+                if (brh_liste.length > 0){
+                    for(var i = 0; i < brh_liste.length ; i++){
+
+                        contenu = contenu +'<tr class="bg-white " style="border-bottom: 1px solid lightgrey; font-size: 12px;">';
+                        if (brh_liste[i].etat === "VALIDATION USINE"){
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  font-weight-bold w-100 text-dark text-left" style="font-size: 12px;background: linear-gradient(#b8f1ec,#50edf5);border: solid 1px #032b03;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 13px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        } else if (brh_liste[i].etat === "VALIDATION RESPO EXPLOITATION") {
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  text-dark font-weight-bold w-100 text-dark text-left" style="font-size: 12px;border: solid 1px #aa4b03;background: linear-gradient(#f9e9bb,#eace7d)"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 13px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        } else if (brh_liste[i].etat === "PARC CHANTIER") {
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  font-weight-bold w-100 text-dark text-left" style="font-size: 12px;background: linear-gradient(#84b187,#acf57e);border: solid 1px #03434a;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 13px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        }
+
+                        if (brh_liste[i].type_doc === "BCBGFH"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_brh" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-info font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-info font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        } else if (brh_liste[i].type_doc === "BCBP"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_bcbp" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbp">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-primary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-primary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        } else if (brh_liste[i].type_doc === "BCBGFH-FC"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_bcbgfh" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbgfh">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-secondary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-secondary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        }
+
+                        contenu = contenu + '<td class=""><span class="badge p-1 bg-dark font-weight-bold w-100 text-white" style="font-size: 12px;">' + brh_liste[i].foret  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].destination_brh  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;font-weight: bold; color: red;">' + brh_liste[i].usine_dest  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].date_chargement  + '</span></td>'+
+                            '<td class  ="text-center "><span class="text-danger font-weight-bold" style="font-size: 12px;">' + brh_liste[i].nb_billes  + '</span></td>'+
+                            '<td class="text-center "><span class="bg-danger p-1 text-white font-weight-bold text-center" style="font-size: 12px;">' + brh_liste[i].volume_brh  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].immat  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].conducteur  + '</span></td>';
+                        // '<td class="text-center"><a href="#" class="modifier_chargement"  data-bs-toggle="modal" data-bs-target="#load_chargement" id="' + brh_liste[i].id_page + '"><i class="mdi mdi-hand-okay text-danger" style="font-size: 32px;"></i></a></td>';
+                    }
+                    document.querySelector('#body_contenu').innerHTML = contenu;
+
+                    // Simple Datatable
+                    let table1 = document.querySelector('#my_validations_loading');
+                    let dataTable = new simpleDatatables.DataTable(table1);
+                } else {
+                    document.querySelector('#body_contenu').innerHTML = '<h3 class="text-danger">Aucun connaissement disponible</h3>';
+                }
+
+            },
+            error: function(error) {
+                console.log(error);
+            }
+        })
+    }
+
+    function mes_colis_en_cours(){
+        document.querySelector('.body_colis').innerHTML = '<h3>Chargement...</h3>';
+        $.ajax({
+            url: '{{ path('colis_en_cours') }}',
+            type: 'POST',
+            success: function(response) {
+
+                let colis_liste = JSON.parse(response);
+                let contenu = "";
+
+                if (colis_liste.length > 0){
+                    for(var i = 0; i < colis_liste.length ; i++){
+                        let ref_colis_link = "/transformation/colis/details/" + colis_liste[i].id;
+                        contenu = contenu + '<tr style="font-weight: bold; font-family: Verdana;">';
+                        contenu = contenu + '<td><a href="' + ref_colis_link + '" target="_blank">' + colis_liste[i].reference + '</a></td>';
+                        contenu = contenu + '<td>' + colis_liste[i].contrat + '</td>';
+                        contenu = contenu + '<td>' + colis_liste[i].date_confection + '</td>';
+                        contenu = contenu + '<td>' + colis_liste[i].essence + '</td>';
+                        contenu = contenu + '<td>' + colis_liste[i].nb_elts + '</td>';
+                        contenu = contenu + '<td>' + colis_liste[i].vol_elts + '</td>';
+                        contenu = contenu + '</tr>';
+                    }
+
+                    document.querySelector('.body_colis').innerHTML = contenu;
+
+                } else {
+                    document.querySelector('.body_colis').innerHTML = '<h3 class="text-danger">Aucun colis en cours de confection...</h3>';
+                }
+
+            },
+            error: function(error) {
+                console.log(error);
+                render_toast_value("Erreur lors du chargement des colis", 0)
+            }
+        })
+    }
+</script>

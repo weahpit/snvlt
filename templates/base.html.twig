@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="{{ app.locale }}">
+
+<head>
+    <meta charset="utf-8">
+    <title>
+        {% block Titre %}
+            Bois Légal - Préservons notre couvert forestier
+        {% endblock %}
+    </title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="{{ asset('assets/icons/drapeauci.ico') }}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="{{  asset('assets/portail/lib/animate/animate.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/portail/lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="{{ asset('assets/portail/css/bootstrap.min.css') }}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="{{ asset('assets/portail/css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/cs.css') }}" rel="stylesheet">
+
+    <style>
+        .marquee-rtl {
+            /*max-width: 30em;      */                /* largeur de la fenêtre */
+            /*margin: 1em auto 2em;*/
+            /*border: 10px solid #F0F0FF;*/
+            overflow: hidden;                     /* masque tout ce qui dépasse */
+               /* box-shadow: 0 .25em .5em #CCC,inset 0 0 1em .25em #CCC;*/
+        }
+        .marquee-rtl > :first-child {
+            display: inline-block;                /* modèle de boîte en ligne */
+            padding-right: 2em;                   /* un peu d'espace pour la transition */
+            padding-left: 100%;                   /* placement à droite du conteneur */
+            white-space: nowrap;                  /* pas de passage à la ligne */
+            animation: defilement-rtl 30s infinite linear;
+            animation-name: defilement-rtl;       /* référence à la règle @keyframes mise en oeuvre */
+            animation-duration: 30s;              /* valeur à ajuster suivant la longueur du message */
+            animation-iteration-count: infinite;  /* boucle continue */
+            animation-timing-function: linear;    /* pas vraiment utile ici */
+        }
+
+        @keyframes defilement-rtl {
+            0% {
+                transform: translate3d(0,0,0);      /* position initiale à droite */
+            }
+            100% {
+                transform: translate3d(-100%,0,0);  /* position finale à gauche */
+            }
+        }
+    </style>
+</head>
+
+<body>
+<!-- Spinner Start -->
+<div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+    <div class="spinner-grow text-primary" role="status"></div>
+</div>
+<!-- Spinner End -->
+
+
+<!-- Topbar Start -->
+<div class="container-fluid text-dark-50 py-2 px-0 d-none d-lg-block" style="background: #0c4128;color: white;font-size: 14px;">
+    <div class="row gx-0 align-items-center">
+        <div class="col-lg-4 px-5 text-green-50">
+            <div class="h-100 d-inline-flex align-items-center me-4">
+                <small class="fa fa-phone-alt me-2"></small>
+                <small><a class="text-white" href="tel:+2252720244760">+225 27 202 447 60</a></small>
+            </div>
+            <div class="h-100 d-inline-flex align-items-center me-4">
+                <small class="far fa-envelope-open me-2"></small>
+                <small><a class="text-white" href="mailto:contact@eauxetforets.gouv.ci?subject=Demande%20d'information&body=Bonjour,%20je%20souhaite%20en%20savoir%20plus%20sur%20vos%20SNVLT....">contact@eauxetforets.gouv.ci</a></small>
+            </div>
+        </div>
+        <div class="col-lg-5 px-5 text-green-50">
+            <div class="marquee-rtl">
+                <!-- le contenu défilant -->
+                {% block defilement %}
+
+                {% endblock %}
+
+            </div>
+        </div>
+        <div class="col-lg-3 px-5 text-end">
+            <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a class="text-white small me-2" href="{{ path('app_contacter') }}">Faire une suggestion</a></li>
+
+			</ol>
+        </div>
+    </div>
+</div>
+<!-- Topbar End -->
+
+<link rel="stylesheet" href="{{ asset('assets/assets/css/main.css') }}">
+
+<style>
+    /* Correctif du menu mobile du portail : tiroir vertical coulissant depuis la droite */
+    #navbar {
+        z-index: 1040;
+    }
+    #navbar .navbar-toggler {
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: transparent;
+        padding: 6px 10px;
+    }
+    #navbar .navbar-toggler img {
+        height: 30px;
+        width: auto;
+    }
+    #navbarOverlay {
+        display: none;
+    }
+    #navbar .nav-drawer-header {
+        display: none;
+    }
+
+    @media (max-width: 1279.98px) {
+        #navbar {
+            position: sticky !important;
+            top: 0 !important;
+            right: auto !important;
+            left: auto !important;
+            bottom: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        #navbar #navbarCollapse {
+            position: static !important;
+            inset: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            overflow: visible !important;
+        }
+        #navbar #navbarCollapse > li > a,
+        #navbar #navbarCollapse .dropdown ul a {
+            color: #153d2b !important;
+        }
+        #navbar #navbarCollapse .dropdown > ul {
+            position: static !important;
+            inset: auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            opacity: 1;
+            visibility: visible;
+            margin: 6px 0 !important;
+            padding: 6px 0 6px 16px !important;
+            background: #ffffff !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        #navbar #navbarCollapse .dropdown ul li {
+            min-width: 0;
+        }
+    }
+    @media (min-width: 992px) and (max-width: 1279.98px) {
+        #navbar #navbarCollapse .dropdown:hover > ul {
+            display: block !important;
+        }
+    }
+    @media (max-width: 991.98px) {
+        body.nav-drawer-open {
+            overflow: hidden;
+        }
+        #navbar .navbar-toggler {
+            display: inline-flex;
+            margin-left: auto;
+            position: relative;
+            z-index: 1061;
+        }
+        #navbar.nav-drawer-open {
+            z-index: 1060 !important;
+        }
+        #navbarOverlay {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 25, 18, .5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .25s ease, visibility .25s ease;
+            z-index: 1050;
+        }
+        #navbar.nav-drawer-open ~ #navbarOverlay,
+        body.nav-drawer-open #navbarOverlay {
+            opacity: 1;
+            visibility: visible;
+        }
+        #navbar #navbarCollapse {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: auto !important;
+            inset: 0 0 0 auto !important;
+            display: block !important;
+            width: min(320px, 88vw) !important;
+            max-width: 88vw !important;
+            height: 100vh;
+            height: 100dvh;
+            margin: 0 !important;
+            padding: 64px 18px 28px !important;
+            background: #ffffff !important;
+            border-left: 1px solid rgba(12, 65, 40, .12);
+            border-radius: 0 !important;
+            box-shadow: -14px 0 38px rgba(0, 0, 0, .22);
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            transform: translateX(105%) !important;
+            visibility: hidden;
+            pointer-events: none;
+            transition: transform .28s cubic-bezier(.22, .61, .36, 1), visibility .28s ease;
+            z-index: 1055;
+            list-style: none;
+        }
+        #navbar.nav-drawer-open #navbarCollapse,
+        body.nav-drawer-open #navbarCollapse {
+            transform: translateX(0) !important;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #navbar #navbarCollapse .nav-drawer-header {
+            display: block;
+            list-style: none;
+            padding: 0 0 12px;
+            margin: 0 0 8px;
+            border-bottom: 1px solid rgba(12, 65, 40, .12);
+        }
+        #navbar #navbarCollapse .nav-drawer-header .nav-drawer-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #0c4128;
+            font-size: 15px;
+            letter-spacing: .02em;
+        }
+        #navbar #navbarCollapse .nav-drawer-close {
+            border: 0;
+            background: rgba(12, 65, 40, .08);
+            color: #0c4128;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 22px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #navbar #navbarCollapse > li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(12, 65, 40, .12);
+        }
+        #navbar #navbarCollapse > li:last-child {
+            border-bottom: 0;
+        }
+        #navbar #navbarCollapse > li > a,
+        #navbar #navbarCollapse .dropdown ul a {
+            font-size: 14px;
+            padding: 8px 4px;
+            display: block;
+        }
+        #navbar #navbarCollapse .dropdown > a {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        #navbar #navbarCollapse .dropdown > ul {
+            display: none;
+            margin: 6px 0 4px !important;
+            padding: 6px 0 6px 16px !important;
+            background: #f4f8f3 !important;
+            border-radius: 8px;
+            overflow: visible;
+        }
+        #navbar #navbarCollapse .dropdown.menu-open > ul {
+            display: block;
+        }
+        #navbar #navbarCollapse .dropdown.menu-open > a .dropdown-indicator {
+            transform: rotate(180deg);
+        }
+        #navbar #navbarCollapse .dropdown-indicator {
+            transition: transform .2s ease;
+        }
+    }
+</style>
+
+<nav id="navbar" class="navbar navbar-expand-lg sticky-top px-4 px-lg-5 mb-2" style="background: linear-gradient(#d5e3d5, white, white) ">
+    <a href="{{ path('app_portail') }}" class="navbar-brand ">
+        <h1 class="m-0" style="color: #0b511b;"><img class="img-fluid me-3" src="{{ asset('assets/images/boislegal_logo.png') }}" alt=""></h1>
+    </a>
+    <button type="button" class="navbar-toggler" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Ouvrir le menu de navigation">
+        <img src="{{ asset('assets/images/menu.png') }}" alt="Menu">
+    </button>
+    <ul id="navbarCollapse" class="navbar-nav navbar-collapse collapse mx-auto">
+        <li class="nav-drawer-header">
+            <div class="nav-drawer-title">
+                <span>Menu de navigation</span>
+                <button type="button" class="nav-drawer-close" aria-label="Fermer le menu">&times;</button>
+            </div>
+        </li>
+        <li class="dropdown"><a href="#"><span>Informations publiques</span> <i
+                        class="bi bi-chevron-down dropdown-indicator"></i></a>
+            <ul>
+                {% for categorie in public_infos.findAll() %}
+                <li class="dropdown">
+
+                    <a href="#" class="nav-item nav-link text-dark" style="width: 400px;">
+                        <span>{{ categorie.libelle }}</span>
+                        <i class="bi bi-chevron-down dropdown-indicator"></i>
+                        <ul>
+                            {% for publication in public_infos.findPublicationByCategorie(categorie.id) %}
+                                {%  if  publication.fichierPublications.count == 1 %}
+                                    <li>
+                                        <a class="text-dark font-weight-bold" href="uploads/publications/{{ publication.fichier }}" target="_blank">
+                                            <img src="{{ asset('assets/icons/adobe.png') }}" alt="">
+                                                {{ publication.libellePublication }}
+                                                <span class="badge bg-primary ms-4" style="font-size:16px;width:120px;border-radius:10px;background-color:blue;" >{{ publication.fichierPublications.count }} fichier</span>
+                                        </a>
+                                    </li>
+                                {% elseif  publication.fichierPublications.count > 1 %}
+                                        <li>
+                                            <a class="font-weight-bold" style="color: darkorange" href="{{ path('app_portail') }}infos/public/telecharger-textes/{{ publication.id }}"><img src="{{ asset('assets/icons/adobe.png') }}" alt=""> {{ publication.libellePublication }}
+                                                <span class="badge bg-primary ms-4" style="font-size:16px;width:150px;border-radius:10px;background-color:blue;" >{{ publication.fichierPublications.count }} fichiers</span>
+                                            </a>
+                                        </li>
+                                {% else %}
+                                        <li><a class="text-secondary font-weight-light" style="font-size: 12px;" disabled href="#">{{ publication.libellePublication }}</a></li>
+                                {% endif %}
+
+                            {% endfor %}
+                        </ul>
+                    </a>
+                </li>
+                {% endfor %}
+                <li class="alert-success"><a class="text-secondary font-weight-light" style="font-size: 12px;" disabled href="{{ path('app_publication_oi') }}">Rapports de publication de l'observation indépendante</a></li>
+            </ul>
+        </li>
+        <li class="dropdown"><a href="#"><span>Espace Opérateurs</span> <i
+                        class="bi bi-chevron-down dropdown-indicator"></i></a>
+            <ul>
+                <li><a href="{{ path('app_exploitant') }}" class="active">Exploitant Forestiers</a></li>
+                <li><a href="#" class="active">Transformateurs du bois</a></li>
+                <li><a href="#" class="active">Exportateurs</a></li>
+            </ul>
+        </li>
+
+        <li><a href="{{ path('app_contacter') }}">Contacts</a></li>
+        <li class="dropdown"><a href="#"><span>Connexion</span> <i
+                        class="bi bi-chevron-down dropdown-indicator"></i></a>
+            <ul>
+                <li><a href="{{path('app_portail')}}snvlt/" class="active">SNVLT</a></li>
+                <li><a href="http://15.235.65.28:8080/SNVLT" class="active">Espace Formation</a></li>
+            </ul>
+        </li>
+    </ul>
+</nav><!-- .navbar -->
+<div id="navbarOverlay" aria-hidden="true"></div>
+
+{% block banniere %}
+
+{% endblock %}
+
+
+{% block Contenu %}
+
+{% endblock %}
+
+
+<!-- Footer Start -->
+<div class=" mt-5 pt-5 wow fadeIn"  data-wow-delay="0.6s" style="background-color: #0c4128">
+    <div class="container py-5" style="color: #d5ffdd">
+        <div class="row g-5">
+            <div class="col-md-6">
+                <h1 class="text-white mb-4"><img class="img-fluid me-3" src="{{ asset('assets/template/img/icon/icon-02-light.pn') }}g" alt="">BoisLégal</h1>
+                <span style="color:white">Boislégal est la plateforme légale et de transparence de l'activité forestièere en Côte d'Ivoire</span>
+            </div>
+            <div class="col-md-6">
+                <h5 class="text-light mb-4">Newsletter</h5>
+                <p>Recevez les dernières informationset données statistiques par email.</p>
+                <div class="position-relative">
+                    <input class="form-control bg-transparent w-100 py-3 ps-4 pe-5" type="text" placeholder="Votre email">
+                    <button type="button" class="btn btn-primary py-2 px-3 position-absolute top-0 end-0 mt-2 me-2">Enregistrez-vous</button>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-light mb-4">Nos Contacts</h5>
+                <p><i class="fa fa-map-marker-alt me-3"></i>Ministère des Eaux et Forêts
+                    Cabinet du Ministre Plateau,
+                    Immeuble Postel 2001, 22ème étage.</p>
+                <p><i class="fa fa-phone-alt me-3"></i>(225) 2720244760 <br>
+                    (225) 2720230595</p>
+                <p><i class="fa fa-envelope me-3"></i>contact@eauxetforets.gouv.ci</p>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-light mb-4">Accès Rapide</h5>
+                <a class="btn btn-link" href="">A propos</a>
+                <a class="btn btn-link" href="#chiffres_cles">Chiffres clés</a>
+                <a class="btn btn-link" href="{{ path('app_exploitant') }}">Espace Opérateurs</a>
+                <a class="btn btn-link" href="{{ path('app_login') }}">Connexion è SNVLT</a>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h5 class="text-light mb-4">Suivez-nous</h5>
+                <div class="d-flex">
+                    <a class="btn btn-square rounded-circle me-1" href=""><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-square rounded-circle me-1" href=""><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid copyright">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0 text-white">
+                    &copy; <a href="#">www.boislegal.ci</a>, Tous droits de reproduction réservés.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <!--/*** This template is free as long as you keep the footer author’s credit link/attribution link/backlink. If you'd like to use the template without the footer author’s credit link/attribution link/backlink, you can purchase the Credit Removal License from "https://htmlcodex.com/credit-removal". Thank you for your support. ***/-->
+                    Designed By <a href="https://system2is.com" target="_blank">SYSTEM 2IS</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Footer End -->
+<!-- Coockies -->
+<!-- Bannière Cookies multilingue -->
+<div id="cookie-banner">
+    <div class="mb-4 mt-4"><span class="justify-content-between" id="cookie-text"></span></div>
+    <button id="accept-btn" onclick="acceptCookies()"></button>
+
+    <button id="reject-btn" onclick="rejectCookies()">
+    </button>
+
+    <span style="position:absolute;top:5px;right:15px;cursor:pointer;font-size:20px;" onclick="closeBanner()">✖</span>
+</div>
+
+<!-- Back to Top -->
+<a href="#" class="btn btn-lg btn-primary btn-lg-square rounded-circle back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+
+<!-- JavaScript Libraries -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('assets/portail/lib/wow/wow.min.js') }}"></script>
+<script src="{{ asset('assets/portail/lib/easing/easing.min.js') }}"></script>
+<script src="{{ asset('assets/portail/lib/waypoints/waypoints.min.js') }}"></script>
+<script src="{{ asset('assets/portail/lib/owlcarousel/owl.carousel.min.js') }}"></script>
+<script src="{{ asset('assets/portail/lib/counterup/counterup.min.js') }}"></script>
+<script src="{{ asset('assets/portail/lib/parallax/parallax.min.js') }}"></script>
+
+<script src="{{ asset('assets/js/cs_site.js') }}"></script>
+<script src="{{ asset('assets/portail/js/main.js') }}"></script>
+<!-- Template Javascript -->
+<script>
+    (function () {
+        var nav = document.getElementById('navbar');
+        var menu = document.getElementById('navbarCollapse');
+        var overlay = document.getElementById('navbarOverlay');
+        if (!nav || !menu) {
+            return;
+        }
+
+        var mobileQuery = window.matchMedia('(max-width: 991.98px)');
+        var toggler = nav.querySelector('.navbar-toggler');
+        var closeBtn = nav.querySelector('.nav-drawer-close');
+
+        function isDrawerOpen() {
+            return nav.classList.contains('nav-drawer-open');
+        }
+
+        function setDrawer(open) {
+            open = !!open && mobileQuery.matches;
+            nav.classList.toggle('nav-drawer-open', open);
+            document.body.classList.toggle('nav-drawer-open', open);
+            if (toggler) {
+                toggler.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            if (mobileQuery.matches) {
+                menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+                if (overlay) {
+                    overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+                }
+            } else {
+                menu.removeAttribute('aria-hidden');
+                if (overlay) {
+                    overlay.setAttribute('aria-hidden', 'true');
+                }
+            }
+            if (!open) {
+                menu.querySelectorAll('.dropdown.menu-open').forEach(function (item) {
+                    item.classList.remove('menu-open');
+                    var link = item.firstElementChild;
+                    if (link) {
+                        link.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+        }
+
+        // Sous-menus cliquables dans la navigation mobile
+        nav.querySelectorAll('#navbarCollapse .dropdown > a').forEach(function (link) {
+            link.setAttribute('aria-expanded', 'false');
+            link.addEventListener('click', function (event) {
+                if (!mobileQuery.matches) {
+                    return;
+                }
+
+                event.preventDefault();
+                var item = this.parentElement;
+                var parentList = item.parentElement;
+                var willOpen = !item.classList.contains('menu-open');
+
+                Array.prototype.forEach.call(parentList.children, function (sibling) {
+                    if (sibling !== item && sibling.classList.contains('dropdown')) {
+                        sibling.classList.remove('menu-open');
+                        var siblingLink = sibling.firstElementChild;
+                        if (siblingLink) {
+                            siblingLink.setAttribute('aria-expanded', 'false');
+                        }
+                    }
+                });
+
+                item.classList.toggle('menu-open', willOpen);
+                this.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+        });
+
+        if (toggler) {
+            toggler.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                setDrawer(!isDrawerOpen());
+            });
+        }
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+                setDrawer(false);
+                if (toggler) { toggler.focus(); }
+            });
+        }
+        if (overlay) {
+            overlay.addEventListener('click', function () {
+                setDrawer(false);
+            });
+        }
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && isDrawerOpen()) {
+                setDrawer(false);
+                if (toggler) { toggler.focus(); }
+            }
+        });
+        // Fermer le tiroir si le lien mène vers une autre page
+        menu.querySelectorAll('a[href]').forEach(function (link) {
+            link.addEventListener('click', function () {
+                var href = link.getAttribute('href');
+                if (href && href !== '#' && !link.parentElement.classList.contains('dropdown')) {
+                    setDrawer(false);
+                }
+            });
+        });
+        if (mobileQuery.addEventListener) {
+            mobileQuery.addEventListener('change', function () {
+                setDrawer(false);
+            });
+        } else if (mobileQuery.addListener) {
+            mobileQuery.addListener(function () {
+                setDrawer(false);
+            });
+        }
+        setDrawer(false);
+    })();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,199 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Connexions actives
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/user_connected.png') }}" height="64" alt="attribution">  Connexions actives
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <section class="" style="border-top: solid 2px darkblue;height: 600px;overflow-y: scroll;">
+        <div class="card">
+            <div class="card-body">
+                <img src="{{asset('assets/icons/16x16/bouton_vrt.png')}}" style="height: 16px;width: 16px;" alt="bouton_vert"><span class="h6" style="color: darkgreen;margin-left: 10px;">Connectés</span> <img class="ms-5" src="{{asset('assets/icons/16x16/bouton_rg.png')}}" style="height: 16px;width: 16px;margin-left: 25px;" alt="bouton_rouge"><span class="text-danger" style="margin-left: 10px;">Non actifs</span>
+                <hr>
+                        {% if users is not empty %}
+
+                                <table class="table table-striped table-hover w-100" id="table_connected">
+                                    <thead style="background: #cebeb4">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Nom d'utilisateur</th>
+                                        <th>Email</th>
+                                        <th>Type Opérateur</th>
+                                        <th>Structure</th>
+                                        <th>Dernière activité</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% set nbUsersConnected =  0 %}
+                                    {% set nbUsersTotal =  0 %}
+                                    {% for user_snvlt in listeusers %}
+                                        {% set estConnecte = 'NON' %}
+                                        {% set nbUsersTotal =  nbUsersTotal + 1 %}
+
+                                        {% for user in users %}
+                                            {% if  (user.id == user_snvlt.id) %}
+                                                {% set estConnecte = 'OUI' %}
+                                                    {% set nbUsersConnected =  nbUsersConnected + 1 %}
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        <tr>
+                                            {% if (estConnecte == 'NON') %}
+                                                <td><img src="{{asset('assets/icons/16x16/bouton_rg.png')}}" style="height: 16px;width: 16px;" alt="bouton_rouge"></td>
+                                            {% else %}
+                                                <td><img src="{{asset('assets/icons/16x16/bouton_vrt.png')}}" style="height: 16px;width: 16px;" alt="bouton_vert"></td>
+                                            {% endif %}
+
+                                            <td  style="font-size: 13px;">{{ user_snvlt.nomUtilisateur }} {{ user_snvlt.prenomsUtilisateur }}</td>
+                                            <td  style="font-size: 13px;">{{ user_snvlt.email }}</td>
+                                            <td  style="font-size: 13px;">
+                                                {% if (user_snvlt.codeOperateur) %}
+                                                    {% if (
+                                                        user_snvlt.codeOperateur.id == 1 or
+                                                        user_snvlt.codeOperateur.id == 5 or
+                                                        user_snvlt.codeOperateur.id == 6 or
+                                                        user_snvlt.codeOperateur.id == 7 or
+                                                        user_snvlt.codeOperateur.id == 10 or
+                                                        user_snvlt.codeOperateur.id == 11
+                                                        ) %}
+                                                        <span class="badge p-1" style="background: darkgreen;color: white">
+                                                    {% elseif (user_snvlt.codeOperateur.id == 2) %}
+                                                        <span class="badge p-1" style="background: #02958b;color: #ffffff">
+                                                    {% elseif (user_snvlt.codeOperateur.id == 3) %}
+                                                        <span class="badge p-1" style="background: #f9af30;color: #000000">
+                                                    {% elseif (user_snvlt.codeOperateur.id == 4) %}
+                                                        <span class="badge p-1" style="background: #c8c9c8;color: black">
+                                                    {% elseif (user_snvlt.codeOperateur.id == 8) %}
+                                                        <span class="badge p-1" style="background: #060bf9;color: white">
+                                                    {% elseif (user_snvlt.codeOperateur.id == 9) %}
+                                                        <span class="badge p-1" style="background: #e648fc;color: white">
+                                                    {% endif %}
+                                                            {{ user_snvlt.codeOperateur.libelleOperateur }}
+                                                </span>
+                                              {% endif %}
+                                            </td>
+                                            <td  style="font-size: 13px;font-weight: bold;">
+                                                {% if (user_snvlt.codeOperateur.id == 1) %}
+                                                    {% if (user_snvlt.codeService) %}
+                                                        {{ user_snvlt.codeService.sigle }}
+                                                    {% elseif  (user_snvlt.codeDirection) %}
+                                                            {{ user_snvlt.codeDirection.sigle }}
+                                                    {% endif %}
+                                                    {% elseif  (user_snvlt.codeExploitant) %}
+                                                        {{ user_snvlt.codeExploitant.sigle }}
+                                                    {% elseif  (user_snvlt.codeIndustriel) %}
+                                                        {{ user_snvlt.codeIndustriel.sigle }}
+                                                    {% elseif  (user_snvlt.codeDr) %}
+                                                        {{ user_snvlt.codeDr.denomination }}
+                                                    {% elseif  (user_snvlt.codeDdef) %}
+                                                        {{ user_snvlt.codeDdef.nomDdef }}
+                                                    {% elseif  (user_snvlt.codeCantonnement) %}
+                                                        {{ user_snvlt.codeCantonnement.nomCantonnement }}
+                                                    {% elseif  (user_snvlt.codePosteControle) %}
+                                                        {{ user_snvlt.codePosteControle.denomination }}
+                                                    {% elseif  (user_snvlt.codeExportateur) %}
+                                                        {{ user_snvlt.codeExportateur.sigle }}
+                                                    {% elseif  (user_snvlt.codeOi) %}
+                                                        {{ user_snvlt.codeOi.sigle }}
+                                                    {% else %}
+                                                        -
+                                                 {% endif %}
+                                            </td>
+                                            {% if (estConnecte == 'OUI') %}
+                                                <td  style="font-size: 13px;font-weight: bold;color: darkgreen;">{{ user_snvlt.lastActivity| date('d/m/Y H:i:s') }}</td>
+                                            {% else  %}
+                                                <td  style="font-size: 13px;">{% if (user_snvlt.lastActivity) %}{{ user_snvlt.lastActivity| date('d/m/Y H:i:s') }}{% else %}-{% endif %}</td>
+                                            {% endif  %}
+                                        </tr>
+                                    {% endfor %}
+
+                                    </tbody>
+                                    <tfoot>
+                                    <h6 class="p-2 alert-light font-weight-bold text-dark" style="border-radius: 10px; "><span class="text-danger">{{ nbUsersConnected }}</span> / {{ nbUsersTotal }} connectés</h6>
+                                    </tfoot>
+                                </table>
+                        {% else %}
+                            <div class="alert alert-info">
+                                Aucun utilisateur actif pour le moment.
+                            </div>
+                        {% endif %}
+            </div>
+        </div>
+    </section>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+
+    <script>
+        getDatatable()
+        setInterval(function() {
+            fetch('{{ path('app_administration_connected_users') }}')
+                .then(response => response.text())
+                .then(html => {
+                    document.querySelector("body").innerHTML = html;
+                    getDatatable()
+                });
+        }, 30000); // toutes les 30 secondes
+
+        function getDatatable(){
+            let table = new DataTable('#table_connected', {
+                responsive: true,
+                pageLength: 10,
+                colReorder: true,
+                order: [[5, 'desc']],
+                language: {
+                    processing:     "Traitement en cours...",
+                    search:         "Rechercher&nbsp;:",
+                    lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                    info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                    infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                    infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                    infoPostFix:    "",
+                    loadingRecords: "Chargement en cours...",
+                    zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                    emptyTable:     "Aucune donnée disponible dans le tableau",
+                    paginate: {
+                        first:      "Premier",
+                        previous:   "Pr&eacute;c&eacute;dent",
+                        next:       "Suivant",
+                        last:       "Dernier"
+                    },
+                    aria: {
+                        sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                        sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                    }
+                }
+            });
+        }
+    </script>
+
+{% endblock %}

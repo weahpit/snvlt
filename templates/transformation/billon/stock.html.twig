@@ -1,0 +1,158 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Stock Billons{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/billons.png') }}" height="92" alt="{% trans %}Direction{% endtrans %}">  {% trans %}Stock Billons{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group rounded-5 " role="group" aria-label="Basic example">
+            <h5 class="mt-2">Période : </h5><input type="date" id="date_debut" style="background-color: lightyellow; margin-right: 5px;">
+            <input type="date" id="date_fin" style="background-color: lightyellow; margin-right: 25px;">
+            <a href="#" class="btn btn-outline-primary" style="font-size: 16px; font-weight: bold" id="export_data"><img src="{{ asset('assets/icons/export.png') }}" alt="export" style="margin-right: 10px;">{{ 'Export data' | trans }}</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+
+    {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.0.1/css/buttons.dataTables.css">
+
+    <section class="section" style="border: 1px solid lightgrey; border-top: 3px solid darkgreen;">
+        <div class="card">
+
+            <div class="card-body" id="body_contenu">
+
+            </div>
+        </div>
+
+    </section>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/js/utilitaires.js') }}"></script>
+    <script>
+
+        let liste = [];
+        const date = new Date();
+        const lastWeekDate = new Date(new Date(). getTime() - 30 * 24 * 60 * 60 * 1000);
+        let my_json = "";
+        document.querySelector("#date_debut").value = formatDate(lastWeekDate)
+        document.querySelector("#date_fin").value = formatDate(date)
+        document.querySelector("#body_contenu").innerHTML = '<h1 class="text-danger">{{ 'Loading billons' | trans }} ...</h1>';
+        liste_billons();
+
+        document.querySelector("#date_debut").addEventListener('change', function (){
+            liste_billons();
+        });
+
+        document.querySelector("#export_data").addEventListener('click', function (){
+            exportJsonToExcel(my_json, "Stock billons");
+        });
+
+        document.querySelector("#date_fin").addEventListener('change', function (){
+            liste_billons();
+        });
+        // Functions
+
+        //Liste des billons
+        function liste_billons(){
+            let contenu = "";
+            let date_debut = document.querySelector('#date_debut').value;
+            let date_fin = document.querySelector('#date_fin').value;
+
+            contenu = '<h5 class="text-danger p-2" style="background-color: #f5f0f0"><i class="mdi mdi-alarm-light-outline me-2" style="color: red;font-size: 24px;background-color: yellow;"></i> Les billons en couleur rouge sont des rebus !</h5>'
+            contenu = contenu +'<table class="table w-100"  id="table_billons" style="border: lightgrey 1px solid">'
+            contenu = contenu +'<thead>'
+            contenu = contenu +'<tr style="background: #3b6242;color: #ffffff">'
+            contenu = contenu +'<th>{% trans %}Billon No{% endtrans %}</th>'
+            contenu = contenu +'<th>{% trans %}Species{% endtrans %}</th>'
+            contenu = contenu +'<th>{% trans %}Cutting Date{% endtrans %}</th>'
+            contenu = contenu +'<th>{% trans %}Logger{% endtrans %}</th>'
+            contenu = contenu +'<th class="text-center">{% trans %}Length{% endtrans %}</th>'
+            contenu = contenu +'<th class="text-center">{% trans %}Dm{% endtrans %}</th>'
+            contenu = contenu +'<th class="text-center">{% trans %}Volume{% endtrans %} (m <sup>3</sup>)</th>'
+            {#contenu = contenu +'<th>{% trans %}Number of elements{% endtrans %}</th>'#}
+            {#contenu = contenu +'<th>{% trans %}Elements Volume{% endtrans %}</th>'#}
+            {#contenu = contenu +'<th>{% trans %}Material yield{% endtrans %}</th>'#}
+            contenu = contenu +'<th>{% trans %}Transformation Type{% endtrans %}</th>'
+            contenu = contenu +'</tr>'
+            contenu = contenu +'</thead>'
+            contenu = contenu +'<tbody>';
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/trans/allbillon/stock/' + date_debut + '/' + date_fin,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    my_json = reponse;
+                    liste = response;
+                    for (let i = 0; i < reponse.length; i++){
+                        if(reponse[i].rebus === true){
+                            contenu = contenu + '<tr class="text-danger font-weight-bold">';
+                        } else {
+                            contenu = contenu + '<tr>';
+                        }
+
+                        contenu = contenu + '<td id="' + reponse[i].id_billon + '">' + reponse[i].numero_billon + '</td>';
+                        contenu = contenu + '<td>' + reponse[i].essence + '</td>';
+                        contenu = contenu + '<td>' + reponse[i].date_billonage + '</td>';
+                        contenu = contenu + '<td>' + reponse[i].exploitant + '</td>';
+                        contenu = contenu + '<td class="text-center text-dark font-weight-bold">' + reponse[i].lng + '</td>';
+                        contenu = contenu + '<td class="text-center text-text-dark font-weight-bold">' + reponse[i].dm + '</td>';
+                        contenu = contenu + '<td class="text-center text-primary font-weight-bold alert-primary" style="background-color: #e4e6ee;">' + reponse[i].volume + '</td>';
+                        // contenu = contenu + '<td>' + reponse[i].nb_elt + '</td>';
+                        // contenu = contenu + '<td>' + reponse[i].vol_elt + '</td>';
+                        // contenu = contenu + '<td>' + reponse[i].rendement + '</td>';
+                        contenu = contenu + '<td>' + reponse[i].type_transfo + '</td>';
+                        contenu = contenu + '</tr>';
+                    }
+                    contenu = contenu + '</tbody>'
+                    contenu = contenu + '</table>'
+                    document.querySelector("#body_contenu").innerHTML = contenu;
+                    dataTableSnvltNoButton("#table_billons", 20)
+                }
+            })
+        }
+        function formatDate(date) {
+            var d = new Date(date),
+                month = '' + (d.getMonth() + 1),
+                day = '' + d.getDate(),
+                year = d.getFullYear();
+
+            if (month.length < 2)
+                month = '0' + month;
+            if (day.length < 2)
+                day = '0' + day;
+
+            return [year, month, day].join('-');
+        }
+
+
+        function json2array(json){
+            var result = [];
+            var keys = Object.keys(json);
+            keys.forEach(function(key){
+                result.push(json[key]);
+            });
+            return result;
+        }
+    </script>
+
+
+
+{% endblock %}

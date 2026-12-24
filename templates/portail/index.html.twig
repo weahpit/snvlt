@@ -1,0 +1,752 @@
+{% extends 'base.html.twig' %}
+
+{% block Titre %}
+    BoisLégal - {% trans %} Préservons notre couvert forestier{% endtrans %}
+{% endblock %}
+
+{% block banniere %}
+    <style>
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform .3s, box-shadow .3s;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            color: #1d6b3c;
+            margin-bottom: .5rem;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1d6b3c;
+            line-height: 1;
+        }
+        .stat-sub {
+            font-size: 1rem;
+            color: #1d6b3c;
+            font-weight: 500;
+            margin-left: .5rem;
+        }
+        .stat-label {
+            display: block;
+            margin-top: .75rem;
+            font-size: .9rem;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+        .progress {
+            height: .5rem;
+            margin-top: 1rem;
+            background-color: #e9ecef;
+            border-radius: .25rem;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background-color: #1d6b3c;
+        }
+    </style>
+
+    <!-- Carousel Start -->
+    <div class="container-fluid p-0 mb-5">
+        <div id="header-carousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% if articles_blog %}
+                    <div class="carousel-item">
+                        {% if last_articles %}
+                            <a href="{{ path('article_blog_show',{'slug': last_articles.slug} ) }}" class="link-primary">
+                                <img class="rounded-3 img-fluid w-100" src="/uploads/media/{{last_articles.featuredImage.filename}}" alt="{{ last_articles.featuredImage.altText }}" loading="lazy"  >
+                            </a>
+                        {% endif %}
+                        <div class="carousel-caption">
+                            <div class="container">
+                                <div class="row justify-content-center">
+                                    <div class="col-lg-7 pt-5">
+                                        <h3 class="display-4 text-white mb-4 animated slideInDown">{{ last_articles.title }}</h3>
+                                        <a href="{{ path('article_blog_show',{'slug': last_articles.slug} ) }}" class="btn btn-primary py-3 px-5 animated slideInDown">Lire l'article</a>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="carousel-item active">
+                    <img class="w-100" src="{{ asset('assets/images/SNVLT_APPS_2.png') }}" alt="SNVLT_APPS">
+                    <div class="carousel-caption">
+                        <div class="container">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-7 pt-0">
+                                    <h1 class="display-4 text-white mb-4 animated slideInDown">SNVLT, un outil d'aide décisionnel pour la forêt</h1>
+                                    <a href="{{path('app_portail')}}snvlt/" target="_blank" class="btn btn-primary py-3 px-5 animated slideInDown"><i class='fas fa-laptop me-2' style='color:#ffffff'></i>Accéder à l'application</a>
+									{% if (apk_actif) %}
+                                        {% if (apk_actif.fichier) %}
+
+                                            <a href="{% if (apk_actif.fichier) %}{{ asset('uploads/apk_snvlt/') }}{{ apk_actif.fichier }}{% else %}#{% endif %}" class="btn text-dark py-2 border border-2 border-dark px-5 animated slideInDown ms-2" style="background: linear-gradient(#d4f0d4, #bee2f8);font-weight: bold;color:#0a430c;text-shadow: #dfdede 3px 3px;font-size: 20px;">
+                                                <i class='fas fa-android me-2 text-dark bg-secondary' style='color:#ffffff'></i>
+                                                {#                                                <img src="{{ asset('assets/images/webapp/android.png') }}" alt="" class="rounded-circle" style="background-color: #082b01;padding: 2px;" height="32">#}
+                                                Télécharger l'APK SNVLT</a>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="carousel-item">
+                    <img class="w-100" src="{{ asset('assets/images/transformation.png') }}" alt="Image">
+                    <div class="carousel-caption">
+                        <div class="container">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-7 pt-5">
+                                    <h1 class="display-4 text-white mb-4 animated slideInDown">SNVLT 2 - <br> Implémentation des 2è et 3è transformation</h1>
+                                    <a href="" class="btn btn-primary py-3 px-5 animated slideInDown">En savoir plus</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#header-carousel"
+                    data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Précédent</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#header-carousel"
+                    data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Suivant</span>
+            </button>
+        </div>
+    </div>
+    <!-- Carousel End -->
+
+{% endblock %}
+
+{% block defilement %}
+    {# Bannière de défilement des derniers rapports OI #}
+    <div>
+        {% for elt in  diffusion%}
+            <a href="
+            {% if (elt.fichier) %}
+                {% if (elt.rubrique == "RAPPORT_OI") %}
+                    {{ asset('/uploads/publicatons/') }}{{ elt.fichier }}
+                {% else %}
+                    {{ asset('/uploads/diffusion/') }}{{ elt.fichier }}
+                {% endif %}
+            {% else %}
+                #
+            {% endif %}
+                " id="{{ elt.id }}" style="color: #f9f3f1;font-size: 20px;margin-right: 50px;" target="_blank"><span class="badge bg-danger font-weight-light text-white">{{ elt.libelle }}</span></a>
+        {% endfor %}
+
+    </div>
+{% endblock %}
+
+{% block Contenu %}
+
+    <div class="row">
+        <div class="col-md-3">
+           {# Bloc de gauche #}
+            <div class="position-sticky" style="top:2rem;">
+                <h4 class="text-secondary alert-warning text-center p-1 ms-2 mx-auto"
+                    style="
+                    font-family: 'Century Gothic', CenturyGothic, AppleGothic, sans-serif;
+                    background: linear-gradient(90deg, #f1e8d3 60%, #f8fbfa 100%);
+                    border-radius: 18px;
+                    box-shadow: 0 2px 12px rgba(130,147,139,0.08);
+                    margin-bottom: 24px;
+                    border: none;
+                    font-weight: 400;
+                    letter-spacing: 1px;
+                ">
+                    l'essentiel</h4>
+                <div class="">
+                    {% if (infos_ministre.photoMinistre) %}
+                        <div class="text-center">
+                            <a href="#" class="text-dark fw-bold fs-5">le mot du ministre<br>
+                                <img class="img-thumbnail-content rounded-4" src="/uploads/media/{{ infos_ministre.photoMinistre }}" alt="le_ministre" height="200" style="border-radius: 10px;"></a><br>
+                            <h5 class="text-danger fw-bold*">{{ infos_ministre.nomPrenoms }}</h5>
+                            <p>{{ infos_ministre.motMinistre  | raw  | striptags | slice(0, 130) }} </p>
+                        </div>
+                    {% endif %}
+                    <hr>
+                    <br>
+                    <center>
+                        <a href="{{path('liste_reprises')}}"   class=" text-align-left  alert-danger p-2 text-danger mb-5" style="color: #062e69"><img src="{{ asset('assets/images/new.gif') }}" alt="new" height="32">Reprise d'activités {{ exercice_en_cours.annee }}</a>
+                    </center>
+                    <div>
+                        <center>
+                            <a href="#" class="btn p-2 fs-7 text-dark alert-warning mt-2 mb-2" target="_blank">{% trans %}Télecharger le Code forestier{% endtrans %}</a>
+                        </center>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <center>
+                        <a href="{{ path('app_login') }}" class="btn p-2 fs-7 text-dark bg-success m-2 w-75 text-white" target="_blank">{% trans %}Accéder à SNVLT{% endtrans %}</a>
+						{% if (apk_actif) %}
+                            {% if (apk_actif.fichier) %}
+
+                                <a href="{% if (apk_actif.fichier) %}{{ asset('uploads/apk_snvlt/') }}{{ apk_actif.fichier }}{% else %}#{% endif %}" class="btn p-2 fs-7 text-white bg-danger m-2 w-75" target="_blank">Télécharger l'APK SNVLT</a>
+                            {% endif %}
+                        {% endif %}
+                    </center>
+                </div>
+            </div>
+        </div>
+    {# Statistiques et Infos #}
+        <div class="container col-md-9">
+            <h4 class="text-secondary alert-success text-center p-1"
+                style="
+                    font-family: 'Century Gothic', CenturyGothic, AppleGothic, sans-serif;
+                    background: linear-gradient(90deg, #d3e2f1 60%, #f8fbfa 100%);
+                    border-radius: 18px;
+                    box-shadow: 0 2px 12px rgba(130,147,139,0.08);
+                    margin-bottom: 24px;
+                    border: none;
+                    font-weight: 400;
+                    letter-spacing: 1px;
+                ">
+                <span style="font-size: 26px; vertical-align: middle; color: #3c4a47;">
+                    <i class="fas fa-chart-pie me-2" style="color:#6cb28b;"></i>
+                </span>
+                <span style="color:#3c4a47;">SNVLT en chiffres</span>
+                <span class="badge rounded-pill px-3  ms-2 shadow-sm"
+                      style="
+                        background: linear-gradient(90deg, #6cb28b 60%, #b2c2ba 100%);
+                        color: #fff;
+                        font-weight: 500;
+                        letter-spacing: 1px;
+                        border: none;
+                        box-shadow: 0 1px 8px rgba(130,147,139,0.10);
+                    ">
+                    <i class="fas fa-calendar-alt me-1"></i>Exercice 2026
+                </span>
+            </h4>
+
+            <div class="col border d-flex align-items-center justify-content-center border-0">
+
+            </div>
+            <div class="">
+                <div class="row g-5 align-items-center">
+                    <div class="col-lg-6 align-content-lg-start">
+                        <div class="">
+                            <div class="justify-content-center">
+                                <h5 class="alert-info mx-auto p-2">Le Top 10 des essences exploitées</h5>
+                                <div id="chartpie"></div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-6 align-content-lg-start">
+                        <div class="">
+                            <div class="justify-content-center">
+                                <h5 class="alert-info mx-auto p-2">Volumes mensuels 1<sup>ère</sup> transformation</h5>
+                                <div id="chart_transfo"></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="col-lg-6">
+                        <table class="table table-responsive" style="border: 1px lightgrey solid;">
+                            <thead>
+                            <tr class="bg-light fw-bold">
+                                <td>Essence</td>
+                                <td>Volume (m<sup>3</sup>)</td>
+                            </tr>
+                            </thead>
+                            <tbody>
+
+                            {% for essence in liste_essences %}
+                                <tr>
+
+                                    <td>
+                                        {{ essence.nomVernaculaire}}
+                                    </td>
+                                    <td>
+                                        {{ essence.cubage|number_format(0, ',', ' ') }}
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-6 align-content-lg-start mt-2">
+                        <div class="">
+                            <div class="justify-content-center">
+                                <h5 class="alert-info mx-auto p-2 ">Documents délivrés</h5>
+                                <div id="chart_docs"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="container-fluid my-5" id="chiffres_cles">
+                        <div class="container">
+                            <div class="row gx-4 gy-4">
+                                {% set statsData = [
+                                    {
+                                        route: path('listeexploitants'),
+                                        actif: stats[0].nbExploitants,
+                                        total: stats[0].nbTotalExploitant,
+                                        label: "Exploitants forestiers",
+                                        icon: "bi-people"
+                                    },
+                                    {
+                                        route: path('liste_usines'),
+                                        actif: stats[0].nbUsines,
+                                        total: stats[0].nbTotalUsine,
+                                        label: "Unités de transformation",
+                                        icon: "bi-building"
+                                    },
+                                    {
+                                        route: path('liste_reprises'),
+                                        actif: stats[0].reprises,
+                                        total: stats[0].nbTotalReprises,
+                                        label: "Reprises d'activités",
+                                        icon: "bi-arrow-repeat"
+                                    },
+                                    {
+                                        route: path('liste_essence'),
+                                        actif: stats[0].nbEssence,
+                                        total: stats[0].nbTotalEssence,
+                                        label: "Essences",
+                                        icon: "bi-tree"
+                                    },
+                                    {
+                                        route: path('app_references_abres_abattu'),
+                                        actif: stats[0].nbArbres,
+                                        total: stats[0].nbTotalArbres,
+                                        label: "Arbres abattus",
+                                        icon: "bi-signpost-2"
+                                    },
+                                    {
+                                        route: '#',
+                                        actif: stats[0].volumeArbres,
+                                        total: stats[0].nbtotalVolume,
+                                        label: "Volume exploité (m³)",
+                                        icon: "bi-bar-chart-fill"
+                                    }
+                                ] %}
+
+                                {% for stat in statsData %}
+                                    {% set pct = stat.total > 0 ? ((stat.actif / stat.total) * 100)|round(0, 'floor') : 0 %}
+                                    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                                        <a href="{{ stat.route }}" class="stat-card d-block text-decoration-none">
+                                            <i class="stat-icon {{ stat.icon }}"></i>
+                                            {% if (stat.label == "Reprises d'activités")  %}
+                                                <div class="d-flex justify-content-center align-items-baseline mt-2">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.actif }}</span>
+                                                    <span class="stat-sub">actives</span>
+                                                </div>
+                                            {% elseif (stat.label == "Essences") %}
+                                                <div class="d-flex justify-content-center align-items-baseline mt-2">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.actif }}</span>
+                                                    <span class="stat-sub">en exploitation</span>
+                                                </div>
+                                                <div class="d-flex justify-content-center align-items-baseline mt-2">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.total }}</span>
+                                                    <span class="stat-sub">Total</span>
+                                                </div>
+                                            {% elseif (stat.label == "Arbres abattus") %}
+                                                <div class="d-flex justify-content-center align-items-baseline mt-2">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.actif }}</span>
+                                                </div>
+                                            {% elseif (stat.label == "Volume exploité (m³)") %}
+                                                <div class="d-flex justify-content-center align-items-baseline mt-2">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.actif }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="d-flex justify-content-center align-items-baseline">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.actif }}</span>
+                                                    <span class="stat-sub">En activité</span>
+                                                </div>
+                                                <div class="d-flex justify-content-center align-items-baseline mt-2">
+                                                    <span class="stat-number" data-toggle="counter-up">{{ stat.total }}</span>
+                                                    <span class="stat-sub">Total</span>
+                                                </div>
+                                            {% endif %}
+
+
+                                            <span class="stat-label">{{ stat.label }}</span>
+
+                                            <div class="progress">
+                                                <div
+                                                        class="progress-bar"
+                                                        role="progressbar"
+                                                        style="width: {{ pct }}%;"
+                                                        aria-valuenow="{{ stat.actif }}"
+                                                        aria-valuemin="0"
+                                                        aria-valuemax="{{ stat.total }}">
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <h4 class="text-secondary alert-success text-center text-primary fw-light p-2" ><span class="orange-text">Dernieres </span> infos</h4>
+                <div class="">
+
+                    <div class="mt-150 mb-150">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-8 offset-lg-2 text-center">
+                                    <div class="section-title">
+                                        <p><a href="#">Abonnez-vous à la newsletter</a></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <article class="mx-auto">
+                                <div class="single-latest-news row mb-100 p-2">
+                                    <div class="col-md-6">
+                                        <img class="rounded-3 img-fluid" src="/uploads/media/{{last_articles.featuredImage.filename}}" alt="{{ last_articles.featuredImage.altText }}" loading="lazy"  >
+                                    </div>
+                                    <div class="news-text-box col-md-6">
+                                        <h3 style="font-family: Cursif;color: orangered">A la une</h3>
+                                        <h3 class="text-danger"><a href="{{ path('article_blog_show',{'slug': last_articles.slug} ) }}">{{ last_articles.title }}</a></h3>
+                                        <p class="blog-meta">
+                                            <span class="author"><i class="fas fa-user"></i>SNVLT</span>
+                                            <span class="date"><i class="fas fa-calendar"></i>{{ last_articles.createdAt|date('d m Y') }}</span>
+                                        </p>
+                                        <p class="excerpt">{{ last_articles.featuredText ?: last_articles.content | striptags|slice(0, 130) - '...' }}</p>
+                                        <a href="{{ path('article_blog_show',{'slug': last_articles.slug} ) }}" class="read-more-btn">Lire l'article <i class="fas fa-angle-right"></i></a>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <div class="latest-news">
+                                <div class="container mx-auto">
+                                    <div class="row">
+                                        {% for article in articles_blog %}
+
+                                            <div class="col-lg-4 col-md-6 mx-auto">
+                                                <div class="single-latest-news">
+                                                    <a href="#">
+                                                        {% if article.featuredImage %}
+                                                            <a href="{{ path('article_blog_show',{'slug': article.slug} ) }}" class="link-primary">
+                                                                <img src="/uploads/media/{{article.featuredImage.filename}}" alt="{{ article.featuredImage.altText }}" loading="lazy" width="350" height="200">
+                                                            </a>
+                                                        {% endif %}
+                                                    </a>
+                                                    <div class="news-text-box">
+                                                        <h3><a href="{{ path('article_blog_show',{'slug': article.slug} ) }}">{{ article.title }}</a></h3>
+                                                        <p class="blog-meta">
+                                                            <span class="author"><i class="fas fa-user"></i>SNVLT</span>
+                                                            <span class="date"><i class="fas fa-calendar"></i>{{ article.createdAt|date('d m Y') }}</span>
+                                                        </p>
+                                                        <p class="excerpt">{{ article.featuredText ?: article.content | striptags|slice(0, 130) - '...' }}</p>
+                                                        <a href="{{ path('article_blog_show',{'slug': article.slug} ) }}" class="read-more-btn">Lire l'article <i class="fas fa-angle-right"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div></div></div>
+                            <div class="row">
+                                <div class="col-lg-12 text-center">
+                                    <a href="{{ path('articles_blog_show') }}" class="boxed-btn">Plus d'actualités</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h4 class="text-secondary alert-success text-center text-primary fw-light p-2"><span class="orange-text">Liens </span> Utiles</h4>
+
+
+                <div class="container-xxl py-5">
+                    <div class="container">
+                        <div class="text-center mx-auto wow fadeInUp" data-wow-delay="0.1s" style="max-width: 500px;">
+                            <h1 class="display-6 mb-5 text-primary">Les services affiliés</h1>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                                <div class="team-item">
+                                    <div class="team-img position-relative overflow-hidden">
+                                        <img class="img-fluid" src="{{ asset('assets/table/dist/extensions/print/logo_eaux_forets_ci.png') }}" alt="">
+                                        <div class="team-social">
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://eauxetforets.gouv.ci/" target="_blank"><i class="fa fa-globe"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://www.facebook.com/minefrci" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://twitter.com/Minefrci" target="_blank"><i class="fab fa-twitter"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white text-center p-4">
+                                        <h5>Ministère des Eaux et Forêts CI</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
+                                <div class="team-item">
+                                    <div class="team-img position-relative overflow-hidden">
+                                        <img class="img-fluid" src="{{ asset('assets/images/apv.png') }}" alt="">
+                                        <div class="team-social">
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href=""><i class="fa fa-globe"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://www.facebook.com/profile.php?id=100068982677223" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://twitter.com/APV_FLEGT_CI"  target="_blank"><i class="fab fa-twitter"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white text-center p-4">
+                                        <h5>APV-FLEGT CI</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.5s">
+                                <div class="team-item">
+                                    <div class="team-img position-relative overflow-hidden">
+                                        <img class="img-fluid" src="{{ asset('assets/images/SODEFOR.png') }}" alt="">
+                                        <div class="team-social">
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="http://www.sodefor.ci/" target="_blank"><i class="fa fa-globe"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://www.facebook.com/sodefor55ans" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href="https://twitter.com/SODEFOR22" target="_blank"><i class="fab fa-twitter"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white text-center p-4">
+                                        <h5>SODEFOR</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.7s">
+                                <div class="team-item">
+                                    <div class="team-img position-relative overflow-hidden">
+                                        <img class="img-fluid" src="{{ asset('assets/images/jbb.jpeg') }}" alt="">
+                                        <div class="team-social">
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href=""><i class="fab fa-facebook-f"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href=""><i class="fab fa-twitter"></i></a>
+                                            <a class="btn btn-square btn-primary rounded-circle m-1" href=""><i class="fab fa-instagram"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white text-center p-4">
+                                        <h5>Jardin Botanique de Bingerville</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        <style type="text/css">
+
+            .modal .modal-dialog-aside{
+                width: 350px;
+                max-width:80%; height: 100%; margin:0;
+                transform: translate(0); transition: transform .2s;
+            }
+
+
+            .modal .modal-dialog-aside .modal-content{  height: inherit; border:0; border-radius: 0;}
+            .modal .modal-dialog-aside .modal-content .modal-body{ overflow-y: auto }
+            .modal.fixed-left .modal-dialog-aside{ margin-left:auto;  transform: translateX(100%); }
+            .modal.fixed-right .modal-dialog-aside{ margin-right:auto; transform: translateX(-100%); }
+
+            .modal.show .modal-dialog-aside{ transform: translateX(0);  }
+
+        </style>
+
+        <script>
+            window.onload = function () {
+
+
+
+                // Graphique en PIE pour les 10 essencess
+
+                var chartpie = document.querySelector("#chartpie");
+                var optionsessence = {
+                    series: [
+                        {% for essence in liste_essences %}
+                        Math.round({{essence.cubage}}),
+                        {% endfor %}
+                    ],
+                    chart: {
+                        /*width: 450,*/
+                        height: 250,
+                        type: 'pie',
+                    },
+                    labels: [
+                        {% for essence in liste_essences %}
+                        '{{ essence.nomVernaculaire}}',
+                        {% endfor %}
+                    ],
+                    responsive: [{
+                        breakpoint: 300,
+                        options: {
+                            chart: {
+                                width: 200
+                            },
+                            title:'Essences',
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }]
+                };
+
+                var chartEssence = new ApexCharts(chartpie, optionsessence);
+                chartEssence.render();
+
+
+                var options_transfo = {
+                    series: [{
+                        name: 'Sciage',
+                        data: [
+                            {% for transfo in donnees_transformation %}
+                            {{ transfo.sciage}},
+                            {% endfor %}
+                        ]
+                    }, {
+                        name: 'Déroulage',
+                        data: [
+                            {% for transfo in donnees_transformation %}
+                            {{ transfo.deroulage}},
+                            {% endfor %}
+                        ]
+                    }, {
+                        name: 'Tranchage',
+                        data: [
+                            {% for transfo in donnees_transformation %}
+                            {{ transfo.tranchage}},
+                            {% endfor %}
+                        ]
+                    }],
+                    chart: {
+                        type: 'bar',
+                        height: 250
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                            columnWidth: '55%',
+                            endingShape: 'rounded'
+                        },
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    stroke: {
+                        show: true,
+                        width: 2,
+                        colors: ['transparent']
+                    },
+                    xaxis: {
+                        categories: ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aout', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    },
+                    yaxis: {
+                        title: {
+                            text: '(m3)'
+                        }
+                    },
+                    fill: {
+                        opacity: 1
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return  val + "m<sup>3</sup>"
+                            }
+                        }
+                    }
+                };
+
+                var chart_transfo = new ApexCharts(document.querySelector("#chart_transfo"), options_transfo);
+                chart_transfo.render();
+
+
+
+                // Chart Documents
+
+                var options_docs = {
+                    series: [{
+                        data: [
+                            {% for doc in docs_delivres %}
+                            {{ doc.nb_doc}},
+                            {% endfor %}
+                        ]
+                    }],
+                    chart: {
+                        type: 'bar'
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            horizontal: true,
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    xaxis: {
+                        categories: [
+                            {% for doc in docs_delivres %}
+                            '{{ doc.docname}}',
+                            {% endfor %}
+                        ],
+                    }
+                };
+
+                var chart_docs = new ApexCharts(document.querySelector("#chart_docs"), options_docs);
+                chart_docs.render();
+            }
+
+            function explodePie (e) {
+                if(typeof (e.dataSeries.dataPoints[e.dataPointIndex].exploded) === "undefined" || !e.dataSeries.dataPoints[e.dataPointIndex].exploded) {
+                    e.dataSeries.dataPoints[e.dataPointIndex].exploded = true;
+                } else {
+                    e.dataSeries.dataPoints[e.dataPointIndex].exploded = false;
+                }
+                e.chart.render();
+
+            }
+
+            function toolTipFormatter(e) {
+                var str = "";
+                var total = 0 ;
+                var str3;
+                var str2 ;
+                for (var i = 0; i < e.entries.length; i++){
+                    var str1 = "<span style= \"color:"+e.entries[i].dataSeries.color + "\">" + e.entries[i].dataSeries.name + "</span>: <strong>"+  e.entries[i].dataPoint.y + "</strong> <br/>" ;
+                    total = e.entries[i].dataPoint.y + total;
+                    str = str.concat(str1);
+                }
+                str2 = "<strong>" + e.entries[0].dataPoint.label + "</strong> <br/>";
+                str3 = "<span style = \"color:Tomato\">Total: </span><strong>" + total + "</strong><br/>";
+                return (str2.concat(str)).concat(str3);
+            }
+
+            function toggleDataSeries(e) {
+                if (typeof (e.dataSeries.visible) === "undefined" || e.dataSeries.visible) {
+                    e.dataSeries.visible = false;
+                }
+                else {
+                    e.dataSeries.visible = true;
+                }
+                chart.render();
+            }
+        </script>
+{% endblock %}

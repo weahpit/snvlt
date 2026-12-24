@@ -1,0 +1,125 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% if (app.user.codeindustriel) %}
+        {% trans %}SNVLT{% endtrans %} - {% trans %}My LJE{% endtrans %}
+    {% else %}
+        {% trans %}SNVLT{% endtrans %} - {% trans %}LJE{% endtrans %}
+    {% endif %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}Direction{% endtrans %}">
+        {% if (app.user.codeindustriel) %}
+            {% trans %}My LJE{% endtrans %}
+        {% else %}
+            {% trans %}DOCUMENTS LJE{% endtrans %}
+        {% endif %}
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+
+
+    <section class="section sticky-top" style="border-top: solid 3px #ff6b00;height: 600px;overflow-y: scroll;">
+
+        <div class="bg-white p-2">
+            <div class="div_contenu m-2 p-2" style="min-height: 400px;border: lightgrey solid 1px;">
+
+            </div>
+        </div>
+
+    </section>
+
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+        function chargement(){
+            document.querySelector(".div_contenu").innerHTML = '<div class="text-center"><img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="250" style="margin-top: -8px;"><h1 class="text-secondary font-weight-light text-center mt-5">Chargement des LJE !</h1><h4 class="text-danger">Patientez...</h4></div>'
+        }
+        let my_json = "";
+        //Chargement de la liste des LJE pour l'opérateur
+        mes_lje();
+
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, "Données LJE");
+        });
+
+        function mes_lje(){
+            let contenu = "";
+            chargement()
+            $.ajax({
+                url: '{{ path('app_docs_lje_json') }}',
+                type: 'POST',
+                success: function(response) {
+
+                    let doclje_liste = JSON.parse(response);
+
+                        my_json = doclje_liste.data;
+                        if (doclje_liste.data.length > 0){
+                        contenu += '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        contenu += '<table class="table table-responsive" id="myljes" style="width: 100%;border:lightgrey 1px solid;">'
+                        contenu += '<thead class="alert-secondary font-weight-bold">'
+                        contenu += '<tr>'
+                        contenu += '<td>LJE N°</td>'
+                        contenu += '<td>usine</td>'
+                        contenu += '<td>Cantonnement</td>'
+                        contenu += '<td>Direction Régionale</td>'
+                        contenu += '<td>Délivré le</td>'
+                        contenu += '<td>Volume entré</td>'
+                        contenu += '</tr>'
+                        contenu += '</thead>'
+                        contenu += '<tbody>'
+
+                        for(var i = 0; i < doclje_liste.data.length ; i++){
+                            if(doclje_liste.data[i].etat === false){
+                                contenu = contenu +'<tr class="alert-danger">';
+                            } else if(doclje_liste.data[i].volume_lje > 0) {
+                                contenu = contenu +'<tr class="text-dark" style="background: #d3f6ce">';
+                            }else  {
+                                contenu = contenu +'<tr>';
+                            }
+
+                            contenu += '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{ path('app_portail') }}snvlt/doclje/lje/pages/' + doclje_liste.data[i].id_doc_lje + '" id="' + doclje_liste.data[i].id_doc_lje + '" target="_blank">' + doclje_liste.data[i].numero_doclje + '</a></td>'+
+                                '<td><span class="badge p-1 bg-primary text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + doclje_liste.data[i].usine  + '</span></td>'+
+                                '<td><span>' + doclje_liste.data[i].cantonnement  + '</span></td>';
+
+                            contenu += '<td><span>' + doclje_liste.data[i].dr  + '</span></td>'+
+                                '<td><span>' + doclje_liste.data[i].date_delivrance  + '</span></td>';
+
+                            contenu += '<td>'+ doclje_liste.data[i].volume_lje + '</td></tr>';
+                        }
+                        contenu += '</tbody>'
+                        contenu += '</table>'
+                        document.querySelector('.div_contenu').innerHTML = contenu;
+
+                        dataTableSnvltNoButton("#myljes", 10)
+                         render_toast_value(doclje_liste.msg, doclje_liste.code)
+                    } else {
+                            document.querySelector(".div_contenu").innerHTML = '<h1 class="text-danger font-weight-light text-center mt-5 pt-3 pb-3 alert-danger">Vous n\'avez aucun LJE dans votre espace !<br> Merci de contacter le MINEF.</h1>'
+                        }
+                },
+                error: function(error) {
+                    document.querySelector(".div_contenu").innerHTML = '<h1 class="text-danger text-center mt-5">Erreur !.</h1>'
+                }
+            })
+        }
+
+    </script>
+{% endblock %}

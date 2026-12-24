@@ -1,0 +1,53 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Inventaire forestier
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  Inventaires Forestiers
+    </h2>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <hr>
+    <h1 class="text-center mt-2 font-weight-light text-secondary" style="font-size: 40px;">Que voulez-vous faire ?</h1>
+    <div class="" style="min-height: 500px;border:1px lightskyblue solid ; border-top: 3px solid darkgreen;background: linear-gradient(#c9f7cc, #a9f488)">
+        <div class="row mt-4">
+            <div class="card col-md-3 p-0 mx-auto" style="border:grey solid 1px;">
+                <h5 class="card-title text-white p-2 text-center" style="background: #0a430c;">
+                    Charger inventaire FC
+                </h5>
+                <div class="card-body text-center">
+                    <a href="{{ path('app_inv_agroforet') }}"><img src="{{ asset('assets/images/inv_new.png') }}" height="150" alt="inventaire_new"></a>
+                </div>
+            </div>
+            <div class="card col-md-3 p-0 mx-auto" style="border:grey solid 1px;">
+                <h5 class="card-title bg-primary text-white p-2 text-center">
+                    Valider la LAAC
+                </h5>
+                <div class="card-body text-center">
+                    <a href="{{ path('admin_validation_lac') }}"><img src="{{ asset('assets/images/validation_laac.png') }}" height="150" alt="inventaire_new"></a>
+                </div>
+            </div>
+            <div class="card col-md-3 p-0 mx-auto" style="border:grey solid 1px;">
+                <h5 class="card-title bg-warning p-2 text-center">
+                    Etats Inventaires
+                </h5>
+                <div class="card-body text-center">
+                    <a href="{{ path('inventaire_admin') }}"><img src="{{ asset('assets/images/etats_inv.png') }}" height="150" alt="inventaire_new"></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}

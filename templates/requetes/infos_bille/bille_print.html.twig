@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="{{ app.user.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Impression Fiche Grume </title>
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/style.css') }}" />
+    <style>
+        /*@media print {*/
+        /*    body {*/
+        /*        -webkit-print-color-adjust: exact; !* Pour Chrome et Safari *!*/
+        /*        print-color-adjust: exact; !* Pour Firefox *!*/
+        /*    }*/
+        /*}*/
+        @page {
+            margin: 10px;
+        }
+
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact; /* Pour Chrome et Safari */
+                print-color-adjust: exact; /* Pour Firefox */
+            }
+
+            footer {
+                position: fixed;
+                bottom: 10px;
+                width: 100%;
+                text-align: center;
+                font-size: 12px;
+                color: gray;
+            }
+        }
+       body {
+            font-size: 20px;
+           font-family: "Century Gothic";
+        }
+    </style>
+</head>
+<body class="alert-light">
+<div class="container mx-auto p-2 bg-white">
+    <div class="mb-2">
+        <img class="img-responsive img-fluid" style="height: 64px;" src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo_SNVLT" height="64">
+    </div>
+    <div class="bg-white m-2 text-dark text-center mx-auto w-50" style="font-size: 20px;border: 2px solid black;text-transform: uppercase;">Fiche Traçabilité Grume</div>
+    <p class="mx-auto font-weight-bold text-center" style="font-size: 20px;">Système National de Vérification de la Légalité et la Traçabilité du bois</p>
+    <hr>
+    <div class="contenu_div ms-2">
+        <div class="text-center mt-5" style="border: 3px solid #004803">
+            <h2 class="text-white text-center p-2" style="background: #044804">Chargement des informations de la fiche Grume</h2>
+        </div>
+    </div>
+
+</div>
+</div>
+<button id="btn_envoi" data-bs-target="#envoi_snvlt" data-bs-toggle="modal" style="display: none;">Ouvrir</button>
+<div class="modal fade" id="envoi_snvlt"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white">
+            <div class="modal-body text-center" style="border: 3px solid #004803">
+                <h2 class="text-white text-center p-3 bg-success">Chargement des informations de la fiche Grume</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="display: none;"></button>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>
+    <p>&copy; {{ "now"|date("Y") }} www.boislegal.ci - Page imprimée le <span class="datelbl"></span> par {{ app.user.email }}</p>
+</footer>
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+<script src="https://cdn.datatables.net/2.0.3/js/dataTables.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/dataTables.buttons.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.dataTables.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.0.1/js/buttons.print.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    let id_source = {{ id_source }};
+    $(document).ready(function() {
+        $('.datelbl').text(new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString());
+        recherche_bille()
+        //window.close();
+        //document.reload()
+
+    })
+    window.onafterprint = function () {
+        window.close();
+    };
+
+    function recherche_bille(){
+        let contenu = '<div class="row"><div class="col-md-12 p-2"><div class="m-2">';
+
+        $.ajax({
+            url:'{{ path('app_portail') }}snvlt/rechercher_bille/infos/{{ numero_bille }}/{{ id_source }}',
+            type : 'POST',
+            success : function (response){
+                let infos_bille = JSON.parse(response);
+
+                /*                 if (liste_pef.length === 0){
+                                     document.querySelector('#source_value').style = "display:none";
+                                 } {*/
+                /*for(var i=0; i < liste_pef.length; i++){*/
+                contenu = contenu + '<div><h4 class="p-1 text-center" style="font-weight: bold;background-color: #e7e6e6;color: #060606;font-size: 32px;padding: 5px;" >Origine</h4>';
+
+                contenu = contenu + '<div class="row">';
+                contenu = contenu + '<div class="col-9">';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">N° bille :</span> ' + infos_bille[0].numero_bille + '</div>';
+                contenu = contenu + '<div class="alert-light p-2"> <span class="font-weight-bold">Inventaire :</span> ' + infos_bille[0].fiche_inventaire + '</div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Essence :</span> <span class=" p-1" style="font-size: 16px;font-weight: bold">' + infos_bille[0].essence + '</span></div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Source :</span> ' + infos_bille[0].source + '</div>';
+                contenu = contenu + '<div class="bg-white p-2" > <span class="font-weight-bold">Exploitant :</span> ' + infos_bille[0].operateur + '</div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Cantonnement :</span> ' + infos_bille[0].cantonnement + ' [' + infos_bille[0].dr +  ']</div>';
+                contenu = contenu + '<div class="bg-white p-2" style="margin-left: 2px;margin-right: 2px;font-size: 20px"> <span class="font-weight-bold text-dark text-decoration-underline">Coordonnées cartésiennes</span><span class="ms-5"><span class="font-weight-bold">Zone H. : </span><span class="p-1 text-dark" style="font-size: 20px;;"> ' + infos_bille[0].zh + '</span></span><span class="ms-5"><span class="font-weight-bold">    X : </span><span class="text-dark p-1" style="font-size: 20px;;">' + infos_bille[0].x +  '</span></span><span class="ms-5"><span class="font-weight-bold">    Y : </span><span class="text-dark p-1" style="font-size: 20px;">' + infos_bille[0].y +  '</span></span></div>';
+                contenu = contenu + '<div class="bg-white p-2 row" style="margin-left: 2px;margin-right: 2px;font-size: 20px"> <u class="font-weight-bold text-dark">Dimensions</u><div class="col-md-3"><span class="font-weight-bold">Longueur : </span><span class="p-1" style="font-size: 20px;font-weight: bold;"> ' + infos_bille[0].lng + ' cm </span></div><div class="col-md-3"><span class="font-weight-bold">    Diamètre : </span><span class=" p-1" style="font-size: 20px;font-weight: bold">' + infos_bille[0].dm +  ' cm</span></div><div class="col-md-3"><span class="font-weight-bold">    Cubage : </span><span class="p-1" style="font-size: 20px;font-weight: bold">' + infos_bille[0].cubage +  ' m<sup>3</sup></span></div></div>';
+                contenu = contenu + '</div>'
+                contenu = contenu + '<div class="col-3" style="padding: 10px;"><div id="qrcode" style=""></div><p class="text-center" style="font-size: small" id="qrtext">www.boislegal.ci</p></div>'
+                contenu = contenu + '</div>'
+                contenu = contenu + '<h4 class="bg-white mt-2"><h4 class="p-1 text-center" style="font-weight: bold;background-color: #e7e6e6;color: #060606;font-size: 32px;padding: 5px;" >Acheminement Usine et Déchargement</h4>';
+                contenu = contenu + '<div class="row"><div class="col-md-9"><div class="bg-white p-2"> <span class="font-weight-bold">Chauffeur :</span> ' + infos_bille[0].chauffeur + '</div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Immatriculation :</span> ' + infos_bille[0].immat + '</div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Date Chargement :</span><span class="font-weight-bold">' + infos_bille[0].date_transport + '</span></div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Destination :</span><span class="font-weight-bold">' + infos_bille[0].destination + '</span></div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Usine :</span><span class="p-1" style="font-size: 16px;font-weight: bold">' + infos_bille[0].parc_usine + '</span></div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Date Déchargement :</span><span class="font-weight-bold" style="font-size: 18px;">' + infos_bille[0].date_dechargement + '</span></div>';
+                contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Document LJE N°  :</span><span class="font-weight-bold" style="font-size: 18px;">' + infos_bille[0].lje + '</span></div></div>';
+                contenu = contenu + '<div class="col-md-3 "> <img class="img-fluid responsive img-thumbnail" src="{{ asset('images/uploads/brh/') }}' + infos_bille[0].photo + '" alt=""></div></div>';
+
+                contenu = contenu + '<div class="bg-white mt-2"><h4 class="p-1 text-center" style="font-weight: bold;background-color: #e7e6e6;color: #060606;font-size: 32px;padding: 5px;" >Transformation et Production</h4></div>';
+
+
+                contenu = contenu + '<div class="row"><div class="col-md-12"><div class="bg-white mb-1"> <span class="font-weight-bold">Nb Billons :</span> ' + infos_bille[0].nb_billons + '</div>';
+                contenu = contenu + '<div class="bg-white"> <span class="font-weight-bold">Date Tronçonnage :</span><span class="font-weight-bold">' + infos_bille[0].date_tronconnage + '</span></div>';
+
+                /* Informations Billons */
+                contenu = contenu + '<h4 class="text-center mt-2" style="border: 2px solid black;">Détails Billons</h4>'
+                contenu = contenu + '<div class="mx-auto"><table class="mb-2 container " style="width: 95%;">'+
+                    '<thead><tr style="width: 100%;" class="alert-light">' +
+                    '<th>N° Billon</th>' +
+                    '<th>Lng</th>' +
+                    '<th>Dm</th>' +
+                    '<th>Vol</th>' +
+                    '<th>Type Transformation</th>' +
+                    '<th>Nb pièce / feuilles</th>' +
+                    '</tr></thead>' +
+                    '<tbody>';
+                //alert(infos_bille[0].info_billons.length)
+                for(var j = 0 ; j < infos_bille[0].info_billons.length; j++){
+
+                    contenu = contenu + '<tr style="color: black;font-size: 11px;">' +
+
+                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].numero_billon + '</td>' +
+                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].lng + '</td>' +
+                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].dm + '</td>' +
+                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].vol + '</td>' +
+                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].type_transfo + '</td>';
+                    if (infos_bille[0].info_billons[j].type_transfo === "DEROULAGE"){
+                        contenu = contenu + '<td style="border: 1px solid black;">' + infos_bille[0].info_billons[j].fiche_prod + ' m<sup>3</sup>]</td>';
+                    } else {
+                        contenu = contenu + '<td style="border: 1px solid black;">' + infos_bille[0].info_billons[j].nb_elements + '</td>';
+                    }
+
+                    contenu = contenu + '</tr>';
+                }
+                contenu = contenu + '<tbody><table></div>'
+
+                contenu = contenu + '</div></div></div>'
+                //document.querySelector('#source_value').style = "display:inline;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;margin-left: 10px;";
+                document.querySelector('.contenu_div').innerHTML = contenu;
+
+                var qr = new QRCode(document.getElementById("qrcode"), {
+                    // text: "{#{{ url('get_colis_fiche', {'id_colis' : mon_colis.id}) }}#}",
+                    text: "{{ url('app_portail') }}",
+                    /*width: 200,
+                    height: 200,*/
+                    colorDark: "#000000",
+                    colorLight: "#ffffff"
+                });
+                // Ajouter un logo par-dessus
+                const logo = document.createElement("img");
+                logo.src = "{{ asset('assets/images/logo_snvlt.png') }}"; // ton logo
+                logo.style.position = "absolute";
+                logo.style.top = "30%";
+                logo.style.left = "50%";
+                logo.style.width = "100px"; // taille du logo
+                logo.style.height = "100px";
+                logo.style.transform = "translate(-50%, -50%)"; // centrer
+               // document.getElementById("qrcode").appendChild(logo);
+                window.print();
+            }
+
+            /*}*/
+        })
+    }
+</script>
+</body>
+</html>

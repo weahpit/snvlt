@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>
+        {% if (msg == "SUCCESS") %}
+            Fiche Colis N° {{ colis.reference }}
+        {% else %}
+            Fiche Colis Non Trouvée
+        {% endif %}
+    </title>
+
+    <link href="{{ asset('assets/icons/drapeauci.ico') }}" rel="icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('assets/portail/css/style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+    <style>
+        #mapdiv {
+            height: 800px;
+            /*width: 100%;*/
+            /*max-width: 100%;*/
+            overflow: hidden;
+        }
+
+         #root{
+             width: 100%;
+         }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+        }
+        .controls {
+            display: flex;
+            justify-content: end;
+            align-items:center;
+            gap:10px;
+            margin-bottom: 20px;
+            margin: 20px;
+
+        }
+        .controls select,
+        .controls .controle_btn {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid rgba(232, 234, 238, 0.4);
+            border-radius: 5px;
+            cursor: pointer;
+            background:rgba(232, 234, 238, 0.4);
+            transition:0.3s all ease;
+        }
+        .controls .controle_btn:hover{
+            box-shadow:0 1px 4px rgba(167, 167, 167, 0.4);
+            background:rgba(232, 234, 238, 0.35);
+
+        }
+        .controls .controle_btn:active{
+            box-shadow:none;
+            background:rgba(232, 234, 238, 0.4);
+
+        }
+
+        /*PEF style*/
+        .chargement-treed{
+            border:1px #006400 solid;
+            padding:4px;
+            border-radius:6px;
+        }
+
+
+
+        /*Bille style*/
+        .bille-treed{
+            border:1px #006400 solid;
+            padding:4px;
+            border-radius:6px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:3px;
+
+        }
+        .bille-treed>button{
+            background:#006400;
+            border:none;
+            border-radius:4px;
+            color:#fff;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            height:36px;
+        }
+
+        .bille-treed>input{
+            background:rgba(232, 234, 238, 0.3);
+            border:none;
+            border-radius:4px;
+            color:#000;
+            outline:none;
+            padding:4px;
+            text-transform:uppercase;
+            font-weight:bold;
+            height:90%;
+        }
+
+        /*Hidden div*/
+        .chargement-treed,.bille-treed{
+            display:none;
+        }
+
+        /*Style legende*/
+        .legend {
+            display: flex;
+            justify-content: space-between;
+            align-items:center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 4px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .legend-item span {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .element1 { background: #005e56; } /* Foret */
+        .element2 { background: #b58d39; } /* Bille */
+
+
+        /* Conteneur général */
+        .leaflet-popup.custom-pef-popup .leaflet-popup-content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            padding: 0;
+        }
+        .leaflet-popup.custom-pef-popup .leaflet-popup-tip {
+            background: rgba(255, 255, 255, 0.95);
+        }
+        /* Header de la popup */
+        .pef-popup-header {
+            display: flex;
+            align-items: center;
+            background: rgba(21,100,20,0.7); /* ou autre couleur selon zone */
+            color: white;
+            padding: 8px 12px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        /* Icone (Phosphor) */
+        .pef-popup-header .icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            /* l’icône Phosphor se charge via <i data-phosphor-icon="tree"> après initialisation */
+        }
+        .pef-popup-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        /* Corps de la popup */
+        .pef-popup-body {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        .pef-popup-body p {
+            margin: 4px 0;
+        }
+
+
+
+        /* CSS pour popup moderne */
+        .leaflet-popup-modern .leaflet-popup-content-wrapper {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 0;
+            font-family: sans-serif;
+            color: #333;
+        }
+        .leaflet-popup-modern .leaflet-popup-tip {
+            background: #fff;
+        }
+        .leaflet-popup-modern .popup-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            background: #005e56; /* couleur principale, adapter selon zone */
+            color: #fff;
+        }
+        .leaflet-popup-modern .popup-header .icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        .leaflet-popup-modern .popup-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .leaflet-popup-modern .popup-body {
+            padding: 12px 16px;
+            font-size: 0.9rem;
+        }
+        .leaflet-popup-modern .popup-body .field {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .leaflet-popup-modern .popup-body .field:last-child {
+            margin-bottom: 0;
+        }
+        .leaflet-popup-modern .popup-body .field-label {
+            font-weight: 500;
+        }
+        .leaflet-popup-modern .popup-body hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 8px 0;
+        }
+
+
+    </style>
+
+    </style>
+    <nav class="navbar navbar-expand-lg text-white" style="background-color: #0a430c; color: white;">
+        <a class="navbar-brand" href="#"><img src="{{ asset('assets/images/logo_snvlt.png') }}" alt="logo" style="height: 48px;width: 48px;"/></a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
+            {% if (msg == "SUCCESS") %}
+                <h2 class="text-white">Traçabilité du Colis N° {{ colis.reference }}</h2>
+            {% else %}
+                <h2>Traçabilité de Colis</h2>
+            {% endif %}
+        </div>
+    </nav>
+        {% if (msg == "SUCCESS") %}
+            <div class="row m-4 mt-4" style="height: 800px;">
+                <div class="col-md-2" style="border: 3px solid #000000;background:lightgrey;">
+                    <h4 class="bg-light p-1 text-center pb-1 mt-2 border border-primary border-2">Informations de base</h4>
+                    <hr>
+
+                        {% if (colis.cloture == true) %}
+                            <h5 class="text-white text-center p-1 bg-success">Prêt pour l'export</h5>
+                        {% else %}
+                            <h5 class="text-dark text-center bg-warning">En cours de confection</h5>
+                        {% endif %}
+                        <hr>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Contrat</span>
+                            <input type="text" value="{{ colis.codeContrat.numeroContrat }}"  readonly style="flex: 1; font-size: 13px;color: #fc4513;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Type Transfo.</span>
+                            <input type="text" value="{{ colis.codeContrat.typeTransfo.libelle }}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Essence</span>
+                            <input type="text" value="{%if (colis.codeEssence) %}{{ colis.codeEssence.nomVernaculaire }}{% endif %}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Date confection</span>
+                            <input type="text" value="{{ colis.dateConfection | date('d/m/Y') }}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Client</span>
+                            <input type="text" value="{{ colis.codeContrat.raisonSocialeClt }}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Pays</span>
+                            <input type="text" value="{{ colis.codeContrat.pays }}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Adresse</span>
+                            <input type="text" value="{{ colis.codeContrat.destinationColis }}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Etat Hygro.</span>
+                            <input type="text" value="{{ colis.etatHygro }}"  readonly style="flex: 1; font-size: 13px;color: #000000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        {% set nombre = 0 %}
+                        {% set volume = 0 %}
+
+                        {% for valeur in colis.elementsColis %}
+                            {% set nombre = nombre + valeur.nombre %}
+                            {% set volume = volume + valeur.volume %}
+                        {% endfor %}
+
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">
+                                {% if (colis.codeContrat.typeTransfo.id == 2) %}
+                                    Nombre Feuilles
+                                {% else %}
+                                    Nombre Pièces
+                                {% endif %}
+                            </span>
+                            <input type="text" value="{{ nombre }}"  readonly style="flex: 1; font-size: 13px;color: #ff0000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                        <div class="mb-2" style="display: flex">
+                            <span style="flex: 1;font-weight: bold;">Volume (m<sup>3</sup>)</span>
+                            <input type="text" value="{{ volume }}"  readonly style="flex: 1; font-size: 13px;color: #ff0000;font-weight: bold; border: 1px solid white;">
+                        </div>
+                </div>
+                <div class="col-md-10" id="mapdiv" style="border: 1px solid #000000;background:lightslategrey;">
+
+                </div>
+            </div>
+            <div class="text-center"><a href="{{ path('app_portail') }}">boislegal.ci</a></div>
+        {% else %}
+            <h2>Traçabilité de Colis</h2>
+        {% endif %}
+</body>
+</html>
+
+
+
+
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/terraformer@1.0.8/terraformer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/terraformer-wkt-parser@1.1.2/terraformer-wkt-parser.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+    <script>
+        // Créer la carte et la centrer sur une position (latitude, longitude)
+        var map = L.map('mapdiv').setView([5.36, -3.99], 13); // Exemple : San-Pédro, Côte d'Ivoire
+
+        // Ajouter une couche de tuiles (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Ajout du titre
+        var titreCarte = L.control({ position: 'topright' });
+
+        titreCarte.onAdd = function (map) {
+            var div = L.DomUtil.create('div', 'titre-carte');
+            div.innerHTML = "<strong>📍 Origine du bois</strong>";
+            div.style = "background:white;font-size:24px; padding:5px;"
+            return div;
+        };
+
+        titreCarte.addTo(map);
+
+        // Ajouter un marqueur
+        L.marker([5.36, -3.99]).addTo(map)
+            .bindPopup('<h1>31045</h1>')
+            .openPopup();
+
+
+    </script>

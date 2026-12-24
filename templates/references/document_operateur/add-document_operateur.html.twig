@@ -1,0 +1,219 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    SNVLT - Charger un Document de Légalité
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="documents">  Charger un Document de Légalité
+    </h2>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link href="{{ asset('assets/register/vendor/select2/select2.min.css') }}" rel="stylesheet" />
+    <style>
+        .file-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #fefef0;
+            color: #282a2d;
+            border: 1px solid #d1d1d1;
+            border-radius: 12px;
+        }
+        .file-label {
+            background: #f5e978;
+            color: #0b1309;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            box-shadow: 0 6px 4px rgba(199, 234, 212, 0.25);
+            cursor: pointer;
+        }
+        .file-input {
+            position: absolute;
+            inset: auto;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .file-name {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+    </style>
+    <section class="section" style="border-top: 3px solid darkgreen">
+        <div class="card" style="border-bottom: 1px solid grey">
+
+            <div class="card-body">
+                <h3 class="alert-success p-1">Charger un document suivant la grille de légalité</h3>
+                <div class="float-right mb-2">
+                    <a href="#" id="btn-retour" class="btn btn-danger p-2" style="border-radius: 0;font-size: 16px;">
+                        Retour
+                    </a>
+                    <a href="#" id="btn-charger" class="btn btn-primary p-2" style="border-radius: 0;font-size: 16px;">
+                        Charger le document
+                    </a>
+                </div>
+                <hr>
+                <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
+                    <span class="input-group-text h4 alert-light" style="min-width: 250px;font-size:20px;">Document Type</span>
+                    <select class="form-control h4 border-0 fit-width" required style="font-size: 16px;background:#fefef0;text-transform: uppercase;" id="txt_doc_type" aria-label="Document Type" aria-describedby="Document Type">
+                        {% if(app.user)  %}
+                            {% if(app.user.codeExploitant or  app.user.codeindustriel or  app.user.codeExportateur )  %}
+                                {% for grille in  grilles%}
+                                    <option value="{{ grille.id }}">{{ grille.libelleDocument }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
+                    <span class="input-group-text h4 alert-light" style="min-width: 250px;font-size:20px;">Etabli le</span>
+                    <input type="date" class="form-control h4 border-0 fit-width" required style="font-size: 16px;background:#fefef0;text-transform: uppercase;" id="txt_date_etablissement"  aria-label="Etabli le" aria-describedby="Etabli le">
+                </div>
+                <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
+                    <span class="input-group-text h4 alert-light" style="min-width: 250px;font-size:20px;">Date Expiration</span>
+                    <input type="date" class="form-control h4 border-0 fit-width" required style="font-size: 16px;background:#fefef0;text-transform: uppercase;" id="txt_date_expiration"  aria-label="Date Expiration" aria-describedby="Date Expiration">
+                </div>
+                <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
+                    <span class="input-group-text h4 alert-light" style="min-width: 250px;font-size:20px;">Charger fichier (*.pdf)</span>
+                    <label class="file-wrap mt-2 w-50 p-0">
+                        <input type="file" id="file" class="file-input"  accept="application/pdf" />
+                        <span class="file-label">Téléverser</span>
+                        <span id="file-name" class="file-name">Aucun fichier sélectionné</span>
+                    </label>
+                </div>
+                <hr>
+                <div class="text-center container"  id="preview">
+
+                </div>
+            </div>
+        </div>
+    </section>
+    <script src="{{ asset('assets/table/jquery-3.6.0.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+    <script>
+
+        const input = document.getElementById('file');
+        const nameEl = document.getElementById('file-name');
+        input.addEventListener('change', () => { nameEl.textContent = input.files?.[0]?.name || 'Aucun fichier sélectionné'; });
+
+
+        $("#btn-charger").on('click', function (){
+            let docType = document.querySelector("#txt_doc_type").value;
+            let dateEtablissement = document.querySelector("#txt_date_etablissement").value;
+            let dateExpiration = document.querySelector("#txt_date_expiration").value;
+
+            if (docType === null  || dateEtablissement === null || dateExpiration === null || dateEtablissement === "" || dateExpiration === "" || input.files.length === 0){
+                render_toast_value("Merci de renseigner toutes les zones de saisie !", 2)
+            } else if (getNbJours(new Date(dateExpiration), new Date(dateEtablissement)) > 0 ){
+                render_toast_value("Désolé ce document a expiré !", 0)
+            } else {
+                charger_document()
+            }
+        })
+
+        function charger_document(){
+            var obj = {};
+            obj.dateEtablissement =  $('#txt_date_etablissement').val();
+            obj.dateExpiration =  $('#txt_date_expiration').val();
+            obj.docType = $('#txt_doc_type').val();
+
+
+            var data = JSON.stringify(obj);
+
+            const formData = new FormData();
+            const fileInput = document.querySelector("#file");
+            formData.append("fichier", fileInput.files[0]);
+            /*$.ajax({
+                'url':'{{url('app_portail')}}snvlt/ref/docoperateur/Window/SaveDoc/'  + data ,
+                'type' : 'POST',
+                body: formData,
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    render_toast_value(reponse.msg, reponse.code)
+                    reinitialise()
+                }
+            })*/
+
+            fetch('{{url('app_portail')}}snvlt/ref/docoperateur/Window/SaveDoc/'  + data , {
+                method: "POST",
+                body: formData
+            }).then(res => reinitialise())
+                .then(data => render_toast_value("Document chargé avec succès !", 1));
+        }
+
+        //const input = document.getElementById('file');
+        const preview = document.getElementById('preview');
+        input.addEventListener('change', () => {
+            const file = input.files[0];
+            if (!file) {
+                preview.innerHTML = "Aucun fichier sélectionné"; return; }
+            // Vérifie le type MIME
+            if (file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="aperçu" style="border-radius:12px;width:50%;height=700px; box-shadow:0 4px 4px rgba(0,0,0,0.25);">`;
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type === "application/pdf") {
+                preview.innerHTML = ` <p><strong>PDF sélectionné :</strong> ${file.name}</p> <embed src="${URL.createObjectURL(file)}" type="application/pdf" width="100%" height="700px" style="border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.25);"> `;
+            } else {
+                preview.innerHTML = `<p>Type de fichier non supporté : ${file.name}</p>`;
+            }
+        });
+
+        function reinitialise(){
+            $("#txt_date_etablissement").val(null)
+            $("#txt_date_expiration").val(null)
+            $("#txt_doc_type").val(null)
+            $('#file').val(null);
+        }
+        /*function enableSend(){
+            let date1 = new  Date($('.date_etablissement').val());
+            let date2 = new  Date($('.date_expiration').val());
+            let fileInput = document.getElementById("document_operateur_imageFile_file");
+            if ( $('.doc_operateur').val() &&
+                getNbJours(date1, date2) > 0 &&
+                fileInput.files.length > 0
+            ) {
+                document.querySelector('.btn_send').disabled = false;
+            } else {
+                document.querySelector('.btn_send').disabled = true;
+                if (getNbJours(date1, date2) <= 0){
+                    render_toast_value("Assurez-vous SVP que la date d'expiration soit supérieure à la date d'établissement ", 2)
+                }
+            }
+        }
+
+        function getNbJours(date1, date2){
+
+            const differenceInMilliseconds = date2.getTime() - date1.getTime(); // Conversion en millisecondes
+            const differenceInDays = differenceInMilliseconds /  (1000 * 60 * 60 * 24); // Conversion en jours
+
+            return  differenceInDays;
+        }
+
+        function recherche_description(id_grille){
+            $.ajax({
+                'url':'{{ path('app_portail') }}snvlt/RecercheDoc/' + id_grille,
+                'type' : 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    document.querySelector('.description').value = reponse[0].description;
+                }
+            })
+        }*/
+
+    </script>
+
+{% endblock %}
+

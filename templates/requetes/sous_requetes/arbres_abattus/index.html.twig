@@ -1,0 +1,724 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Détails Arbres abattus
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/search_doc.png') }}" height="64" alt="requetes">  Détails Arbres abattus
+    </h2>
+
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <div class="bg-white" style="min-height: 500px; border: 1px lightblue solid;">
+        <div class="p-1 alert-primary text-center">
+            Exercice
+            <select class="ms-2" name="exo" id="exo" style="height: 30px;max-width: 250px;background: white;font-size: 15px;border:1px lightgrey solid;margin-left: 5px;">
+               {% for exo in exercices %}
+                <option value="{{ exo.id }}">{{ exo.annee }}</option>
+               {% endfor %}
+            </select>
+            <label class="ms-2" for="foret" style="font-size: 15px;">Critère</label>
+            <select class="ms-2" name="critere" id="critere" style="height: 30px;max-width: 250px;background: white;font-size: 15px;border:1px lightgrey solid;margin-left: 5px;">
+                <option value="3">Sélectionnez un critère</option>
+                <option value="0">Tous les arbres</option>
+                <option value="1">Par Forêt</option>
+                <option value="2">Par CC</option>
+            </select>
+
+            <div class="foret" style="display: none;">
+                <label class="ms-2" for="foret" style="font-size: 15px;">Forêt</label>
+                <select class="ms-2" name="foret" id="foret" style="height: 30px;max-width: 250px;background: white;font-size: 15px;border:1px lightgrey solid;margin-left: 5px;">
+                    {% for foret in forets %}
+                        <option value="{{ foret.id }}">{{ foret.denomination }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="cc" style="display: none;">
+                <label class="ms-2" for="cc" style="font-size: 15px;">Carnets</label>
+                <select class="ms-2" name="cc" id="cc" style="height: 30px;max-width: 250px;background: white;font-size: 15px;border:1px lightgrey solid;margin-left: 5px;">
+                </select>
+            </div>
+
+{#                <a class="btn btn-primary btn-sm" style="height: 30px;font-size: 15px;margin-left:15px;" id="btn_rechercher">Rechercher</a>#}
+
+            </div>
+
+        <hr>
+        <div class="text-center">
+            <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">
+        </div>
+        <div class="contenu_div p-2">
+
+        </div>
+    </div>
+
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+    <script>
+        let my_json = "";
+        let fichier = "";
+        document.querySelector('#critere').value = "0"
+        document.querySelector('.contenu_div').innerHTML = '<h1 class="text-center mt-5 fw-light text-primary">Sélectionnez des critères de recherche</h1>';
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, fichier);
+        });
+
+        document.querySelector('.spinload').style = "display:none";
+        $('#critere').on('change', function () {
+            let value = this.value
+            document.querySelector('.contenu_div').innerHTML = '<h1 class="text-center mt-5 fw-light text-primary">Sélectionnez des critères de recherche</h1>';
+            document.querySelector('.foret').style= "display:none;"
+            document.querySelector('.cc').style= "display:none;"
+            document.querySelector('#foret').value= null
+            document.querySelector('#cc').value= null
+            document.querySelector('.contenu_div').innerHTML = "";
+            if(value === "0" ){
+                document.querySelector('.foret').style= "display:none;"
+                document.querySelector('.cc').style= "display:none;"
+                /*document.querySelector('#btn_rechercher').style= "display:inline;"*/
+                rechercher_tous_les_arbres()
+            } else if (value === "1" ){
+                document.querySelector('.foret').style= "display:inline;"
+                /*document.querySelector('#btn_rechercher').style= "display:none;"*/
+            } else if (value === "2" ){
+                document.querySelector('.foret').style= "display:inline;"
+                document.querySelector('.cc').style= "display:inline;"
+                /*document.querySelector('#btn_rechercher').style= "display:none;"*/
+            }else if (value === "3" ){
+                document.querySelector('.foret').style= "display:none;"
+                document.querySelector('.cc').style= "display:none;"
+            }
+        });
+
+        $('#foret').on('change', function () {
+            let value = document.querySelector('#critere').value
+            document.querySelector('.contenu_div').innerHTML = '<h1 class="text-center mt-5 fw-light text-primary">Sélectionnez des critères de recherche</h1>';
+            if(value === "2" ){
+               charge_cc(this.value)
+            } else {
+                rechercher_arbre_par_foret(this.value)
+            }
+        });
+        $('#cc').on('change', function () {
+            let value = this.value
+            document.querySelector('.contenu_div').innerHTML = '<h1 class="text-center mt-5 fw-light text-primary">Sélectionnez des critères de recherche</h1>';
+             rechercher_arbre_par_cc(this.value)
+        });
+
+        $('#exo').on('change', function () {
+            document.querySelector('#foret').value= null
+            document.querySelector('#cc').value= null
+            document.querySelector('.contenu_div').innerHTML = '<h1 class="text-center mt-5 fw-light text-primary">Sélectionnez des critères de recherche</h1>';
+        });
+
+        function rechercher_arbre_par_cc(id_cc){
+            let contenu = "";
+            let nb_arbres = 0;
+            let volume_total = 0;
+            let denomination_foret = document.querySelector('#exploitant');
+            let exo = document.querySelector("#exo").value
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Chargement des données CC</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/exploitation/arbres/getDataByCc/' + id_cc,
+                type : 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response)
+
+
+                    if (reponse.length > 0){
+                        my_json = reponse;
+                        fichier = "Détail Arbres [Document  " + reponse[0].numero_cc + " -  Foret " + reponse[0].foret + "]"
+                        contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                        contenu +='<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 15px;">Exporter en Excel</button></div>'
+                        contenu += '<table class="table border-2 table-responsive" style="border:solid lightgrey 1px;" id="tbl_arbres_cc">'
+                        contenu += '<thead>';
+                        contenu += '<tr>';
+                        contenu += '<th class="">N° arbre</th>';
+                        contenu += '<th class="">Essence</th>';
+                        contenu += '<th class="text-center ">ZH</th>';
+                        contenu += '<th class="text-center ">X</th>';
+                        contenu += '<th class="text-center ">Y</th>';
+                        contenu += '<th class="text-center ">N° Page CC</th>';
+                        contenu += '<th class="text-center alert-warning">Jour Abattage</th>';
+                        contenu += '<th class="text-center alert-warning">Longueur Fût</th>';
+                        contenu += '<th class="text-center alert-warning">Diamètre Fût</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Volume Fût</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Fût chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Fût abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille A chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille A abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille B chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille B abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille C chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille C abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille D chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille D abandonné ?</th>';
+
+
+                        contenu += '<th class="text-center  alert-warning">Forêt</th>';
+                        contenu += '<th class="text-center  alert-warning">Exploitant</th>';
+                        contenu += '<th class="text-center  alert-warning">Exercice</th>';
+
+                        contenu += '</tr>';
+                        contenu += '</thead>';
+                        contenu += '<tbody>';
+
+                        for(var i = 0; i <reponse.length; i++){
+                            if (reponse[i].fut_abandonne === "OUI"){
+                                contenu += '<tr class="fw-bold text-danger alert-danger">';
+                            } else {
+                                contenu += '<tr>'
+                            }
+                            contenu += '<tr>'
+                            contenu += '<td class=" text-center font-weight-bold text-primary">' + reponse[i].numero_arbre + '</td>';
+                            contenu += '<td class="font-weight-bold">' + reponse[i].essence + '</td>';
+                            contenu += '<td class="">' + reponse[i].zh + '</td>';
+                            contenu += '<td class="">' + reponse[i].x + '</td>';
+                            contenu += '<td class="">' + reponse[i].y + '</td>';
+                            contenu += '<td class="">' + reponse[i].numero_page_cc + '</td>';
+
+                            contenu += '<td class="text-center">' + reponse[i].jour_abattage + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].lng_arbre + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_arbre + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_arbre + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].fut_charge + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].fut_abandonne + '</td>';
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_a + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_a + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_a + '</td>';
+                            if (reponse[i].volume_bille_a > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_a_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_a_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_a_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_a_abandonne + '</td>';
+                            }
+
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_b + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_b+ '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_b + '</td>';
+                            if (reponse[i].volume_bille_b > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_b_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_b_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_b_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_b_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_c + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_c + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_c + '</td>';
+                            if (reponse[i].volume_bille_c > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_c_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_c_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_c_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_c_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_d + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_d + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_d + '</td>';
+                            if (reponse[i].volume_bille_d > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_d_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_d_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_d_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_d_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].foret + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].exploitant + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].exercice + '</td>';
+
+                            contenu += '</tr>'
+                            nb_arbres = nb_arbres + 1 ;
+                            volume_total = volume_total + reponse[i].volume_arbre;
+                        }
+                        contenu += '</tbody>';
+                        contenu += '</table>';
+                        let denomination = 'Tous les arbres';
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2">Nombre d\'arbres : <span class="h4 font-weight-bold">'+ nb_arbres.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;">Volume total : <span class="font-weight-bold">'+ volume_total.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+
+                        dataTableSnvltNoButton("#tbl_arbres_cc", 15)
+
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucune donnée pour ces critères</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+
+        function rechercher_arbre_par_foret(id_foret){
+            let contenu = "";
+            let nb_arbres = 0;
+            let volume_total = 0;
+            let denomination_foret = document.querySelector('#exploitant');
+            let exo = document.querySelector("#exo").value
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Chargement des données CC</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/exploitation/arbres/getDataByForet/' + id_foret + '/' + exo,
+                type : 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response)
+
+
+                    if (reponse.length > 0){
+                        my_json = reponse;
+                        fichier = "Détail Arbres [ Foret " + reponse[0].foret + "]"
+                        contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                        contenu +='<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 15px;">Exporter en Excel</button></div>'
+                        contenu += '<table class="table border-2 table-responsive" style="border:solid lightgrey 1px;" id="tbl_arbres_foret">'
+                        contenu += '<thead>';
+                        contenu += '<tr>';
+                        contenu += '<th class="">N° arbre</th>';
+                        contenu += '<th class="">Essence</th>';
+                        contenu += '<th class="text-center ">ZH</th>';
+                        contenu += '<th class="text-center ">X</th>';
+                        contenu += '<th class="text-center ">Y</th>';
+                        contenu += '<th class="text-center ">N° Page CC</th>';
+                        contenu += '<th class="text-center alert-warning">Jour Abattage</th>';
+                        contenu += '<th class="text-center alert-warning">Longueur Fût</th>';
+                        contenu += '<th class="text-center alert-warning">Diamètre Fût</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Volume Fût</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Fût chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Fût abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille A chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille A abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille B chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille B abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille C chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille C abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille D chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille D abandonné ?</th>';
+
+
+                        contenu += '<th class="text-center  alert-warning">Forêt</th>';
+                        contenu += '<th class="text-center  alert-warning">Exploitant</th>';
+                        contenu += '<th class="text-center  alert-warning">Exercice</th>';
+
+                        contenu += '</tr>';
+                        contenu += '</thead>';
+                        contenu += '<tbody>';
+
+                        for(var i = 0; i <reponse.length; i++){
+                            if (reponse[i].fut_abandonne === 'OUI'){
+                                contenu += '<tr class="fw-bold" style="background-color: #f9c4c4">';
+                            } else {
+                                contenu += '<tr>'
+                            }
+                            contenu += '<tr>'
+                            contenu += '<td class=" text-center font-weight-bold text-primary">' + reponse[i].numero_arbre + '</td>';
+                            contenu += '<td class="font-weight-bold">' + reponse[i].essence + '</td>';
+                            contenu += '<td class="">' + reponse[i].zh + '</td>';
+                            contenu += '<td class="">' + reponse[i].x + '</td>';
+                            contenu += '<td class="">' + reponse[i].y + '</td>';
+                            contenu += '<td class="">' + reponse[i].numero_page_cc + '</td>';
+
+                            contenu += '<td class="text-center">' + reponse[i].jour_abattage + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].lng_arbre + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_arbre + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_arbre + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].fut_charge + '</td>';
+                            if (reponse[i].fut_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].fut_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].fut_abandonne + '</td>';
+                            }
+
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_a + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_a + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_a + '</td>';
+                            if (reponse[i].volume_bille_a > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_a_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_a_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_a_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_a_abandonne + '</td>';
+                            }
+
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_b + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_b+ '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_b + '</td>';
+                            if (reponse[i].volume_bille_b > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_b_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_b_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_b_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_b_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_c + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_c + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_c + '</td>';
+                            if (reponse[i].volume_bille_c > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_c_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_c_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_c_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_c_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_d + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_d + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_d + '</td>';
+                            if (reponse[i].volume_bille_d > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_d_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_d_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_d_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_d_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].foret + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].exploitant + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].exercice + '</td>';
+
+                            contenu += '</tr>'
+                            nb_arbres = nb_arbres + 1 ;
+                            volume_total = volume_total + reponse[i].volume_arbre;
+                        }
+                        contenu += '</tbody>';
+                        contenu += '</table>';
+                        let denomination = 'Tous les arbres';
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2">Nombre d\'arbres : <span class="h4 font-weight-bold">'+ nb_arbres.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;">Volume total : <span class="font-weight-bold">'+ volume_total.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+
+                        dataTableSnvltNoButton("#tbl_arbres_foret", 15)
+
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucune donnée pour ces critères</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+
+        function charge_cc(id_foret){
+            let contenu = "";
+            document.querySelector('#cc').innerHTML = '<option>chargement...</option>';
+            let exo = document.querySelector("#exo").value
+           $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/exploitation/arbres/chargeCCParForet/' + id_foret + "/" + exo,
+                type : 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response)
+
+                    if (reponse.length > 0){
+                        contenu += '<option value="0">Sélectionnez un CC SVP</option>'
+                        for(var i = 0; i <reponse.length; i++){
+                            contenu += '<option value="' + reponse[i].id_cc + '">' + reponse[i].numero_cc+ '</option>'
+                        }
+                    } else {
+                        contenu += '<option value="0">Aucun CC</option>';
+                    }
+
+                        document.querySelector('#cc').innerHTML = contenu;
+                },
+               error : function(error){
+                   document.querySelector('#cc').innerHTML = '<option value="0">Aucun CC</option>';
+               }
+            })
+        }
+
+        function dataTableSnvltNoButton(name, taille){
+            let table = new DataTable(name, {
+                responsive: true,
+                pageLength: taille,
+                colReorder: true,
+                language: {
+                    processing:     "Traitement en cours...",
+                    search:         "Rechercher&nbsp;:",
+                    lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                    info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                    infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                    infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                    infoPostFix:    "",
+                    loadingRecords: "Chargement en cours...",
+                    zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                    emptyTable:     "Aucune donnée disponible dans le tableau",
+                    paginate: {
+                        first:      "Premier",
+                        previous:   "Pr&eacute;c&eacute;dent",
+                        next:       "Suivant",
+                        last:       "Dernier"
+                    },
+                    aria: {
+                        sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                        sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                    }
+                }
+            });
+        }
+        function rechercher_tous_les_arbres(){
+            let contenu = "";
+            let nb_arbres = 0;
+            let volume_total = 0;
+            let denomination_foret = document.querySelector('#exploitant');
+            let exo = document.querySelector("#exo").value
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Chargement des données CC</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/exploitation/arbres/getAllTrees/' + exo,
+                type : 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response)
+
+                    if (reponse.length > 0){
+                        my_json = reponse;
+                        fichier = "SNVLT - Tous les arbres abattus"
+                        contenu = '<div class="alert-secondary text-dark info_donnees"></div>'
+                        contenu +='<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 15px;">Exporter en Excel</button></div>'
+                        contenu += '<table class="table border-2 table-responsive" style="border:solid lightgrey 1px;" id="tbl_tous_les_arbres">'
+                        contenu += '<thead>';
+                        contenu += '<tr>';
+                        contenu += '<th class="">N° arbre</th>';
+                        contenu += '<th class="">Essence</th>';
+                        contenu += '<th class="text-center ">ZH</th>';
+                        contenu += '<th class="text-center ">X</th>';
+                        contenu += '<th class="text-center ">Y</th>';
+                        contenu += '<th class="text-center ">N° Page CC</th>';
+                        contenu += '<th class="text-center alert-warning">Jour Abattage</th>';
+                        contenu += '<th class="text-center alert-warning">Longueur Fût</th>';
+                        contenu += '<th class="text-center alert-warning">Diamètre Fût</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Volume Fût</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Fût chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Fût abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_A</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille A chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille A abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_B</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille B chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille B abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_C</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille C chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille C abandonné ?</th>';
+
+                        contenu += '<th class="text-center alert-warning">Lng_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning">Dm_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Vol_Bille_D</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille D chargé ?</th>';
+                        contenu += '<th class="text-center alert-warning fw-bold">Bille D abandonné ?</th>';
+
+
+                        contenu += '<th class="text-center  alert-warning">Forêt</th>';
+                        contenu += '<th class="text-center  alert-warning">Exploitant</th>';
+                        contenu += '<th class="text-center  alert-warning">Exercice</th>';
+
+                        contenu += '</tr>';
+                        contenu += '</thead>';
+                        contenu += '<tbody>';
+
+                        for(var i = 0; i <reponse.length; i++){
+                            if (reponse[i].fut_abandonne === 'OUI'){
+                                contenu += '<tr class="fw-bold" style="background-color: #f9c4c4">';
+                            } else {
+                                contenu += '<tr>'
+                            }
+                            contenu += '<tr>'
+                            contenu += '<td class=" text-center font-weight-bold text-primary">' + reponse[i].numero_arbre + '</td>';
+                            contenu += '<td class="font-weight-bold">' + reponse[i].essence + '</td>';
+                            contenu += '<td class="">' + reponse[i].zh + '</td>';
+                            contenu += '<td class="">' + reponse[i].x + '</td>';
+                            contenu += '<td class="">' + reponse[i].y + '</td>';
+                            contenu += '<td class="">' + reponse[i].numero_page_cc + '</td>';
+
+                            contenu += '<td class="text-center">' + reponse[i].jour_abattage + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].lng_arbre + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_arbre + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_arbre + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].fut_charge + '</td>';
+                            if (reponse[i].fut_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].fut_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].fut_abandonne + '</td>';
+                            }
+
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_a + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_a + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_a + '</td>';
+                            if (reponse[i].volume_bille_a > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_a_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_a_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_a_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_a_abandonne + '</td>';
+                            }
+
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_b + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_b+ '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_b + '</td>';
+                            if (reponse[i].volume_bille_b > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_b_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_b_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_b_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_b_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_c + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_c + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_c + '</td>';
+                            if (reponse[i].volume_bille_c > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_c_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_c_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_c_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_c_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center">' + reponse[i].lng_bille_d + '</td>';
+                            contenu += '<td class="text-center">' + reponse[i].dm_bille_d + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].volume_bille_d + '</td>';
+                            if (reponse[i].volume_bille_d > 0){
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_d_utilise + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">-</td>';
+                            }
+                            if (reponse[i].bille_d_abandonne === "OUI"){
+                                contenu += '<td class="text-center fw-bold text-danger">' + reponse[i].bille_d_abandonne + '</td>';
+                            } else {
+                                contenu += '<td class="text-center fw-bold">' + reponse[i].bille_d_abandonne + '</td>';
+                            }
+
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].foret + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].exploitant + '</td>';
+                            contenu += '<td class="text-center fw-bold">' + reponse[i].exercice + '</td>';
+
+                            contenu += '</tr>'
+                            nb_arbres = nb_arbres + 1 ;
+                            volume_total = volume_total + reponse[i].volume_arbre;
+                        }
+                        contenu += '</tbody>';
+                        contenu += '</table>';
+                        let denomination = 'Tous les arbres';
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2">Nombre d\'arbres : <span class="h4 font-weight-bold">'+ nb_arbres.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;">Volume total : <span class="font-weight-bold">'+ volume_total.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+
+                        dataTableSnvltNoButton("#tbl_tous_les_arbres", 15)
+
+
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucune donnée pour ces critères</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+    </script>
+{% endblock %}

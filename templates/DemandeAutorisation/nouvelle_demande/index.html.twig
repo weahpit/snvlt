@@ -1,0 +1,754 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Nouvelles Demandes{% endtrans %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+<div id="page_content">
+<!-- Phosphor Icons -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+<!-- Custom CSS -->
+<style>
+    /* --- FONDATIONS & DESIGN SYSTEM --- */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+        --font-family-base: 'Inter', sans-serif;
+        --color-primary: #0d6efd;
+        --color-primary-light: #e7f1ff;
+        --color-text-primary: #212529;
+        --color-text-secondary: #6c757d;
+        --color-background: #f8f9fa;
+        --color-surface: #ffffff;
+        --color-border: #dee2e6;
+        
+        --status-approved-bg: #d1e7dd;
+        --status-approved-text: #0f5132;
+        --status-pending-bg: #fff3cd;
+        --status-pending-text: #664d03;
+        --status-rejected-bg: #f8d7da;
+        --status-rejected-text: #842029;
+
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.07);
+        --border-radius: 12px;
+    }
+
+    body {
+        background-color: var(--color-background);
+        font-family: var(--font-family-base);
+        color: var(--color-text-primary);
+    }
+
+    /* --- CARTE PRINCIPALE (PRO-CARD) --- */
+    .pro-card {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        height: 75vh; 
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pro-card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .pro-card-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--color-text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .pro-card-title i {
+        font-size: 1.5rem;
+    }
+
+    .pro-card .card-body {
+    padding: 1.5rem; 
+    flex-grow: 1;     
+    overflow: auto;   
+    min-height: 0;    
+	}
+
+    /* --- DATATABLE AMÉLIORÉE --- */
+    .dataTables_wrapper {
+        padding: 0 !important;
+    }
+
+    table.dataTable {
+        border-collapse: separate !important;
+        border-spacing: 0 8px !important; /* Espace entre les lignes */
+        margin-top: -8px !important;
+    }
+
+    /* En-tête du tableau */
+    table.dataTable thead th {
+        border-bottom: 1px solid var(--color-border) !important;
+        color: var(--color-text-secondary);
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        padding: 0.75rem 1rem !important;
+    }
+
+    /* Lignes du tableau */
+    table.dataTable tbody tr {
+        background-color: transparent;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    table.dataTable tbody td {
+        background-color: var(--color-surface);
+        padding: 1rem !important;
+        border: none !important;
+        border-bottom: 1px solid var(--color-background) !important; /* Ligne de séparation subtile */
+        color: var(--color-text-primary);
+        font-weight: 500;
+    }
+    table.dataTable tbody td:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+    }
+    table.dataTable tbody td:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+
+    /* Effets de survol et de sélection */
+    table.dataTable tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        cursor: pointer;
+    }
+    table.dataTable tbody tr.selected td {
+        background-color: var(--color-primary-light) !important;
+    }
+
+    /* Statuts Badges (plus doux) */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+    .status-badge i { font-size: 0.9rem; }
+    .status-approved { background-color: var(--status-approved-bg); color: var(--status-approved-text); }
+    .status-pending { background-color: var(--status-pending-bg); color: var(--status-pending-text); }
+    .status-rejected { background-color: var(--status-rejected-bg); color: var(--status-rejected-text); }
+
+    /* --- PANNEAU DE DROITE (GESTIONNAIRE DE DOCUMENTS) --- */
+    .details-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        text-align: center;
+        color: var(--color-text-secondary);
+        border: 2px dashed var(--color-border);
+        border-radius: var(--border-radius);
+        background-color: #fcfcfc;
+    }
+    .details-placeholder i {
+        font-size: 3rem;
+        color: #ced4da;
+    }
+
+    
+
+    /* Liste de documents améliorée */
+    #details-content {
+        transition: opacity 0.4s ease;
+    }
+    #details-content.visible {
+        opacity: 1;
+    }
+
+    .document-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem; /* Espace entre les documents */
+    }
+
+    .document-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background-color: var(--color-background);
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .document-item:hover {
+        background-color: #f0f0f0;
+        border-color: var(--color-border);
+    }
+
+    .document-item .icon {
+        font-size: 1.75rem;
+        color: var(--status-rejected-text); /* Couleur rouge PDF */
+        margin-right: 1rem;
+    }
+    .document-item .info {
+        flex-grow: 1;
+    }
+    .document-item .info .name {
+        font-weight: 600;
+        color: var(--color-text-primary);
+    }
+    .document-item .info .meta {
+        font-size: 0.8rem;
+        color: var(--color-text-secondary);
+    }
+
+    .document-item .actions {
+        display: flex;
+        gap: 0.5rem;
+        opacity: 0; /* Caché par défaut */
+        transition: opacity 0.2s ease;
+    }
+    .document-item:hover .actions {
+        opacity: 1; /* Apparaît au survol */
+    }
+
+    .document-item .badge {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.6rem;
+    }
+
+        /* --- CONTRÔLES DATATABLES (RECHERCHE, ETC.) --- */
+    .dataTables_top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding: 0.5rem 0;
+    }
+
+    /* Sélecteur d'entrées */
+    .dataTables_length label {
+        color: var(--color-text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .dataTables_length select {
+        margin: 0 0.5rem;
+        padding: 0.5rem 2rem 0.5rem 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        background-color: var(--color-surface);
+        font-weight: 500;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+    }
+
+    /* Champ de recherche */
+    .dataTables_filter label {
+        position: relative;
+        font-size: 0; /* Masque le texte "Search:" */
+    }
+
+    .dataTables_filter label::before {
+        content: '';
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        opacity: 0.8;
+    }
+
+    .dataTables_filter input[type="search"] {
+        padding: 0.6rem 0.75rem 0.6rem 2.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        background-color: var(--color-surface);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        min-width: 250px;
+    }
+    .dataTables_filter input[type="search"]:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary-light);
+        background-color: var(--color-surface);
+    }
+
+        /* --- BOUTONS D'ACTION AMÉLIORÉS --- */
+    .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500; /* Police légèrement moins épaisse */
+    padding: 0.4rem 0.9rem; /* Padding vertical et horizontal réduit */
+    border-radius: 7px; /* Bordure légèrement moins arrondie */
+    font-size: 0.85rem; /* Taille du texte réduite */
+    border: 1px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+.btn i {
+    font-size: 1rem; /* Taille de l'icône réduite pour correspondre au texte */
+}
+
+    .btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+    box-shadow: none; /* Ombre retirée pour un style plus plat et moderne */
+    border-color: var(--color-primary);
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md); /* L'ombre n'apparaît qu'au survol */
+    background-color: #0b5ed7;
+}
+/* Ajout d'un effet visuel lorsque l'on navigue au clavier (accessibilité) */
+.btn-primary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+    .btn-outline-primary {
+    background-color: transparent;
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+    box-shadow: none;
+}
+.btn-outline-primary:hover {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary); /* Bordure plus affirmée au survol */
+    color: var(--color-primary);
+    transform: translateY(-2px); /* Ajout de l'effet de surélévation */
+    box-shadow: var(--shadow-sm);
+}
+
+    .btn:disabled {
+        transform: none;
+        box-shadow: none;
+        background-color: var(--color-background);
+        color: #adb5bd;
+        border-color: var(--color-border);
+        cursor: not-allowed;
+        opacity: 1; /* On gère le style nous-mêmes */
+    }
+
+    /* --- PORTAIL DE SUIVI --- */
+    #tracking-portal {
+        background-color: #f4f7fa; /* Un fond légèrement différent pour la distinction */
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tracking-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .back-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background-color: var(--color-surface);
+        border-radius: 50%;
+        color: var(--color-text-primary);
+        font-size: 1.2rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s ease;
+    }
+    .back-button:hover {
+        background-color: var(--color-primary);
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .tracking-title h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .tracking-title p {
+        margin: 0;
+        color: var(--color-text-secondary);
+        font-weight: 500;
+    }
+
+    /* --- STEPPER --- */
+    .stepper-container {
+        padding: 0 1rem;
+    }
+
+    .stepper {
+        display: flex;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    /* La ligne de progression grise (fond) */
+    .stepper::before {
+        content: '';
+        position: absolute;
+        top: 16px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background-color: var(--color-border);
+        z-index: 1;
+    }
+
+    /* La ligne de progression bleue (avancement) */
+    .stepper-progress {
+        position: absolute;
+        top: 16px;
+        left: 0;
+        height: 4px;
+        background-color: var(--color-primary);
+        z-index: 2;
+        transition: width 0.5s ease;
+    }
+
+
+    .stepper-item {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        flex-basis: 0;
+        flex-grow: 1;
+    }
+
+    /* Le cercle de l'étape */
+    .stepper-item::before {
+        content: '';
+        display: block;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: var(--color-surface);
+        border: 4px solid var(--color-border);
+        margin: 0 auto 1rem auto;
+        transition: all 0.3s ease;
+    }
+
+    .stepper-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    .stepper-date {
+        font-size: 0.8rem;
+        color: var(--color-text-secondary);
+        margin-top: 0.25rem;
+    }
+
+    /* Styles des états de l'étape */
+    .stepper-item.completed { cursor: pointer; }
+    .stepper-item.completed::before {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        /* Optionnel : ajouter une icône check */
+        content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3e%3cpath d='M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z'/%3e%3c/svg%3e");
+        padding: 4px; /* Ajustement pour l'icône */
+    }
+    .stepper-item.completed:hover::before {
+        transform: scale(1.1);
+    }
+
+    .stepper-item.active::before {
+        border-color: var(--color-primary);
+        background-color: var(--color-surface);
+    }
+    .stepper-item.active .stepper-title { color: var(--color-primary); }
+
+    /* --- CONTENEUR DE DÉTAILS --- */
+    #step-details-container {
+        margin-top: 3rem;
+        background: var(--color-surface);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        min-height: 150px;
+    }
+    #step-details-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--color-text-secondary);
+    }
+    #step-details-placeholder i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: var(--color-border);
+    }
+
+    #step-details-content {
+        animation: fadeIn 0.4s ease;
+    }
+
+
+    /* --- NOUVELLE LISTE DE DOCUMENTS REQUIS --- */
+
+.document-requirements-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Espace vertical entre les documents */
+}
+
+.document-item-new {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    background-color: var(--color-background); /* #f8f9fa */
+    border: 1px solid var(--color-border); /* #dee2e6 */
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
+}
+
+.document-item-new:hover {
+    border-color: var(--color-primary); /* #0d6efd */
+    background-color: #fdfdff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.document-item-new .doc-icon {
+    font-size: 1.5rem;
+    color: var(--color-text-secondary);
+    margin-right: 15px;
+}
+
+.document-item-new .doc-info {
+    flex-grow: 1;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.document-item-new .doc-status {
+    display: flex;
+    gap: 6px;
+    margin-right: 15px;
+}
+
+.status-badge-sm {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Couleurs des statuts */
+.status-fourni { background-color: #d1e7dd; color: #0f5132; }
+.status-non-fourni { background-color: #e9ecef; color: #495057; }
+.status-accepte { background-color: #cff4fc; color: #055160; }
+.status-rejete { background-color: #f8d7da; color: #842029; }
+.status-encours { background-color: #fff3cd; color: #664d03; }
+
+.document-item-new .doc-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+    border-radius: 50%;
+    border: none;
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    transform: scale(1.1);
+}
+
+.action-btn.upload:hover {
+    color: #198754; /* Vert pour upload */
+    background-color: #d1e7dd;
+}
+
+.action-btn.re-upload:hover {
+    color: #dc3545; /* Rouge pour re-upload */
+    background-color: #f8d7da;
+}
+
+#details-content .loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    background-color: transparent;
+}
+#details-content .loader::after {
+    width: 50px;
+    height: 50px;
+    border-width: 5px;
+}
+
+</style>
+
+<div class="container-fluid px-4 py-4">
+    <div class="row g-4">
+        <!-- Left Column: DataTable -->
+        <div class="col-lg-7">
+            <div class="card pro-card ">
+                <div class="pro-card-header">
+                    <div class="pro-card-title">
+                        <i class="ph-fill ph-files"></i>
+                        <span>Demandes d'Autorisations</span>
+                    </div>
+                    <div class="ms-auto d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2" id="trackBtn" disabled>
+                            <i class="ph-fill ph-chart-line"></i>
+                            <span>Suivre l'état</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2" id="editBtn" disabled>
+                            <i class="ph-fill ph-pencil-simple"></i>
+                            <span>Modifier</span>
+                        </button>
+                        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" id="addBtn">
+                            <i class="ph-fill ph-plus-circle"></i>
+                            <span>Nature de demande</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0 d-flex flex-column">
+                    <div class="table-responsive p-3"> 
+                        <table id="demandesTable" class="table table-hover" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <!-- <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Nature</th>
+                                    <th>Statut</th>
+                                    <th>N° PEF</th>
+                                    <th>Produit</th>
+                                    <th>Date</th> -->
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div> 
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right Column: Details Panel -->
+        <div class="col-lg-5">
+            <div class="card pro-card  d-flex flex-column">
+                <div class="pro-card-header">
+                    <div class="pro-card-title">
+                        <i class="ph-fill ph-files"></i>
+                        <span id="details-title-text">Documents</span> 
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column" id="details-panel">
+                    
+                    <div id="details-placeholder" class="details-placeholder flex-grow-1">
+                        <i class="ph-light ph-file-search" style="font-size: 5rem; color: #e0e0e0;"></i>
+                        <p class="mt-3 text-muted">Sélectionnez une demande pour gérer ses documents.</p>
+                    </div>
+
+                    <div id="details-content" class="details-content flex-grow-1" style="display: none;">
+                        </div>
+
+                    
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+
+<!-- Preloaded Modal Templates -->
+<script type="text/template" id="template-form-new">
+    {{ include('DemandeAutorisation/nouvelle_demande/form.html.twig', {mode: 'new', typesDemande: typesDemande}) }}
+</script>
+
+<script type="text/template" id="template-form-edit">
+    {{ include('DemandeAutorisation/nouvelle_demande/form.html.twig', {mode: 'edit', typesDemande: typesDemande}) }}
+</script>
+
+<script type="text/template" id="template-form-read">
+    {{ include('DemandeAutorisation/nouvelle_demande/form.html.twig', {mode: 'read', typesDemande: typesDemande}) }}
+</script>
+
+<!-- Modal Container -->
+<div id="modalContainer"></div>
+
+<script src="{{ asset('assets/node_modules/jquery/dist/jquery.min.js') }}"></script>
+
+<!-- Custom Scripts -->
+<script src="{{ asset('assets/Js/shared/api-service.js') }}"></script>
+<script src="{{ asset('assets/js/nouvelledemande/notification.js') }}"></script>
+<script src="{{ asset('assets/js/nouvelledemande/nouvelledemande.js') }}"></script>
+
+<script>
+$(document).ready(function() {
+    // On crée l'instance et on appelle init(). C'est tout.
+    const nouvelleDemandeApp = new NouvelleDemandeApp();
+    nouvelleDemandeApp.init();
+});
+</script>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Forests{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forests{% endtrans %} - {% trans %}[ADD]{% endtrans %}
+    </h2>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .snvlt_input {
+            background: #e4eafe;
+            padding: 1px;
+            border: none;
+            border-bottom: 2px solid darkgreen;
+            text-transform:uppercase;
+            color: #3f3e3e;
+            font-size: 16px;
+            font-weight: lighter;
+            width: 100%;
+            height: 25px;
+        }
+    </style>
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="text-danger">
+
+                        Ajouter une forêt
+                </h3>
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="row p-3 bg-white m-1">
+                    <div class="col-md-4">
+                        <div class="">{{ form_row(form.numero_foret, {'attr': {'class':'snvlt_input'}}) }}</div>
+                        <div class="">{{ form_row(form.denomination, {'attr': {'class':'snvlt_input'}}) }}</div>
+                        <div class="">{{ form_row(form.code_ugf, {'attr': {'class':'snvlt_input'}}) }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="">{{ form_row(form.superficie, {'attr': {'class':'snvlt_input'}}) }}</div>
+                          <div class="">{{ form_row(form.date_premiere_attribution, {'attr': {'class':'snvlt_input'}}) }}</div>
+                        <div class="">{{ form_row(form.code_type_foret, {'attr': {'class':'snvlt_input'}}) }}</div>
+                    </div>
+                    <div class="col-md-4">
+                         <div class="">{{ form_row(form.code_cantonnement, {'attr': {'class':'snvlt_input'}}) }}</div>
+                        <div class="">{{ form_row(form.dernierNumero, {'attr': {'class':'snvlt_input'}}) }}</div>
+                    </div>
+                </div>
+                <hr>
+                <a href="{{ path('ref_forets') }}" class="btn btn-danger p-2 mb-2 text-white font-weight-light" style="font-size: 16px;width: 175px;"><i class="mdi mdi-backspace"  style="font-size: 16px;margin-right: 10px;"></i> Retour</a>
+               <button type="submit"  class="btn btn-sm bg-primary text-white p-2 mb-2 ms-2 font-weight-light" style="width: 175px;">
+                    <i class="mdi mdi-database-edit" style="font-size: 16px;margin-right: 10px;"></i>{% trans %}Add Forest{% endtrans %}
+                </button>
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+    </section>
+{% endblock %}

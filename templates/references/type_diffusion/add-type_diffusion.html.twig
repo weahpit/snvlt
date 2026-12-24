@@ -1,0 +1,67 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    SNVLT - Type de Diffusion
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/diffusion.png') }}" alt="diffusions">  Infos SNVLT - Types de diffusion - [Edition]
+    </h2>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+{% block page_content %}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/choices.js/choices.min.css') }}" />
+
+    <section class="section">
+        <div class="card">
+
+            <div class="card-body">
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="row p-3 bg-white m-1">
+                    <div class="col-md-9 mx-auto">
+                        <div class="">{{ form_row(form.libelle) }}</div>
+                        <br>
+                        <a href="{{ path('app_type_diffusion') }}" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
+                        <button type="submit"  class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter">
+
+                            {% if (titre is same as "Ajouter un type Diffusion") %}
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i></i>Ajouter un type Diffusion
+                            {% else %}
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>Modifier le type
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+
+        <!--Modification de l'dr -->
+
+    </section>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/choices.js/choices.min.js') }}"></script>
+
+
+    <script>
+
+        $(document).ready(function() {
+
+        });
+
+    </script>
+
+
+
+{% endblock %}
+

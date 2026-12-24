@@ -1,0 +1,1185 @@
+{% extends 'template_base.html.twig' %}
+
+{% set roleuser = "" %}
+
+{% block Title %}
+    [ {{ document_name.numeroDocbcbp }} ]
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}bcbp{% endtrans %}">  {% trans %}My BCBP{% endtrans %} -
+        [
+        <span class="alert-success p-2" style="font-size: 16px;">{{ document_name.numeroDocbcbp }}</span>
+        - <span class="alert-info p-2 ms-2" style="font-size: 16px;">{{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().denomination }}</span>
+        - <span class="alert-warning p-2 ms-2" style="font-size: 16px;">
+		{% if(document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().codeCantonnement) %}
+            {{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().codeCantonnement.nomCantonnement }}</span>
+        {% endif %}
+        ]
+        <label for="#" class="badge rounded-5 bg-primary p-2 text-white" style = "font-size:16px;" id = "lbl_dest"></label>
+        <label for="#" class="badge rounded-5 bg-primary p-2 text-white" style="font-size:16px;margin-left: 5px" id = "lbl_usine"></label>
+    </h2>
+
+    {% if(app.user.codeOperateur.id == 2) %}
+        <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+            <div class="btn-group p-2 rounded-5 justify-content-end" role="group" aria-label="Basic example">
+                <a href="#" id="photo_feuillet" class="btn text-white p-2"style="background: #0022ff; font-size: 16px;margin: 10px;"><i class="mdi mdi-image text-white" style="font-size: 18px; margin-right: 5px;"></i>Ajouter une photo</a>
+                <a class="btn text-white p-2 " style="border: 0px; font-size: 16px;background: linear-gradient(#037a58, #315123);margin: 10px;" href="#" id="validate_page"> <i class="mdi mdi-check-all" style="font-size: 20px;margin-right: 10px;"></i>Soumettre au responsable</a>
+                {#<a class="btn text-white p-2 " style="border: 0px; font-size: 16px;background: linear-gradient(#037a58, #315123);margin: 10px;" href="#" id="validate_page"> <i class="mdi mdi-check-all" style="font-size: 20px;margin-right: 10px;"></i>{% trans %}Validate loading{% endtrans %}</a>#}
+            </div>
+        </div>
+    {% endif %}
+    {% for role in app.user.roles %}
+        {% if(role == "ROLE_DPIF_SAISIE" or role == "ROLE_ADMIN") %}
+            {% set roleuser = "AGENT_DPIF" %}
+            <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+                <div class="btn-group p-2 rounded-5 justify-content-end" role="group" aria-label="Basic example">
+                    <a href="#" id="photo_feuillet" class="btn text-white p-2"style="background: #0022ff; font-size: 16px;margin: 10px;"><i class="mdi mdi-image text-white" style="font-size: 18px; margin-right: 5px;"></i>Ajouter une photo</a>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/resources/libs/leaflet-measure.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/resources/Leaflet.PolylineMeasure.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/resources/libs/leaflet-measure.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/style.css') }}">
+    <link rel="stylesheet" href="https://elrobis.github.io/L.Control.ZoomBar/src/L.Control.ZoomBar.css">
+    <style>
+        .curseur input:focus {
+            border : 2px solid green;
+            background-color: lightgreen;
+        }
+    </style>
+
+    <section class="section p-3" style="background:white; border: 1px lightgrey solid">
+        <div class="" style="background: transparent">
+            <div class="row justify-content-start" style="border: rgba(211,211,211,0.31) 1px solid">
+                <div class="col-md-4 " style="width: 100%;">
+                    <div class="row mb-2">
+                        <span class="col-6 font-weight-bold">{{ 'Page No' | trans }}</span><select class="col-6 font-weight-bold"  name="numero_page_select" id="numero_page_select" data-placeholder="Liste des pages" style="font-size: 16px;background-color: #eeebeb; border: 1px solid lightgrey;color: black">
+                        </select>
+                    </div>
+                    <div class="row form-group has-error has-feedback mb-2">
+                        <span class="col-5">{{ 'Destination' | trans }} </span><span class="text-danger col-1">*</span><select class="col-6"  name="destination" id="destination" data-placeholder="Destination" style="font-size: 16px; border: 1px solid lightgrey;">
+                            <option value="0">-- Sélectionnez une ville ---</option>
+                            {% for ville in villes %}
+                                <option value="{{ ville.id }}">{{ ville.nomSousprefecture }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row form-group has-error has-feedback mb-2">
+                        <span class="col-5">{{ 'Factory park' | trans }} </span><span class="text-danger col-1">*</span><select class="col-6"  name="parc_usine" id="parc_usine" data-placeholder="usine de destination" style="font-size: 16px; border: 1px solid lightgrey;">
+                            <option value="0">-- Sélectionnez une usine ---</option>
+                            {% for usine in usines %}
+                                <option value="{{ usine.id }}">{{ usine.raisonSocialeUsine }}</option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+                    <div class="row form-group has-error has-feedback mb-2">
+                        <span class="col-5">{{ 'Species' | trans }} </span><span class="text-danger col-1">*</span><select class="col-6 text-danger font-weight-bold"  name="essence_select" id="essence_select" data-placeholder="Essence" style="font-size: 16px; border: 1px solid lightgrey;">
+                            <option value="0">-- Sélectionnez une essence ---</option>
+                            {% for essence in essences %}
+                                <option value="{{ essence.id }}">{{ essence.nomVernaculaire }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4" style="width: 100%;">
+                    <div class="row mb-2">
+                        <span class="col-5">{{ 'Date Chargement' | trans }}</span><span class="text-danger col-1">*</span><input class="col-6" type="date" name="date_chargement" id="date_chargement"  style="font-size: 16px; border: 1px solid lightgrey;">
+
+                    </div>
+                    <div class="row mb-2">
+                        <span class="col-6">{{ 'Chauffeur' | trans }}</span><input class="col-6" type="text" name="chauffeur" id="chauffeur" placeholder="Nom et prenoms " style="font-size: 16px; border: 1px solid lightgrey;text-transform: uppercase;">
+
+                    </div>
+                    <div class="row mb-2">
+                        <span class="col-6">{{ 'Transporteur' | trans }}</span><input class="col-6" type="text" name="transporteur" id="transporteur" placeholder="Transporteur" style="font-size: 16px; border: 1px solid lightgrey;text-transform: uppercase;">
+
+                    </div>
+                    <div class="row mb-2">
+                        <span class="col-5">{{ 'Immatriculation' | trans }}</span><span class="text-danger col-1">*</span><input class="col-6" type="text" name="immatriculation" id="immatriculation" placeholder="Immatriculation du camion" style="font-size: 16px; border: 1px solid lightgrey;text-transform: uppercase;">
+                    </div>
+                </div>
+                <div class="col-md-4" style="width: 100%;">
+                    <div class="row mb-2">
+                        <span class="col-6">{{ 'Cost' | trans }}</span><input class="col-6" type="number"  name="cout" id="cout" placeholder="Coût du chargement" style="font-size: 16px; border: 1px solid lightgrey;">
+
+                    </div>
+                    <div class="row mb-2">
+                        <span class="col-5 text-danger font-weight-bold">{{ 'Nb billes' | trans }}</span><span class="text-danger col-1">*</span><input class="col-6" type="text" name="nbBilles" id="nbBilles" placeholder="Nombre de billes" style="font-size: 16px;background-color: #074107;color: white; border: 1px solid lightgrey;max-width: 100px;" value="0" readonly>
+                    </div>
+                    <div class="row mb-2">
+                        <span class="col-5 text-danger font-weight-bold">{{ 'Volume' | trans }} (m<sup>3</sup>)</span><span class="text-danger col-1">*</span><input class="col-6" type="text" name="volumeBilles" id="volumeBilles" placeholder="Nombre de billes" style="font-size: 16px;background-color: #074107;color: white; border: 1px solid lightgrey;max-width: 100px;" value="0"  readonly>
+                    </div>
+                    <div class="row mb-2 justify-content-end">
+                        <a href="#" class="btn btn-sm text-white font-weight-light w-100" id="btn_save" style="background: #297158; font-size: 16px;margin: 10px;"><i class="mdi mdi-content-save text-white" style="font-size: 18px; margin-right: 5px;"></i>Enregistrer entête</a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
+            <div class="p-3" style="background:white">
+                {% if( app.user.codeOperateur.id == 1) %}
+                    <a href="#" class="btn mb-2 btn-sm m-2" id="add_data"  data-bs-toggle="modal" data-bs-target="#saisiebcbp_dpif"   style="font-size: 18px;color: white;width: 200px;background: #456805"><i class="mdi mdi-plus-circle" style="font-size: 24px;color: white;margin-right: 5px;"></i><span>Saisir Données</span></a>
+                {% else %}
+                    <a href="#" class="btn mb-2 btn-sm m-2" id="add_data"  data-bs-toggle="modal" data-bs-target="#saisie_bcbp"   style="font-size: 18px;color: white;width: 200px;background: #456805"><i class="mdi mdi-plus-circle" style="font-size: 24px;color: white;margin-right: 5px;"></i><span>Saisir Données</span></a>
+                {% endif %}
+            </div>
+            <div class="card-body p-2" style="background: white">
+                <div class="d-sm-flex justify-content-between align-items-center transaparent-tab-border {">
+                    <ul class="nav nav-tabs tab-transparent" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link  text-dark active" style="font-size: 16px;color: #030303;background: linear-gradient(#bed5a3, #c2f1ec)" id="overview-tab" data-toggle="tab" href="#databcbp" role="tab" aria-selected="true">Détails Billes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" style="font-size: 16px;color: #030303;background: linear-gradient(#bed5a3, #c2f1ec)" id="movements-tab" data-toggle="tab" href="#photo_tab" role="tab" aria-selected="false">Photo</a>
+                        </li>
+                    </ul>
+                    <div class="d-md-block d-none">
+                        <a href="#" class="text-light p-1"><i class="mdi mdi-view-dashboard"></i></a>
+                        <a href="#" class="text-light p-1"><i class="mdi mdi-dots-vertical"></i></a>
+                    </div>
+                </div>
+
+                <div class="tab-content tab-transparent-content">
+                    <div class="tab-pane fade show active" id="databcbp" role="tabpanel" aria-labelledby="business-tab">
+                        <div class="row p-2" style="background: white">
+                            <div class="col-md-12">
+                                <div class="overflow-y-scroll" style="height: 400px;">
+                                    <table class="table table-responsive sticky-top" id="data_bcbp"  style="height: 400px;border: solid 1px lightgrey;">
+                                        <thead>
+                                        <tr class="alert-light">
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">{{ 'Tree No' |trans}}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">{{ 'Letter' |trans}}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'Zone' |trans }}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'X' |trans}}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'Y' |trans}}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'length' |trans}}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'Diameter' |trans}}</th>
+                                            <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">{{ 'Volume m' |trans}}<sup>3</sup></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="body_contenu" class="bg-white">
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade text-center bg-secondary" id="photo_tab" role="tabpanel" aria-labelledby="business-tab">
+                        <img src="" id="image_feuillet" alt="" width="50%">
+                    </div>
+                </div>
+
+
+
+
+
+            </div>
+        </div>
+    </section>
+
+    {#Ajout Lignepagebcbp#}
+    <div class="modal fade" id="saisie_bcbp" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content">
+                <div class="modal-header  alert-secondary">
+                    <h5 class="modal-title text-dark titre" id="backDropModalTitle">Ajouter des données</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="row overflow-y-scroll" >
+
+                        <div  class="row bg-white m-2" style="height: 500px; overflow-y: scroll">
+                            <div class="alert-danger p-2 m-2" style="border-radius:10px; width:100%;display: none;" id="lbl_alert"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'No' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span> </label></div><div class="col-7 mt-3">
+                                 <input type="number" value="" id="numero_lignepagebcbp" style="font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid orangered;" onload="this.focus()">
+                            </div>
+
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Zone' |trans }} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                <select id="zh_lignepagebcbp"  style="font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid darkblue;">
+                                    <option value=0>-- Sélectionnez une zone ---</option>
+                                    {% for zone in zones %}
+                                        <option value="{{ zone.id }}">{{ zone.zone }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'X' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" value="" id="x_lignepagebcbp" style="font-weight: bold;font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid darkblue;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Y' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" value="" id="y_lignepagebcbp" style="font-weight: bold;font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid darkblue;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Letter' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                <select  id="lettre_lignepagebcbp" style="font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid darkblue;">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Length' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" value="" id="longeur_lignepagebcbp" style="font-weight: bold;font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid darkgreen;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Diameter' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" value="" id="diametre_lignepagebcbp" style="font-weight: bold;font-size: 16px; border: 1px solid lightgrey;border-bottom: 2px solid darkgreen;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Volume (m3)' |trans}} </label></div><div class="col-7 mt-3"><input type="number" value="" id="cubage_lignepagebcbp" readonly style="font-weight: bold;border: 2px solid darkgreen;background: lightseagreen;color: white;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer alert-secondary">
+
+                    <button type="button" class="btn btn-primary mt-3" id="save_data" style="width: 100%; font-size: large;">{{ 'Save' | trans}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {#Ajout Lignepagebcbp GROUPE DPIF SAISIE#}
+    <div class="modal fade" id="saisiebcbp_dpif" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content">
+                <div class="modal-header  alert-secondary">
+                    <h5 class="modal-title text-dark titre" id="backDropModalTitle">Enregistrer les données BCBP</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="row overflow-y-scroll" >
+
+                        <div  class="row bg-white m-2" style="height: 500px; overflow-y: scroll">
+
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'species' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                <select class="curseur" id="nom_essencebcbp_dpif" readonly  style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                                    <option value=0>-- Sélectionnez une essence ---</option>
+                                    {% for essence in essences %}
+                                        <option value="{{ essence.id }}">{{ essence.nomVernaculaire }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'No' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span> </label></div><div class="col-7 mt-3">
+                                <input class="curseur" type="number" value="" id="numero_lignepagebcbp_dpif" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;" onload="this.focus()">
+                            </div>
+
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Zone' |trans }} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+
+                                <select class="curseur" id="zh_lignepagebcbp_dpif"  style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                                    <option value=0>-- Sélectionnez une zone ---</option>
+                                    {% for zone in zones %}
+                                        <option value="{{ zone.id }}">{{ zone.zone }}</option>
+                                    {% endfor %}
+                                </select>
+
+                            </div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'X' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input class="curseur" type="number"  value="" id="x_lignepagebcbp_dpif" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Y' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input class="curseur" type="number"  value="" id="y_lignepagebcbp_dpif" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Letter' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                <select class="curseur" id="lettre_lignepagebcbp_dpif" style="font-size: 16px;background-color: #72d5f9; border: 1px solid lightgrey;font-weight: bold;">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Length' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input class="curseur" type="number"  value="" id="longeur_lignepagebcbp_dpif" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Diameter' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input class="curseur" type="number"  value="" id="diametre_lignepagebcbp_dpif" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Volume (m3)' |trans}} </label></div><div class="col-7 mt-3"><input type="number" value="" id="cubage_lignepagebcbp_dpif" readonly style="font-weight: bold;background-color: #047104;color: white;"></div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+                <div class="modal-footer alert-secondary">
+
+                    <button type="button" class="btn btn-primary mt-3" id="save_data_dpif" style="width: 100%; font-size: large;">{{ 'Save' | trans}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal ACCEPT-->
+    <div class="modal fade" id="deleteBille" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog" style="background: #e9f2f5;border:  4px solid #fc7000">
+            <form class="modal-content">
+                <div class="modal-header alert-success">
+                    <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> Suppression de billes</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body">
+                    <div class="justify-content-start d-inline-flex">
+                        <div class="m-2">
+                            <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                        </div>
+                        <div class="m-2">
+                            <label for="motif" class="text-danger" style="font-size: 32px;">ATTENTION !!!</label>
+                            <h4  class="text-danger ">Vous êtes sur le point de supprimer une bille!</h4>
+                        </div>
+
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a type="button" class="btn btn-danger text-white font-weight-light annulerDelete" href="#" data-bs-dismiss="modal"  style="font-size: 16px;">
+                            <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>{{ 'Cancel'|trans }}
+                        </a>
+                        <a type="button" class="btn btn-success supprime_bille font-weight-light" href="#"  style="font-size: 16px;margin-left: 15px;">
+                            <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Supprimer
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="modal fade" id="saisiecp" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content">
+                <div class="modal-header  alert-secondary">
+                    <h5 class="modal-title text-dark titre" id="backDropModalTitle">Enregistrer les données BCBP</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="row overflow-y-scroll" >
+
+                        <div  class="row bg-white m-2" style="height: 500px; overflow-y: scroll">
+                            <div class="alert-danger p-2 m-2" style="border-radius:10px; width:100%;" id="lbl_alert"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'No' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span> </label></div><div class="col-7 mt-3">
+                                {# <input type="number" value="" id="numero_lignepagebcbp" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;" onload="this.focus()">
+                                #}<select type="number" class="select_numero"  id="select_numero" style="font-size: 16px;background-color: #72d5f9;font-weight: bold; border: 1px solid lightgrey;" onload="this.focus()">
+
+                                </select>
+                                <select  id="lettre_lignepagebcbp" style="font-size: 16px;background-color: #72d5f9; border: 1px solid lightgrey;font-weight: bold;">
+                                    {#<option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>#}
+                                </select>
+                            </div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'species' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                {#        <select id="nom_essencebcbp" readonly  style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                                    <option value=0>-- Sélectionnez une essence ---</option>
+                                    {% for essence in essences %}
+                                        <option value="{{ essence.id }}">{{ essence.nomVernaculaire }}</option>
+                                    {% endfor %}
+                                </select>#}
+                                <input type="text" readonly value="" id="nom_essencebcbp" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Zone' |trans }} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                {#<select id="zh_lignepagebcbp" readonly="true" onFocus="expand(this)" onBlur="unexpand(this)" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                                    <option value=0>-- Sélectionnez une zone ---</option>
+                                    {% for zone in zones %}
+                                        <option value="{{ zone.id }}">{{ zone.zone }}</option>
+                                    {% endfor %}
+                                </select>#}
+                                <input type="text" readonly value="" id="zh_lignepagebcbp" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'X' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" readonly value="" id="x_lignepagebcbp" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Y' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" readonly value="" id="y_lignepagebcbp" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            {#<div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Letter' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3">
+                                <select  id="lettre_lignepagebcbp" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>#}
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Length' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" readonly value="" id="longeur_lignepagebcbp" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Diameter' |trans}} <span class="text-danger" style="font-weight: bold;font-size: 18px;margin-left: 5px;">*</span></label></div><div class="col-7 mt-3"><input type="number" readonly value="" id="diametre_lignepagebcbp" style="font-weight: bold;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;"></div>
+                            <div class="col-4 mt-4"><label for="" style="font-weight: bold">{{ 'Volume (m3)' |trans}} </label></div><div class="col-7 mt-3"><input type="number" value="" id="cubage_lignepagebcbp" readonly style="font-weight: bold;background-color: #047104;color: white;"></div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+                <div class="modal-footer alert-secondary">
+
+                    <button type="button" class="btn btn-primary mt-3" id="save_data" style="width: 100%; font-size: large;">{{ 'Save' | trans}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <script src="{{ asset('assets/Js/cartographie/resources/leaflet/leaflet.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/libs/leaflet.browser.print.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/jquery/jquery-3.6.0.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/leaflet-providers.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/Leaflet.PolylineMeasure.js') }}"></script>
+    <script src="https://elrobis.github.io/L.Control.ZoomBar/src/L.Control.ZoomBar.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="{{ asset('assets/Js/cartographie/main.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+
+    <script>
+        // Index de la page courante
+        let index_page = 0;
+        let id_bille = 0;
+        let nb_lignes = 0;
+
+        //Affiche les pages du document BCBP
+        affiche_pages({{ document_name.id }});
+
+        $('#add_data').on('click', function (){
+
+            initialiser_dpif();
+        })
+
+        $('#numero_page_select').on('change', function (){
+            //document.querySelector('#body_contenu').innerHTML = '<tr class="bg-white"><td class="text-danger font-weight-bold text-center" style="font-size: 28px;">{{ 'Loading data'|trans }}</td></tr>';
+            index_page = this.value;
+
+            initialiser_page();
+            document.querySelector('#body_contenu').innerHTML = '<h1>{{ 'Loading...' | trans}}</h1>'
+
+            affiche_page_courante(index_page)
+
+            affiche_lignes_courante(index_page)
+
+        })
+
+        $('#select_numero').on('change', function (){
+            initialiser_numero_select();
+            lettres_billes(this.value);
+            infos_arbre(this.value)
+        })
+        $('body').on('click','.modif_ligne_bcbp', function (){
+            id_bille = this.id;
+        })
+        $('.supprime_bille').on('click', function (){
+
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbcbp/op/lignes_bcbp/delete_ligne/' +id_bille,
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+
+                    if (reponse[0].valeur === "SUCCESS"){
+
+                        $('#deleteBille .btn-close').click()
+                        affiche_lignes_courante(index_page)
+                        maj_page_bcbp()
+                        render_toast_value("La bile a été retirée du chargement avec succès", 3)
+                    } else {
+                        render_toast_value("Erreur lors de la suppression de la bille", 0)
+                    }
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        })
+
+
+        $('#longeur_lignepagebcbp').on('change', function (){
+            $("#cubage_lignepagebcbp").val(calcul_volume(this.value, $('#diametre_lignepagebcbp').val()))
+        })
+
+        $('#diametre_lignepagebcbp').on('change', function (){
+            $("#cubage_lignepagebcbp").val(calcul_volume($('#longeur_lignepagebcbp').val(), this.value))
+        })
+
+        $('#longeur_lignepagebcbp_dpif').on('change', function (){
+            $("#cubage_lignepagebcbp_dpif").val(calcul_volume(this.value, $('#diametre_lignepagebcbp_dpif').val()))
+        })
+
+        $('#diametre_lignepagebcbp_dpif').on('change', function (){
+            $("#cubage_lignepagebcbp_dpif").val(calcul_volume($('#longeur_lignepagebcbp_dpif').val(), this.value))
+        })
+
+        {% if(roleuser == "AGENT_DPIF") %}
+        $('#destination').on('change', function (){
+            charge_usines(this.value)
+        })
+        {% endif %}
+        function calcul_volume(lng, dm){
+            return Math.round((((dm * dm)/4)*3.14159 * (lng/1000000)) * 1000)/1000
+        }
+
+        $('#btn_save').on('click', function (){
+            let date1 = new  Date($('.date_chargement').val());
+            let date2 = new  Date();
+            if (
+                $('#parc_usine').val() === "" ||
+                $('#parc_usine').val() === "0" ||
+                $('#destination').val() === "" ||
+                $('#destination').val() === "0" ||
+                $('#essence_select').val() === "" ||
+                $('#essence_select').val() === "0" ||
+                $('#date_chargement').val() === "" ||
+                $('#immatriculation').val() === "" ||
+                $('#date_chargement').val() === null
+            ){
+                render_toast_value("Renseignez SVP les zones obligatoires avant de continuer", 0)
+            }else {
+                let date_jour = new Date();
+                let date_chargement = new Date($('#date_chargement').val())
+                if (calculNbJours(date_chargement, date_jour) < 0){
+                    render_toast_value("Désolé! La date de chargement doit être inférieure ou égale à la date actuelle", 2)
+                } else {
+                    maj_page_bcbp();
+                }
+            }
+
+        })
+
+        function affiche_pages(id_bcbp){
+
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbcbp/op/pages_bcbp/' +id_bcbp,
+                type: 'POST',
+                data: {'id_bcbp': id_bcbp},
+                success: function(response) {
+
+                    let page_bcbp = JSON.parse(response);
+                    var contenu = '';
+                    let select_page = document.querySelector("#numero_page_select");
+
+                    for(var i = 0; i < page_bcbp.length ; i++){
+
+                        contenu = contenu + '<option value="' + page_bcbp[i].id_page + '">' + page_bcbp[i].numero_page + '</option>';
+                    }
+                    contenu = contenu + '</div>'
+                    select_page.innerHTML = contenu;
+
+                    affiche_page_courante(select_page.value);
+                    $('#numero_page_select').val(page_bcbp[0].id_page)
+                    index_page =  $('#numero_page_select').val();
+
+                    affiche_lignes_courante(index_page)
+                    //affiche_lignes_courante(page_bcbp[0].id_page);
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+        //Affiche la page_courante
+        function affiche_page_courante(id_page){
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbcbp/op/pages_bcbp/data/' +id_page,
+                type: 'POST',
+                data: {'id_bcbp': id_page},
+                success: function(response) {
+
+                    let page_bcbp = JSON.parse(response);
+
+                    let date_chargement = page_bcbp[0].date_chargement;
+                    $('#destination').val(page_bcbp[0].dest_id);
+                    $('#essence_select').val(page_bcbp[0].essence);
+
+                    $('#date_chargement').val(date_chargement);
+                    $('#chauffeur').val(page_bcbp[0].conducteur);
+                    $('#transporteur').val(page_bcbp[0].transporteur);
+                    $('#cout').val(page_bcbp[0].cout);
+                    $('#volumeBilles').val(page_bcbp[0].volume);
+                    $('#nbBilles').val(page_bcbp[0].nb_billes);
+                    $('#immatriculation').val(page_bcbp[0].immatriculation);
+                    $('#parc_usine').val(page_bcbp[0].parc_usine);
+                    $('#lbl_usine').text(page_bcbp[0].usine_dest);
+                    $('#lbl_dest').text(page_bcbp[0].destination);
+                    //if (page_bcbp[0].photo){
+                    document.querySelector("#image_feuillet").src ="{{ asset('images/uploads/bcbp') }}/" +  page_bcbp[0].photo
+                    //}
+
+                    if (page_bcbp[0].fini) {
+
+                        chargement_valide();
+                    } else {
+
+                        chargement_non_valide()
+                    }
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+        function affiche_lignes_courante(id_page){
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/docbcbp/op/lignes_bcbp/data/' +id_page,
+                type: 'POST',
+                success: function(response) {
+
+                    let lignes = JSON.parse(response);
+                    var contenu = '';
+                    let cubage_total = 0;
+                    if(lignes.length === 0){
+                        document.querySelector('#body_contenu').innerHTML = '<tr ><h6 class="text-danger font-weight-lighter bg-transparent">Aucune donnée disponible</h6></tr>'
+                        nb_lignes = 0;
+                    } else{
+
+                        for(var i = 0; i < lignes.length ; i++){
+                            if (lignes[i].fini === true){
+                                contenu = contenu + '<td class="text-center"><a class="text-dark alert-light font-weight-bold" disabled="true" style="font-size: 16px;" href="#" id="' + lignes[i].id_ligne + '">' + lignes[i].numero_ligne + '</a></td>';
+                            } else {
+                                contenu = contenu + '<td class="text-center"><a class="text-dark font-weight-bold modif_ligne_bcbp" data-bs-target="#deleteBille" data-bs-toggle="modal" style="font-size: 16px;" href="#" id="' + lignes[i].id_ligne + '"><i class="mdi mdi-delete text-danger" style="font-size: 20px; margin-left: 5px;margin-right: 5px;"></i>' + lignes[i].numero_ligne + '</a></td>';
+                            }
+                            contenu = contenu + '<td class="text-center"><span class="badge bg-dark text-white p-1"style="font-size: 16px;">' + lignes[i].lettre  + '</span></td>'+
+                                '<td class="text-center"><span>' + lignes[i].zh  + '</span></td>'+
+                                '<td class="text-center"><span>' + lignes[i].x  + '</span></td>'+
+                                '<td class="text-center"><span>' + lignes[i].y  + '</span></td>'+
+                                '<td class="text-center"><span>' + lignes[i].lng  + '</span></td>'+
+                                '<td class="text-center"><span>' + lignes[i].dm  + '</span></td>'+
+                                '<td class="text-center"><span class="font-weight-bold alert-dark badge p-1 rounded-5" style="font-size: 16px;">' + Math.round((lignes[i].volume) * 1000)/1000  + '</span></td>'+
+                                '</tr>';
+                            cubage_total = Math.round((cubage_total + lignes[i].volume) * 1000)/1000;
+                        }
+                        nb_lignes = i;
+                        contenu = contenu + '<tr style="font-size: 16px;background-color: #eeebeb; border: 1px solid lightgrey;color: black;border-bottom: 2px solid darkgreen;"><td class="text-center"><a class="text-dark font-weight-bold"></a></td>' +
+                            '<td class="text-center"></td>'+
+                            '<td class="text-center"></td>'+
+                            '<td class="text-center"></td>'+
+                            '<td class="text-center"></td>'+
+                            '<td class="text-center"></td>'+
+                            '<td class="text-center"></td>'+
+                            '<td class="text-center font-weight-bold" style="font-size: 18px;"><span>' + cubage_total  + '</span></td>'+
+                            '</tr>';
+                        contenu = contenu + '</div>'
+                        document.querySelector('#body_contenu').innerHTML = contenu;
+                    }
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+        function liste_essence(){
+            $.ajax({
+                'url': '{{ path('essences.json') }}',
+                'type': 'POST',
+                success: function(response) {
+                    let liste_essence = JSON.parse(response)
+                    var contenu = '<option>Sélectionnez l\'essence</option>';
+
+                    for (var i = 0; i< liste_essence.length ; i++){
+                        contenu = contenu + '<option value="' + liste_essence[i].essence_id + '">' + liste_essence[i].nom_vernaculaire + '</option>'
+                    }
+                    document.querySelector('.txt_essence').innerHTML = contenu;
+                }
+            })
+        }
+
+
+
+        function liste_zones(){
+            $.ajax({
+                'url': '{{ path('zoneh.json') }}',
+                'type': 'POST',
+                success: function(response) {
+                    let liste_zone = JSON.parse(response)
+                    var contenu = '<option>Sélectionnez la zone</option>';
+
+                    for (var i = 0; i< liste_zone.length ; i++){
+                        contenu = contenu + '<option value="' + liste_zone[i].zone_id + '">' + liste_zone[i].zone_nom + '</option>'
+                    }
+                    document.querySelector('.txt_zone').innerHTML = contenu;
+                }
+            })
+        }
+
+        $("#save_data").on('click', function (){
+
+            //Vérification des données en-tetes
+            if (
+                $('#parc_usine').val() === "" ||
+                $('#parc_usine').val() === "0" ||
+                $('#destination').val() === "" ||
+                $('#destination').val() === "0" ||
+                $('#essence_select').val() === "" || $('#essence_select').val() === null ||
+                $('#essence_select').val() === "0" ||
+                $('#date_chargement').val() === "" ||
+                $('#date_chargement').val() === null
+            ){
+                render_toast_value("Merci de renseigner les zones de saisie obligatoires", 2)
+            }else {
+                if (
+                    $('#numero_lignepagebcbp').val() === "" ||
+                    $('#lettre_lignepagebcbp').val() === "" || $('#lettre_lignepagebcbp').val() === null ||
+                    $('#x_lignepagebcbp').val() === "" ||
+                    $('#y_lignepagebcbp').val() === "" ||
+                    $('#longeur_lignepagebcbp').val() === "" ||
+                    $('#diametre_lignepagebcbp').val() === "" ||
+                    $('#zh_lignepagebcbp').val() === null  || $('#zh_lignepagebcbp').val() === "0"  || $('#zh_lignepagebcbp').val() === ""
+                ){
+                   render_toast_value("Saisissez toutes les valeurs avant de continuer", 0)
+                }else if ( $('#longeur_lignepagebcbp').val() > 2000 || $('#longeur_lignepagebcbp').val() < 0 ||
+                    $('#diametre_lignepagebcbp').val() > 200 || $('#diametre_lignepagebcbp').val() < 0 ||
+                    ($('#x_lignepagebcbp').val()).length > 7 || ($('#x_lignepagebcbp').val()).length  < 6 ||
+                    ($('#y_lignepagebcbp').val()).length > 7 || ($('#y_lignepagebcbp').val()).length  < 6
+                ) {
+                    render_toast_value("Les valeurs saisies semblent incorrectes", 0)
+                } else {
+
+                    add_ligne_bcbp();
+                }
+            }
+
+
+        });
+
+        $("#save_data_dpif").on('click', function (){
+
+            //Vérification des données en-tetes
+            if (
+                $('#parc_usine').val() === "" ||
+                $('#destination').val() === "" ||
+                $('#date_chargement').val() === "" ||
+                $('#date_chargement').val() === null
+            ){
+                render_toast_value("Saisissez toutes les valeurs avant de continuer. \n\n Destinations, Parcs Usine, Dimensions billes, essences, etc.", 0)
+            }else {
+                if (
+                    $('#numero_lignepagebcbp_dpif').val() === "" ||
+                    $('#lettre_lignepagebcbp_dpif').val() === "" || $('#lettre_lignepagebcbp_dpif').val() === null ||
+                    $('#nom_essencebcbp_dpif').val() === "" || $('#nom_essencebcbp_dpif').val() === "0" || $('#nom_essencebcbp_dpif').val() === null ||
+                    $('#x_lignepagebcbp_dpif').val() === "" ||
+                    $('#y_lignepagebcbp_dpif').val() === "" ||
+                    $('#longeur_lignepagebcbp_dpif').val() === "" ||
+                    $('#diametre_lignepagebcbp_dpif').val() === "" ||
+                    $('#zh_lignepagebcbp_dpif').val() === null
+                ){
+                    render_toast_value("Saisissez toutes les valeurs avant de continuer. \n\n Destinations, Parcs Usine, Dimensions billes, essences, etc.", 0)
+
+                }else if ( $('#longeur_lignepagebcbp_dpif').val() > 2000 || $('#longeur_lignepagebcbp_dpif').val() < 0 ||
+                    $('#diametre_lignepagebcbp_dpif').val() > 200 || $('#diametre_lignepagebcbp_dpif').val() < 0 ||
+                    ($('#x_lignepagebcbp_dpif').val()).length > 7 || ($('#x_lignepagebcbp_dpif').val()).length  < 6 ||
+                    ($('#y_lignepagebcbp_dpif').val()).length > 7 || ($('#y_lignepagebcbp_dpif').val()).length  < 6
+                ) {
+                    render_toast_value("Le valeurs semblent incorrectes", 0)
+                } else {
+                    add_ligne_bcbp_dpif();
+                }
+            }
+
+
+        });
+
+
+        function maj_page_bcbp(){
+            var obj = {};
+            obj.date_chargementbcbp =  $("#date_chargement").val();
+            obj.destination_pagebcbp =  $("#destination").val();
+            obj.parc_usine_bcbp =  $("#parc_usine").val();
+            obj.essence =  $("#essence_select").val();
+            obj.chauffeurbcbp =  $("#chauffeur").val();
+            obj.cout_transportbcbp =  $("#cout").val();
+            obj.transporteur =  $("#transporteur").val();
+            obj.immatcamion =  $("#immatriculation").val();
+            obj.code_docbcbp=  {{ document_name.id }};
+
+
+            var data = JSON.stringify(obj);
+
+            $.ajax({
+                'url': '{{ path('app_portail') }}snvlt/docbcbp/op/pages_bcbp/data/edit/'+ index_page + '/'  + data,
+                'type': 'POST',
+
+                success: function(response) {
+                    render_toast_value("Entête Page enregistrée!", 1)
+                    affiche_page_courante(index_page)
+                }
+            })
+        }
+
+        function add_ligne_bcbp(){
+            var obj = {};
+
+            obj.numero_lignepagebcbp =  $("#numero_lignepagebcbp").val();
+            obj.lettre_lignepagebcbp =  $("#lettre_lignepagebcbp").val();
+            obj.zh_lignepagebcbp =  $("#zh_lignepagebcbp").val();
+            obj.x_lignepagebcbp =  $("#x_lignepagebcbp").val();
+            obj.y_lignepagebcbp =  $("#y_lignepagebcbp").val();
+            obj.longeur_lignepagebcbp =  $("#longeur_lignepagebcbp").val();
+            obj.diametre_lignepagebcbp =  $("#diametre_lignepagebcbp").val();
+            obj.cubage_lignepagebcbp =  $("#cubage_lignepagebcbp").val();
+            obj.code_pagebcbp =  index_page;
+
+            var data = JSON.stringify(obj);
+            $.ajax({
+                'url': '{{ path('app_portail') }}snvlt/docbcbp/op/pages_bcbp/data/add_lignes/'  + data + "/{{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().id }}",
+                'type': 'POST',
+                success: function(response) {
+                    let retour = JSON.parse(response)
+                    console.log(retour)
+
+                    if (retour[0].code_bcbp === "SAME_NUMBER") {
+                        document.querySelector('#lbl_alert').style = "display:inline";
+                        document.querySelector('#lbl_alert').innerHTML = '<h5><img style="margin-right:10px;" src="{{ asset('assets/icons/pressure.png') }}" alt="on_pressure">{{ 'Sorry! This number with this forest is already in used' | trans}}</h5>';
+
+                    } else {
+                        affiche_lignes_courante(index_page);
+                        maj_page_bcbp();
+                        initialiser()
+                        document.querySelector('#numero_lignepagebcbp').focus();
+                    }
+                }
+            })
+        }
+
+        function add_ligne_bcbp_dpif(){
+            var obj = {};
+
+            obj.numero_lignepagebcbp =  $("#numero_lignepagebcbp_dpif").val();
+            obj.lettre_lignepagebcbp =  document.querySelector("#lettre_lignepagebcbp_dpif").value;
+            obj.nom_essencebcbp =  $("#nom_essencebcbp_dpif").val();
+            obj.zh_lignepagebcbp =  $("#zh_lignepagebcbp_dpif").val();
+            obj.x_lignepagebcbp =  $("#x_lignepagebcbp_dpif").val();
+            obj.y_lignepagebcbp =  $("#y_lignepagebcbp_dpif").val();
+            obj.longeur_lignepagebcbp =  $("#longeur_lignepagebcbp_dpif").val();
+            obj.diametre_lignepagebcbp =  $("#diametre_lignepagebcbp_dpif").val();
+            obj.cubage_lignepagebcbp =  $("#cubage_lignepagebcbp_dpif").val();
+            obj.code_pagebcbp =  index_page;
+
+            var data = JSON.stringify(obj);
+            $.ajax({
+                'url': '{{ path('app_portail') }}snvlt/docbcbp/op/pages_bcbp/data/add_lignes/'  + data + "/{{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().id }}",
+                'type': 'POST',
+                success: function(response) {
+
+                    let retour = JSON.parse(response)
+                    console.log(retour)
+
+                    if (retour[0].code_bcbp === "SAME_NUMBER") {
+                        render_toast_value("Désolé! Ce Numéro de bille a déjà été utilisé pour cette forêt", 0)
+                    } else {
+                        initialiser_dpif();
+                        affiche_lignes_courante(index_page);
+                        maj_page_bcbp();
+                        document.querySelector('#numero_lignepagebcbp_dpif').focus();
+                    }
+                }
+            })
+        }
+        function initialiser_dpif(){
+            $("#numero_lignepagebcbp_dpif").val('');
+            $("#lettre_lignepagebcbp_dpif")[0].selectedIndex = 0;
+            $("#nom_essencebcbp_dpif")[0].selectedIndex = 0;
+            $("#zh_lignepagebcbp_dpif")[0].selectedIndex = 0;;
+            $("#x_lignepagebcbp_dpif").val('');
+            $("#y_lignepagebcbp_dpif").val('');
+            $("#longeur_lignepagebcbp_dpif").val('');
+            $("#diametre_lignepagebcbp_dpif").val('');
+            $("#cubage_lignepagebcbp_dpif").val('');
+            $("#numero_lignepagebcbp_dpif").focus()
+        }
+        $('#validate_page').on('click', function (e){
+            if (
+                $('#parc_usine').val() === "" ||
+                $('#parc_usine').val() === "0" ||
+                $('#destination').val() === "" ||
+                $('#destination').val() === "0" ||
+                $('#essence_select').val() === "" ||
+                $('#essence_select').val() === "0" ||
+                $('#date_chargement').val() === "" ||
+                $('#date_chargement').val() === null
+            ){
+                render_toast_value("Renseignez SVP les zones obligatoires avant de continuer", 0)
+            }else {
+                let date_jour = new Date();
+                let date_chargement = new Date($('#date_chargement').val())
+                if (calculNbJours(date_chargement, date_jour) < 0){
+                    render_toast_value("Désolé! La date de chargement doit être inférieure ou égale à la date actuelle", 2)
+                } else {
+                    if (nb_lignes > 0){
+                        validate_pagebcbp();
+                    } else {
+                        render_toast_value("Merci de renseigner les données de la table BCBP", 2)
+                    }
+                }
+            }
+        });
+
+        function validate_pagebcbp()
+        {
+            Swal.fire({
+                html: "<h4 class='alert-success text-dark font-weight-bold p-3'>Voulez-vous somettre ledit chargement à votre responsable ?</h4>",
+                imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+                showCancelButton: true,
+                confirmButtonColor: '#23850a',
+                cancelButtonColor: '#fb0000',
+                background: '#f3f8e9',
+                confirmButtonText: 'Oui, Soumettre!',
+                cancelButtonText: 'Annuler',
+                toast: true,
+                padding: '1em'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url:'{{ path('app_portail') }}snvlt/bcbp/soumettre_chargement/' + index_page ,
+                        type : 'POST',
+                        data : {id_page: index_page},
+                        success: function(response){
+                            console.log(response);
+                            let valeur = JSON.parse(response);
+                            render_toast_value("Le chargement a été soumis au responsable", 3)
+                            initialiser_page();
+                            document.querySelector('#body_contenu').innerHTML = '<h1>{{ 'Loading...' | trans}}</h1>'
+                            affiche_page_courante(index_page)
+
+                            affiche_lignes_courante(index_page)
+                        }
+                    });
+
+
+                }
+            });
+        }
+        function initialiser(){
+
+            document.querySelector('#numero_lignepagebcbp').value ="";
+            document.querySelector('#lettre_lignepagebcbp').value ="";
+            document.querySelector('#x_lignepagebcbp').value ="";
+            document.querySelector('#y_lignepagebcbp').value ="";
+            document.querySelector('#longeur_lignepagebcbp').value ="";
+            document.querySelector('#diametre_lignepagebcbp').value ="";
+            document.querySelector('#cubage_lignepagebcbp').value ="";
+            document.querySelector('#nom_essencebcbp').selectedIndex = 0;
+            document.querySelector('#zh_lignepagebcbp').selectedIndex = 0;
+            document.querySelector('#lbl_alert').style = "display:none";
+
+            document.querySelector('#numero_lignepagebcbp').focus();
+
+        }
+
+        function initialiser_page(){
+
+            document.querySelector('#parc_usine').value ="";
+            document.querySelector('#destination').value ="";
+            document.querySelector('#date_chargement').value ="";
+            document.querySelector('#chauffeur').value ="";
+            document.querySelector('#immatriculation').value ="";
+            document.querySelector('#cout').value ="";
+            document.querySelector('#parc_usine').focus();
+            initialiser();
+        }
+
+        function chargement_valide(){
+
+            document.querySelector('#parc_usine').setAttribute('disabled', '');
+            document.querySelector('#destination').setAttribute('disabled', '');
+            document.querySelector('#date_chargement').setAttribute('disabled', '');
+            document.querySelector('#chauffeur').setAttribute('disabled', '');
+            document.querySelector('#immatriculation').setAttribute('disabled', '');
+            document.querySelector('#cout').setAttribute('disabled', '');
+            document.querySelector('#add_data').style = "display:none";
+            document.querySelector('#btn_save').style = "display:none";
+            document.querySelector('#photo_feuillet').style = "display:none";
+
+            {% for role in app.user.roles %}
+            {% if(role == "ROLE_DPIF_SAISIE" or role == "ROLE_ADMIN") %}
+            {% set roleuser = "AGENT_DPIF" %}
+            {% endif %}
+            {% endfor %}
+            {% if(roleuser == "AGENT_DPIF") %}
+
+            document.querySelector('#add_data').style = "display:inline;font-size: 18px;color: white;width: 200px;background: #456805;font-size: 18px;color: white;width: 200px;background: #456805; margin-top: 20px; margin-bottom: 20px;";
+            document.querySelector('#btn_save').style = "background: #297158; font-size: 16px;margin: 10px;";
+            document.querySelector('#photo_feuillet').style = "background: #0022ff; font-size: 16px;margin: 10px;";
+            {% endif %}
+
+            document.querySelector('#validate_page').style = "display:none";
+            document.querySelector('#data_bcbp').setAttribute('disabled', '');
+
+            //document.querySelector('#btn_photo').style = "display:inline;border: 0px; font-size: 16px;background: darkorange;margin-right: 10px;";
+
+        }
+        function chargement_non_valide(){
+
+            document.querySelector('#parc_usine').removeAttribute('disabled');
+            document.querySelector('#destination').removeAttribute('disabled');
+            document.querySelector('#date_chargement').removeAttribute('disabled');
+            document.querySelector('#chauffeur').removeAttribute('disabled');
+            document.querySelector('#immatriculation').removeAttribute('disabled');
+            document.querySelector('#cout').removeAttribute('disabled');
+            document.querySelector('#add_data').style = "display:inline;font-size: 18px;color: white;width: 200px;background: #456805;font-size: 18px;color: white;width: 200px;background: #456805; margin-top: 20px; margin-bottom: 20px;";
+            document.querySelector('#btn_save').style = "background: #297158; font-size: 16px;margin: 10px;";
+            document.querySelector('#photo_feuillet').style = "background: #0022ff; font-size: 16px;margin: 10px;";
+            {% if(app.user.codeOperateur.id == 2) %}
+            document.querySelector('#validate_page').style = "display:inline;border: 0px; font-size: 16px;background: linear-gradient(#037a58, #315123);margin: 10px;";
+            {% endif %}
+            document.querySelector('#data_bcbp').removeAttribute('disabled');
+            //document.querySelector('#btn_photo').style = "display:none; ";
+
+        }
+        function expand(obj)
+        {
+            obj.size = 5;
+        }
+
+        function unexpand(obj)
+        {
+            obj.size = 1;
+        }
+
+
+        //Liste des usines par ville
+        function charge_usines(id_ville){
+            let contenu_parc_usine = "";
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/usines_cantonnement/l/' + id_ville,
+                type: 'POST',
+                success: function(response){
+                    let liste_usines = JSON.parse(response)
+                    if (liste_usines.length > 0){
+                        contenu_parc_usine = '<option value="0">--{{ 'Select a factory'|trans }}--</option>';
+                        for (let i = 0; i < liste_usines.length ; i++){
+                            contenu_parc_usine = contenu_parc_usine + '<option value="' + liste_usines[i].id_usine + '">' + liste_usines[i].rs + '</option>'
+                        }
+                    }
+                    document.querySelector('#parc_usine').innerHTML = contenu_parc_usine;
+                }
+            })
+        }
+
+        //Liste des lettres_billes
+        function lettres_billes(id_arbre){
+            let contenu_lettres = "";
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/numcp/dispo/lettres/' + id_arbre,
+                type: 'POST',
+                success: function(response){
+                    let liste_lettres = JSON.parse(response)
+                    if (liste_lettres.length > 0){
+
+                        for (let i = 0; i < liste_lettres.length ; i++){
+                            contenu_lettres = contenu_lettres + '<option value="' + liste_lettres[i].lettre + '">' + liste_lettres[i].lettre + '</option>'
+                        }
+                    }
+                    document.querySelector('#lettre_lignepagebcbp').innerHTML = contenu_lettres;
+                    affiche_mensurations(id_arbre, $('#lettre_lignepagebcbp').val())
+                }
+            })
+        }
+
+        //Infos sur l'arbre sélectionné
+        function infos_arbre(id_arbre){
+
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/numcp/arbre_infos/' + id_arbre,
+                type: 'POST',
+                success: function(response){
+                    let infos = JSON.parse(response)
+                    if (infos.length > 0){
+                        $('#nom_essencebcbp').val(infos[0].essence);
+                        $('#zh_lignepagebcbp').val(infos[0].zh);
+                        $('#x_lignepagebcbp').val(infos[0].x_arbre);
+                        $('#y_lignepagebcbp').val(infos[0].y_arbre);
+                    }
+                }
+            })
+        }
+
+        //Affiche les mensurations de la bille
+        function affiche_mensurations(id_arbre, lettre){
+
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/numcp/billes/donnees/' + id_arbre + '/' + lettre,
+                type: 'POST',
+                success: function(response){
+                    let infos = JSON.parse(response)
+                    if (infos.length > 0){
+                        $('#longeur_lignepagebcbp').val(infos[0].lng);
+                        $('#diametre_lignepagebcbp').val(infos[0].dm);
+                        $('#cubage_lignepagebcbp').val(infos[0].vol);
+                    }
+                }
+            })
+        }
+
+        function initialiser_numero_select(){
+            document.querySelector('#lettre_lignepagebcbp').selectIndex = -1;
+            document.querySelector('#nom_essencebcbp').value = "";
+            document.querySelector('#zh_lignepagebcbp').value = "";
+            document.querySelector('#x_lignepagebcbp').value = "";
+            document.querySelector('#y_lignepagebcbp').value = "";
+            document.querySelector('#longeur_lignepagebcbp').value = "";
+            document.querySelector('#diametre_lignepagebcbp').value = "";
+            document.querySelector('#cubage_lignepagebcbp').value = "";
+
+        }
+
+
+        function numStr(a, b) {
+            a = '' + a;
+            b = b || ' ';
+            var c = '',
+                d = 0;
+            while (a.match(/^0[0-9]/)) {
+                a = a.substr(1);
+            }
+            for (var i = a.length-1; i >= 0; i--) {
+                c = (d != 0 && d % 3 == 0) ? a[i] + b + c : a[i] + c;
+                d++;
+            }
+            return c;
+        }
+
+        $("#photo_feuillet").on('click', function (){
+            if (index_page > 0){
+                document.location.href = '{{ path('app_portail') }}snvlt/docbcbp/op/pages/p/' + index_page;
+            }
+
+        })
+
+
+        function calculNbJours(date1, date2){
+            const differenceInMilliseconds = date2.getTime() - date1.getTime(); // Conversion en millisecondes
+            const differenceInDays = differenceInMilliseconds /  (1000 * 60 * 60 * 24); // Conversion en jours
+            return differenceInDays;
+        }
+
+    </script>
+{% endblock %}

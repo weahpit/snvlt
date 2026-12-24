@@ -1,0 +1,235 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}PS Owners{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/responsable.png') }}" alt="{% trans %}owner{% endtrans %}">  {% trans %}PS Owners{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a
+                    class="btn"
+                    style="border: 0px; font-size: 16px;"
+                    href="{{ path('attributaire_ps.edit') }}"
+                    id="btn-add"
+                    title="{% trans %}Add a PS Owner{% endtrans %}"
+            > <i class="mdi mdi-plus-circle me-2" style="font-size: 32px;color: red"></i></a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body" style="border-top: solid 3px #024202">
+                <h3>Liste exhaustive des attributaires de produits secondaires</h3>
+                <p class="text-danger">Cliquez sur la raison sociale pour modifier l'attributaire</p>
+                <table class="table" id="attributaires_ps">
+                    <thead>
+                        <tr class="alert-light">
+                            <th>Raison sociale</th>
+                            <th>Sexe</th>
+                            <th>Nationalité</th>
+                            <th>Personne ressource</th>
+                            <th>email</th>
+                            <th>Mobile</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for attributaire in liste_attributaires %}
+                        <tr>
+                            <td class="text-dark font-weight-bold"><a class="link-dark editBtn" style="font-weight: bold;color: #370905" href="{{ path('attributaire_ps.edit', {'id_attributaire': attributaire.id })}}" id="{{ attributaire.id }}">{{ attributaire.raisonSociale }}</a></td>
+                            <td>{{ attributaire.sexe }}</td>
+                            <td>{{ attributaire.nationalite.nationalite }}</td>
+                            <td>{{ attributaire.PersonneRessource }}</td>
+                            <td>{{ attributaire.emailPersonneRessource }}</td>
+                            <td>{{ attributaire.mobilePersonneRessource }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+
+        <div class="col-lg-4 col-md-3">
+            <div class="mt-3">
+
+                <!-- Modal -->
+                <div class="modal fade" id="createPsOwner" data-bs-backdrop="static" tabindex="-1">
+                    <div class="modal-dialog modal-lg" style="background-color: #f0f5ff">
+                        <form class="modal-content" style="background-color: #f0f5ff">
+                            <div class="modal-header  bg-light">
+                                <h5 class="modal-title" style="color: #0f5132" id="backDropModalTitle"> <img style="margin-right: 5px;height: 32px;" src="{{ asset('assets/images/webapp/responsable.png') }}" alt="{% trans %}owner{% endtrans %}"> {% trans %}Create a PS Owner{% endtrans %}</h5>
+                                <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close"
+                                ></button>
+                            </div>
+                            <div class="modal-body" style="background-color: #f0f5ff">
+                                <select class="type_atributaire bg-white" required style="margin-right: 10px;" name="type_atributaire" id="type_atributaire">
+                                    <option value="1">{% trans %}Simple Owner{% endtrans %}</option>
+                                    <option value="3">{% trans %}Private company{% endtrans %}</option>
+                                    <option value="2">{% trans %}Logger{% endtrans %}</option>
+                                </select>
+                                <select class="operateur  bg-white" name="operateur" id="operateur">
+                                </select>
+
+                                <div class="m-2 p-2"  style="background-color: #f3f5f8">
+                                    <div class="row">
+                                        <input class="form-control zone_text" required style="margin-left: 20px; width: 90%" type="hidden" id="id_attributaire" value="">
+                                        <div class="col-md-6 mt-2 p-2">
+                                            {# -----#}
+                                            <div class="text-dark font-weight-bold form-group">
+                                                <label for="raison_sociale"><span class="text-danger" style="margin-right: 5px;">*</span>{{ 'Name'|trans }}</label>
+                                                <input class="form-control zone_text" required style="margin-left: 20px; width: 90%" type="text" id="raison_sociale" value="">
+                                            </div>
+                                            {# -----#}
+
+                                                <div class="text-dark font-weight-bold form-group">
+                                                    <label for="adresse">{{ 'Address'|trans }}</label>
+                                                    <input class="form-control mt-2 zone_text" style="margin-left: 20px; width: 90%" type="text" id="adresse" value="">
+                                                </div>
+                                               {# -----#}
+                                                <div class="text-dark font-weight-bold form-group">
+                                                    <label for="contact"><span class="text-danger" style="margin-right: 5px;">*</span>{{ 'Phone No'|trans }}</label>
+                                                    <input class="form-control mt-2 zone_text" style="margin-left: 20px; width: 90%" type="text" id="contact" value="">
+                                                </div>
+
+                                            {# -----#}
+                                        <div class="row">
+                                            <div class="text-dark font-weight-bold form-group  mt-3 col-4" id="div_gender">
+                                                <label for="gender">{{ 'Gender' | trans}}</label>
+                                                    <select class="gender zone_text"  name="gender" id="gender">
+                                                        <option value="1">{{ 'Male' | trans}}</option>
+                                                        <option value="2">{{ 'Female' | trans}}</option>
+                                                    </select>
+                                            </div>
+                                            {# -----#}
+                                            <br>
+                                            <div class="text-dark font-weight-bold form-group  mt-3 col-5" id="div_nationality">
+                                            <label for="nationality">{{ 'Nationality' | trans}}</label>
+                                                <select class="nationality  zone_text" name="nationality" id="nationality">
+                                                </select>
+                                            </div>
+                                        </div>
+                                        </div>
+                                        <div class="col-md-6  p-2">
+
+                                            {# -----#}
+                                            <div class="text-dark font-weight-bold form-group">
+                                                <label for="cc">{{ 'CC' | trans}}</label>
+                                                <input class="form-control mt-2  zone_text" type="text" id="cc" value="">
+                                            </div>
+
+                                            {# -----#}
+                                            <div class="text-dark font-weight-bold form-group">
+                                                <label for="personne_ressource zone_text"><span class="text-danger" style="margin-right: 5px;">*</span>{{ 'Manager' | trans}}</label>
+                                                <input class="form-control mt-2  zone_text" required type="text" id="personne_ressource" value="">
+                                            </div>
+
+                                            {# -----#}
+                                            <div class="text-dark font-weight-bold form-group">
+                                                <label for="email_personne_ressource"><span class="text-danger" style="margin-right: 5px;">*</span>{{ 'Manager email' | trans}}</label>
+                                                <input class="form-control mt-2  zone_email" required type="email" id="email_personne_ressource" value="">
+                                            </div>
+
+                                            {# -----#}
+                                            <div class="text-dark font-weight-bold form-group">
+                                                <label for="mobile_personne_ressource"><span class="text-danger" style="margin-right: 5px;">*</span>{{ 'Manager Phone' | trans}}</label>
+                                                <input class="form-control mt-2 zone_text" required type="text" id="mobile_personne_ressource" value="">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                            <div class="modal-footer">
+                                {#<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                    {% trans %}Close{% endtrans %}
+                                </button>#}
+                                <button type="button" class="btn btn-primary font-weight-light saveOwner">{% trans %}Save Owner{% endtrans %}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+    <script>
+
+         //dataTableSnvlt('#attributaires_ps', "Liste attributaires PS", 10)
+        let table = new DataTable('#attributaires_ps', {
+            responsive: true,
+            pageLength: 10,
+            layout: {
+                topStart: {
+                    buttons: [
+                        {
+                            extend: 'excelHtml5',
+                            title: 'Exploitants',
+                            text: 'Exporter la liste en excel'
+                        }
+                    ]
+                }
+            },
+            colReorder: true,
+            language: {
+                processing:     "Traitement en cours...",
+                search:         "Rechercher&nbsp;:",
+                lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                infoPostFix:    "",
+                loadingRecords: "Chargement en cours...",
+                zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                emptyTable:     "Aucun attributaire disponible",
+                paginate: {
+                    first:      "Premier",
+                    previous:   "Pr&eacute;c&eacute;dent",
+                    next:       "Suivant",
+                    last:       "Dernier"
+                },
+                aria: {
+                    sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                    sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                }
+            }
+        });
+    </script>
+
+{% endblock %}
+

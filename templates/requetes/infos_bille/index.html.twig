@@ -1,0 +1,656 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Informations Billes{% endtrans %}
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/billons.png') }}" height="64" alt="requetes">  Informations billes
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <input id="bille" type="text" placeholder="bille" style="font-size: 14px;width:100px; background-color: #fcf378; border: 1px solid lightgrey;text-transform: uppercase;">
+        <a id="btn_search_source" href="#" style="background-color: #fcf378; margin-right:10px; color: black;"><i class="mdi mdi-search-web" style="margin-right: 5px;"></i></a>
+
+        <select  name="source_value" id="source_value"  style="font-size: 14px;background-color: #fcf378; border: 1px solid lightgrey;margin-left: 10px;display:none;">
+            <option value="0">--Source--</option>
+        </select>
+
+        {#<a id="rechercher_bille" class="btn-danger text-white" href="#" style="margin-left: 10px;border: orangered solid 1px;padding-left: 5px;padding-right: 5px;"><i class="mdi mdi-search-web" style="margin-right: 5px;"></i> rechercher</a>#}
+        <style>
+            #map {
+                height: 400px;
+                border-radius: 8px;
+            }
+
+            /*Style legende*/
+            .legend {
+                display: flex;
+                justify-content: space-between;
+                align-items:center;
+                gap: 15px;
+                background: rgba(255, 255, 255, 0.8);
+                padding: 4px;
+                border-radius: 8px;
+                backdrop-filter: blur(5px);
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
+                margin-bottom: 5px;
+            }
+
+            .legend-item span {
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                display: inline-block;
+                margin-right: 8px;
+            }
+
+            .element1 { background: #005e56; } /* Foret */
+            .element2 { background: #b58d39; } /* Bille */
+
+
+            /* Conteneur général */
+            .leaflet-popup.custom-pef-popup .leaflet-popup-content-wrapper {
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+                padding: 0;
+            }
+            .leaflet-popup.custom-pef-popup .leaflet-popup-tip {
+                background: rgba(255, 255, 255, 0.95);
+            }
+            /* Header de la popup */
+            .pef-popup-header {
+                display: flex;
+                align-items: center;
+                background: rgba(21,100,20,0.7); /* ou autre couleur selon zone */
+                color: white;
+                padding: 8px 12px;
+                border-top-left-radius: 8px;
+                border-top-right-radius: 8px;
+            }
+            /* Icone (Phosphor) */
+            .pef-popup-header .icon {
+                width: 20px;
+                height: 20px;
+                margin-right: 8px;
+                /* l’icône Phosphor se charge via <i data-phosphor-icon="tree"> après initialisation */
+            }
+            .pef-popup-header h3 {
+                margin: 0;
+                font-size: 1rem;
+            }
+            /* Corps de la popup */
+            .pef-popup-body {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+                color: #333;
+            }
+            .pef-popup-body p {
+                margin: 4px 0;
+            }
+
+
+
+            /* CSS pour popup moderne */
+            .leaflet-popup-modern .leaflet-popup-content-wrapper {
+                background: #fff;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                padding: 0;
+                font-family: sans-serif;
+                color: #333;
+            }
+            .leaflet-popup-modern .leaflet-popup-tip {
+                background: #fff;
+            }
+            .leaflet-popup-modern .popup-header {
+                display: flex;
+                align-items: center;
+                padding: 12px 14px;
+                border-top-left-radius: 10px;
+                border-top-right-radius: 10px;
+                background: #005e56; /* couleur principale, adapter selon zone */
+                color: #fff;
+            }
+            .leaflet-popup-modern .popup-header .icon {
+                width: 20px;
+                height: 20px;
+                margin-right: 8px;
+                flex-shrink: 0;
+            }
+            .leaflet-popup-modern .popup-header h3 {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 500;
+            }
+            .leaflet-popup-modern .popup-body {
+                padding: 12px 14px;
+                font-size: 0.9rem;
+            }
+            .leaflet-popup-modern .popup-body .field {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+            }
+            .leaflet-popup-modern .popup-body .field:last-child {
+                margin-bottom: 0;
+            }
+            .leaflet-popup-modern .popup-body .field-label {
+                font-weight: 500;
+            }
+            .leaflet-popup-modern .popup-body hr {
+                border: none;
+                border-top: 1px solid #eee;
+                margin: 8px 0;
+            }
+        </style>
+    </div>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+            <div class="contenu_div alert-success sticky-top" style="border-bottom: 2px solid darkgreen">
+                <h5 class="" style="background: #0b511b; color: white; padding: 5px;"></h5>
+                <div class="text-center"><h1 class="font-weight-light mt-2">Informations de traçabilité</h1><h3 class="text-danger font-weight-bold">Grumes</h3><img src="{{ asset('assets/images/bille.png') }}" alt="requetes" style="width: 150px;" class="img-fluid mx-auto mt-5 mb-3"></div>
+            </div>
+            <div class="modal fade" id="carto"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-lg">
+                    <div class="modal-content bg-white">
+                        <div class="modal-header">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style=""></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/terraformer@1.0.8/terraformer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/terraformer-wkt-parser@1.1.2/terraformer-wkt-parser.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <script>
+        let doc = "";
+        let numBille = "";
+        let source_foret = "";
+
+        $('#btn_search_source').on('click', function (){
+            var valeur = $('#bille').val();
+            recherche_source_bille(valeur);
+        })
+
+        $('body').on('click','.btn_carto', function (){
+           affiche_pef (source_foret);
+        })
+
+        $('#source_value').on('change', function (){
+            var valeur = $('#bille').val();
+            var source = $('#source_value').val();
+            doc = this.options[this.selectedIndex].text;
+            source_foret = parseInt(doc.split(" - ")[0])
+            recherche_bille(valeur, source);
+        })
+
+        function recherche_source_bille(numero_bile){
+            let contenu = '<option id="0">--Source--</option>';
+            document.querySelector('#source_value').style = "display:none";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/rechercher_source/bille/' + numero_bile,
+                type : 'POST',
+                success : function (response){
+                    let liste_pef = JSON.parse(response);
+
+                    if (liste_pef.length === 0){
+                        document.querySelector('#source_value').style = "display:none";
+                    } {
+                        for(var i=0; i < liste_pef.length; i++){
+                            contenu = contenu + '<option value="' + liste_pef[i].id_source + '">' + liste_pef[i].denomination + ' - <span style="font-weight:bold;">' + liste_pef[i].source + '</span></option>'
+                        }
+
+                        document.querySelector('#source_value').style = "display:inline;font-size: 14px;background-color: #fcf378; border: 1px solid lightgrey;margin-left: 10px;";
+                        document.querySelector('#source_value').innerHTML = contenu;
+                    }
+
+                }
+            })
+        }
+
+        function recherche_bille(numero_bile, numero_source){
+            numBille = numero_bile;
+            let contenu = '<h2 style="background: #0b511b; color: white; padding: 5px;">Informations Billes</h2>' +
+                '<div class="row"><div class="col-md-2"><img class="img-fluid" src="{{ asset('assets/images/bille.png') }}" alt="requetes"></div>' +
+                '<div class="col-md-10 p-2"><div class="m-2">';
+
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/rechercher_bille/infos/' + numero_bile + '/' + numero_source,
+                type : 'POST',
+                success : function (response){
+                    let infos_bille = JSON.parse(response);
+
+   /*                 if (liste_pef.length === 0){
+                        document.querySelector('#source_value').style = "display:none";
+                    } {*/
+                        /*for(var i=0; i < liste_pef.length; i++){*/
+                    contenu = contenu + '<div class="bg-white"><div class="alert-info text-dark font-weight-bold text-center p-2" style="font-size: 18px;"> <span class="font-weight-bold" >Origine</span></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Type Forêt :</span> <span class="badge p-1" style="background: linear-gradient(#1fa4a0, #126a93);color: white;font-weight: bold;"> ' + infos_bille[0].type_foret + '</span> </div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">N° bille :</span> ' + infos_bille[0].numero_bille + '</div>';
+                            contenu = contenu + '<div class="alert-light p-2"> <span class="font-weight-bold">Inventaire :</span> ' + infos_bille[0].fiche_inventaire + '</div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Essence :</span> <span class="badge p-1 text-white" style="font-size: 14px;background-color: green;color: white">' + infos_bille[0].essence + '</span></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Document Exploitation :</span> <span class="text-danger font-weight-bold" style="font-size: 14px;">' + infos_bille[0].doc_exploitation + '</span></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Source :</span> ' + infos_bille[0].source + '</div>';
+                            contenu = contenu + '<div class="bg-white p-2" > <span class="font-weight-bold">Exploitant :</span> ' + infos_bille[0].operateur + '</div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Cantonnement :</span> ' + infos_bille[0].cantonnement + ' [' + infos_bille[0].dr +  ']<hr></div>';
+                            contenu = contenu + '<div class="alert-light p-1 row text-danger" style="margin-left: 2px;margin-right: 2px;"> <u class="font-weight-bold text-dark">Coord.</u><div class="col-3"><span class="font-weight-bold">Zone H. : </span><span class="text-white" style="font-size: 14px;background: #2e92b7;border-radius: 4px;padding: 2px;"> ' + infos_bille[0].zh + '</span></div><div class="col-3"><span class="font-weight-bold">    X : </span><span class="text-white" style="font-size: 14px;background: #2e92b7;border-radius: 4px;padding: 2px;">' + infos_bille[0].x +  '</span></div><div class="col-3"><span class="font-weight-bold">    Y : </span><span class="text-white" style="font-size: 14px;background: #2e92b7;border-radius: 4px;padding: 2px;">' + infos_bille[0].y +  '</span><a href="#" data-bs-toggle="modal" data-bs-target="#carto" class="btn_carto" style="margin-left: 10px;">Afficher</a> </div></div>';
+                            contenu = contenu + '<div class="bg-white p-1 row text-danger" style="margin-left: 2px;margin-right: 2px;"> <u class="font-weight-bold text-dark">Dimensions</u><div class="col-md-3"><span class="font-weight-bold">Longueur : </span><span class="badge bg-primary p-1 text-white" style="font-size: 14px;padding: 2px;"> ' + infos_bille[0].lng + ' cm </span></div><div class="col-md-3"><span class="font-weight-bold">    Diamètre : </span><span class="badge bg-primary p-1 text-white" style="font-size: 14px;padding: 2px;">' + infos_bille[0].dm +  ' cm</span></div><div class="col-md-3"><span class="font-weight-bold">    Cubage : </span><span class="badge bg-primary p-1 text-white" style="font-size: 14px;padding: 2px;">' + infos_bille[0].cubage +  ' m<sup>3</sup></span></div></div>';
+                            contenu = contenu + '</div>'
+                            contenu = contenu + '<div class="bg-white mt-2"><div class="alert-info text-dark font-weight-bold text-center p-2" style="font-size: 18px;"> <span class="font-weight-bold" >Acheminement Usine et Déchargement</span></div>';
+                            contenu = contenu + '<div class="row"><div class="col-md-9"><div class="bg-white p-2"> <span class="font-weight-bold">Chauffeur :</span> ' + infos_bille[0].chauffeur + '</div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Immatriculation :</span> ' + infos_bille[0].immat + '</div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Date Chargement :</span><span class="font-weight-bold text-danger">' + infos_bille[0].date_transport + '</span></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Destination :</span><span class="font-weight-bold text-danger">' + infos_bille[0].destination + '</span><hr></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Usine :</span><span class="badge p-1 font-weight-bold text-white rounded-5" style="font-size: 14px;background-color: #0c4128;">' + infos_bille[0].parc_usine + '</span></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Date Déchargement :</span><span class="font-weight-bold text-danger" style="font-size: 14px;">' + infos_bille[0].date_dechargement + '</span></div>';
+                            contenu = contenu + '<div class="bg-white p-2"> <span class="font-weight-bold">Document LJE N°  :</span><span class="font-weight-bold text-danger" style="font-size: 14px;">' + infos_bille[0].lje + '</span></div></div>';
+                            contenu = contenu + '<div class="col-md-3 "> <img class="img-fluid responsive img-thumbnail" src="{{ asset('images/uploads/brh/') }}' + infos_bille[0].photo + '" alt=""></div></div>';
+
+                            contenu = contenu + '<div class="bg-white mt-2"><div class="alert-info text-dark font-weight-bold text-center p-2" style="font-size: 18px;"> <span class="font-weight-bold" >Transformation et Production</span></div>';
+
+
+                                contenu = contenu + '<div class=" m-2 row"><div class="col-md-12"><div class="bg-white mb-1"> <span class="font-weight-bold">Nb Billons :</span> ' + infos_bille[0].nb_billons + '</div>';
+                                contenu = contenu + '<div class="bg-white"> <span class="font-weight-bold">Date Tronçonnage :</span><span class="font-weight-bold text-danger">' + infos_bille[0].date_tronconnage + '</span></div>';
+
+                                /* Informations Billons */
+                                contenu = contenu + '<h4 class="text-center mt-2" style="border: 2px solid black;">Détails Billons</h4>'
+                                contenu = contenu + '<div class="mx-auto"><table class="mb-2 container " style="width: 100%;">'+
+                                    '<thead><tr style="width: 100%;" class="alert-light">' +
+                                    '<th>N° Billon</th>' +
+                                    '<th>Lng</th>' +
+                                    '<th>Dm</th>' +
+                                    '<th>Vol</th>' +
+                                    '<th>Type Transformation</th>' +
+                                    '<th>Nb pièce / feuilles</th>' +
+                                    '</tr></thead>' +
+                                    '<tbody>';
+                                //alert(infos_bille[0].info_billons.length)
+                                for(var j = 0 ; j < infos_bille[0].info_billons.length; j++){
+
+                                    contenu = contenu + '<tr style="color: black;font-size: 11px;">' +
+
+                                    '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].numero_billon + '</td>' +
+                                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].lng + '</td>' +
+                                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].dm + '</td>' +
+                                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].vol + '</td>' +
+                                        '<td class="text-center" style="border: 1px solid black;">' + infos_bille[0].info_billons[j].type_transfo + '</td>';
+                                    if (infos_bille[0].info_billons[j].type_transfo === "DEROULAGE"){
+                                        contenu = contenu + '<td style="border: 1px solid black;">' + infos_bille[0].info_billons[j].fiche_prod + ' m<sup>3</sup>]</td>';
+                                    } else {
+                                        contenu = contenu + '<td style="border: 1px solid black;">' + infos_bille[0].info_billons[j].nb_elements + '</td>';
+                                    }
+
+                                    contenu = contenu + '</tr>';
+                                }
+                                contenu = contenu + '<tbody><table></div>'
+                                // Impression de la fiche bille
+                    let url_print = "{{ path('app_portail') }}snvlt/requetes/infos/bille/print/" + numero_bile + "/" + numero_source + "/" + doc ;
+                    if (numero_bile && numero_source && doc){
+                        contenu = contenu + '<div class="text-center"><a target="_blank" href="' + url_print + '" class="btn btn-primary p-2 mb-3 mt-2" style="width: 300px;font-size: 14px; font-weight: lighter; border: 2px;solid orangered;">Imprimer la fiche</a></div>'
+                    }
+                     /* }*/
+                    contenu = contenu + '</div></div></div>'
+                        //document.querySelector('#source_value').style = "display:inline;font-size: 14px;background-color: #fcf378; border: 1px solid lightgrey;margin-left: 10px;";
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+
+                /*}*/
+            })
+        }
+
+
+        /***** Code Carto **********/
+
+            // Initialize the map
+        const maptilerApiKey = 'WydFNLpS6gHVVGqhkpYB';
+        const coteDivoire = [6.246855, -5.5471]; // Latitude, Longitude
+        const map = L.map('map').setView(coteDivoire, 7.5); // Zoom sur la basilique
+        var pefPolygone = null;
+
+        //osm layer
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        });
+        osm.addTo(map);
+        // map.addLayer(osm)
+
+        // water color
+        var watercolor = L.tileLayer('https://stamen-tiles-{s}.a.ssl.fastly.net/watercolor/{z}/{x}/{y}.{ext}', {
+            attribution: 'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            subdomains: 'abcd',
+            minZoom: 1,
+            maxZoom: 16,
+            ext: 'jpg'
+        });
+        // watercolor.addTo(map)
+
+        // dark map
+        var dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        });
+        // dark.addTo(map)
+
+        // google street
+        googleStreets = L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+        });
+        // googleStreets.addTo(map);
+
+        //google satellite
+        googleSat = L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+        });
+
+        var baseMaps = {
+            "OSM": osm,
+            "Water color map": watercolor,
+            'Dark': dark,
+            'Google Street': googleStreets,
+            "Google Satellite": googleSat,
+        };
+
+        L.control.layers(baseMaps).addTo(map);
+
+        var markerGroup = L.layerGroup().addTo(map);
+
+
+        // Affichage du PEF
+
+        // 4. Récupération des données géographiques du PEF
+        async function  affiche_pef (selectedPef){
+            // try {
+                // 4. Récupération des données géographiques du PEF
+                const pefResponse = await fetch(`/api/spacial-data-layer/polygon/numero?id_foret=${selectedPef}`);
+                const pefData = await pefResponse.json();
+
+                if (pefData.success) {
+                    // 5. Affichage sur la carte
+                    const geoJSON = JSON.parse(pefData.data[0].geom);
+                    updatePefMap(geoJSON, pefData);
+
+                    var numeroBille = numBille;
+                    // Après avoir reçu la réponse de l'API
+                    const billeResponse = await fetch(`/api/spacial-data-layer/find-bille/?billeNum=${numeroBille}&id_foret=${selectedPef}`);
+                    const billeData = await billeResponse.json();
+
+                    if (billeData.success && billeData.data.geom) {
+                        try {
+                            // Parse le GeoJSON
+                            const geoJSON = JSON.parse(billeData.data.geom);
+
+                            // Création du marqueur
+                            const billeLayer = L.geoJSON(geoJSON, {
+                                pointToLayer: function(feature, latlng) {
+                                    const marker = L.marker(latlng);
+
+                                    // Construction du contenu du popup
+                                    const popupContent = `
+                                                <h3>${billeData.data.essence || 'Non spécifié'} -
+                                                    <span style="background:#60b4b4;">${billeData.data.numeroBille}${billeData.data.lettre}</span>
+                                                </h3>
+                                                <p>
+                                                    <span><b>Long:</b> ${billeData.data.long || 'N/A'} mm</span> |
+                                                    <span><b>Diam:</b> ${billeData.data.diam || 'N/A'} mm</span> |
+                                                    <span><b>Cub:</b> ${billeData.data.cub || 'N/A'} m³</span>
+                                                </p>
+                                                <p>
+                                                    <span><b>Zone H:</b> ${billeData.data.zoneH || 'N/A'}</span> |
+                                                    <span><b>Coords:</b> ${geoJSON.coordinates[0].toFixed(6)}, ${geoJSON.coordinates[1].toFixed(6)}</span>
+                                                </p>
+                                                <p>
+                                                    <span><b>Doc:</b> ${billeData.data.docBrh || 'N/A'}</span> |
+                                                    <span><b>Feuillet:</b> ${billeData.data.feuiillet || 'N/A'}</span>
+                                                </p>
+                                                <p><b>Forêt:</b> ${billeData.data.numeroForet || 'N/A'}</p>
+                                                <img src="https://i.postimg.cc/3wZ1VVDC/14453098-b-che-de-bois-que-le-bois-du-feu-devant-un-fond-blanc.png"
+                                                     alt="${billeData.data.essence || 'Bille'}"
+                                                     style="width:100%; height:auto;">
+                                            `;
+
+                                    marker.bindPopup(popupContent);
+                                    return marker;
+                                }
+                            }).addTo(markerGroup);
+
+                            // Ajustement de la vue
+                            if (pefPolygone) {
+                                const group = new L.FeatureGroup([pefPolygone, billeLayer]);
+                                map.fitBounds(group.getBounds().pad(0.5)); // Ajoute un padding de 50%
+                            } else {
+                                map.fitBounds(billeLayer.getBounds().pad(0.2));
+                            }
+
+                            // Ouvrir le popup automatiquement
+                            billeLayer.eachLayer(layer => layer.openPopup());
+
+                        } catch (e) {
+                            console.error("Erreur de parsing GeoJSON:", e);
+                            Swal.fire('Erreur', 'Format de données géospatiales invalide', 'error');
+                        }
+                    } else {
+                        Swal.fire('Information', 'Aucune donnée spatiale disponible pour cette bille', 'info');
+                    }
+
+
+                    // 6. Fermeture du loader et affichage du résultat
+                    //affichage_bille(numBille, source_foret)
+                } else {
+                    Swal.fire('Erreur', pefData.message || 'Erreur lors du chargement du PEF', 'error');
+                }
+            // } catch (error) {
+            //
+            //     Swal.fire({
+            //         icon: 'error',
+            //         title: 'Erreur technique',
+            //         text: 'Une erreur est survenue lors du chargement des données cartographiques'
+            //     });
+            // }
+            }
+
+
+
+            // Affichage de la bille
+        async function affichage_bille(numeroBille, selectedPef) {
+                try {
+                    const billeResponse = await fetch(`/api/spacial-data-layer/find-bille/?billeNum=${numeroBille}&id_foret=${selectedPef}`);
+                    const billeData = await billeResponse.json();
+
+                    if (billeData.success && billeData.data.geom) {
+                        try {
+                            // Parse le GeoJSON
+                            const geoJSON = JSON.parse(billeData.data.geom);
+
+                            // Création du marqueur
+                            const billeLayer = L.geoJSON(geoJSON, {
+                                pointToLayer: function (feature, latlng) {
+                                    const marker = L.marker(latlng);
+
+                                    // Construction du contenu du popup
+                                    const popupContent = `
+                                                        <h3>${billeData.data.essence || 'Non spécifié'} -
+                                                            <span style="background:#60b4b4;">${billeData.data.numeroBille}${billeData.data.lettre}</span>
+                                                        </h3>
+                                                        <p>
+                                                            <span><b>Long:</b> ${billeData.data.long || 'N/A'} mm</span> |
+                                                            <span><b>Diam:</b> ${billeData.data.diam || 'N/A'} mm</span> |
+                                                            <span><b>Cub:</b> ${billeData.data.cub || 'N/A'} m³</span>
+                                                        </p>
+                                                        <p>
+                                                            <span><b>Zone H:</b> ${billeData.data.zoneH || 'N/A'}</span> |
+                                                            <span><b>Coords:</b> ${geoJSON.coordinates[0].toFixed(6)}, ${geoJSON.coordinates[1].toFixed(6)}</span>
+                                                        </p>
+                                                        <p>
+                                                            <span><b>Doc:</b> ${billeData.data.docBrh || 'N/A'}</span> |
+                                                            <span><b>Feuillet:</b> ${billeData.data.feuiillet || 'N/A'}</span>
+                                                        </p>
+                                                        <p><b>Forêt:</b> ${billeData.data.numeroForet || 'N/A'}</p>
+                                                        <img src="https://i.postimg.cc/3wZ1VVDC/14453098-b-che-de-bois-que-le-bois-du-feu-devant-un-fond-blanc.png"
+                                                             alt="${billeData.data.essence || 'Bille'}"
+                                                             style="width:100%; height:auto;">
+                                                    `;
+
+                                    marker.bindPopup(popupContent);
+                                    map.fitBounds(pefPolygone.getBounds().pad(0.5));
+                                    return marker;
+                                }
+                            }).addTo(markerGroup);
+
+                            // Ajustement de la vue
+                            if (pefPolygone) {
+                                const group = new L.FeatureGroup([pefPolygone, billeLayer]);
+                                map.fitBounds(group.getBounds().pad(0.5)); // Ajoute un padding de 50%
+                            } else {
+                                map.fitBounds(billeLayer.getBounds().pad(0.2));
+                            }
+
+                            // Ouvrir le popup automatiquement
+                            billeLayer.eachLayer(layer => layer.openPopup());
+
+                        } catch (e) {
+                            console.error("Erreur de parsing GeoJSON:", e);
+                            Swal.fire('Erreur', 'Format de données géospatiales invalide', 'error');
+                        }
+                    } else {
+                        Swal.fire('Information', 'Aucune donnée spatiale disponible pour cette bille', 'info');
+                    }
+                } catch (e) {
+                    console.error("Erreur de parsing GeoJSON:", e);
+                    Swal.fire('Erreur', 'Format de données géospatiales invalide', 'error');
+                }
+            }
+
+
+
+        function updatePefMap(geoJSON, data) {
+            // Supprimer l'ancien polygone
+            if (pefPolygone) {
+                map.removeLayer(pefPolygone);
+            }
+            markerGroup.clearLayers();
+
+            // Style du polygone (vous pouvez ajuster selon zone)
+            const styleOpts = {
+                color: '#005e56',
+                fillColor: '#00392a',
+                fillOpacity: 0.5,
+                weight: 2,
+                lineCap: 'round'
+            };
+
+            // Créer le polygone
+            pefPolygone = L.geoJSON(geoJSON, styleOpts).addTo(map);
+
+            // Récupérer les données
+            const d = data.data[0];
+
+            // Définir dynamiquement la couleur header selon zone si besoin
+            let headerBg = '#005e56';
+            if (d.zone_h) {
+                switch (d.zone_h) {
+                    case '30N': headerBg = '#005e56'; break;
+                    case '29N': headerBg = '#b06338'; break;
+                    case '29P': headerBg = '#6a4a3c'; break;
+                    case '30P': headerBg = '#4a7c59'; break;
+                    default: headerBg = '#333'; break;
+                }
+            }
+            // Construire le HTML du popup
+            const popupHtml = `
+  <div class="popup-card">
+    <header class="popup-header">
+      <i data-phosphor-icon="tree" class="icon"></i>
+      <h3>${data.data.RaisonSocial || ''}</h3>
+    </header>
+    <div class="popup-body">
+      <div class="field">
+        <i data-phosphor-icon="hash" class="icon"></i>
+        <span class="field-label">Numéro PEF :</span>
+        <span>${d.numero_pef || 'N/A'}</span>
+      </div>
+      <div class="field">
+        <i data-phosphor-icon="arrows-out-cardinal" class="icon"></i>
+        <span class="field-label">Superficie :</span>
+        <span>${data.data.foretSuperficie || 'N/A'}</span>
+      </div>
+      <div class="field">
+        <i data-phosphor-icon="chart-bar" class="icon"></i>
+        <span class="field-label">Quota :</span>
+        <span>${data.data.quota || 'N/A'}</span>
+      </div>
+      <div class="field">
+        <i data-phosphor-icon="map-pin" class="icon"></i>
+        <span class="field-label">Zone H :</span>
+        <span>${d.zone_h || d.zone || 'N/A'}</span>
+      </div>
+      <hr>
+      <div class="field">
+        <i data-phosphor-icon="tree-structure" class="icon"></i>
+        <span class="field-label">Nbre arbres :</span>
+        <span class="text-danger font-weight-bold">${data.data.nombre_arbre || 'N/A'}</span>
+      </div>
+      <div class="field">
+        <i data-phosphor-icon="cube" class="icon"></i>
+        <span class="field-label">Cubage exploité :</span>
+        <span class="text-danger font-weight-bold">${data.data.cubage_exploite || 'N/A'} m<sup>3</sup></span>
+      </div>
+    </div>
+  </div>
+`;
+
+            const popupOptions = {
+                maxWidth: 320,
+                className: 'modern',  // Leaflet ajoutera 'leaflet-popup-modern'
+                closeButton: true,
+                autoClose: true,
+                closeOnClick: false
+            };
+            pefPolygone.bindPopup(popupHtml, popupOptions);
+
+            pefPolygone.on('click', function(e) {
+                // Ouvrir popup au clic et centrer/zoomer doucement
+                this.openPopup(e.latlng);
+                const bounds = this.getBounds();
+                map.flyToBounds(bounds.pad(0.2), { duration: 0.5 });
+            });
+
+            // Ajuster la vue pour englober le polygone
+            map.fitBounds(pefPolygone.getBounds().pad(0.1));
+
+        }
+
+    </script>
+
+
+
+{% endblock %}

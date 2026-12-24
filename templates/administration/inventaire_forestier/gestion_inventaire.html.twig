@@ -1,0 +1,385 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Gestion des arbres inventoriés
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forest Prospection{% endtrans %}
+    </h2>
+
+    <div class="mb-2 mt-2">
+        <span id="lbl_exploitant" class="h5 text-danger font-weight-bold"></span>
+
+        <select name="foret" id="foret" data-placeholder="foret" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+
+        </select>
+
+    </div>
+{% endblock %}
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.0.1/css/buttons.dataTables.css">
+
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+
+    <!-- Latest compiled and minified CSS -->
+
+    <section class="section bg-white p-3" style="min-height: 500px; border: 1px lightgrey solid; border-top: 4px darkgreen solid;">
+        <div class="p-1 text-white text-center" style="background: linear-gradient(darkgreen, forestgreen)">
+            <label class="ms-2 mt-1" for="foret" style="font-size: 19px;">Critère</label>
+            <select class="ms-2 mt-1" name="critere" id="critere" style="height: 30px;max-width: 250px;background: white;font-size: 19px;border:1px lightgrey solid;margin-left: 5px;">
+                <option value="0">-- Sélectionnez un critère --</option>
+                <option value="1">Tous les arbres inventoriés</option>
+                <option value="2">Par Etat</option>
+                <option value="3">Par Exploitant forestier</option>
+            </select>
+
+            <div class="etat mt-1" style="display: none;">
+                <label class="ms-2" for="etat" style="font-size: 19px;">Etat</label>
+                <select class="ms-2" name="etat" id="etat" style="height: 30px;max-width: 250px;background: white;font-size: 19px;border:1px lightgrey solid;margin-left: 5px;">
+                    <option value="0">Aucun</option>
+                    <option value="1">A exploiter</option>
+                    <option value="2">Semencier</option>
+                    <option value="3">A protéger</option>
+                    <option value="4">Refusé par le MINEF</option>
+                    <option value="5">Interdit à la coupe</option>
+                </select>
+            </div>
+            <div class="exploitant mt-1" style="display: none;">
+                <label class="ms-2" for="exploitant" style="font-size: 19px;">Exploitant</label>
+                <select name="exploitant" id="exploitant" data-placeholder="exploitant"  style="height: 30px;max-width: 250px;background: white;font-size: 19px;border:1px lightgrey solid;margin-left: 5px;">
+                    {% for exploitant in exploitants %}
+                        {% if (exploitant.sigle) %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
+                        {% else %}
+                            <option>{{ exploitant.raisonSocialeExploitant }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <a class="btn btn-primary btn-sm" style="height: 30px;font-size: 16px;margin-left:15px;border: 2px white solid;" id="btn_rechercher">Rechercher</a>
+        </div>
+        <div class="border-1 mt-2" style="min-height: 400px;border: 1px lightgrey solid; background: linear-gradient(#e9ece9, #f4faeb)">
+            <div class="text-center">
+                <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;display:none;">
+            </div>
+            <div class="contenu_div p-2">
+
+            </div>
+        </div>
+    </section>
+
+
+    {#Liens Javascript#}
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+        $('#critere').on('change', function () {
+            let value = this.value
+            document.querySelector('.etat').style= "display:none;"
+            document.querySelector('#etat').value= null
+            document.querySelector('.exploitant').style= "display:none;"
+            document.querySelector('#exploitant').value= null
+            //document.querySelector('.contenu_div').innerHTML = "";
+            if(value === "0" || value === "1"){
+                document.querySelector('.etat').style= "display:none;"
+                document.querySelector('.exploitant').style= "display:none;"
+            } else if (value === "2" ){
+                document.querySelector('.etat').style= "display:inline;"
+            } else if (value === "3" ){
+                document.querySelector('.exploitant').style= "display:inline;"
+            }
+        });
+
+        $('body').on('click','#btn-export', function () {
+            json_to_csv(data_json, "Données Inventaires");
+        });
+
+        $('#btn_rechercher').on('click', function (){
+
+            let critere = document.getElementById('critere').value;
+            let etat = document.getElementById('etat').value;
+            let exploitant = document.getElementById('exploitant').value;
+
+            if (critere === "2" && (etat === "" || etat === null || etat === "0")){
+                render_toast_value("Sélectionnez un état  SVP!", 0)
+            }else if(critere === "3" && (exploitant === "" || exploitant === null || exploitant === "0")){
+                render_toast_value("Sélectionnez un exploitant SVP!", 0)
+            } else {
+                document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+                if (critere === "1"){
+                    rechercher_details_inventaire()
+                } else if (critere === "2"){
+                    rechercher_details_par_etat(etat)
+                } else if (critere === "3"){
+                    rechercher_details_par_exploitant(exploitant)
+                }
+            }
+        });
+
+        function rechercher_details_inventaire(){
+            let contenu = "";
+            let denomination = "";
+            let nb_billes = 0;
+            let volume_total = 0;
+            let nb_chr = 0;
+
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Détails grumes sur la période sélectionnée. Merci de sélectionner une période d\'au plus 60 jours maximum pour assurer une fluidité lors de l\'extraction.</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('tous_les_arbres') }}' ,
+                type : 'POST',
+                success : function (response){
+
+                    let liste_chr = JSON.parse(response);
+                    data_json = liste_chr;
+                    if (liste_chr.length > 0){
+
+                        contenu = '<div class="text-dark text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button><div class="info_donnees"></div></div>'
+                        contenu = contenu + '<div class="">';
+                        contenu = contenu + '<table class="table table-responsive border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<thead>';
+                        contenu = contenu + '<tr style="background-color: #054105;color: white;">';
+                        contenu = contenu + '<th class="text-center">Etat</th>';
+                        contenu = contenu + '<th class="text-center">Date Inventaire</th>';
+                        contenu = contenu + '<th class="text-center">N° Arbre</th>';
+                        contenu = contenu + '<th class="">Essence</th>';
+                        contenu = contenu + '<th class="text-center">Zone H.</th>';
+                        contenu = contenu + '<th class="text-center">X</th>';
+                        contenu = contenu + '<th class="text-center">Y</th>';
+                        contenu = contenu + '<th class="text-center">Longueur</th>';
+                        contenu = contenu + '<th class="text-center">Diamètre</th>';
+                        contenu = contenu + '<th class="text-center">Volume</th>';
+                        contenu = contenu + '<th class="text-center">N° Fiche</th>';
+                        contenu = contenu + '<th class="text-center">Forêt</th>';
+                        contenu = contenu + '<th class="text-center">Attributaire</th>';
+                        contenu = contenu + '<th class="">Autorisé</th>';
+                        contenu = contenu + '</tr>';
+                        contenu = contenu + '</thead>';
+                        contenu = contenu + '<tbody></div>';
+
+                        for(var i=0; i< liste_chr.length; i++){
+                            let etat = liste_chr[i].etat;
+                            if (liste_chr[i].etat === null){ etat = "";}
+                            contenu = contenu + '<tr class="bg-white">';
+                            contenu = contenu + '<td class=" text-center alert-warning font-weight-bold text-primary">' + etat + '</td>';
+                            contenu = contenu + '<td class=" text-center  font-weight-bold">' + liste_chr[i].date_inv + '</td>';
+                            contenu = contenu + '<td class=" text-center font-weight-bold text-primary">' + liste_chr[i].numero_inv + '</td>';
+                            contenu = contenu + '<td class="font-weight-bold">' + liste_chr[i].essence + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].zh + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].x).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].y).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center alert-warning">' + (liste_chr[i].lng).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center alert-warning">' + (liste_chr[i].dm).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].volume).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].fiche + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].foret + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].exploitant + '</td>';
+                            contenu = contenu + '<td class="">' + liste_chr[i].autorise + '</td>';
+                            contenu = contenu + '</tr>';
+                            nb_billes = nb_billes + 1 ;
+                            volume_total = volume_total + liste_chr[i].volume;
+                        }
+                        contenu = contenu + '</tbody>';
+                        contenu = contenu + '</table>';
+                        denomination = "Tous les arbres inventoriés ";
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2"> Nombre Arbres : <span class="h4 font-weight-bold">'+ nb_billes.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;"><span class="text-dark"> Volume total : </span><span class="font-weight-bold">'+ volume_total.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+
+                        dataTableSnvltNoButton("#tbl_donnees", 50)
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucun arbre dans l\'inventaire</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+        function rechercher_details_par_etat(id_etat){
+
+            let contenu = "";
+            let denomination = "";
+            let nb_billes = 0;
+            let volume_total = 0;
+            let nb_chr = 0;
+
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Détails grumes sur la période sélectionnée. Merci de sélectionner une période d\'au plus 60 jours maximum pour assurer une fluidité lors de l\'extraction.</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/inventaires/ArbresParEtat/' + id_etat,
+                type : 'POST',
+                success : function (response){
+                    let liste_chr = JSON.parse(response);
+                    if (liste_chr.length > 0){
+
+                        contenu = '<div class="text-dark text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button><div class="info_donnees"></div></div>'
+                        contenu = contenu + '<div class="">';
+                        contenu = contenu + '<table class="table table-responsive border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<thead>';
+                        contenu = contenu + '<tr style="background-color: #054105;color: white;">';
+                        contenu = contenu + '<th class="text-center">Etat</th>';
+                        contenu = contenu + '<th class="text-center">Date Inventaire</th>';
+                        contenu = contenu + '<th class="text-center">N° Arbre</th>';
+                        contenu = contenu + '<th class="">Essence</th>';
+                        contenu = contenu + '<th class="text-center">Zone H.</th>';
+                        contenu = contenu + '<th class="text-center">X</th>';
+                        contenu = contenu + '<th class="text-center">Y</th>';
+                        contenu = contenu + '<th class="text-center">Longueur</th>';
+                        contenu = contenu + '<th class="text-center">Diamètre</th>';
+                        contenu = contenu + '<th class="text-center">Volume</th>';
+                        contenu = contenu + '<th class="text-center">N° Fiche</th>';
+                        contenu = contenu + '<th class="text-center">Forêt</th>';
+                        contenu = contenu + '<th class="text-center">Exploitant</th>';
+                        contenu = contenu + '<th class="">Autorisé</th>';
+                        contenu = contenu + '</tr>';
+                        contenu = contenu + '</thead>';
+                        contenu = contenu + '<tbody></div>';
+
+                        for(var i=0; i< liste_chr.length; i++){
+                            let etat = liste_chr[i].etat;
+                            if (liste_chr[i].etat === null){ etat = "";}
+                            contenu = contenu + '<tr class="bg-white">';
+                            contenu = contenu + '<td class=" text-center alert-warning font-weight-bold text-primary">' + etat + '</td>';
+                            contenu = contenu + '<td class=" text-center  font-weight-bold">' + liste_chr[i].date_inv + '</td>';
+                            contenu = contenu + '<td class=" text-center font-weight-bold text-primary">' + liste_chr[i].numero_inv + '</td>';
+                            contenu = contenu + '<td class="font-weight-bold">' + liste_chr[i].essence + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].zh + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].x).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].y).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center alert-warning">' + (liste_chr[i].lng).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center alert-warning">' + (liste_chr[i].dm).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].volume).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].fiche + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].foret + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].exploitant + '</td>';
+                            contenu = contenu + '<td class="">' + liste_chr[i].autorise + '</td>';
+                            contenu = contenu + '</tr>';
+                            nb_billes = nb_billes + 1 ;
+                            volume_total = volume_total + liste_chr[i].volume;
+                        }
+                        contenu = contenu + '</tbody>';
+                        contenu = contenu + '</table>';
+                        denomination = "Tous les arbres inventoriés ";
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2"> Nombre Arbres : <span class="h4 font-weight-bold">'+ nb_billes.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;"><span class="text-dark"> Volume total : </span><span class="font-weight-bold">'+ volume_total.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+
+                        dataTableSnvltNoButton("#tbl_donnees", 50)
+
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucun arbre dans l\'inventaire</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+
+        }
+
+        function rechercher_details_par_exploitant(id_exploitant){
+
+            let contenu = "";
+            let denomination = "";
+            let nb_billes = 0;
+            let volume_total = 0;
+            let nb_chr = 0;
+
+            document.querySelector(".contenu_div").innerHTML ='<h4 class="mx-auto text-center">Détails grumes sur la période sélectionnée. Merci de sélectionner une période d\'au plus 60 jours maximum pour assurer une fluidité lors de l\'extraction.</h4><h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/inventaires/ArbresParExploitant/' + id_exploitant,
+                type : 'POST',
+                success : function (response){
+                    let liste_chr = JSON.parse(response);
+                    if (liste_chr.length > 0){
+                        contenu = '<div class="text-dark text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button><div class="info_donnees"></div></div>'
+                        contenu = contenu + '<div class="">';
+                        contenu = contenu + '<table class="table table-responsive border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<thead>';
+                        contenu = contenu + '<tr style="background-color: #054105;color: white;">';
+                        contenu = contenu + '<th class="text-center">Etat</th>';
+                        contenu = contenu + '<th class="text-center">Date Inventaire</th>';
+                        contenu = contenu + '<th class="text-center">N° Arbre</th>';
+                        contenu = contenu + '<th class="">Essence</th>';
+                        contenu = contenu + '<th class="text-center">Zone H.</th>';
+                        contenu = contenu + '<th class="text-center">X</th>';
+                        contenu = contenu + '<th class="text-center">Y</th>';
+                        contenu = contenu + '<th class="text-center">Longueur</th>';
+                        contenu = contenu + '<th class="text-center">Diamètre</th>';
+                        contenu = contenu + '<th class="text-center">Volume</th>';
+                        contenu = contenu + '<th class="text-center">N° Fiche</th>';
+                        contenu = contenu + '<th class="text-center">Forêt</th>';
+                        contenu = contenu + '<th class="text-center">Exploitant</th>';
+                        contenu = contenu + '<th class="">Autorisé</th>';
+                        contenu = contenu + '</tr>';
+                        contenu = contenu + '</thead>';
+                        contenu = contenu + '<tbody></div>';
+
+                        for(var i=0; i< liste_chr.length; i++){
+                            let etat = liste_chr[i].etat;
+                            if (liste_chr[i].etat === null){ etat = "";}
+                            contenu = contenu + '<tr class="bg-white">';
+                            contenu = contenu + '<td class=" text-center alert-warning font-weight-bold text-primary">' + etat + '</td>';
+                            contenu = contenu + '<td class=" text-center  font-weight-bold">' + liste_chr[i].date_inv + '</td>';
+                            contenu = contenu + '<td class=" text-center font-weight-bold text-primary">' + liste_chr[i].numero_inv + '</td>';
+                            contenu = contenu + '<td class="font-weight-bold">' + liste_chr[i].essence + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].zh + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].x).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].y).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center alert-warning">' + (liste_chr[i].lng).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center alert-warning">' + (liste_chr[i].dm).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + (liste_chr[i].volume).toLocaleString() + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].fiche + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].foret + '</td>';
+                            contenu = contenu + '<td class="text-center">' + liste_chr[i].exploitant + '</td>';
+                            contenu = contenu + '<td class="">' + liste_chr[i].autorise + '</td>';
+                            contenu = contenu + '</tr>';
+                            nb_billes = nb_billes + 1 ;
+                            volume_total = volume_total + liste_chr[i].volume;
+                        }
+                        contenu = contenu + '</tbody>';
+                        contenu = contenu + '</table>';
+                        denomination = "Tous les arbres inventoriés ";
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                        document.querySelector('.info_donnees').innerHTML = '<h4 class="font-weight-light ms-2"> Nombre Arbres : <span class="h4 font-weight-bold">'+ nb_billes.toLocaleString() + '</span><span class="h4 font-weight-light" style="margin-left: 25px;"><span class="text-dark"> Volume total : </span><span class="font-weight-bold">'+ volume_total.toLocaleString() + '</span> m<sup>3</sup></span></h4>';
+
+                        dataTableSnvltNoButton("#tbl_donnees", 50)
+                    } else {
+                        contenu = '<h2 class="text-danger text-center">Désolé! Aucun arbre dans l\'inventaire</h2>'
+                        document.querySelector('.contenu_div').innerHTML = contenu;
+                    }
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+
+        }
+
+    </script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% if (app.user.codeexploitant) %}
+        {% trans %}SNVLT{% endtrans %} - {% trans %}My ETAT B{% endtrans %}
+    {% else %}
+        {% trans %}SNVLT{% endtrans %} - {% trans %}ETAT B{% endtrans %}
+    {% endif %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}Direction{% endtrans %}">
+        {% if (app.user.codeexploitant) %}
+            {% trans %}My ETAT B{% endtrans %}
+        {% else %}
+            {% trans %}DOCUMENTS ETAT B{% endtrans %}
+        {% endif %}
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <section class="section">
+        <div class="alert-primary" style="height: 40px;"></div>
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-responsive" id="my_etatbs" style="width: 100%;">
+                    <thead>
+                    <tr style="background: #045473;color: #fffefe; font-weight: bold;">
+                        <th>{% trans %}ETAT B No{% endtrans %}</th>
+                        <th>{% trans %}Cantonment{% endtrans %}</th>
+                        <th>{% trans %}Regional Direction{% endtrans %}</th>
+                        <th>{% trans %}Delivery date{% endtrans %}</th>
+                        {% if not app.user.codeexploitant %}
+                            <th>{% trans %}Logger{% endtrans %}</th>
+                            <th>{% trans %}Code Logger{% endtrans %}</th>
+                        {% endif %}
+                    </tr>
+                    </thead>
+                    <tbody  id="body_contenu">
+                    <tr><td><h2 class="text-danger">{{ 'Loading ETAT B ' | trans }}</h2></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script>
+
+
+        //Chargement de la liste des ETAT B pour l'opérateur
+        mes_etatb();
+
+        function mes_etatb(){
+
+            $.ajax({
+                url: '{{ path('app_docs_etatb_json') }}',
+                type: 'POST',
+                success: function(response) {
+
+                    let docetatb_liste = JSON.parse(response);
+                    let contenu = "";
+                    let table = document.querySelector("#my_etatbs");
+
+                    for(var i = 0; i < docetatb_liste.length ; i++){
+                        if(docetatb_liste[i].etat === false){
+                            contenu = contenu +'<tr class="alert-danger">';
+                        } else if(docetatb_liste[i].volume_etatb > 0) {
+                            contenu = contenu +'<tr class="text-dark" style="background: #f0f054">';
+                        }else  {
+                            contenu = contenu +'<tr>';
+                        }
+
+                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 16px;" href="{{path('app_portail')}}snvlt/docetatb/op/pages/' + docetatb_liste[i].id_document_etatb + '" id="' + docetatb_liste[i].id_document_etatb + '">' + docetatb_liste[i].numero_docetatb + '</a></td>' +
+                            '<td><span>' + docetatb_liste[i].cantonnement  + '</span></td>'+
+                            '<td><span>' + docetatb_liste[i].dr  + '</span></td>'+
+                            '<td><span>' + docetatb_liste[i].date_delivrance  + '</span></td>';
+                        {% if not app.user.codeexploitant %}
+                        contenu = contenu +'<td><span>' + docetatb_liste[i].exploitant  + '</span></td>'+
+                            '<td><span>' + docetatb_liste[i].code_exploitant  + '</span></td>';
+                        {% endif %}
+                        contenu = contenu +'</tr>';
+                    }
+                    document.querySelector('#body_contenu').innerHTML = contenu;
+
+                    // Simple Datatable
+                    let table1 = document.querySelector('#my_etatbs');
+                    let dataTable = new simpleDatatables.DataTable(table1);
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+    </script>
+{% endblock %}

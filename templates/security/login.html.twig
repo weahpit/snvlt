@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr-FR"><head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>SNVLT - {% if mode_selection_exercice %}Choix de l'exercice{% else %}Connexion{% endif %}</title>
+    <meta name="description" content="SNVLT - Système national de vérification de la légalité du bois">
+    <meta http-equiv="Content-Language" content="fr">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link href="{{ asset('assets/login_files/') }}bootstrap.min.css" rel="stylesheet">    <link href="{{ asset('assets/login_files/') }}bootstrap-responsive.min.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}base-admin0916.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}dashboard.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}reports.css" rel="stylesheet">
+    <!--<link href="./css/DT_bootstrap.css" rel="stylesheet">-->
+    <link href="{{ asset('assets/login_files/') }}jquery.dataTables.min.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}dataTables.dateTime.min.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}domaine.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}ticket.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/login_files/') }}colorbox.css">
+    <link rel="stylesheet" href="{{ asset('assets/login_files/') }}notification.css">
+    <link href="{{ asset('assets/login_files/') }}font-awesome.min_002.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/login_files/') }}font-awesome.min.css">
+    <link href="{{ asset('assets/login_files/') }}theme2016v2.css" rel="stylesheet">
+    <link href="{{ asset('assets/login_files/') }}recherche_service.css" rel="stylesheet">
+    <!-- Connexion CSS -->
+    <link href="{{ asset('assets/login_files/') }}connexion.css" rel="stylesheet">
+    <link rel="stylesheet" crossorigin="anonymous" href="{{ asset('assets/login_files/') }}main.css"><link href="{{ asset('assets/login_files/') }}connexion_002.css" rel="stylesheet"><style type="text/css" class="abn_style" nonce="">
+    </style>
+    <style>
+        /* Fond du splash transparent sans supprimer les images du portail */
+        html body .content-index,
+        html body .content-index .exclu {
+            background-color: transparent !important;
+        }
+        html body .form-connect,
+        html body .form-connect > .content {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+        .form-bg-blue,
+        .exercice-panel {
+            background-color: transparent !important;
+            background-image: none !important;
+            border-top-color: #0c4128 !important;
+        }
+        .exercice-panel {
+            border-top: 4px solid #0c4128 !important;
+            border-bottom: 0 !important;
+            padding: 6px 4px 14px;
+        }
+        .exercice-panel .title {
+            text-align: center;
+            margin: 18px 0 8px;
+            font-size: 21px;
+            font-weight: 700;
+            color: #0c4128;
+            letter-spacing: .01em;
+        }
+        .exercice-panel .user-connected {
+            text-align: center;
+            color: #35513b;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+        .exercice-select-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            margin: 22px auto 0;
+            padding: 0;
+        }
+        .exercice-select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 20px;
+            bottom: 19px;
+            width: 9px;
+            height: 9px;
+            border-right: 2px solid #0c4128;
+            border-bottom: 2px solid #0c4128;
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+        .exercice-select-wrap label {
+            color: #1b3a29 !important;
+            font-size: 14px !important;
+            font-weight: 600;
+            letter-spacing: .02em;
+        }
+        .exercice-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 100%;
+            min-height: 50px;
+            padding: 11px 44px 11px 16px;
+            border: 1.5px solid rgba(12, 65, 40, .45);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .92);
+            font-size: 17px;
+            font-weight: 600;
+            color: #1f2d23;
+            outline: none;
+            box-shadow: 0 6px 18px rgba(12, 65, 40, .10);
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+        .exercice-select:hover {
+            border-color: #0c4128;
+            background: #ffffff;
+        }
+        .exercice-select:focus {
+            border-color: #1f7a4d;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(31, 122, 77, .16);
+        }
+        .exercice-select option {
+            background: #ffffff;
+            color: #1f2d23;
+        }
+        .exercice-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 340px;
+            margin: 22px auto 0;
+            text-align: center;
+        }
+        .exercice-actions .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 340px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            margin: 0;
+            border: 1.5px solid transparent;
+            transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, color .15s ease;
+        }
+        .exercice-actions .btn:hover {
+            transform: translateY(-1px);
+        }
+        .exercice-actions .btn:active {
+            transform: translateY(0);
+        }
+        .exercice-actions .btn-primary {
+            background: linear-gradient(135deg, #0c4128, #1f7a4d) !important;
+            border-color: #0c4128 !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px rgba(12, 65, 40, .22);
+        }
+        .exercice-actions .btn-primary:hover,
+        .exercice-actions .btn-primary:focus {
+            background: linear-gradient(135deg, #0a3520, #196a41) !important;
+            box-shadow: 0 10px 24px rgba(12, 65, 40, .28);
+        }
+        .exercice-actions .btn-danger {
+            background: rgba(255, 255, 255, .88) !important;
+            border-color: rgba(176, 42, 55, .45) !important;
+            color: #a52834 !important;
+            box-shadow: none;
+        }
+        .exercice-actions .btn-danger:hover,
+        .exercice-actions .btn-danger:focus {
+            background: #b02a37 !important;
+            border-color: #b02a37 !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 18px rgba(176, 42, 55, .20);
+        }
+        .btn-submit .btnlogin {
+            border: 0;
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0c4128, #1f7a4d);
+            box-shadow: 0 8px 20px rgba(12, 65, 40, .22);
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .btn-submit .btnlogin:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(12, 65, 40, .28);
+        }
+        .spinload_snvlt {
+            text-align: center;
+            padding: 12px;
+        }
+        .exercice-empty {
+            margin: 15px 25px;
+            text-align: center;
+            color: #b02a37;
+        }
+        .form-connect .content {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .form-connect .form-field,
+        .form-connect .form-field .f-elem,
+        .form-connect .btn-submit {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .form-connect .title,
+        .form-connect .under-hr {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+<div class="content-index" >
+    <div class="exclu" style="background-image: url('{{ asset('assets/login_files/') }}carto.png'); background-size: cover; background-repeat: no-repeat;">
+    </div>
+
+    <div class="form-connect">
+        <div class="content">
+            <a class="text-center" href="{{ url('app_portail') }}"><img height="64" style="width:256px;" src="{{ asset('assets/images/') }}boislegal_logo.png" alt="Logo Bois légal" class="logo_snvlt"></a>
+
+            {% if mode_selection_exercice %}
+                <div class="form-bg-blue exercice-panel">
+                    <p class="title">Sélectionnez l'exercice forestier</p>
+                    <p class="user-connected">
+                        Connecté en tant que {{ app.user.prenomsUtilisateur }} {{ app.user.nomUtilisateur }}
+                    </p>
+
+                    <form class="connect" id="form_selection_exercice" method="post" novalidate>
+                        <div id="selection_content">
+                            <div class="exercice-select-wrap">
+                                <label for="select_exercice" class="placeholder-in-border" style="position:static;display:block;text-align:left;margin-bottom:6px;">
+                                    Exercice forestier
+                                </label>
+                                <select class="exercice-select" id="select_exercice" name="exercice" required>
+                                    <option value="">Choisissez l'exercice</option>
+                                    {% set roleuser = "ROLE_GESTIONNAIRE" %}
+                                    {% if (app.user.codeGroupe and app.user.codeGroupe.id == 1) or (roleuser in app.user.roles) %}
+                                        {% for exo in exercices %}
+                                            <option value="{{ exo.id }}">{{ exo.annee }}</option>
+                                        {% endfor %}
+                                    {% else %}
+                                        {% if exo_en_cours %}
+                                            <option value="{{ exo_en_cours.id }}">{{ exo_en_cours.annee }}</option>
+                                        {% endif %}
+                                        {% if is_rallonge and rallonge and (not exo_en_cours or rallonge.id != exo_en_cours.id) %}
+                                            <option value="{{ rallonge.id }}">{{ rallonge.annee }}</option>
+                                        {% endif %}
+                                    {% endif %}
+                                </select>
+                            </div>
+
+                            {% if exercices is empty %}
+                                <p class="exercice-empty">Aucun exercice n'est disponible pour le moment.</p>
+                            {% endif %}
+
+                            <div class="exercice-actions">
+                                <button type="submit" id="btn_tdb" class="btn btn-primary btn-lg btn-block">
+                                    Accéder
+                                </button>
+                                <a href="{{ path('app_logout') }}" id="btn_logout" class="btn btn-danger btn-lg btn-block">
+                                    Sortir
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="spinload_snvlt" style="display: none">
+                            <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="160">
+                            <h3 class="text-danger font-weight-bold text-center mt-2">Patientez...</h3>
+                        </div>
+                    </form>
+                </div>
+            {% else %}
+                <div class="form-bg-blue" style="border-top: darkgreen solid 4px;">
+                    <p class="title">Se connecter</p>
+
+                    {% if app.request.query.get('inactivity') %}
+                        <div class="alert alert-warning text-center" role="alert" style="border-radius:12px;margin:12px 0;">
+                            Votre session a expiré après une période d'inactivité. Veuillez vous reconnecter.
+                        </div>
+                    {% endif %}
+
+                    <form class="connect" id="form_identification" name="form1" method="post">
+                        <!-- Add Class error si ce champ est en erreur -->
+                        <div class="form-field">
+                            {% for message in app.session.flashBag.get('error') %}
+                                <div class="alert bg-danger text-white">Vos accès ont été restreints par votre administrateur</div>
+                            {% endfor %}
+                            {% if error %}
+                                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                            {% endif %}
+                            <input class="f-elem" value="{{ last_username }}" type="text" placeholder="votre mail" name="email" {#id="inputEmail"#} id="inputEmail" autocomplete="off" required="">
+                            <div class="placeholder-in-border">votre mail</div>
+                            <div class="error-message">
+                                <img class="warning" src="{{ asset('assets/login_files/') }}warning_rouge.svg" alt="attention">
+                                <p>Merci d'entrer vos identifiants</p>
+                            </div>
+                        </div>
+
+                        <!-- Add Class error si ce champ est en erreur -->
+                        <div class="form-field password-field">
+                            <input class="f-elem" type="password" placeholder="Mot de passe" name="password" id="inputPassword"  autocomplete="off" required="">
+                            <div class="placeholder-in-border">Mot de passe</div>
+                            <img width="20" height="20" class="eye close-eye" src="{{ asset('assets/login_files/') }}oeil_ferme.svg" alt="Show password">
+                            <div class="error-message">
+                                <img class="warning" src="{{ asset('assets/login_files/') }}warning_rouge.svg" alt="attention">
+                                <p><strong>Vérifiez la validité de votre mot de passe</strong>, surtout si vous avez plusieurs comptes LWS</p>
+                            </div>
+                        </div>
+                        <input name="passevc" type="hidden" value="ok">
+                        <input type="hidden" id="recaptchaResponse" name="g-recaptcha-response">
+                        <div class="btn-submit">
+                            <input id="submit" type="submit" value="Connexion" class="btnlogin">
+                            <img src="{{ asset('assets/login_files/tail-spin.svg') }}">
+                        </div>
+                        <input type="hidden" name="_csrf_token"  value="{{ csrf_token('authenticate') }}">
+
+
+                    </form>
+
+                    <a href="{{ path('app_forgot_password_request') }}">Identifiant ou mot de passe oublié ?</a>
+                    <hr>
+                    <p class="under-hr">Pas encore inscrit ? Envoyez votre demande d'adhésion  <a href="{{ path('register_new') }}">ici</a></p>
+
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+
+
+<div class="modal-backdrop"></div>
+
+<script src="{{ asset('assets/login_files/') }}jquery191.min.js"></script>
+
+{% if mode_selection_exercice %}
+<script>
+    (function () {
+        var form = document.getElementById('form_selection_exercice');
+        if (!form) {
+            return;
+        }
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            var select = document.getElementById('select_exercice');
+            var exerciceId = select ? select.value : '';
+
+            if (!exerciceId) {
+                alert("Veuillez choisir un exercice.");
+                return;
+            }
+
+            var content = document.getElementById('selection_content');
+            var spinner = form.querySelector('.spinload_snvlt');
+
+            if (content) {
+                content.style.display = 'none';
+            }
+            if (spinner) {
+                spinner.style.display = 'block';
+            }
+
+            fetch('{{ path('app_portail') }}snvlt/ck_lg/' + encodeURIComponent(exerciceId), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function (response) {
+                return response.text();
+            })
+            .then(function (text) {
+                var reponse = JSON.parse(text);
+                if (typeof reponse === 'string') {
+                    reponse = JSON.parse(reponse);
+                }
+
+                if (Array.isArray(reponse) && reponse[0] && reponse[0].code === 'SUCCESS') {
+                    window.location.href = '{{ path('app_tdb_admin') }}';
+                    return;
+                }
+
+                throw new Error('Erreur lors de l\'ouverture de l\'exercice');
+            })
+            .catch(function () {
+                if (content) {
+                    content.style.display = '';
+                }
+                if (spinner) {
+                    spinner.style.display = 'none';
+                }
+                alert("Impossible d'ouvrir l'exercice sélectionné. Veuillez réessayer.");
+            });
+        });
+    })();
+</script>
+{% else %}
+<!-- Script JS Lang - Choice Lang -->
+<script>
+    $('.select-lang').click(function(){
+        if($('.select-lang').hasClass('open')) {
+            $('.select-lang').removeClass('open');
+        } else {
+            $('.select-lang').addClass('open');
+        }
+        $('.choice-lang').toggle();
+    });
+
+    $('.langs').each(function () {
+        $(this).click(function(){
+            var lang = $(this).data('lang');
+            var img = $(this).data('img');
+
+            $('#current-flag').attr('src', './img/'+img+'.svg');
+            $('#current-lang').html(lang);
+
+            if($('.select-lang').hasClass('open')) {
+                $('.select-lang').removeClass('open');
+            } else {
+                $('.select-lang').addClass('open');
+            }
+            $('.choice-lang').toggle();
+
+            var path = window.location.pathname;
+            var page = path.split("/").pop();
+            location.href = page + "?lng=" + lang;
+        });
+    });
+</script>
+
+<!-- Script JS Info - Secure Bottom Page -->
+<script>
+    $('#secure-warning').click(function(){
+        $('.modal-backdrop').addClass('fade show');
+        $('#modal-warn').addClass('show');
+    });
+
+    $('.close-m').click(function(){
+        $('.modal-backdrop').removeClass('fade show');
+        $('#modal-warn').removeClass('show');
+    });
+
+    $(document).on('click', function (e) {
+        if ($(e.target).closest("#modal-warn").length === 0 && $(e.target).closest("#secure-warning").length === 0) {
+            $('.modal-backdrop').removeClass('fade show');
+            $("#modal-warn").removeClass('show');
+        }
+    });
+</script>
+
+<!-- Script JS Show Hide Password -->
+<script>
+    $('.eye').click(function(){
+        if($(this).hasClass('close-eye')) {
+            $(this).removeClass('close-eye').addClass('open-eye');
+            $(this).attr('src', '{{ asset('assets/login_files/') }}oeil_ouvert.svg');
+            $(this).prev().prev().attr('type','text');
+        } else {
+            $(this).removeClass('open-eye').addClass('close-eye');
+            $(this).attr('src', '{{ asset('assets/login_files/') }}oeil_ferme.svg');
+            $(this).prev().prev().attr('type','password');
+        }
+    });
+</script>
+
+<!-- Script JS Field Placeholder On if not empty -->
+<script>
+    $('.f-elem').on( "keyup", function() {
+        if($(this).val() != '') {
+            $(this).next('.placeholder-in-border').addClass('place-move');
+        } else {
+            $(this).next('.placeholder-in-border').removeClass('place-move');
+        }
+    });
+</script>
+
+
+
+
+
+<script>
+
+    var keyEncrypt = '8ab12d1ae72af9e6c045fb4430bfdb31388f8713';
+
+    //fonction pour encrypter le mot de passe
+    function encryptPassword(key, str) {
+        var s = [], j = 0, x, res = '';
+        for (var i = 0; i < 256; i++) {
+            s[i] = i;
+        }
+        for (i = 0; i < 256; i++) {
+            j = (j + s[i] + key.charCodeAt(i % key.length)) % 256;
+            x = s[i];
+            s[i] = s[j];
+            s[j] = x;
+        }
+        i = 0;
+        j = 0;
+        for (var y = 0; y < str.length; y++) {
+            i = (i + 1) % 256;
+            j = (j + s[i]) % 256;
+            x = s[i];
+            s[i] = s[j];
+            s[j] = x;
+            res += String.fromCharCode(str.charCodeAt(y) ^ s[(s[i] + s[j]) % 256]);
+        }
+
+        res = btoa(res);
+
+        res = res.replace('X0', 'X-0');
+
+        return res;
+    }
+</script>
+{% endif %}
+<script type="text/javascript" src="{{ asset('assets/login_files/') }}inject.js"></script><script type="text/javascript" src="{{ asset('assets/login_files/') }}drm_inject.js"></script></body></html>

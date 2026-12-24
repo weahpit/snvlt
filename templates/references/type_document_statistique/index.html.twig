@@ -1,0 +1,160 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Types Documents Statistiques et Exploitation
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/type_doc_stats.png') }}" alt="{% trans %}Statistical_Document_Type{% endtrans %}">  Types Documents Statistiques et Exploitation
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-outline-primary p-2 mt-2 font-weight-light" style="font-size: 16px;" href="{{ path('type_document_statistique.edit') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>{% trans %}Add{% endtrans %}</a>
+        </div>
+    </div>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="font-weight-bold text-danger">Cliquez sur le type de document pour le modifier</h5>
+                <table class="table table-responsive table-hover" id="docs_stats_type">
+                    <thead>
+                    <tr style="background: #266509;color: #fcf8f8">
+                        <th>{% trans %}Doc{% endtrans %}</th>
+                        <th>{% trans %}Name{% endtrans %}</th>
+                        <th>{% trans %}Type Document{% endtrans %}</th>
+                        <th>{% trans %}Number of pages to generate{% endtrans %}</th>
+                        <th>{% trans %}Price{% endtrans %}</th>
+                        <th>{% trans %}Stock alert{% endtrans %}</th>
+                        <th>{% trans %}Status{% endtrans %}</th>
+                        <th class="text-center">{% trans %}Remaining Stock{% endtrans %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for doc in liste_type_document_statistiques %}
+                        {% if (doc.statut == 'INACTIF') %}
+                            <tr class="alert-danger">
+                        {% else %}
+                            <tr>
+                        {% endif %}
+                        <td class="text-dark font-weight-bold">
+                            <a
+                                    class="link editBtn"
+                                    style="font-weight: bold; font-size: 18px;color: #810969" href="{{ path('type_document_statistique.edit', {'id_type_document_statistique': doc.id })}}"
+                                    id="{{ doc.id }}"
+                                    title="{{ doc.description }}"
+                            >
+                                {{ doc.abv }}
+                            </a>
+                        </td>
+                        <td style="font-weight: bold;font-size: 11px;"><span>{{ doc.denomination | slice(0,50)}}{% set valeur =  doc.denomination | slice(0,50) %} {% if not ( doc.denomination == valeur) %} ... {% endif %}</span></td>
+                        <td style="font-weight: lighter">
+                            {% if (doc.codeTypeOperateur) %}
+                                {{ doc.codeTypeOperateur.libelleOperateur }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        {% if(doc.nbPages) %}
+                            <td>{{ doc.nbPages }}</td>
+                        {% else %}
+                            <td>0</td>
+                        {% endif %}
+
+                        {% if(doc.tarif) %}
+                            <td>{{ doc.tarif }}</td>
+                        {% else %}
+                            <td>0</td>
+                        {% endif %}
+                        <td>{{ doc.stockAlert}}</td>
+                        <td>{{ doc.statut}}</td>
+                        <td class="text-danger font-weight-bold fs-5 text-center" style="font-weight: bold; font-size: 16px;">
+                            {% if(stock_solde.findSoldeByDocument(doc.id) and stock_solde.findSoldeByDocument(doc.id)> 99) %}
+                                <span class="text-dark badge badge-sm alert-success">{{ stock_solde.findSoldeByDocument(doc.id) }}</span>
+                            {% elseif (stock_solde.findSoldeByDocument(doc.id) and stock_solde.findSoldeByDocument(doc.id)> 50 and stock_solde.findSoldeByDocument(doc.id)<100)%}
+                                <span class="text-dark badge badge-sm alert-warning">{{ stock_solde.findSoldeByDocument(doc.id) }}</span>
+                            {% else %}
+                                <span class="text-dark badge badge-sm alert-danger">0</span>
+                            {% endif %}
+                        </td>
+
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+        </div>
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+    <script>
+        // Simple Datatable
+
+        let table = new DataTable('#docs_stats_type', {
+            responsive: true,
+            pageLength: 10,
+            layout: {
+                topStart: {
+                    buttons: [
+                        {
+                            extend: 'excelHtml5',
+                            title: 'Types Documents Statistiques',
+                            text: 'Exporter la liste en excel'
+                        }
+                    ]
+                }
+            },
+            colReorder: true,
+            language: {
+                processing:     "Traitement en cours...",
+                search:         "Rechercher&nbsp;:",
+                lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                infoPostFix:    "",
+                loadingRecords: "Chargement en cours...",
+                zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                emptyTable:     "Aucune donnée disponible dans le tableau",
+                paginate: {
+                    first:      "Premier",
+                    previous:   "Pr&eacute;c&eacute;dent",
+                    next:       "Suivant",
+                    last:       "Dernier"
+                },
+                aria: {
+                    sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                    sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                }
+            }
+        });
+    </script>
+
+{% endblock %}
+

@@ -1,0 +1,82 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Ministry Directions{% endtrans %}
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/direction.png') }}" alt="direction">  {% trans %}Ministry Directions{% endtrans %} - {% trans %}[ADD]{% endtrans %}
+    </h2>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    {% set i = 0 %}
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
+
+
+    <section class="section">
+        <div class="card">
+
+            <div class="card-body">
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="row p-3 bg-white m-1">
+                    <div class="col-md-6">
+                        <div class="">{{ form_row(form.denomination) }}</div>
+                        <div class="">{{ form_row(form.sigle) }}</div>
+                        <div class="">
+                            <table class="table w-100" style="border: 0px solid grey;background-color: #f8f5f5">
+                                <tbody class="w-100">
+
+                                {% for serviceminef in liste_services %}
+                                    {% set i = i + 1 %}
+                                    <tr class="w-100">
+                                        <td class="d-sm-flex justify-content-xl-between align-items-center" style="font-weight: bold;">
+                                        <span class="badge p-2  text-white" title="{{ serviceminef.libelleService }}" style="background-color: #0b511b">
+                                            {% if (serviceminef.sigle) %}
+                                                {{ serviceminef.sigle }}
+                                            {% else %}
+                                                {{ serviceminef.libelleService }}
+                                            {% endif %}
+                                        </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                <td class="alert-warning" style="font-weight: bold; font-size: 16px;">
+                                    {{ i }} {% trans %}Services{% endtrans %}
+                                </td>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="col-md-6">
+                        <div class="">{{ form_row(form.personneRessource) }}</div>
+                        <div class="">{{ form_row(form.emailPersonneRessource) }}</div>
+                        <div class="">{{ form_row(form.mobilePersonneRessource) }}</div>
+                        <hr>
+                        <a href="{{ path('ref_directions') }}" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white" style="font-weight: lighter"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
+                        <button type="submit"  class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter">
+                                <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>{% trans %}Edit Ministry Direction{% endtrans %}
+                        </button>
+                    </div>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

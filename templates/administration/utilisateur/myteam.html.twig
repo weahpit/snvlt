@@ -1,0 +1,293 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans%} - {% trans %}My Team{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/myteam.png') }}" alt="attribution">  {% trans %}My Team{% endtrans %}
+        <sapn class="badge alert-danger p-2  ms-2" style="font-size: 18px; font-weight: bold;">{% trans %}locked users{% endtrans %}</sapn>
+    </h2>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <section class="section bg-white p-2 m-1" style="border-radius: 10px">
+        <div class="border border-light border-1 div_users" style="min-height: 200px;">
+            <h1 class="font-weight-light text-center mt-5">Chargement de mes utilisateurs ...</h1>
+        </div>
+
+    </section>
+
+        <div class="modal fade" id="photo" tabindex="-1" role="dialog" aria-labelledby="photo" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+
+                    <div class="modal-header text-center bg-success">
+                        <h3 class="text-light" id="Username"></h3>
+                        <button type="button" class="close text-white fs-5" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body" id="divPhoto">
+                        <div class="spinner-grow spinner-border text-success" style="width: 3rem; height: 3rem;" role="status">
+
+                            <div class="mt-5"><span class="visually-hidden"></span></div>
+                        </div>
+                    </div>
+                   {# <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">{% trans %}Close{% endtrans %}</button>
+                    </div>#}
+
+                </div>
+            </div>
+        </div>
+
+    <div class="modal fade" id="select_group" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content">
+                <div class="modal-header  alert-secondary">
+                    <h5 class="modal-title text-dark titre" id="backDropModalTitle">Changer le groupe de l'utilisateur</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body">
+                    <select class="alert-primary form-control" name="select_gr" style="font-size: 20px;text-transform: uppercase;" id="select_gr" >
+
+                    </select>
+                </div>
+                <div class="modal-footer alert-secondary">
+                    <button type="button" class="btn btn-primary mt-3" id="change_groupe" style="width: 100%; font-size: large;">{{ 'Save' | trans}}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        let id_user = 0;
+
+        getUsers()
+
+        $('#change_groupe').on('click', function(){
+            let id_groupe = $('#select_gr').val()
+            changeGroupe(id_groupe)
+        })
+        $('.utilisateur_infos').on('click', function(){
+            //e.preventDefault();
+            let UserDivPhoto = document.querySelector('#divPhoto');
+            $.ajax({
+                url:'{{ path('user_details') }}/' + this.id ,
+                type : 'POST',
+                data : {id_user: this.id},
+                success: function(response){
+                    console.log(response);
+                    let userInfos = JSON.parse(response);
+                    $('#Username').text(userInfos.nom_prenoms);
+                    var photo = "<img class='rounded-circle' src='/images/uploads/users/"+ userInfos.photo + "' alt='avatar' height='400'>";
+                    UserDivPhoto.innerHTML = photo;
+                }
+            });
+
+        })
+
+        $('body').on('click', '.btn-bloquer', function (e){
+            Swal.fire({
+                title: '{% trans %}SNVLT SECURITY{% endtrans %}',
+                html: "<h4 class='text-danger'>{% trans %}Do you want to lock this user ?{% endtrans %}</h4>",
+                imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#5daf11',
+                background: '#f8e9e9',
+                confirmButtonText: '{% trans %}Yes, lock{% endtrans %}',
+                toast: true,
+                padding: '3em'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url:'{{ path('secure_lock_user') }}/' + this.id ,
+                        type : 'POST',
+                        data : {id_user: this.id},
+                        success: function(response){
+                            console.log(response);
+                            let parentMenuInfo = JSON.parse(response);
+
+                        }
+                    });
+                    getUsers()
+                    {#Swal.fire(#}
+                    {#    '{% trans %}locked!{% endtrans %}',#}
+                    {#    '{% trans %}The user is now blocked{% endtrans %}.',#}
+                    {#    '{% trans %}Success{% endtrans %}'#}
+                    {#).then((result) => {#}
+                    {#    if (result.isConfirmed) {#}
+                    {#        document.location.reload();#}
+                    {#    }#}
+                    {#});#}
+
+                }
+            });
+        });
+
+        $('body').on('click', '.btn-groupes', function (e){
+            id_user = this.id;
+            $('#select_group').modal('show');
+            getGroupes()
+        })
+        $('body').on('click', '.btn-debloquer', function (e){
+            Swal.fire({
+                title: '{% trans %}SNVLT SECURITY{% endtrans %}',
+                text: "{% trans %}Do you want to unlock this user ?{% endtrans %}",
+                imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+                showCancelButton: true,
+                confirmButtonColor: '#5daf11',
+                cancelButtonColor: '#d33',
+                confirmButtonText: '{% trans %}Yes, Unlock{% endtrans %}!',
+                toast: true,
+                padding: '1em',
+                background: '#e6f8e8'
+
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url:'{{ path('secure_unlock_user') }}/' + this.id ,
+                        type : 'POST',
+                        data : {id_user: this.id},
+                        success: function(response){
+                            console.log(response);
+                            let parentMenuInfo = JSON.parse(response);
+
+                        }
+                    });
+                    {#Swal.fire(#}
+                    {#    '{% trans %}Unlocked!{% endtrans %}',#}
+                    {#    '{% trans %}The user is now active{% endtrans %}.',#}
+                    {#    '{% trans %}Success{% endtrans %}'#}
+                    {#).then((result) => {#}
+                    {#    if (result.isConfirmed) {#}
+                    {#        document.location.reload();#}
+                    {#    }#}
+                    {#});#}
+                    getUsers()
+                }
+
+            });
+        });
+
+        function getUsers(){
+            let contenu = '';
+            $.ajax({
+                url:'{{ path('get_my_team') }}' ,
+                type : 'POST',
+                success: function(response){
+
+                    let reponse = JSON.parse(response);
+                    contenu = '<table class="table">'
+                    contenu = contenu + '<thead>';
+                    contenu = contenu + '<tr class="alert-light">';
+                    contenu = contenu + '<th>Photo</th>';
+                    contenu = contenu + '<th>Nom et Prenoms</th>';
+                    contenu = contenu + '<th>email</th>';
+                    contenu = contenu + '<th>Mobile</th>';
+                    contenu = contenu + '<th>Groupe</th>';
+                    contenu = contenu + '<th>Action</th>';
+                    contenu = contenu + '</tr>';
+                    contenu = contenu + '</thead>';
+                    contenu = contenu + '<tbody>';
+
+                    for (var i = 0; i < reponse.length; i++){
+                        if (reponse[i].actif){
+                            contenu = contenu + '<tr>';
+                        } else {
+                            contenu = contenu + '<tr class="alert-danger" title="ce compte est bloqué">';
+                        }
+
+                        if (reponse[i].photo){
+                            contenu = contenu + '<td><img src="{{ asset('images/uploads/users/') }}'+ reponse[i].photo + '"></td>';
+                        } else {
+                            contenu = contenu + '<td><i class="fa fa-user text-secondary" style=""></i></td>';
+                        }
+
+                        if (reponse[i].isResponsable) {
+                            contenu = contenu + '<td><a class="badge bg-primary text-white font-weight-bold link" href="#" id="' + reponse[i].id + '">' + reponse[i].nomUtilisateur + " " + reponse[i].prenomsUtilisateur + '</a></td>';
+                        } else {
+                            contenu = contenu + '<td><a class="font-weight-bold link" href="#" id="' + reponse[i].id + '">' + reponse[i].nomUtilisateur + " " + reponse[i].prenomsUtilisateur + '</a></td>';
+                        }
+                        contenu = contenu + '<td>'+ reponse[i].email + '</td>';
+                        contenu = contenu + '<td>'+ reponse[i].mobile + '</td>';
+                        if (reponse[i].isResponsable) {
+                            contenu = contenu + '<td class="text-danger font-weight-bold text-uppercase"><a href="#" class="badge btn-primary text-white font-weight-bold link">' + reponse[i].nomGroupe + '</a></td>';
+                        } else {
+                            contenu = contenu + '<td class="text-dark font-weight-bold text-uppercase">' + reponse[i].nomGroupe + '</td>';
+                        }
+                        contenu = contenu + '<td>';
+
+                        if (!reponse[i].isResponsable) {
+                            contenu = contenu + '<a href="#" class="btn btn-outline-primary p-1 btn-groupes" title="Changer de groupes" id="'+ reponse[i].id +'"><i class="fa-solid fa-user-group"></a></i>';
+                        }
+
+                        contenu = contenu + '<a href="#" class="btn btn-outline-info ms-2 p-1 btn-details" style="margin-left: 10px;" title="Détails" id="'+ reponse[i].id +'"><i class="fa-solid fa-list"></a></i>';
+                        if (reponse[i].actif) {
+                            contenu = contenu + '<a href="#" class="btn btn-outline-danger ms-2 p-1 btn-bloquer" style="margin-left: 10px;" title="Bloquer l\'utilisateur" id="'+ reponse[i].id +'"><i class="fa-solid fa-ban"></a></i>';
+                        } else {
+                            contenu = contenu + '<a href="#" class="btn btn-outline-dark ms-2 p-1 btn-debloquer" style="margin-left: 10px;" title="Bloquer l\'utilisateur" id="'+ reponse[i].id +'"><i class="fa fa-unlock"></a></i>';
+                        }
+
+                        contenu = contenu + '</tr>';
+                    }
+
+                    contenu = contenu + '</tbody>';
+                    contenu = contenu + '</table>';
+                    document.querySelector(".div_users").innerHTML = contenu;
+                }
+            });
+        }
+
+        function getGroupes(){
+
+            let contenu = '';
+
+            $.ajax({
+                url:'{{ path('get_my_groups') }}' ,
+                type : 'POST',
+                success: function(response){
+                    let reponse = JSON.parse(response);
+                    for (var i = 0; i < reponse.length; i++){
+                        contenu = contenu + '<option value="'+ reponse[i].id + '">' + reponse[i].nom_groupe +  '</option>'
+                    }
+                    document.querySelector("#select_gr").innerHTML = contenu;
+                }
+            });
+        }
+        function changeGroupe(id_groupe){
+            let contenu = '';
+            $.ajax({
+                url:'{{ path('app_portail') }}snvlt/profile/change/' + id_user + '/' + id_groupe ,
+                type : 'POST',
+                success: function(response){
+                    getUsers()
+                    $('#select_group .btn-close').click()
+                }
+            });
+        }
+    </script>
+{% endblock %}

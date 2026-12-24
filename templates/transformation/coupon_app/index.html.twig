@@ -1,0 +1,490 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Coupons{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/tag.png') }}" alt="coupons">  {% trans %}Gestion des Coupons{% endtrans %}
+    </h2>
+
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+            {% if (role_utilisateur == "MINEF")  %}
+
+                    <span class="input-group-text h4 alert-light" style="min-width: 100px;"><img class="me-3" src="{{ asset('assets/icons/worker.png') }}" alt="requete"> Industriel</span>
+                    <select  class="form-control h4 border-0 mt-1" required style="text-transform: uppercase;width: 200px; font-size: 16px;" id="select_ind"  aria-label="Industriel" aria-describedby="Industriel">
+                        <option value="0">Liste usines</option>
+                        {% for usine in industriels %}
+                            <option value="{{ usine.id }}">{{ usine.raisonSocialeUsine }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn"><img src="{{ asset('assets/icons/requete.png') }}" alt="requete"></button>
+                    {#<button class="btn m-1 text-white" style="background-color: darkgreen;border-bottom: 2px solid darkblue; padding:10px 10px  5px">Générer un coupon</button>#}
+
+
+            {% endif %}
+            <a class="btn btn-primary fw-light p-1 m-2" id="btn-ajouter-coupon" style="border: 0; font-size: 16px;display:none" href="#" data-bs-toggle="modal" data-bs-target="#addCoupon"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>Générer un coupon</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css" />
+
+    <section class="section bg-white" style="border-top:2px solid darkgreen;border-bottom: 1px solid lightgrey;">
+        <h3 class="p-1 text-center text-dark" style="background: linear-gradient(#d4e2f6,#b8d0f1)">Le coupon constitue un ensemble d'informations spécifiques fourni par l'industriel à son client</h3>
+        <div class="card">
+            <div class="card-body">
+                    <div class="p-2 row div_contenu w-100" >
+                        {% if (role_utilisateur == "MINEF")  %}
+                                <img class="mx-auto" src="{{ asset('assets/images/coupons-client.jpg') }}" style="height: 256px;" alt="coupon">
+                        {% endif %}
+                    </div>
+            </div>
+        </div>
+
+    </section>
+    <!-- Modal -->
+    <div class="modal fade" id="addCoupon" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fs-5" id="staticBackdropLabel"><img src="{{ asset('assets/images/webapp/contrat.png') }}" alt="contrats" style="height: 24px;margin-right: 5px;">Ajouter un coupon</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body bg-white p-2">
+                    <div class="m-2 p-1 border border-1" style="height: 450px;overflow-y: scroll;">
+                        <div class="row">
+
+                            <div class="col-md-5 p-2  border border-1">
+                                <div class="mb-2" style="border: 1px solid lightgrey">
+                                    <span class=" alert-light" style="min-width: 150px;">Contrat</span>
+                                    <select  class="fmt-2 mb-2 alert-warning w-100 text-dark font-weight-bold" required style="font-size: 14px;text-transform: uppercase;max-width: 300px;border:1px white solid;" id="select_contrat"  aria-label="contrat" aria-describedby="contrat">
+                                        <option value="0">Liste contrats</option>
+                                    </select>
+                                    <div class="div_contrat alert-warning w-100 p-2 mt-2" style="border-top: 2px solid #da7206">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7  div_docs" style="display:none;">
+                                <h4 style="color: #0C9A9A;">Documents légaux à partager</h4>
+                                <div class="d-inline-flex">
+                                    <select name="select_doc" id="select_doc" style="color:black;width: 400px;font-size: 14px;">
+                                        <option class="text-dark font-weight-bold" value="0">Liste des documents</option>
+                                    </select>
+                                    <button class="btn btn-primary ms-2" id="btn_valider">Ajouter</button>
+
+                                </div>
+                                <div>
+                                    <table class="table mt-2 table_docs">
+                                        <thead>
+                                        <tr class="alert-success">
+                                            <th></th>
+                                            <th>Dénomination</th>
+                                            <th>Expire le</th>
+                                            <th>Action</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody class="body_contenu">
+                                        <tr></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+
+        let id_usine = 0;
+        let id_contrat = 0;
+        let id_coupon = 0;
+        let nb_lignes_docs= 0;
+
+        {% if app.user.codeIndustriel %}
+        id_usine = {{ app.user.codeindustriel.id }};
+        document.querySelector("#btn-ajouter-coupon").style = "border: 0; font-size: 16px;display:inline"
+        load_contrats();
+        load_coupons()
+        {% else %}
+        $('#select_ind').val("0")
+        $('#select_ind').on('change', function (){
+            id_usine = this.value;
+            if (id_usine > 0){
+                document.querySelector("#btn-ajouter-coupon").style = "border: 0; font-size: 16px;display:inline"
+                load_contrats();
+                load_coupons()
+            } else {
+                document.querySelector("#btn-ajouter-coupon").style = "border: 0; font-size: 16px;display:none"
+            }
+        })
+        {% endif %}
+        $('#select_contrat').on('change', function (){
+            id_contrat = this.value;
+            if (id_contrat > 0){
+                affiche_contrat();
+            }
+        })
+        //Affiche les coupons
+
+        $('#select_ind').on('change', function (){
+            if (this.value === "0"){
+
+            } else {
+                load_coupons();
+
+            }
+        })
+
+        function load_coupons() {
+            let url = "";
+            document.querySelector('.div_contenu').innerHTML = '<h1 class="font-weight-light text-center text-secondary mt-4 w-100">Chargement Coupons...</h1>';
+            {% if(app.user.codeIndustriel) %}
+            url = '{{ path('app_portail') }}snvlt/coupon/all/{{ app.user.codeIndustriel.id }}';
+            {% else %}
+            url = '{{ path('app_portail') }}snvlt/coupon/all/' + $('#select_ind').val();
+            {% endif %}
+            let contenu = ''
+            $.ajax({
+                url : url,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse.length > 0){
+                        contenu +='<table class="table table-hover table-striped" style="" id="table_coupons">'
+                        contenu +='<thead style="background: linear-gradient(#c0f2c0, #93cfa8);color: black;">'
+                        contenu +='<tr style="width: 100%;">'
+                        contenu +='<th style="font-size: 16px;">N° Coupon</th>'
+                        contenu +='<th style="font-size: 16px;">N° Contrat</th>'
+                        contenu +='<th style="font-size: 16px;">Client</th>'
+                        contenu +='<th style="font-size: 16px;">Contact</th>'
+                        contenu +='<th style="font-size: 16px;">Adresse</th>'
+                        contenu +='<th style="font-size: 16px;">Expire le</th>'
+                        {% if (app.user.codeGroupe.id == 1 or (app.user.codeindustriel and app.user.isResponsable)) %}
+                            contenu +='<th style="font-size: 16px;">Actions</th>'
+                        {% endif %}
+                        contenu +='</tr>'
+                        contenu +='</thead>'
+                        contenu +='<tbody class="body_coupons">'
+
+                        if (reponse.length > 0){
+                            let j=0;
+                            for(var i=0; i < reponse.length; i++){
+                                var aujourdhui = new Date()
+                                var nbJours = getNbJours(aujourdhui, new Date(reponse[i].date_expiration));
+                               /* if (nbJours >=0){*/
+                                    j++;
+                                    contenu +='<tr>';
+
+                                    contenu +='<td><a href="#" class="badge p-1 text-dark font-weight-bold cp_ind" style="font-size: 14px;background: linear-gradient(#c0f2f0, #93cecf)">' + reponse[i].numero + '</a></td>';
+
+                                    contenu +='<td style="font-size: 16px;">' + reponse[i].contrat + '</td>';
+                                    contenu +='<td style="font-size: 16px;">' + reponse[i].client + '</td>';
+                                    contenu +='<td style="font-size: 16px;">' + reponse[i].contact + '</td>';
+                                    contenu +='<td style="font-size: 16px;">' + reponse[i].adresse + '</td>';
+                                    contenu +='<td style="font-size: 16px;">' + reponse[i].expire_le + '</td>';
+                                    {% if (app.user.codeGroupe.id == 1 or (app.user.codeindustriel and app.user.isResponsable)) %}
+                                        contenu +='<td style="font-size: 16px;"><a class="btn supprime_coupon mb-2 mt-2 text-white" style="border-radius: 0;background: red;" href="#" id="'+ reponse[i].id_coupon +'"><i class="fa fa-trash text-white"></i> Supprimer</td>';
+                                    {% endif %}
+                                    contenu +='</tr>';
+                                }
+                                document.querySelector('.div_contenu').innerHTML = contenu;
+                            dataTableSnvltNoButton("#table_coupons", 10)
+                        }
+                    }
+                }
+            })
+        }
+
+        function load_contrats() {
+            $.ajax({
+                url : '{{ path('my_contracts') }}/' + id_usine,
+                'type': 'POST',
+                success: function (response){
+                    let reponse = JSON.parse(response);
+                    var contenu_contrat = '<option value="0">-- Sélectionnez un contrat---</option>';
+
+                    for (let i = 0; i < reponse.length; i++){
+                        contenu_contrat = contenu_contrat + '<option value="' + reponse[i].id_contrat + '">' + reponse[i].numero_contrat + '</option>'
+                    }
+
+                    document.querySelector("#select_contrat").innerHTML = contenu_contrat;
+                    document.querySelector("#select_contrat").value = "0";
+                },
+                error: function (erreur){
+                    console.log(erreur)
+                }
+            })
+        }
+
+        function affiche_contrat() {
+            let contenu = '';
+            document.querySelector(".div_contrat").innerHTML = 'chargement...'
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/contrat/search/' + id_contrat,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    contenu += '<h5 class="font-weight-bold m-2 txt_coupon"></h5>'
+                    contenu += '<p class="p-1 m-2 text-dark" style="background: linear-gradient(#dbe7f8, #d2e2f9)"><b>Client : </b>' + reponse.client + '</p>'
+                    contenu += '<p class="p-1 m-2 text-dark" style="background: linear-gradient(#dbe7f8, #d2e2f9)"><b>Pays : </b>' + reponse.pays + '</p>'
+                    contenu += '<p class="p-1 m-2 text-dark" style="background: linear-gradient(#dbe7f8, #d2e2f9)"><b>Contact : </b>' + reponse.contact + '</p>'
+                    contenu += '<p class="p-1 m-2 text-dark" style="background: linear-gradient(#dbe7f8, #d2e2f9)"><b>Mobile : </b>' + reponse.lead + '</p>'
+
+                    contenu += '<hr>'
+                    contenu += '<div class="d-flex">'
+                    contenu += '<button type="button"  class="btn btn-sm bg-warning p-2 mb-2 generer w-100 text-dark"  style="font-weight: lighter">'
+                    contenu += '<i class="mdi mdi-tag" style="font-size: 18px;margin-right: 10px"></i>Générer le coupon'
+                    contenu += '</button>'
+                    contenu += '</div>'
+
+                    document.querySelector(".div_contrat").innerHTML = contenu;
+                },
+                error : function (){
+                    document.querySelector(".div_contrat").innerHTML = '<span class="h1 font-weight-light text-danger">Erreur !</span>';
+                }
+            })
+        }
+
+        $('body').on('click', '.generer', function (e){
+            if (id_coupon === 0){
+                generer_coupon();
+                $(this).text("Génération...")
+                $(this).prop('enabled', false)
+            } else {
+                $('#addCoupon .btn-close').click()
+                let texte = "";
+                if (nb_lignes_docs === 0){
+                    texte = "Vous n'avez sélectionné aucun document!<br> Voulez-vous tout de même finaliser le coupon ?"
+                } else {
+                    texte = "vous allez finaliser le coupon !"
+                }
+                Swal.fire({
+                    title: '{% trans %}Gestion des coupons{% endtrans %}',
+                    text: texte,
+                    imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+                    showCancelButton: true,
+                    confirmButtonColor: '#5daf11',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'OUI, Finaliser',
+                    cancelButtonText: 'NON',
+                    toast: true,
+                    padding: '1em',
+                    background: '#e6f8e8'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        finaliser_coupon(id_coupon);
+                    } else {
+                        $('#addCoupon').modal("show")
+                    }
+                });
+            }
+        })
+        function initialise(){
+            $('#client').val('');
+            $('#pays').val('');
+            $('#contact').val('');
+            $('#lead').val('');
+        }
+        function generer_coupon(){
+            let contrat = $('#select_contrat').val();
+            if(contrat === "0"){
+                render_toast_value("Merci de sélectionner un contrat SVP", 2)
+            } else {
+                $.ajax({
+                    url : '{{ path('app_portail') }}snvlt/coupon/create/' + contrat,
+                    type: 'POST',
+                    success : function (response){
+                        let reponse = JSON.parse(response);
+                        if (reponse[0].code === 'SUCCESS'){
+                            $('.txt_coupon').html('<span class="text-dark">coupon N°</span> <span class="ms-2 text-danger">' + reponse[0].coupon + '</span>');
+                            id_coupon = reponse[0].id
+                            $('.generer').removeClass("bg-warning")
+                            $('.generer').removeClass("text-dark")
+                            $('.generer').addClass("bg-primary")
+                            $('.generer').addClass("text-white")
+                            $('.generer').text("Finaliser le coupon")
+
+                            render_toast_value("COUPON GENERE AVEC SUCCES", 1)
+                            document.querySelector('.div_docs').style = "display:inline;"
+                            rafraichir_docs_liste()
+                        } else {
+                            render_toast_value("ERREUR LORS DE LA GENERATION DU COUPON", 0)
+                        }
+                    }
+                })
+            }
+        }
+        function liste_docs(){
+            let contenu = "";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/coupon/all-docs/' + id_coupon,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    let index = 0;
+                    if (reponse.length > 0){
+                        for(var i=0; i < reponse.length; i++){
+                            index = index + 1;
+                            let fichier = "{{ asset('images/doc_operateurs/') }}" + reponse[i].fichier;
+                            let dimensions_frame = "'width=600,height=800,margin=auto'";
+                            contenu = contenu + '<tr>';
+                            contenu = contenu + '<td>' + index + '</td>';
+                            contenu = contenu + '<td style="font-size: 16px;font-weight: bold;"><a href="#" target="popup" onclick="window.open(' + fichier + ',' + fichier +',' + dimensions_frame + ')">' + reponse[i].denomination + '<a></td>';
+                            contenu = contenu + '<td style="font-size: 16px;font-weight: bold;">' + reponse[i].expire_le + '</td>';
+
+                            contenu = contenu + '<td><a class="doc_delete" id="' + reponse[i].id_op + '" href="#" data-bs-target="#deleteDoc" data-bs-toggle="modal"><img src="{{ asset('assets/icons/16x16/trash.png') }}"  style="height: 24px;width: 24px;"></a></td>';
+
+                            contenu = contenu + '</tr>';
+                        }
+                    }
+                    document.querySelector('.body_contenu').innerHTML = contenu;
+                    nb_lignes_docs = $('.body_contenu tr').length
+                }
+            })
+        }
+
+        function ajouter_document(){
+            let code_doc = $('#select_doc').val();
+            let contenu = '';
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/coupon/add-doc/' + code_doc + '/' + id_coupon,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].code === 'SUCCESS'){
+                        liste_docs();
+                        rafraichir_docs_liste();
+                    } else {
+                        render_toast_value("Erreur lors de l\'affectation du document", 0)
+                    }
+                }
+            })
+        }
+
+        function rafraichir_docs_liste(){
+            let contenu = '<option class="text-dark font-weight-bold" value="0">Liste des documents</option>';
+
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/coupon/list-doc/' + id_coupon,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse.length > 0){
+
+                        for(var i=0; i < reponse.length; i++){
+                            contenu = contenu + '<option value="' + reponse[i].id + '">' + reponse[i].denomination + '</option>'
+                        }
+                        document.querySelector('#select_doc').innerHTML = contenu;
+                    }
+                }
+            });
+        }
+        function retirer_document(doc){
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/coupon/remove-doc/' + doc,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].code === "SUCCESS"){
+                        rafraichir_docs_liste()
+                        liste_docs()
+                        Swal.fire(
+                            {
+                                title: 'Finalisation du coupon',
+                                html: '<h3 class="text-danger">Succès! Le document a été retiré</h3>',
+                                confirmButtonColor: '#229304',
+                                confirmButtonText: 'OK',
+                                toast: true,
+                                padding: '1em',
+                                background: '#ebf8d5'
+
+                            });
+                        render_toast_value('information! \n\n Le document a été retiré', 3)
+                    } else {
+                        render_toast_value('Erreur constaté lors du retrait du document! Le document semble ne pas exister', 0)
+                    }
+                }
+            });
+        }
+
+        function finaliser_coupon(id_coupon){
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/coupon/finalise-coupon/' + id_coupon,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse[0].code === "SUCCESS"){
+                        render_toast_value(reponse[0].msg & " Un lien a été envoyé à votre client par mail.", 1);
+                        $('#addCoupon .btn-close').click()
+                        load_coupons()
+                    } else {
+                        render_toast_value("Erreur : " + reponse[0].msg, 0);
+                    }
+                }
+            });
+        }
+
+        function supprime_coupon(id_coupon){
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/coupon/supprime-coupon/' + id_coupon,
+                type: 'POST',
+                success : function (response){
+                    let reponse = JSON.parse(response);
+                    render_toast_value(reponse.msg, reponse.code);
+                    if (reponse.code === 1){
+                        load_coupons()
+                    }
+                }
+            });
+        }
+
+
+        $('#btn_valider').on('click', function (e){
+            ajouter_document();
+        })
+        $('body').on('click', '.supprime_coupon', function (e){
+            supprime_coupon(this.id);
+        })
+
+    </script>
+{% endblock %}
+

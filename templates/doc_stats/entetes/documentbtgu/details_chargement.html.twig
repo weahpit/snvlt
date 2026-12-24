@@ -1,0 +1,238 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Déchargement Grumes BTGU - [ {{ chargement.numeroPagebtgu }} - {{ chargement.codeDocbtgu.codeUsine.raisonSocialeUsine }}]
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/loading.png') }}" alt="{% trans %}btgu{% endtrans %}">    Déchargement Grumes BTGU - [Connaissement N° : {{ chargement.numeroPagebtgu }}]
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+{#            {% if (chargement.photo) %}#}
+{#            <a class="btn alert-dark text-dark p-2 mt-2" style="border: 0px; font-size: 20px;" href="{{ asset('images/uploads/btgu') }}/{{ chargement.photo }}" target="_blank"> <img src="{{ asset('assets/images/webapp/photo.png') }}" alt="photo" height="32" style="margin-right: 5px;">{% trans %}Show photo{% endtrans %}</a>#}
+{#            {% endif %}#}
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/resources/libs/leaflet-measure.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/resources/Leaflet.PolylineMeasure.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/resources/libs/leaflet-measure.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/Js/cartographie/style.css') }}">
+    <link rel="stylesheet" href="https://elrobis.github.io/L.Control.ZoomBar/src/L.Control.ZoomBar.css">
+
+    </style>
+    {% set volumeTotal = 0 %}
+    {% for ligne in  chargement.lignepagebtgus %}
+        {% set volumeTotal = volumeTotal +  ligne.volume %}
+    {% endfor %}
+    {% set volumeTotal = (volumeTotal) %}
+    <section class="section p-2" style="background:radial-gradient(#7e8590, #cad2d8); border: 4px green solid">
+        <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
+
+            <div class="card-body p-2" style="background: #f4f2f2">
+                {% if (chargement.confirmationUsine == true) %}
+                    <div class="p-2 m-2 text-white" style="background: #058021; font-size: 22px;">Chargement de grumes BTGU accepté par {{ chargement.UsineDestinataire.raisonSocialeUsine }}</div>
+                {% endif %}
+
+                <div class="row alert-light " style="font-size: 20px;">
+                    <div class="mb-3 col-md-6">
+                        <div class="row alert-light">
+                            <span class="col-md-6" style="font-size: 20px;">Type Document</span>
+                            <span class="font-weight-bold col-md-6" style="font-size: 20px;color:orangered;"> BTGU </span>
+                        </div>
+                        <div class="row alert-light ">
+                            <span class="col-md-6" style="font-size: 20px;">Usine Fournisseur</span>
+                            <span class="text-dark font-weight-bold col-md-6" style="font-size: 20px;">{{ chargement.codeDocbtgu.codeUsine.raisonSocialeUsine }} </span>
+                        </div>
+                        <div class="row alert-light ">
+                            <span class="col-md-6" style="font-size: 20px;">ville</span>
+                            <span class="text-dark font-weight-bold badge alert-dark p-1" style="font-size: 20px;margin-left: 10px;">{{ chargement.codeDocbtgu.codeUsine.ville }}</span>
+                        </div>
+                        <div class="row alert-light ">
+                            <span class="col-md-6" style="font-size: 20px;">Document</span>
+                            <span class="text-dark font-weight-bold badge alert-dark p-1" style="font-size: 20px;margin-left: 10px;">{{ chargement.codeDocbtgu.numeroDocbtgu }}</span>
+                        </div>
+                        <div class="row alert-light ">
+                            <span class="col-md-6" style="font-size: 20px;">Date de chargement</span>
+                            <span class="text-dark font-weight-bold col-md-6" style="font-size: 20px;">{{ chargement.datechargement | date('d/m/Y') }}</span>
+                        </div>
+                        <div class="row alert-light ">
+                            <span class="col-md-6" style="font-size: 20px;">Destination</span>
+                            <span class="text-dark font-weight-bold col-md-6" style="font-size: 20px;">{{ chargement.UsineDestinataire.raisonSocialeUsine }} - {{ chargement.destination }}</span>
+                        </div>
+                        <div class="row alert-light mb-2">
+                            <span class="col-md-6" style="font-size: 20px;">Volume Total</span>
+                            <span class="text-white font-weight-bold badge p-2 bg-danger" style="font-size: 20px;margin-left: 10px;">{{ volumeTotal }} m<sup>3</sup></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-center my-auto">
+                        {% if not (chargement.confirmationUsine == true) %}
+                            <label style="font-size: 24px;font-weight: bold;">
+                              Date Arrivée :  <input type="date" id="date_arrivee" value="{{ chargement.dateArrivee | date('d/m/Y') }}" style="font-size: 24px; border: 4px solid darkgreen;">
+                            </label><br>
+                            <label class="text-danger alert-info border border-danger font-weight-bold p-2 mt-4" style="font-size: 18px;">Receptionnez le chargement (obligatoire)</label>
+                        {% else %}
+                            <span class="col-md-6"  style="font-size: 24px;font-weight: bold;">Date Arrivée :</span>
+                            <span class="text-white font-weight-bold badge p-2 bg-danger"  style="font-size: 24px;font-weight: bold;">{{ chargement.dateArrivee | date('d/m/Y') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <table class="table mb-2" id="data_btgu">
+                    <thead>
+                    <tr class="alert-primary">
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">{{ 'Tree No' |trans}}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">{{ 'Letter' |trans}}</th>
+                        <th class="font-weight-bold" style="font-size: 20px;width: 15%;">{{ 'species' |trans }}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'Zone' |trans }}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'X' |trans}}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'Y' |trans}}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'length' |trans}}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 7%;">{{ 'Diameter' |trans}}</th>
+                        <th class="text-center font-weight-bold" style="font-size: 20px;width: 10%;">{{ 'Volume m' |trans}}<sup>3</sup></th>
+                    </tr>
+                    </thead>
+                    <tbody class="bg-white text-center">
+                    {% for ligne_btgu in chargement.lignepagebtgus %}
+                        <tr>
+                            <td>{{ ligne_btgu.numeroArbre }}</td>
+                            <td>{{ ligne_btgu.lettreBille }}</td>
+                            <td>{{ ligne_btgu.essence.nomVernaculaire }}</td>
+                            <td>{{ ligne_btgu.zh.zone }}</td>
+                            <td>{{ ligne_btgu.x }}</td>
+                            <td>{{ ligne_btgu.y }}</td>
+                            <td>{{ ligne_btgu.lng }}</td>
+                            <td>{{ ligne_btgu.dm }}</td>
+                            <td class="font-weight-bold text-danger">
+
+                                {{ ligne_btgu.volume}}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% if not (chargement.confirmationUsine == true) %}
+                {% if (app.user.codeindustriel and chargement.confirmationUsine == false) %}
+                    <hr>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#acceptRequest" class="btn btn-sm bg-primary p-2 me-2 ms-5 text-white font-weight-light" style="font-size: 20px;font-weight: lighter"><i class="mdi mdi-check-circle" style="font-size: 24px;margin-right: 10px;"></i>Accepter le chargement</a>
+{#                    <a href="#" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white font-weight-light" style="font-size: 20px;font-weight: lighter" disabled=""><i class="mdi mdi-message-alert" style="font-size: 24px;margin-right: 10px;"></i>Rejeter le chargement</a>#}
+                {% endif %}
+                {% else %}
+                    <div class="text-center p-2"><a href="{{ path('app_tdb_admin') }}" class="btn btn-sm p-2 mt-4 mx-auto text-white font-weight-light" style="font-size: 20px;font-weight: lighter;background-color: #32707b" disabled=""><i class="mdi mdi-chart-bar" style="font-size: 24px;margin-right: 10px;"></i>Revenir au Tableau de bord</a></div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal ACCEPT-->
+    <div class="modal fade" id="acceptRequest" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content">
+                <div class="modal-header alert-success">
+                    <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> Chargement de grumes</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="justify-content-start d-inline-flex">
+                        <div class="m-2">
+                            <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                        </div>
+                        <div class="m-2">
+                            <label for="motif" class="text-dark font-weight-bold">Nous avons besoin de votre approbation</label>
+                            <h6  class="text-danger ">Voulez-vous autoriser ce chargement de grumes sur votre parc usine ?</h6>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading" data-bs-dismiss="modal" id="{{ chargement.id }}"  style="font-size: 20px;">
+                            <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>{{ 'Cancel'|trans }}
+                        </a>
+                        <a type="button" class="btn btn-success accepter font-weight-light  accept_loading" id="{{ chargement.id }}" style="font-size: 20px;margin-left: 15px;">
+                            <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Autoriser
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <script src="{{ asset('assets/Js/cartographie/resources/leaflet/leaflet.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/libs/leaflet.browser.print.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/jquery/jquery-3.6.0.min.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/leaflet-providers.js') }}"></script>
+    <script src="{{ asset('assets/Js/cartographie/resources/Leaflet.PolylineMeasure.js') }}"></script>
+    <script src="https://elrobis.github.io/L.Control.ZoomBar/src/L.Control.ZoomBar.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+
+    <script>
+        $('.accept_loading').on('click', function (){
+            let date_arrivee = new Date($('#date_arrivee').val());
+            let date_jour = new Date();
+            let date_depart = new Date('{{ chargement.dateDepart | date('d/m/Y') }}');
+            let date_chargement = new Date('{{ chargement.dateChargement | date('d/m/Y') }}');
+            if (date_arrivee == null){
+                render_toast_value("Merci de renseigner la date d'arrivée", 2)
+            }else if (calculNbJours(date_arrivee, date_jour) < 0){
+                render_toast_value("Désolé! La date d'arrivée doit être antérieure ou égale à la date actuelle", 2)
+            }else if (calculNbJours(date_depart, date_arrivee) < 0){
+                render_toast_value("Désolé! La date d'arrivée doit être postérieure ou égale à la date de départ", 2)
+            } else if (calculNbJours(date_chargement, date_arrivee) < 0 || calculNbJours(date_chargement, date_depart) < 0 ) {
+                render_toast_value("Désolé! La date de chargement ne peut être supérieure à la date de départ ou d'arrivée", 2)
+            } else {
+                accepter_chargement($('#date_arrivee').val())
+            }
+        })
+
+        function accepter_chargement(date_arrivee){
+            $.ajax({
+                'url' : '{{ path('app_portail') }}snvlt/detail_btgu_loading/accept/{{ chargement.id }}/' + date_arrivee,
+                type : 'POST',
+                success : function (){
+                    render_toast_value("Chargement accepté", 1)
+                    document.location.reload();
+                },
+                error : function (erreur){
+                    render_toast_value("Chargement refusé", 0)
+                }
+            })
+        }
+
+        function calculNbJours(date1, date2){
+            const differenceInMilliseconds = date2.getTime() - date1.getTime(); // Conversion en millisecondes
+            const differenceInDays = differenceInMilliseconds /  (1000 * 60 * 60 * 24); // Conversion en jours
+            return differenceInDays;
+        }
+    </script>
+
+{% endblock %}

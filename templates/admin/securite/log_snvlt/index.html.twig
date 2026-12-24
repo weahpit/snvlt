@@ -1,0 +1,309 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Journal Evènements SNVLT
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/events.png') }}" alt="groupe" height="40">  journal Evènements
+    </h2>
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+
+{% block page_content %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+
+    <style>
+        .row {
+            margin: 10px;
+        }
+
+        .btnMenu  {
+
+        }
+
+        .btnMenu hover {
+            border-bottom: #0a53be 2px solid;
+        }
+
+        .txt-input {
+            border: 1px lightgrey solid;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 5px;
+            border-radius: 0;
+        }
+        .txt-input select, input:focus{
+            border-bottom: 2px #0241ff solid;
+        }
+        .txt-input label{
+            font-weight: bold;
+        }
+        .input_log {
+            background: white;border: 1px solid lightgrey;
+            border-radius: 0;
+            border-bottom: 1px solid darkgreen;
+        }
+        .btn-log {
+            background: #cfcdcd;
+            border: 1px solid #938f8f;
+            border-radius: 0;
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+    .btn-export {
+            background: linear-gradient(#e1e3e1, #e6ebe6);
+            border: 2px solid #4f504f;
+            border-radius: 0;
+            padding-left: 5px;
+            padding-right: 5px;
+            font-weight: bold;
+            color: #000000;
+        }
+
+    </style>
+    <h3 class="text-center text-danger lbl_enr"></h3>
+
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;overflow-y: scroll;">
+        <div class="card">
+            <div class="p-2 div_Log" style="height: 700px;overflow-y: scroll;font-size: 14px;">
+                <div class="w-100">
+                        <div class="mt-2 mb-2 p-1 text-center alert-light">
+                            <label for="critere" class="font-weight-bold">Critère</label>
+                            <select class="p-1 input_log" name="critere" id="critere" style="">
+                                <option value="0">Tous les évènements</option>
+                                <option value="1">Par utilisateur</option>
+                            </select>
+                            <select class="text-primary utilisateurs" name="utilisateurs" id="utilisateurs" style="display: none;width:300px;"></select>
+                            <label class="font-weight-bold" style="margin-left: 10px;">Période
+                                <input class="input_log ms-4" type="date" id="date1" style="background: white;border: 1px solid lightgrey;border-radius: 0;">
+                                <input class="ms-2 input_log" type="date" id="date2" style="background: white;border: 1px solid lightgrey;border-radius: 0;">
+                                <button id="btn-rechercher" class="btn-log">Rechercher</button>
+                            </label>
+                        </div>
+                    <hr>
+                        <div class="p-1 w-100 div_events text-dark" style="min-height: 200px;border: 1px solid #959393;">
+                            <h1 class="text-secondary font-weight-light text-center mt-4">Merci de sélectionner un critère et une période</h1>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {#<script src="{{ asset('assets/select2/select2.min.js') }}"></script>#}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+        let my_json = "";
+        document.querySelector("#critere").value = "0"
+
+        getAllUsers()
+
+        $("#critere").on('change', function (){
+            let utilisateurs = document.querySelector("#utilisateurs")
+            if (this.value === "0"){
+                utilisateurs.style = "display:none;"
+                utilisateurs.value = null
+            } else {
+                utilisateurs.style = "display:inline;max-width:250px;"
+            }
+        })
+
+        $("#btn-rechercher").on('click', function (){
+            let date1 = document.querySelector("#date1").value
+            let date2 = document.querySelector("#date2").value
+            let critere = document.querySelector("#critere").value
+            let utilisateur = document.querySelector("#utilisateurs").value
+
+            if (date1 === null || date2 === null || date1 === "" || date2 === "" || (date1 > date2)){
+                render_toast_value("Merci de sélectionner une période correcte !", 2)
+            } else {
+                if (critere === "0"){
+                    getAllEventsByPeriod(date1, date2)
+                } else {
+                    if (utilisateur === "0"  | utilisateur === null ){
+                        render_toast_value("Merci de sélectionner un utilisateur !", 2)
+                    } else {
+                        getAllEventsByPeriodAndUser(date1, date2, utilisateur)
+                    }
+                }
+            }
+        })
+
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, "Event_log");
+        });
+
+        function getAllUsers(){
+            let liste_users = "";
+            document.querySelector("#utilisateurs").innerHTML = '<option value="0">Chargemment...</option>';
+            $.ajax({
+                url: '{{path('get_all_users')}}',
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        liste_users += '<option value="0">Sélectionnez un utilisateur SVP !</option>'
+                        for (var i = 0; i < reponse.data.length ; i++){
+                            liste_users += '<option value="' + reponse.data[i].id + '">'  + reponse.data[i].nom_prenoms +'     <span class="text-dark ms-3" style="color:black;margin-left:25px;">('  + reponse.data[i].email + ')</span></option>'
+                        }
+                        } else {
+                            liste_users = '<option value="0">Aucun utilisateur enregistré !</option>'
+                        }
+
+                    document.querySelector("#utilisateurs").innerHTML = liste_users;
+
+
+                    },
+                    error: function() {
+                        document.querySelector("#utilisateurs").innerHTML = "Erreur constatée ! ";
+                    }
+            })
+        }
+
+        function getAllEventsByPeriod(date1, date2){
+            let liste_events = "";
+            document.querySelector(".div_events").innerHTML = '<div class="text-center"><h3 class="fw-light text-center mt-4 text-secondary">Chargement des évènements sur la période sélectionnée</h3>' +
+                '<img class="spinload mx-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="200" style="margin-top: -8px;"></div>';
+            $.ajax({
+                url: '{{path('app_log_snvlt')}}/FindByPeriode/' + date1 + '/' + date2,
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        my_json = reponse.data;
+                        liste_events = '<div class="text-dark info_donnees text-center p-2"><button id="btn-export" class="btn-export" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        liste_events += '<table class="table table-striped table-hover table-responsive w-100" style="width: 100%;" id="tbl_donnees">'
+                        liste_events += '<thead>'
+                        liste_events += '<tr class="alert-light">'
+                        liste_events += '<th style="width: 10%">Action</th>'
+                        liste_events += '<th style="width: 10%">Source</th>'
+                        liste_events += '<th style="width: 15%">utilisateur</th>'
+                        liste_events += '<th style="width: 10%">Date</th>'
+                        liste_events += '<th style="width: 50%">Description</th>'
+                        liste_events += '<th style="width: 50%">Adresse IPV4</th>'
+                        liste_events += '</tr>'
+                        liste_events += '<tbody>'
+                        for (var i = 0; i < reponse.data.length ; i++){
+                            liste_events += '<tr class="text-dark">'
+                            liste_events += '<td>' +reponse.data[i].action + '</td>'
+                            liste_events += '<td>' +reponse.data[i].source + '</td>'
+                            liste_events += '<td>' +reponse.data[i].cree_par + '</td>'
+                            liste_events += '<td>' +reponse.data[i].cree_le + '</td>'
+                            liste_events += '<td>' +reponse.data[i].description + '</td>'
+                            liste_events += '<td>' +reponse.data[i].ip + '</td>'
+                            liste_events += '</tr>'
+                        }
+                        liste_events += '</tbody>'
+                        liste_events += '</table>'
+                        } else {
+                        liste_events = '<option value="0">Aucun évènement produit !</option>'
+                        }
+                    render_toast_value(reponse.msg, reponse.code)
+                    document.querySelector(".div_events").innerHTML = liste_events;
+                    getDatatable()
+                    },
+                    error: function(xhr,  error) {
+                        document.querySelector(".div_events").innerHTML = '<h1>Une erreur s\'est produite ! </h1>';
+                    }
+            })
+        }
+
+        function getAllEventsByPeriodAndUser(date1, date2, id_user){
+            let liste_events = "";
+            document.querySelector(".div_events").innerHTML = '<div class="text-center"><h3 class="fw-light text-center mt-4 text-secondary">Chargement des évènements sur la période sélectionnée</h3>' +
+                '<img class="spinload mx-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="200" style="margin-top: -8px;"></div>';
+            $.ajax({
+                url: '{{path('app_log_snvlt')}}/FindByPeriodeAndUser/' + date1 + '/' + date2+ '/' + id_user,
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        my_json = reponse.data;
+                        liste_events = '<div class="text-dark info_donnees text-center p-2"><button id="btn-export" class="btn-export" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        liste_events += '<table class="table table-striped table-hover table-responsive" id="tbl_donnees">'
+                        liste_events += '<thead>'
+                        liste_events += '<tr class="alert-light">'
+                        liste_events += '<th style="width: 10%">Action</th>'
+                        liste_events += '<th style="width: 10%">Source</th>'
+                        liste_events += '<th style="width: 15%">utilisateur</th>'
+                        liste_events += '<th style="width: 10%">Date</th>'
+                        liste_events += '<th style="width: 50%">Description</th>'
+                        liste_events += '</tr>'
+                        liste_events += '<tbody>'
+                        for (var i = 0; i < reponse.data.length ; i++){
+                            liste_events += '<tr class="text-dark">'
+                            liste_events += '<td>' +reponse.data[i].action + '</td>'
+                            liste_events += '<td>' +reponse.data[i].source + '</td>'
+                            liste_events += '<td>' +reponse.data[i].cree_par + '</td>'
+                            liste_events += '<td>' +reponse.data[i].cree_le + '</td>'
+                            liste_events += '<td>' +reponse.data[i].description + '</td>'
+                            liste_events += '</tr>'
+                        }
+                        liste_events += '</tbody>'
+                        liste_events += '</table>'
+                        } else {
+                        liste_events = '<option value="0">Aucun évènement produit !</option>'
+                        }
+                    render_toast_value(reponse.msg, reponse.code)
+                    document.querySelector(".div_events").innerHTML = liste_events;
+                    getDatatable()
+
+                    },
+                    error: function(xhr,  error) {
+                        document.querySelector(".div_events").innerHTML = '<h1>Une erreur s\'est produite ! </h1>';
+                    }
+            })
+        }
+
+        function getDatatable(){
+            let table = new DataTable("#tbl_donnees", {
+                responsive: true,
+                pageLength: 10,
+                colReorder: true,
+                order: [[3, 'desc']],
+                language: {
+                    processing:     "Traitement en cours...",
+                    search:         "Rechercher&nbsp;:",
+                    lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                    info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                    infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                    infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                    infoPostFix:    "",
+                    loadingRecords: "Chargement en cours...",
+                    zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                    emptyTable:     "Aucune donnée disponible dans le tableau",
+                    paginate: {
+                        first:      "Premier",
+                        previous:   "Pr&eacute;c&eacute;dent",
+                        next:       "Suivant",
+                        last:       "Dernier"
+                    },
+                    aria: {
+                        sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                        sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                    }
+                }
+            });
+        }
+    </script>
+
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Traçabilité colis
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/tracabilite_colis.png') }}" height="64" alt="requetes">  Traçabilité du colis
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+
+        <div class="form-floating">
+            <label class="font-weight-bold text-dark" for="usines">Usine</label><br>
+            <select  name="usines" id="usines" style="padding:4px;width:250px;border : 1px solid #9c9a9a;"></select>
+        </div>
+
+        <div class="form-floating">
+            <label class="font-weight-bold text-dark" style="margin-left: 10px;" for="contrats">Contrats</label><br>
+            <select name="contrats" id="contrats" style="padding:4px;width:150px;border : 1px solid lightgray;margin-left: 10px;"></select>
+        </div>
+
+        <div class="form-floating">
+            <label class="font-weight-bold text-dark" style="margin-left: 10px;" for="contrats">Colis</label><br>
+            <select name="colis" id="colis" style="padding:4px;width:150px;border : 1px solid lightgray;margin-left: 10px;"></select>
+        </div>
+
+ </div>
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+
+    <style>
+        .bordure{
+            background-color: #eeecec;
+            color: black;
+            border: 1px solid black;
+            font-size: 14px;
+        }
+    </style>
+
+    <div class="sticky-top" style="background-color: #fcfafa; min-height: 400px; border-top: 3px solid darkgreen">
+        <h2 class="" style="background: #f2f2f2; color: black; padding: 5px;">Détails</h2>
+        <div class="contenu_div" style="margin: 10px;padding: 5px;">
+            <h1 class="font-weight-light ms-4">Sélectionnez un colis pour afficher les détails</h1>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+{#    <script src="{{ asset('assets/Js/api-services.js') }}"></script>#}
+    <script>
+
+        {% if (app.user.codeindustriel) %}
+            getUsineById("#usines", {{ app.user.codeindustriel.id }})
+            document.querySelector("#usines").disabled = true;
+            contratsByusine("#contrats", {{ app.user.codeindustriel.id }})
+        {% else %}
+            getUsines("#usines")
+            document.querySelector("#usines").disabled = false;
+        {% endif %}
+
+        $("#usines").on('change', function (){
+            if (this.value > 0) {
+                contratsByusine("#contrats", this.value)
+            }
+        });
+
+        $("#contrats").on('change', function (){
+            if (this.value > 0) {
+                let contrat = $('#contrats').val();
+                colisByContrat("#colis", contrat);
+            }
+        });
+
+        $("#colis").on('change', function (){
+            if (this.value > 0){
+                recherche_infos_colis(this.value);
+            }
+        });
+
+        $('#btn_search_colis').on('click', function (){
+            var valeur = $('#colis').val();
+            recherche_contrat(valeur);
+        })
+
+
+
+        function recherche_contrat(numero_colis){
+            let contenu = '<option id="0">--Contrats--</option>';
+            document.querySelector('#contrat_value').style = "display:none";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/rechercher_contrat/colis/' + numero_colis,
+                type : 'POST',
+                success : function (response){
+                    let liste_contrats = JSON.parse(response);
+
+                    if (liste_contrats.length === 0){
+                        document.querySelector('#contrat_value').style = "display:none";
+                    } {
+                        for(var i=0; i < liste_contrats.length; i++){
+                            contenu = contenu + '<option value="' + liste_contrats[i].id_contrat + '">' + liste_contrats[i].reference + '</option>'
+                        }
+
+                        document.querySelector('#contrat_value').style = "display:inline;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;margin-left: 10px;";
+                        document.querySelector('#contrat_value').innerHTML = contenu;
+                    }
+
+                }
+            })
+        }
+
+
+        function recherche_infos_colis(id_colis){
+            let contenu = '<h2 style="background: #dff0e3; color: #030303; padding: 5px;">Informations colis</h2>' +
+                '<div class="row">' +
+                '<div class="col-md-12 p-2"><div class="m-2">';
+
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/rechercher_infos_colis/infos/' + id_colis,
+                type : 'POST',
+                success : function (response){
+                    let infos_colis = JSON.parse(response);
+                                        if (infos_colis.code === 1){
+                                            contenu = contenu + '<div class="row border-1 border-success">' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">Réf. Colis</span> : <span class="badge p-1" style="background-color: #414141;color: white;border-radius: 10px;">' + infos_colis.reference + '</span></div>' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">Réf. Contrat</span> : <span class="badge p-1" style="background-color: #414141;color: white;border-radius: 10px;">' + infos_colis.contrat + '</span></div>' +
+                                                '<div class="col-md-3 p-1 bordure"><span class="font-weight-bold">Date Confection</span> : ' + infos_colis.date_confection + '</div>' +
+                                                '<div class="col-md-3 p-1 bordure"><span class="font-weight-bold">Type Contrat</span> : ' + infos_colis.type_contrat + '</div>' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">Type Transfo</span> : <span class="badge mb-1" style="color:white;font-weight:lighter;background: darkgreen">' + infos_colis.type_transformation + '</span></div>' +
+                                                '<div class="col-md-4 p-1 bordure"><span class="font-weight-bold">Fournisseur</span> : ' + infos_colis.fournisseur + '</div>' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">volume</span> : <span class="text-danger font-weight-bold">' + infos_colis.volume + ' m<sup>3</sup></span></div>' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">Nb Eléments</span> : <span class="text-danger font-weight-bold">' + infos_colis.nb_elts + '</span></div>' +
+                                                '</div>';
+
+                                            contenu = contenu + '<div class="row border-1 border-success mt-3">' +
+                                                '<div class="col-md-3 p-1 bordure"><span class="font-weight-bold">Essence</span> : ' + infos_colis.essence + '</div>' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">Etat Hygro.</span> : ' + infos_colis.etat_hygro + '</div>' +
+                                                '<div class="col-md-5 p-1 bordure"><span class="font-weight-bold">Client</span> : ' + infos_colis.client + '</div>' +
+                                                '<div class="col-md-2 p-1 bordure"><span class="font-weight-bold">Pays</span> : ' + infos_colis.pays + '</div>' +
+                                                '<div class="col-md-12 p-1 bordure"><span class="font-weight-bold">Destination</span> : ' + infos_colis.Destination + '</div>' +
+                                                '</div></div><hr class="text-dark">'+
+                                                '<div class="border-1 border-success mt-3 contenu_table"></div>';
+
+                                            contenu = contenu + '</div></div>'
+                                            //document.querySelector('#source_value').style = "display:inline;font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;margin-left: 10px;";
+                                            document.querySelector('.contenu_div').innerHTML = contenu;
+
+                    let contenu_colis = "";
+                    $.ajax({
+                        url : '{{ path('app_portail') }}snvlt/colis/tracabilite/' + id_colis,
+                        type: 'POST',
+                        success : function (response){
+                            let infos_colis = JSON.parse(response);
+                            if (infos_colis[0].code == "SUCCESS"){
+                                contenu = contenu +  '<div class="row"><div class="col-md-4"><span style="width:250px"><b>Package N° : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].ref_colis + '</span></br>'
+                                contenu = contenu +  '<span style="width:250px"><b>Date of manufacture : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].date_confection + '</span></br>'
+                                contenu = contenu +  '<span style="width:250px"><b>Transformation : <b></span><span class="badge" style="width:400px;color:white;font-weight:lighter;background: darkgreen">' + infos_colis[0].transformation + '</span></br></div>'
+                                contenu = contenu +  '<div class="col-md-4"><span style="width:250px"><b>Total of Elements : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].nb_elts + '</span></br>'
+                                contenu = contenu +  '<span style="width:250px"><b>volume : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].vol_elt + ' m<sup>3</sup></span></br>'
+                                contenu = contenu +  '<span style="width:250px"><b>Species : <b></span><span style="width:400px;color:red;font-weight:lighter;">' + infos_colis[0].code_essence + '</span></br></div></div>'
+
+                                contenu_colis =  contenu_colis  + '<table class="table table-responsive" id="tbl_elts">'
+                                contenu_colis =  contenu_colis  + '<thead class="alert-primary"><tr>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;" title="Longueur">Lng</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;" title="Largeur">Lrg</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;" title="Epaisseur">Ep</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;" title="Nombre éléments">Nb</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;" title="Volume">Volume</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;width: 300px;">Billons</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Date Prod.</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">LJE</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Doc Exploitation</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Bille</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Forêt</td>'
+                                contenu_colis =  contenu_colis  + '<td class="bg-light font-weight-bold" style="font-weight:bold;">Exploitant</td>'
+                                contenu_colis =  contenu_colis  + '</tr></thead>'
+                                contenu_colis =  contenu_colis  + '<tbody style="font-size:13px;">'
+                                for(var i = 0; i < infos_colis.length; i++){
+                                    contenu_colis =  contenu_colis  + '<tr>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].lng + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].lrg + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].ep + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].nombre + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].volume + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td><div class="p-1" style="font-weight:bold;width: 300px;overflow-x: scroll;">' + infos_colis[i].numero_billon + '</div></td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].dates_prod + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].numero_doc_lje + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].doc + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].numero_bille + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].foret + '</td>'
+                                    contenu_colis =  contenu_colis  + '<td>' + infos_colis[i].exp + '</td>'
+                                    contenu_colis =  contenu_colis  + '</tr>'
+                                }
+                                contenu_colis =  contenu_colis + '</tbody>'
+                                contenu_colis =  contenu_colis + '</table>'
+                                contenu_colis =  contenu_colis + '<hr class="border-success mt-4"><div class="mt-2 text-center"><a class="btn font-weight-light btn-sm btn_imprimer text-white ms-2" style="width:300px;background:darkgreen;font-size:24px;" id="' + infos_colis[0].id_colis +  '" href="{{ path('app_portail') }}transformation/colis/details/print/' + infos_colis[0].id_colis + '" target="_blank"><i class="me-2 fa fa-print" style="font-size:24px;"></i> Imprimer</a></div>'
+                                /*contenu_colis =  contenu_colis + '<hr class="border-success mt-4"><div class="mt-2 text-center"><a class="btn font-weight-light btn-sm btn_imprimer text-white ms-2" style="width:300px;background:darkgreen;font-size:24px;" id="' + infos_colis[0].id_colis +  '" href="{{ path('app_portail') }}transformation/colis/details/print/' + infos_colis[0].id_colis + '" target="_blank"><i class="me-2 fa fa-print" style="font-size:24px;"></i> Imprimer</a>/!*<a class="btn font-weight-light btn-sm text-dark" style="width:300px;background:#aad8aa;font-size:24px;margin-left:10px;" id="' + infos_colis[0].id_colis +  '" href="#" ><i class="me-2 fa fa-print" style="font-size:24px;"></i> Afficher sur la carte</a>*!/</div>'*/
+
+                            } else {
+                                contenu += '<h1 class="text-danger text-center">No data available</h1>'
+                            }
+                            //document.querySelector('.div_infos_colis').innerHTML = contenu;
+                            document.querySelector('.contenu_table').innerHTML =  contenu_colis;
+                        },
+                        error: function(){
+                            contenu += '<h1 class="text-danger text-center">An error has occured...</h1>'
+                        }
+                    })
+                        } else {
+                            render_toast_value(infos_colis.msg, infos_colis.code)
+                        }
+                }
+
+            })
+        }
+
+
+        function getUsines(control){
+            let contenu = '<option value="0">-- Usines --</option>';
+            $.ajax({
+                url :'{{ path('json_usines') }}',
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    for(var i = 0; i < lignes.length ; i++){
+                        contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                    }
+                    document.querySelector(control).innerHTML = contenu;
+                }
+            })
+        }
+
+        // usine By Id
+        function getUsineById(control, id_usine){
+            let contenu = '';
+            $.ajax({
+                url :'{{ path('app_portail') }}snvlt/ref/usines/search/' + id_usine + '/data_json',
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    for(var i = 0; i < lignes.length ; i++){
+                        contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                    }
+                    document.querySelector(control).innerHTML = contenu;
+                }
+            })
+        }
+        function contratsByusine(control, id_usine){
+            let contenu = '<option value="0">-- Contrats --</option>';
+            document.querySelector(control).innerHTML = '';
+            $.ajax({
+                url :'{{ path('app_portail') }}transformation/ContractById/' + id_usine,
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    if (lignes.length > 0){
+                        for(var i = 0; i < lignes.length ; i++){
+                            contenu = contenu + '<option value="' + lignes[i].id_contrat + '">' + lignes[i].numero_contrat + '</option>'
+                        }
+                    } else {
+                        contenu = '<option  value="0">Aucun contrat!</option>'
+                    }
+                    document.querySelector(control).innerHTML = contenu;
+                },
+                error : function (){
+                    document.querySelector(control).innerHTML = '<option  value="0">Erreur !</option>';
+                }
+            })
+        }
+
+        function colisByContrat(control, id_contrat){
+            let contenu = '<option value="0">-- Colis --</option>';
+            document.querySelector(control).innerHTML = '';
+            $.ajax({
+                url :'{{ path('app_portail') }}snvlt/contrats/colis/list/' + id_contrat,
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    if (lignes.length > 0){
+                    for(var i = 0; i < lignes.length ; i++){
+                        contenu = contenu + '<option value="' + lignes[i].id_colis + '">' + lignes[i].ref_colis + '</option>'
+                    }
+                    } else {
+                        contenu = '<option  value="0">Aucun colis !</option>'
+                    }
+                    document.querySelector(control).innerHTML = contenu;
+                },
+                error : function (){
+                    document.querySelector(control).innerHTML = '<option  value="0">Erreur !</option>';
+                }
+            })
+        }
+
+    </script>
+
+{% endblock %}

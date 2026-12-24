@@ -1,0 +1,290 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans%} - Gestion des responsables
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/responsable.png') }}"  alt="{% trans %}users{% endtrans %}">  Ajouter un responsable
+    </h2>
+{% endblock %}
+
+{% block notifs %}
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+
+{% block page_content %}
+    <div class="container bg-white p-2" style="border: 2px solid darkgreen;">
+            <div  class="w-100" style="width:100%;">
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Titre</span>
+                        <select type="text" class="form-control h4 border-0 select_titre" required style="font-size: large" id="select_titre"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
+                            <option value="0">Sélectionnez le titre de l'utilisateur</option>
+                            {% for titre in titres %}
+                                <option value="{{ titre.id }}">{{ titre.libelle }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Nom Utilisateur</span>
+                        <input type="text" class="form-control h4 border-0 fit-width" required style="font-size: large;text-transform: uppercase;" id="txt_nom"  aria-label="Nom utilisateur" aria-describedby="Nom utilisateur">
+                    </div>
+
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Prénom(s)</span>
+                        <input type="text" class="form-control h4 border-0" required style="font-size: large;text-transform: uppercase;" id="txt_prenom"  aria-label="Prenoms utilisateur" aria-describedby="Prenoms utilisateur">
+                    </div>
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Email</span>
+                        <input type="email" class="form-control h4 border-0" required style="font-size: large" id="txt_email"  aria-label="Email utilisateur" aria-describedby="Email utilisateur">
+                    </div>
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Mobile</span>
+                        <input type="text" class="form-control h4 border-0" required style="font-size: large;width: fit-content" id="txt_mobile"  aria-label="Mobile utilisateur" aria-describedby="Mobile utilisateur">
+                    </div>
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Fonction</span>
+                        <input type="text" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="txt_fonction"  aria-label="Fonction utilisateur" aria-describedby="Fonction utilisateur">
+                    </div>
+
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Langue</span>
+                        <select type="text" class="form-control h4 border-0 select_langue" required style="font-size: large" id="select_langue"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
+                            <option value="0">Sélectionnez la langue</option>
+                            <option value="fr">Français</option>
+                            <option value="en">Anglais</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Vous êtes</span>
+                        <select type="text" class="form-control h4 border-0 select_op" required style="font-size: large" id="select_op"  aria-label="Type Operateur" aria-describedby="Operateur">
+                            <option value="0">Sélectionnez le type Opérateur</option>
+                            {% for op in type_op %}
+                                <option value="{{ op.id }}">{{ op.libelleOperateur }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <select type="text" class="form-control h4 border-0 select_rattachement" style="font-size: large;background: #ccde96;display:none" id="select_rattachement" aria-label="Type Operateur" aria-describedby="Operateur">
+                        <option value="0">Sélectionnez votre ratachement</option>
+                        <option value="1">DIRECTION</option>
+                        <option value="2">SERVICE</option>
+                    </select>
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Votre structure</span>
+                        <select type="text" class="form-control h4 border-0 select_entite" style="font-size: large" id="select_entite"  aria-label="Type Operateur" aria-describedby="Operateur">
+                            <option value="0">Sélectionnez la structure</option>
+                        </select>
+                    </div>
+                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                        <span class="input-group-text h4 alert-light"  style="min-width: 200px;font-size:20px;">Votre groupe</span>
+                        <select type="text" class="form-control h4 border-0 select_groupe" required style="font-size: large" id="select_groupe"  aria-label="groupe" aria-describedby="groupe">
+                            <option value="0">Sélectionnez le groupe</option>
+                            {% for groupe in groupes %}
+                                <option value="{{ groupe.id }}">{{ groupe.nomGroupe }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a type="button" class="btn btn-danger revenir font-weight-light " data-bs-dismiss="modal" id="btn-revenir"  style="font-size: 16px;">
+                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i>LISTE RESPONSABLE
+            </a>
+            <a type="button" class="btn btn-success text-white font-weight-light btn_save_edit"  style="font-size: 16px;margin-left: 15px;">
+                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i> CREER
+            </a>
+</div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+        $('.revenir').on('click', function (){
+            document.location.href = "{{ path('app_utilisateur') }}"
+        })
+        $('.btn_save_edit').on('click', function (){
+            if ($('#txt_nom').val() === ''){
+                render_toast_value("Le nom est obligatoire", 0)
+            } else if ($('#txt_prenom').val() === ''){
+                render_toast_value("Le prénom est obligatoire", 0)
+            } else if ($('#txt_contact').val() === ''){
+                render_toast_value("Le contact est obligatoire", 0)
+            } else if ($('#txt_mobile').val() === '' || $('#txt_mobile').val().length < 8){
+                render_toast_value("Le téléphone est obligatoire", 0)
+            } else if ($('#select_titre').val() === '0'){
+                render_toast_value("Le titre est obligatoire", 0)
+            } else if ($('#select_op').val() === '0'){
+                render_toast_value("Le Type Opérateur est obligatoire", 0)
+            } else if ($('#select_entite').val() === '0'){
+                render_toast_value("La structure est obligatoire", 0)
+            } else if ($('#select_groupe').val() === null){
+                render_toast_value("Le groupe est obligatoire", 0)
+            } else if ($('#select_langue').val() === '0'){
+                render_toast_value("La langue est obligatoire", 0)
+            }  else {
+                var obj = {};
+                obj.nom =  $("#txt_nom").val();
+                obj.prenoms =  $("#txt_prenom").val();
+                obj.email =  $("#txt_email").val();
+                obj.mobile =  $("#txt_mobile").val();
+                obj.titre =  $("#select_titre").val();
+                obj.groupe =  $("#select_groupe").val();
+                obj.langue =  $("#select_langue").val();
+                obj.op =  $("#select_op").val();
+                obj.entite =  $("#select_entite").val();
+                obj.fonction =  $("#txt_fonction").val();
+                obj.rattachement =  $(".select_rattachement").val();
+
+                var data = JSON.stringify(obj);
+
+                $.ajax({
+                    'url': '{{ path('app_portail') }}snvlt/users/create-responsable/' + data,
+                    'type': 'POST',
+                    success: function(response) {
+                        let Reponse = JSON.parse(response);
+                        if (Reponse[0].code ==="SUCCESS"){
+                            render_toast_value("Le responsable a été créé avec succès", 1)
+                                Swal.fire({
+                                    title: "Le responsable a été créé avec succès",
+                                    icon: "success",
+                                    html : '<h2>Mot de passe provisoire <h1 class="text-danger">' + Reponse[0].result + '</h1></h2>',
+                                    draggable: true
+                                });
+                            initialise();
+                        } else if (Reponse[0].code ==="ERROR_SMTP"){
+                            //render_toast_value("Le compte a été créé, mais aucun mail n'a été envoyé au destinataire", 0)
+                            Swal.fire({
+                                title: "Le compte a été créé, mais aucun mail n'a été envoyé au destinataire",
+                                icon: "info",
+                                html : '<h2>Mot de passe provisoire <h1 class="text-danger">' + Reponse[0].result + '</h1></h2>',
+                                draggable: true
+                            });
+                        } else if (Reponse[0].code ==="ERROR"){
+                            //render_toast_value("Le compte a été créé, mais aucun mail n'a été envoyé au destinataire", 0)
+                            Swal.fire({
+                                title: "Désolé! Le compte n'a pas été créé",
+                                icon: "error",
+                                draggable: true
+                            });
+                        }
+                    }
+                })
+            }
+        });
+
+        function initialise(){
+            $('#txt_nom').val('');
+            $('#txt_prenom').val('');
+            $('#txt_email').val('');
+            $('#txt_mobile').val('+225');
+            $('#txt_fonction').val('');
+            $('#select_titre').val('0');
+            $('#select_langue').val('0');
+            $('#select_op').val('0');
+            $('#select_entite').val('0');
+            $('#select_groupe').val('0');
+            $('.select_rattachement').val('0');
+            $('#txt_nom').focus();
+        }
+
+
+        function getStructure(code_op, valeur_entite){
+
+            let url = '';
+            let valeur = code_op;
+            let contenu = '<option value="0">Sélectionnez l\'entité</option>';
+
+
+            document.querySelector('.select_rattachement').style = "display:none;";
+            if (valeur === "1"){
+                $('.select_rattachement').addClass("input-group mb-2");
+                document.querySelector('.select_rattachement').style = "font-size: large;background: #ccde96;";
+
+            } else if (valeur === "2"){
+                url = "{{ path('json_exploitants') }}"
+            } else if (valeur === "3"){
+                url = "{{ path('json_usines_all') }}"
+            } else if (valeur === "4"){
+                url = "{{ path('json_exportateurs') }}"
+            } else if (valeur === "5"){
+                url = "{{ path('json_dr') }}"
+            } else if (valeur === "6"){
+                url = "{{ path('json_ddef_all') }}"
+            } else if (valeur === "7"){
+                url = "{{ path('json_cantonnement') }}"
+
+            } else if (valeur === "9"){
+                url = "{{ path('json_ois') }}"
+            } else if (valeur === "10"){
+                url = "{{ path('json_pf') }}"
+            } else if (valeur === "11"){
+                url = "{{ path('json_sodefor') }}"
+            }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                success: function (response){
+                    let reponse = JSON.parse(response);
+                    for(var i=0; i < reponse.length; i++){
+                        contenu = contenu + '<option value="' + reponse[i].id + '">' + reponse[i].rs + '</option>'
+                    }
+                    document.querySelector('.select_entite').innerHTML = contenu
+                    document.querySelector('.select_entite').value = valeur_entite;
+                }
+            })
+
+
+
+        }
+        $('.select_rattachement').on('change', function (){ fct_service_rattachement(this.value)});
+        $('.select_op').on('change', function (){ getStructure(this.value, "0"); getGroupe(this.value)});
+
+        function fct_service_rattachement(type_service, valeur){
+
+            let url = '';
+            let contenu  = '<option value="0">Sélectionnez la structure</option>';
+            if (type_service === "1"){
+                url = "{{ path('json_directions_minef') }}"
+            } else if (type_service === "2"){
+                url = "{{ path('json_services_minef') }}"
+            }
+            $.ajax({
+                url: url,
+                type: 'POST',
+                success: function (response){
+                    let value = JSON.parse(response);
+                    for(var i=0; i < value.length; i++){
+                        contenu = contenu + '<option value="' + value[i].id + '">' + value[i].rs + '</option>'
+                    }
+                    document.querySelector('.select_entite').innerHTML = contenu
+
+                    document.querySelector('.select_entite').value = valeur;
+                    //alert(valeur)
+                }
+            })
+        }
+        function getGroupe(code_op){
+            let contenu = "";
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/users/getGroupeSys/' + code_op,
+                type: 'POST',
+                success: function (response){
+                    let value = JSON.parse(response);
+                    for(var i=0; i < value.length; i++){
+                        contenu = contenu + '<option value="' + value[i].id_groupe + '">' + value[i].groupe + '</option>'
+                    }
+                    document.querySelector('.select_groupe').innerHTML = contenu
+                }
+            })
+        }
+    </script>
+
+{% endblock %}

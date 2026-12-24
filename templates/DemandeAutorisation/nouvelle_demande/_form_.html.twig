@@ -1,0 +1,76 @@
+{# Dans form.html.twig #}
+<div class="modal fade" id="demandeModal" tabindex="-1" aria-labelledby="demandeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 12px; border: none;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title pro-card-title" id="demandeModalLabel">
+                    <i class="ph-fill ph-file-plus" id="modal-icon"></i>
+                    <span id="modal-title">Nature de demande</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="demandeForm">
+                    <input type="hidden" id="demandeId" name="id">
+                    
+                    <div class="col-md-10">
+                        <label for="typeDemande" class="form-label">Nature de demande *</label>
+                        <select class="form-select" id="typeDemande" name="typeDemandeId" required
+                            {% if mode == 'read' %}disabled{% endif %}>
+                            <option value="" selected disabled>Sélectionner un type...</option>
+                            {% for type in typesDemande %}
+                                <option value="{{ type.id }}">{{ type.designation }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="typePaiement" class="form-label">Type de Paiement *</label>
+                        <select class="form-select" id="typePaiement" name="typePaiementId" required
+                            {% if mode == 'read' %}disabled{% endif %}>
+                            <option value="" selected disabled>Sélectionner un type...</option>
+                            {% for type in typesPaiement %}
+                                <option value="{{ type.id }}">{{ type.libelle }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="pef-container" class="mb-3" style="display: none;">
+                        <label for="numero_pef" class="form-label">Choisir le PEF</label>
+                        <select class="form-select" id="numero_pef" name="numero_pef">
+                            <option value="">Chargement...</option>
+                        </select>
+                    </div>
+
+                    <div id="produit-container" class="mb-3" style="display: none;">
+                        <label for="produit" class="form-label">Produit</label>
+                        <select class="form-select" id="produit" name="produit">
+                            <option value="">--Choisir--</option>
+                            <option value="Ligneux">Ligneux</option>
+                            <option value="Non ligneux">Non ligneux</option>
+                        </select>
+                    </div>
+                    
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Note</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                            {% if mode == 'read' %}disabled{% endif %}></textarea>
+                    </div>
+
+                    
+                    
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                {% if mode != 'read' %}
+                <button type="submit" form="demandeForm" class="btn btn-primary" id="saveBtn">
+                    <i class="ph-fill ph-paper-plane-tilt me-1"></i> 
+                    {{ mode == 'new' ? 'Initier' : 'Modifier' }}
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

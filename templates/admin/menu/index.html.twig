@@ -1,0 +1,393 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Menus SNVLT
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/menu.png') }}" alt="groupe" height="40">  Gestion de menus
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="#">
+            <a class="btn btn-success p-2 mt-4 font-weight-light" id="btn-add-menu" data-bs-target="#modal_ajout" data-bs-toggle="modal" style="font-size: 16px;border-radius:0" href="#">Ajouter un menu</a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+
+{% block page_content %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        .text-input {
+            letter-spacing: 2px;
+            font-size: 20px;
+            border-bottom: 2px solid blueviolet;
+            font-family: "Century Gothic";
+        }
+    </style>
+    <h3 class="text-center text-danger lbl_enr"></h3>
+
+    <section class="section sticky-top" style="border-top: solid 2px darkblue;overflow-y: scroll;">
+        <div class="card">
+            <div class="p-1 m-2 w-100 div_events text-dark">
+                <h1 class="text-secondary font-weight-light text-center mt-4"></h1>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="div_menu accordion" id="accordion-menu" style="height: 400px;border: 1px solid #959393;overflow-y: scroll;border-top: 2px solid black;">
+
+                        </div>
+                    </div>
+                    <div class="col-md-6 edit_menu" style="border-top: 2px solid black;">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{#Ajouter menu#}
+    <div class="modal fade" id="modal_ajout" tabindex="-1" aria-labelledby="modal_ajout" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="menu_lbl">Ajouter le menu</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {#<script src="{{ asset('assets/select2/select2.min.js') }}"></script>#}
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script>
+
+        let id_menu = 0;
+        document.querySelector(".div_menu").innerHTML = '<h4 class="text-center mt-5 font-weight-light text-primary">Chargemment des menus...</h4>';
+        getAllMenus()
+
+        $('#btn-add-menu').on('click', function (){
+            id_menu = 0
+            getMenuDetails()
+        })
+
+        $('body').on('click', '.accordion-button', function (){
+            id_menu = this.id
+            getMenuDetails()
+        })
+        $('body').on('click', '.sous-menu', function (){
+            id_menu = this.id
+            getMenuDetails()
+        })
+        $('body').on('click', '#btn-save', function (){
+            let nom_menu = $('#nom_menu').val()
+            let parent_menu = $('#parent_menu').val()
+            let icon_menu = $('#icon_menu').val()
+            let classname_menu = $('#classname_menu').val()
+            let obj = {}
+
+            if (nom_menu){
+                obj.id = id_menu;
+                obj.nom_menu = nom_menu;
+                obj.parent_menu = parent_menu;
+                obj.icon_menu = icon_menu;
+                obj.classname_menu = classname_menu;
+                obj.ordre_menu = id_menu;
+
+                save_menu(obj)
+            } else {
+                render_toast_value("Merci de reseigner les valeurs obligatoires", 0)
+            }
+
+        })
+
+        $("body").on('click','.up_ordre',  function(){
+            upOrdre(this.id)
+        })
+
+        $("body").on('click','.down_ordre',  function(){
+            downOrdre(this.id)
+        })
+
+        function getAllMenus(){
+            let contenu = "";
+            let numero = 0;
+             $.ajax({
+                url: '{{path('get_all_menus')}}',
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        contenu+= '<div class="sticky-top"><h5 class="p-1 mb-2 text-shadow text-white" style="background: linear-gradient(blueviolet,#0a53be)">Liste des menus</h3></div>'
+                        for (var i = 0; i < reponse.data.length ; i++){
+                            numero = numero +1;
+                            contenu+= '<div class="d-inline-flex">'
+                            if (reponse.data[i].ordre === 1){
+                                contenu += '<i class="m-1 ms-1 p-1 mt-4" style="font-size: 14px;color: white;height: 24px;"></i>'
+                                contenu += '<i class="fa-solid fa-arrow-down m-1 ms-1 p-1 down_ordre mt-4" id="' + reponse.data[i].id + '"   style="font-size: 14px;background: #3b82f6;color: white;border-radius: 0;box-shadow: 2px 2px #d3d1d1;cursor: pointer;height: 24px;" title="Descendre d\'un rang"></i>'
+                            } else if (reponse.data[i].ordre === reponse.data.length){
+                                contenu += '<i class="fa-solid fa-arrow-up m-1 ms-1 p-1 up_ordre mt-4" id="' +  reponse.data[i].id + '"  style="font-size: 14px;background: #3b82f6;color: white;border-radius: 0;box-shadow: 2px 2px #d3d1d1;cursor: pointer;height: 24px;" title="Monter d\'un rang"></i>'
+                                contenu += '<i class="m-1 ms-1 p-1 mt-4" style="font-size: 14px;color: white;height: 24px;"></i>'
+                            } else {
+                                contenu += '<i class="fa-solid fa-arrow-up m-1 ms-1 p-1 up_ordre mt-4" id="' +  reponse.data[i].id + '"  style="font-size: 14px;background: #3b82f6;color: white;border-radius: 0;box-shadow: 2px 2px #d3d1d1;cursor: pointer;height: 24px;" title="Monter d\'un rang"></i>'
+                                contenu += '<i class="fa-solid fa-arrow-down m-1 ms-1 p-1 down_ordre mt-4" id="' +  reponse.data[i].id + '"   style="font-size: 14px;background: #3b82f6;color: white;border-radius: 0;box-shadow: 2px 2px #d3d1d1;cursor: pointer;height: 24px;" title="Descendre d\'un rang"></i>'
+                            }
+                            contenu+= '<span class="font-weight-bold badge bg-dark  text-white m-1 ms-1 p-1 mt-4" style="border-radius: 0;box-shadow: 2px 2px #d3d1d1;margin-right:10px;height:24px">' + numero + '</span>'
+
+                            contenu+= '<div class="accordion-item m-2 w-100">'
+                            contenu+= '<h2 class="accordion-header">'
+                            contenu+= '<button class="accordion-button font-weight-bold bg-white  " id="'+ reponse.data[i].id  + '"  title="Cliquez sur le menu pour le modifier" type="button" data-bs-toggle="collapse" data-bs-target="#div-' + reponse.data[i].id + '"  aria-controls="panelMenu' + reponse.data[i].id + '">'
+
+                            contenu+= '<i class="fa '+ reponse.data[i].icon +' text-success" style="margin-right: 5px;margin-left:20px;"></i>'
+                            contenu+= reponse.data[i].nom + '<span class="badge p-1 font-weight-bold text-center ms-2 text-dark rounded-circle" style="background: yellow;">'+ reponse.data[i].nb_elements + '</span>'
+                            contenu+= '</button>'
+                            contenu+= '</h2>'
+                            contenu+= '<div id="div-' + reponse.data[i].id + '" class="accordion-collapse collapse" data-bs-parent="#accordion-menu">'
+                            contenu+= '<div class="accordion-body" style="background: #f7f7f7">'
+                            for (var j = 0; j < reponse.data[i].elements.length ; j++) {
+                                contenu += '<div class="text-primary ms-4  font-weight-bold p-1" title="Cliquez sur le sous-menu pour le modifier"><i class="fa fa-arrow-right" style="margin-right:10px;"></i><a class="p-1 mb-2  sous-menu" href="#" id="' + reponse.data[i].elements[j].id+'" style="width: 75%;">' + reponse.data[i].elements[j].nom+'</a></div>'
+                            }
+                            contenu+= '</div>'
+                            contenu+= '</div>'
+                            contenu+= '</div>'
+                            contenu+= '</div>'
+                        }
+                    } else {
+                        contenu = '<h2 class="text-danger">Erreur !</h2>'
+                        render_toast_value(reponse.msg, reponse.code)
+                    }
+                    document.querySelector(".div_menu").innerHTML = contenu;
+                },
+                error: function() {
+                    document.querySelector(".div_menu").innerHTML = "Erreur constatée ! ";
+                }
+            })
+        }
+        function getMenuDetails(){
+            let contenu = ''
+            contenu += '<div class="m-2 p-2 border border-1 border-light" style="background: linear-gradient(#fafafa,#fcf4f4);">'
+
+            if (id_menu === 0){
+                document.querySelector(".modal-body").innerHTML = '<h2>Chargement...</h2>';
+            }else {
+                contenu += '<h3 class="mb-3"><u>Edition du menu</u><span class="chargement ms-4 text-danger font-weight-bold" style="font-size: 14px;"></span></h3>'
+                document.querySelector(".edit_menu").innerHTML = '';
+            }
+
+
+
+            contenu += '<div class="input-group input-group-sm mb-3">'
+            contenu += '<i class="input-group-text fa fa-star p-2 text-danger border-2"></i>'
+            contenu += '<span class="input-group-text font-weight-bold" id="lbl_ID_menu" style="width: 200px;">Identifiant</span>'
+            contenu += '<input type="text" id="id_menu" class="form-control text-input" aria-label="Sizing example input" aria-describedby="lbl_ID_menu" disabled>'
+            contenu += '</div>'
+
+            contenu += '<div class="input-group input-group-sm mb-3">'
+            contenu += '<i class="input-group-text fa fa-star p-2 text-danger border-2"></i>'
+            contenu += '<span class="input-group-text font-weight-bold" id="lbl_nom_menu" style="width: 200px;">Nom Menu</span>'
+            contenu += '<input type="text" id="nom_menu" class="form-control text-input" aria-label="Sizing example input" aria-describedby="lbl_nom_menu">'
+            contenu += '</div>'
+
+            contenu += '<div class="input-group input-group-sm mb-3">'
+            contenu += '<i class="input-group-text fa fa-star p-2 text-danger border-2"></i>'
+            contenu += '<span class="input-group-text font-weight-bold" id="lbl_nom_menu" style="width: 200px;">Parent Menu</span>'
+            contenu += '<select id="parent_menu" class="text-input" style="width: 200px;font-size: 16px;" aria-label="Sizing example input" aria-describedby="lbl_nom_menu"></select>'
+
+            contenu += '</div>'
+
+            contenu += '<div class="input-group input-group-sm mb-3">'
+            contenu += '<i class="input-group-text fa fa-star p-2 text-danger border-2"></i>'
+            contenu += '<span class="input-group-text font-weight-bold" id="lbl_icon_menu" style="width: 200px;">Icône Menu</span>'
+            contenu += '<input type="text" id="icon_menu" class="form-control text-input" aria-label="Sizing example input" aria-describedby="lbl_icon_menu">'
+            contenu += '</div>'
+
+            contenu += '<div class="input-group input-group-sm mb-3">'
+            contenu += '<i class="input-group-text fa fa-star p-2 text-danger border-2"></i>'
+            contenu += '<span class="input-group-text font-weight-bold" id="lbl_classname_menu" style="width: 200px;">Classname Menu</span>'
+            contenu += '<input type="text" id="classname_menu" class="form-control text-input" aria-label="Sizing example input" aria-describedby="lbl_classname_menu" placeholder="Attention ! cette valeur est fournie par le développeur.">'
+            contenu += '</div>'
+
+            contenu += '<div class="input-group input-group-sm mb-3">'
+            contenu += '<i class="input-group-text fa fa-star p-2 text-danger border-2"></i>'
+            contenu += '<span class="input-group-text font-weight-bold" id="lbl_ordre_menu" style="width: 200px;">N° Ordre</span>'
+            contenu += '<input type="text" id="ordre_menu" class="form-control text-input" aria-label="Sizing example input" aria-describedby="lbl_ordre_menu" disabled>'
+            contenu += '</div><hr>'
+
+            contenu += '<a class="btn btn-primary mt-4 float-end" id="btn-save" style="background: #04388d;border-radius: 0;">Enregistrer</a>'
+            contenu += '</div>'
+            if (id_menu === 0){
+                document.querySelector(".modal-body").innerHTML = contenu
+            }else {
+                document.querySelector(".edit_menu").innerHTML = contenu
+            }
+            getParentsMenu("#parent_menu")
+            getSingleMenu(id_menu)
+        }
+
+
+        function getSingleMenu(id_menu){
+            let contenu = "";
+            if (id_menu > 0){
+                document.querySelector(".chargement").innerText = 'Chargemment...';
+            }
+
+            $.ajax({
+                url: '{{path('getSingleMenu')}}/' + id_menu,
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        $('#id_menu').val(id_menu)
+                        $('#nom_menu').val(reponse.nom_menu)
+                        $('#parent_menu').val(reponse.parent_menu)
+                        $('#icon_menu').val(reponse.icon_menu)
+                        $('#classname_menu').val(reponse.classname_menu)
+                        $('#ordre_menu').val(reponse.ordre_menu)
+                    } else {
+                        contenu = '<h2 class="text-danger">Erreur !</h2>'
+                        render_toast_value(reponse.msg, reponse.code)
+                    }
+                    document.querySelectorAll(".input-group-text").innerHTML = '';
+                    if (id_menu > 0){
+                        document.querySelector(".chargement").innerText = '';
+                    }
+
+                },
+                error: function() {
+                    document.querySelectorAll(".input-group-text").innerHTML = "Erreur ! ";
+                    if (id_menu > 0){
+                        document.querySelector(".chargement").innerText = '';
+                    }
+                }
+            })
+        }
+
+        function getParentsMenu(ctl){
+            let contenu = "";
+            document.querySelector(ctl).innerHTML = '<option>Chargement...</option>';
+            $.ajax({
+                url: '{{path('getParentMenu')}}',
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        contenu +='<option value="0"></option>'
+                        for(var i=0;i<reponse.data.length;i++){
+                            contenu += '<option value="'+ reponse.data[i].id + '">'+ reponse.data[i].menu + '</option>'
+                        }
+                    }
+                    document.querySelector(ctl).innerHTML= contenu;
+
+                },
+                error: function() {
+                    ctl.innerHTML = "Erreur ! ";
+                }
+            })
+        }
+
+        function save_menu(obj){
+            let contenu = "";
+            let data = JSON.stringify(obj)
+            if (id_menu > 0){
+                document.querySelector(".chargement").innerText = 'Chargemment...';
+            }
+            $.ajax({
+                url: '{{path('addSingleMenu')}}/' + data,
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        $('#id_menu').val(id_menu)
+                        $('#nom_menu').val(reponse.nom_menu)
+                        $('#parent_menu').val(reponse.parent_menu)
+                        $('#icon_menu').val(reponse.icon_menu)
+                        $('#classname_menu').val(reponse.classname_menu)
+                        $('#ordre_menu').val(reponse.ordre_menu)
+                        getAllMenus()
+                    } else {
+                        contenu = '<h2 class="text-danger">Erreur !</h2>'
+                    }
+                    if (reponse.code === 1){
+                        document.querySelectorAll(".input-group-text").innerHTML = '';
+
+                        if (id_menu > 0){
+                            document.querySelector(".chargement").innerText = '';
+                        } else {
+                            $('#modal_ajout .btn-close').click()
+                        }
+                    } else {
+                        render_toast_value(reponse.msg, reponse.code)
+                    }
+                },
+                error: function() {
+                    document.querySelectorAll(".input-group-text").innerHTML = "Erreur ! ";
+                    if (id_menu > 0){
+                        document.querySelector(".chargement").innerText = '';
+                    }
+                }
+            })
+        }
+
+
+        function upOrdre(id_menu){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/menu/ordreHaut/'+ id_menu,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === 1){
+                        getAllMenus()
+                    }
+                    render_toast_value(rep.msg, rep.code)
+                }
+            })
+        }
+        function downOrdre(id_menu){
+            $.ajax({
+                url : '{{ path("app_portail") }}snvlt/menu/ordreBas/'+ id_menu,
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === 1){
+                        getAllMenus()
+                    }
+                    render_toast_value(rep.msg, rep.code)
+                }
+            })
+        }
+
+        function reorganise(){
+            $.ajax({
+                url : '{{ path("order_all") }}',
+                type : 'POST',
+                success: function (response){
+                    let rep = JSON.parse(response);
+                    if (rep.code === "SUCCESS"){
+                        getAllTitres()
+                        render_toast_value("Titres réorganisés !", 1)
+                    } else{
+                        render_toast_value("Erreur !   " , 0)
+                    }
+                }
+            })
+        }
+    </script>
+
+{% endblock %}

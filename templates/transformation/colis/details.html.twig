@@ -1,0 +1,264 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Wood packages{% endtrans %} N° {{ mon_colis.reference }}
+{% endblock %}
+
+{% block titre_page %}
+    <h3 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/package.png') }}" alt="{% trans %}Colis{% endtrans %}">  {% trans %}Wood packages{% endtrans %} N° {{ mon_colis.reference }}
+        - [<span class="text-info">{%if (mon_colis.codeEssence) %}{{ mon_colis.codeEssence.nomVernaculaire }}{% endif %}</span> - <span class="font-weight-bold text-dark" style="margin-right: 25px; font-size: 20px;">{{ 'Number of elements' | trans}} :
+            {% set nb = 0 %}
+            {% for element in mon_colis.elementsColis %}
+                {% set nb = nb + element.nombre %}
+            {% endfor %}
+            <span class="font-weight-bold text-danger" style="font-size: 20px;">{{ nb }}</span>
+            </span>
+
+            <span class="font-weight-bold text-dark" style="font-size: 20px;">{{ 'Volume' | trans}} :
+            {% set vol = 0 %}
+            {% for element in mon_colis.elementsColis %}
+                {% set vol = vol + element.volume %}
+            {% endfor %}
+                <span class="font-weight-bold text-danger" style="font-size: 20px;">{{ vol|round(3) }} m<sup>3</sup></span>
+            </span> ]
+    </h3>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-outline-primary" data-bs-target="#cloturer_colis" id="cloture_colis"  data-bs-toggle="modal"><h4 class="font-weight-light"><i class="mdi mdi-close-circle" style="margin-right: 5px; font-size: 24px;"></i>Clôturer le colis</h4></a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/loading.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
+
+    <section class="section" style="border: 1px solid lightgrey; border-top: 4px solid darkgreen">
+        <div class="card">
+            <div class="p-2 text-center h1 mb-2" id="div_etat"></div>
+            <div class="card-body p-3" id="liste_colis">
+                <div class="p-2 mb-2" style="border: 1px solid lightgrey">
+                    <div class="row justify-content-start" style="border: rgba(211,211,211,0.31) 1px solid">
+                        <div class="col-md-4 " style="width: 100%;">
+                            <div class="row mb-2">
+                                <span class="col-6">{{ 'Package Ref.' | trans }}</span>
+                                <input type="text" value="{{ mon_colis.reference }}" readonly style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                            <div class="row mb-2">
+                                <span class="col-6">{{ 'Contract' | trans }}</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.numeroContrat }}" readonly style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                        </div>
+                        <div class="col-md-4" style="width: 100%;">
+                            <div class="row mb-2">
+                                <span class="col-6">{{ 'Transformation' | trans }}</span>
+                                <input type="text" value="{{ mon_colis.codeContrat.typeTransfo.libelle }}" readonly style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                            <div class="row mb-2">
+                                <span class="col-6">{{ 'Species' | trans }}</span>
+                                <input type="text" value="{%if (mon_colis.codeEssence) %}{{ mon_colis.codeEssence.nomVernaculaire }}{% endif %}" readonly style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                        </div>
+                        <div class="col-md-4" style="width: 100%;">
+                            <div class="row mb-2">
+                                <span class="col-6">{{ 'Package date' | trans }}</span>
+                                <input type="text" value="{{ mon_colis.dateConfection | date('d/m/Y') }}" readonly style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
+                            </div>
+                            <div class="row justify-content-end">
+                                <a href="{{ path('colis_print_details', {'id_colis' : mon_colis.id}) }}" target="_blank" class="btn btn-sm  text-white font-weight-light col-md-6" id="btn_print" style="background: #178701; font-size: 16px;width: 200px;"><i class="mdi mdi-printer text-white" style="font-size: 18px; margin-right: 5px;height: 30px;"></i> Imprimer</a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="p-2" id="colis" style="border: 1px solid lightgrey">
+                    <table class="table table-responsive table-hover" id="elements" style="border: 1px solid lightgrey">
+                        <thead>
+                        {#<tr style="background: #8ff0b4">#}
+                        <tr style="background: #e2e3e2;color: black;">
+                            <th>{{ 'Length' | trans}}</th>
+                            <th>{{ 'Width' | trans}}</th>
+                            <th>{{ 'Thickness' | trans}}</th>
+                            <th>{{ 'Number' | trans}} (m<sup>3</sup>)</th>
+                            <th>{{ 'Volume' | trans}}</th>
+                            <th>{{ 'Reference' | trans}}</th>
+                            <th>{{ 'Arbre' | trans}}</th>
+                            <th>{{ 'Document' | trans}}</th>
+                            <th>{{ 'Forest' | trans}}</th>
+                            <th>{{ 'Logger' | trans}}</th>
+                        </tr>
+
+                        </thead>
+                        <tbody>
+                        {% for element in mon_colis.elementsColis %}
+
+                            <tr style="background-color: #f5f5f5; width: 100%;">
+                                <td>{{ element.lng }}</td>
+                                <td>{{ element.lrg }}</td>
+                                <td>{{ element.ep }}</td>
+                                <td>{{ element.nombre }}</td>
+                                <td>{{ element.volume | number_format(3, '.', '') }}</td>
+                                {% if (element.codeColis.codeContrat.typeTransfo.id == 1 or element.codeColis.codeContrat.typeTransfo.id == 3) %}
+                                    <td>{{ element.codeElements.codeBillon.numeroBillon }}</td>
+                                    <td>{{ element.codeElements.codeBillon.codeLignepagelje.numeroArbre }}</td>
+                                    <td>{{element.codeElements.codeBillon.codeLignepagelje.documentSource}}</td>
+                                    <td>{{element.codeElements.codeBillon.codeLignepagelje.foret}}</td>
+                                    {% if (element.codeElements.codeBillon.codeLignepagelje.rsOrigine.sigle) %}
+                                        <td>{{ element.codeElements.codeBillon.codeLignepagelje.rsOrigine.sigle }}</td>
+                                    {% else %}
+                                        <td>{{ element.codeElements.codeBillon.codeLignepagelje.rsOrigine.raisonSocialeExploitant }}</td>
+                                    {% endif %}
+                                {% else %}
+                                    {% if (element.codeFicheLotProd) %}
+                                    <td>
+                                            {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                                <span class="badge">{{ billon.numeroBillon }}</span><br>
+                                            {% endfor %}
+                                    </td>
+                                    <td>
+                                            {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                                <span class="badge">{{ billon.codeLignepagelje.numeroArbre }}</span><br>
+                                            {% endfor %}
+                                    </td>
+                                    <td>
+                                            {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                                <span class="badge">{{ billon.codeLignepagelje.documentSource }}</span><br>
+                                            {% endfor %}
+                                    </td>
+                                    <td>
+                                            {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                                <span class="badge">{{ billon.codeLignepagelje.foret  }}</span><br>
+                                            {% endfor %}
+                                    </td>
+                                        <td>
+                                            {% for billon in element.codeFicheLotProd.codeFicheLot.billons %}
+                                                {% if (billon.codeLignepagelje.rsOrigine.sigle) %}
+                                                    <span class="badge">{{ billon.codeLignepagelje.rsOrigine.sigle }}</span><br>
+                                                {% else %}
+                                                    <span class="badge">{{ billon.codeLignepagelje.rsOrigine.raisonSocialeExploitant }}</span><br>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </td>
+                                    {% endif %}
+                                {% endif %}
+
+
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="text-center"><a href="{{ path('app_transformation_colis') }}" class="font-weight-light mb-2" style="font-size: 14px;font-weight: lighter;">Retour à la liste de colis</a></div>
+        </div>
+
+        <!-- Cloturer le colis-->
+        <div class="modal fade" id="cloturer_colis" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/package.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> {{ 'Wood Package' | trans}}</h5>
+                        <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                                style="display: none"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="justify-content-start d-inline-flex mx-auto">
+                            <div class="m-2">
+                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                            </div>
+                            <div class="m-2">
+                                <label for="motif" class="text-dark font-weight-bold">Nous avons besoin de votre approbation</label>
+                                <h4  class="text-danger ">Voulez-vous clôturer ce colis ? <br><small class="alert-danger p-1">Aucun autre élément ne pourra être enregistré</small></h4>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading" data-bs-dismiss="modal" id="#"  style="font-size: 16px;">
+                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i> Annuler
+                            </a>
+                            <a type="button" class="btn btn-success accepter font-weight-light  terminate" id="terminate" style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Clôturer
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        /* Btn Cloturer le billon*/
+        document.querySelector('#terminate').addEventListener('click', function (){
+            cloturer_colis({{ mon_colis.id }});
+        })
+
+        isCloture({{ mon_colis.id }})
+
+
+        function isCloture(id_colis){
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/colis/isCloture/' +  id_colis ,
+                'type': 'POST',
+                success: function (response){
+                    let reponse = JSON.parse(response);
+                    if (reponse.info === true){
+                        document.querySelector("#div_etat").style = 'color: #0a430c;background: linear-gradient(#d0fed0, #dee4de)';
+                        document.querySelector("#div_etat").innerText = "COLIS PRÊT POUR L'EXPORT"
+                        document.querySelector("#cloture_colis").style = "display:none";
+                    } else {
+                        document.querySelector("#div_etat").style = 'color: #f07c04;background: linear-gradient(#f0daad, #e9e2d3)';
+                        document.querySelector("#div_etat").innerText = "COLIS EN COURS DE CONFECTION"
+                        document.querySelector("#cloture_colis").style = "display:inline";
+                    }
+                },
+                error: function (erreur){
+                    render_toast_value("Problème rencontré !", 0)
+                    console.log(erreur)
+                }
+            })
+
+        }
+        //Function cloturer le billon
+        function cloturer_colis(id_colis){
+
+            $.ajax({
+                url : '{{path('app_portail')}}snvlt/colis/clp/' +  id_colis ,
+                'type': 'POST',
+                success: function (response){
+                    let reponse = JSON.parse(response);
+                    $('#cloturer_colis .btn-close').click()
+                    isCloture(id_colis)
+                    render_toast_value("Colis cloturé avec succès", 1)
+
+                },
+                error: function (erreur){
+                    render_toast_value("Problème rencontré lors de la clôture du colis!", 0)
+                    console.log(erreur)
+                }
+            })
+        }
+    </script>
+{% endblock %}

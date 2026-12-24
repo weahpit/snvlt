@@ -1,0 +1,259 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Requêtes sur Colis
+{% endblock %}
+
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/package.png') }}" height="64" alt="req_colis">  Données Colis
+    </h2>
+
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+
+    <div class="bg-white" style="min-height: 500px; border: 1px lightblue solid;">
+        <div class="p-1 alert-primary text-center">
+            <label class="ms-2" for="critere" style="font-size: 13px;">Critère</label>
+            <select class="ms-2" name="critere" id="critere" style="height: 30px;max-width: 175px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">
+                <option value="0"></option>
+                <option value="1">Par Opérateur</option>
+            </select>
+
+            <div class="type_op" style="display: none;">
+                <label class="ms-2" for="type_op" style="font-size: 14px;">Opérateur</label>
+                <select class="ms-2" name="type_op" id="type_op" style="height: 30px;max-width: 175px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">
+
+                </select>
+            </div>
+
+            {#            <div class="type_doc" style="display: none;">#}
+            {#                <label class="ms-2" for="type_doc" style="font-size: 13px;">Type Documents</label>#}
+            {#                <select class="ms-2" name="type_doc" id="type_doc" style="height: 30px;max-width: 175px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;">#}
+            {#                    {% for type_transfo in type_transfos %}#}
+            {#                        <option value="{{ type_transfo.id }}">{{ type_transfo.libelle }}</option>#}
+            {#                    {% endfor %}#}
+            {#                </select>#}
+            {#            </div>#}
+
+                <label for="first_date" class=" ms-4 mt-2" style="font-size: 14px;margin-left: 50px;">Période</label>
+                <input type="date" class="ms-2 text-center my-auto" id="first_date" style="height: 30px;width: 110px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;" placeholder="Date Début">
+                <input type="date" class="ms-2 text-center my-auto" id="last_date"  style="height: 30px;width: 110px;background: white;font-size: 13px;border:1px lightgrey solid;margin-left: 5px;" placeholder="Date Fin">
+
+            <a class="btn btn-primary btn-sm font-weight-light" style="height: 30px;font-size: 14px;margin-left:15px;" id="btn_rechercher">Rechercher</a>
+        </div>
+
+        <hr>
+        <div class="text-center">
+            <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="300" style="margin-top: -8px;">
+        </div>
+        <div class="contenu_div p-2">
+
+        </div>
+    </div>
+
+    <!-- Modal Affichage documents-->
+    <div class="modal fade" id="details_docs"  tabindex="-1">
+        <div class="modal-dialog modal-xl" style="border: 2px solid #0a430c;">
+            <form class="modal-content">
+                <div class="modal-header" style="border-bottom: 4px solid darkgreen;">
+                    <h5 class="modal-title ms-2 text-center text-danger" id="backDropModalTitle"></h5>
+                </div>
+                <div class="modal-body">
+                    <div class="div_data ms-2 p-4" style="height: 500px;overflow: scroll;">
+
+                    </div>
+                    <a  class="btn font-weight-light " data-bs-dismiss="modal" id=""  style="font-size: 16px;background: #0a430c;color: white;">
+                        Fermer
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.5/js/buttons.html5.min.js"></script>
+
+    <script>
+        let my_json = "";
+        document.querySelector('.spinload').style = "display:none";
+        document.querySelector('#critere').value = 0;
+
+        $('#critere').on('change', function () {
+            let value = this.value
+            document.querySelector('.type_op').style= "display:none;"
+
+            document.querySelector('.contenu_div').innerHTML = "";
+            document.querySelector('#first_date').value = ""
+            document.querySelector('#last_date').value = ""
+
+            if(value === "1" ){
+                document.querySelector('.type_op').style= "display:inline;"
+                getUsines();
+            }
+        });
+
+        $('body').on('click','#btn-export', function () {
+            exportJsonToExcel(my_json, "Données Colis");
+        });
+
+        function getUsines(){
+            let contenu = '<option value="0">-- Usines --</option>';
+            $.ajax({
+                url :'{{ path('json_usines') }}',
+                type : 'POST',
+                success : function (response){
+                    let lignes = JSON.parse(response);
+                    for(var i = 0; i < lignes.length ; i++){
+                        contenu = contenu + '<option value="' + lignes[i].id + '">' + lignes[i].rs + '</option>'
+                    }
+                    document.querySelector('#type_op').innerHTML = contenu;
+                }
+            })
+        }
+
+
+            $('#btn_rechercher').on('click', function (){
+                let critere = document.getElementById('critere').value;
+                let operateur = document.getElementById('type_op').value;
+                 let date_debut = document.getElementById('first_date').value;
+                 let date_fin = document.getElementById('last_date').value;
+                if (date_debut === "" || date_fin === "" || critere === ""){
+                    render_toast_value("Sélectionnez un critère et une période avant de continuer SVP!", 0)
+                }else if (date_debut > date_fin ){
+                    render_toast_value("Attention!!!! la date de début ne peut être supérieure à la date de fin!", 2)
+                } else{
+                    if (critere === "1"){
+                        if (operateur === "" || operateur === null || operateur === "0"){
+                            render_toast_value("Sélectionnez SVP l'opérateur", 2)
+                        } else{
+                            getDonnesColis(operateur, date_debut, date_fin)
+                        }
+
+                    }
+                }
+
+            });
+
+            // $('body').on('click','.link_doc', function (){
+            //     let id_doc = this.id;
+            //     let date_debut = document.getElementById('first_date').value;
+            //     let date_fin = document.getElementById('last_date').value;
+            //     $("#details_docs").modal('show')
+            //     $(".modal-header").html('<h3 class="text-center">Détails Documents</h3>')
+            //     details_delivrance(id_doc, date_debut, date_fin)
+            // });
+
+            // $('body').on('click','.link_doc_op', function (){
+            //     let id_doc = this.id;
+            //     let type_op = document.getElementById('type_op').value;
+            //     let op = document.getElementById('op').value;
+            //     let date_debut = document.getElementById('first_date').value;
+            //     let date_fin = document.getElementById('last_date').value;
+            //     $("#details_docs").modal('show')
+            //     $(".modal-header").html('<h3 class="text-center">Détails Documents</h3>')
+            //     details_delivrance_op(type_op, op, id_doc, date_debut, date_fin)
+            // });
+
+
+
+        function getDonnesColis(code_op, date_debut, date_fin){
+            let contenu = "";
+            let denomination = "";
+            let nb_docs = 0;
+            document.querySelector(".contenu_div").innerHTML ='<h2 class="text-danger text-center">Cette opération peut être longue. Merci de patienter!</h2>';
+            document.querySelector('.spinload').style = "display:inline;margin-top: -8px;";
+            $.ajax({
+                url : '{{ path('app_portail') }}snvlt/req/Colis/getData/'  + code_op + '/' + date_debut + '/' + date_fin ,
+                type : 'POST',
+                success : function (response){
+
+                    let liste_colis = JSON.parse(response);
+                    my_json = liste_colis;
+                        contenu = '<div class="text-dark info_donnees text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
+                        contenu = contenu + '<hr><h1 class="alert-light p-1 w-100 text-center">Liste des colis</h1><h5 class="text-primary text-center">Les colis en bleu sont cloturés ou hors stock !</h5><div class="">' +
+                            '<table class="table table-responsive border-2 w-100" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<thead>';
+                        contenu = contenu + '<tr style="background: #2d3542;color:white;">';
+                        contenu = contenu + '<th class="">Réf.</th>';
+                        contenu = contenu + '<th class="text-center">Date Confection</th>';
+                        contenu = contenu + '<th class="text-center">N° Contrat</th>';
+                        contenu = contenu + '<th class="text-center">Date Contrat</th>';
+                        contenu = contenu + '<th class="text-center">Usine</th>';
+                        contenu = contenu + '<th class="text-center">Type Transfo</th>';
+                        contenu = contenu + '<th class="text-center">Essence</th>';
+                        contenu = contenu + '<th class="text-center">Nb Eléments</th>';
+                        contenu = contenu + '<th class="text-center">Volume</th>';
+                        contenu = contenu + '<th class="text-center">Etat Hygro</th>';
+                        contenu = contenu + '<th class="text-center">Client</th>';
+                        contenu = contenu + '<th class="text-center">Pays</th>';
+                        contenu = contenu + '</tr>';
+                        contenu = contenu + '</thead>';
+                        contenu = contenu + '<tbody>';
+                        if (liste_colis.length > 0){
+                        for(var i=0; i< liste_colis.length; i++){
+
+                                if (liste_colis[i].cloture === true){
+                                    contenu = contenu + '<tr class ="font-weight-bold text-primary">';
+                                } else {
+                                    contenu = contenu + '<tr>';
+                                }
+                                contenu = contenu + '<td class="font-weight-light text-primary"><a class="link_colis" href="#" id="' + liste_colis[i].id_colis + '">' + liste_colis[i].reference + '</a></td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].date_confection + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].contrat + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].date_contrat + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].usine + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].type_transfo + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].essence + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].nb_elts + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].vol_elts + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].etat_hygro + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].client + '</td>';
+                                contenu = contenu + '<td class="text-center">' + liste_colis[i].pays + '</td>';
+                                contenu = contenu + '</tr>';
+                            }
+
+                            contenu = contenu + '</tbody>';
+                            contenu = contenu + '</table></div>';
+
+                            document.querySelector('.contenu_div').innerHTML = contenu;
+
+                            dataTableSnvltNoButton("#tbl_donnees", 20)
+                            document.querySelector('.spinload').style = "display:none;";
+
+                        }else {
+                            document.querySelector('.contenu_div').innerHTML = '<h1 class="text-center text-danger">Aucun colis enregistré !</h1>'
+                        }
+
+                    document.querySelector('.spinload').style = "display:none;";
+
+                }
+            })
+        }
+    </script>
+{% endblock %}

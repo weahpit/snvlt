@@ -1,0 +1,81 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Independent observers{% endtrans %}
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/observer.png') }}" alt="{% trans %}Direction{% endtrans %}">  {% trans %}Independent observers{% endtrans %}
+    </h2>
+    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
+        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
+            <a class="btn btn-inverse-primary p-2 mt-2 font-weight-light" style="font-size: 20px;" href="{{ path('add_ticket') }}">Diffuser une alerte</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+ {% block notifs %}
+     {% include 'base/notifs.html.twig' %}
+ {% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <section class="section" style="border: 1px solid lightgrey; border-top: 3px solid darkgreen;">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-responsive" id="drs">
+                    <thead>
+                        <tr style="background: #f55e04;color: #fcf8f8">
+                            <th>{% trans %}Subject{% endtrans %}</th>
+                            <th>{% trans %}Recipients{% endtrans %}</th>
+                            <th>{% trans %}Status{% endtrans %}</th>
+                            <th>{% trans %}Emis le{% endtrans %}</th>
+                            <th>{% trans %}Pièces jointes{% endtrans %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in mes_tickets %}
+                            <tr>
+
+                                <td><a class="font-weight-bold text-dark" href="{{ path('details_ticket', {'id_ticket': ticket.id}) }}" > {{ ticket.sujet }} </a></td>
+                                <td>
+                                    {% for dr_rec in ticket.codeDirection %}
+                                        <span class="badge bg-primary p-1 font-weight-light m-1 text-white" style="font-size: 13px;">{{ dr_rec.sigle }}</span>
+                                    {% endfor %}
+                                    {% for dr_rec in ticket.codeService %}
+                                        <span class="badge bg-success p-1 font-weight-light m-1 text-white" style="font-size: 13px;">{{ dr_rec.sigle }}</span>
+                                    {% endfor %}
+                                    {% for dr_rec in ticket.codeDr %}
+                                        <span class="badge bg-warning p-1 font-weight-light m-1 text-dark" style="font-size: 13px;">{{ dr_rec.denomination }}</span>
+                                    {% endfor %}
+                                    {% for dr_rec in ticket.codeCef %}
+                                        <span class="badge bg-secondary p-1 font-weight-light m-1 text-white" style="font-size: 13px;">{{ dr_rec.nomCantonnement }}</span>
+                                    {% endfor %}
+                                </td>
+                                <td>{{ ticket.statut }}</td>
+                                <td>{{ ticket.createdAt | date('d/m/Y') }}</td>
+                                <td><span class="badge bg-google-plus text-center" style="font-size: 24px;">{{ ticket.ticketFiles.count }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+
+    <script>
+        // Simple Datatable
+        let table1 = document.querySelector('#drs');
+        let dataTable = new simpleDatatables.DataTable(table1);
+    </script>
+{% endblock %}

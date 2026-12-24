@@ -1,0 +1,415 @@
+<div class="col-md-12" style="overflow-x: scroll;">
+    <div class="d-inline-flex p-1" style="overflow-x: scroll;max-width: 100%;">
+        <div>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#modal-users" class="badge text-white d-inline-flex m-1" style="background: linear-gradient(#ffff00, #e9ca04);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+                <i class="mdi mdi-account-group text-primary" style="font-size: 32px"></i>
+                <div class="my-auto mx-auto ms-2">
+                    <span class="text-dark font-weight-light" style="font-size: 16px;">{{ 'Users' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #d4bf03">
+                    <span class="text-dark font-weight-bold mt-1 nbUsers  p-2" style="font-size: 16px;"><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16" alt=""><span class="font-weight-bold ms-2 text-dark"> chargement...</span></span>
+                </div>
+            </a>
+        </div>
+        <div class="ms-2">
+            <a href="#" class="badge text-dark d-inline-flex m-1" style="background: linear-gradient(#f9d2af, #fdb467);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+                <i class="mdi mdi-settings text-danger" style="font-size: 32px"></i>
+                <div class="my-auto mx-auto">
+                    <span class="text-dark font-weight-light" style="font-size: 16px;">{{ 'Authorizations' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #d41904">
+                    <span class="text-dark font-weight-bold  mt-1 nbAutorisations" style="font-size: 16px;"><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16" alt=""><span class="font-weight-bold ms-2 mt-2"> chargement...</span></span>
+                </div>
+            </a>
+        </div>
+        <div class="ms-2">
+            <a href="#" id="btn-exploitation" data-bs-toggle="modal" data-bs-target="#modal-cubage"  class="badge text-white d-inline-flex m-1" style="background: linear-gradient(#aff9c9, #84c07b);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+                <i class="mdi mdi-filter" style="font-size: 32px;color: #004900"></i>
+                <div class="my-auto mx-auto">
+                    <span class="text-dark font-weight-light" style="font-size: 16px;">{{ 'Volume Exploitation' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #024b16">
+                    <span class="text-dark font-weight-bold  mt-2 vol_tot" style="font-size: 16px;"><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16" alt=""><span class="font-weight-bold ms-2 mt-2"> chargement...</span></span>
+                </div>
+            </a>
+        </div>
+        <div class="ms-2">
+            <a href="#" class="badge text-dark d-inline-flex  m-1" style="background: linear-gradient(#dedcdc, #b1b1ae);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+                <i class="mdi mdi-factory" style="font-size: 32px"></i>
+                <div class="my-auto mx-auto">
+                    <span class="" style="font-size: 16px;">{{ 'Volume Transformation' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #464545">
+                    <span class="text-dark font-weight-bold mt-2 vol_transfo" style="font-size: 16px;"><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16" alt=""><span class="font-weight-bold ms-2 mt-2"> chargement...</span></span>
+                </div>
+            </a>
+        </div>
+    </div>
+    <hr style="border: 1px solid #c2c2c2">
+    <div class="row mt-1 p-1">
+        <div class="card col-md-7" style="border: 1px;">
+            <div class="card-title p-1  text-white font-weight-light" style="background-color: #f95d01">
+                {{ 'Opérateurs SNVLT' }}
+            </div>
+            <div class="card-body">
+                <div class="" id="chart_operateurs"></div>
+
+                <hr>
+{#                <div class="" id="chart_essences"></div>#}
+                <table class="table w-100" style="">
+                    <div class="card-title p-1 mt-2 text-white font-weight-light" style="background-color: #046904">
+                        Les 10 essences les plus exploitées
+                    </div>
+                    <thead>
+                        <tr style="background-color: #396b4a;color:white;border-bottom: 2px solid white;">
+                            <th>Essences forestières</th>
+                            <th>Cubage (m<sup>3</sup>)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="body_essence">
+                        <tr><td><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16"><span class="font-weight-bold ms-2 text-danger"> chargement...</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card col-md-5" style="border: 1px;background-color: transparent">
+            <div class="bg-white">
+                <div class="card" style="border: 1px;">
+                    <div class="card-title p-1 text-white font-weight-light" style="background-color: #025e27">
+                        {{ 'Agreements/Authorization' | trans}}
+                    </div>
+                    <div class="">
+                        <img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold mt-3 tot_auto" style="color: #6c6d6f"> <img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16"><span class="font-weight-bold ms-2 text-danger"> chargement...</span></span><br>
+                        <img class="img-fluid m-2" src="{{ asset('assets/images/agreement.png') }}" alt="autorisation" >  <span class="font-weight-bold mt-3 tot_agrement"> <img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16"><span class="font-weight-bold ms-2 text-danger"> chargement...</span></span><br>
+
+                        <div class="" id="chartjauge"></div>
+                    </div>
+
+                </div>
+                <div class="card m-2" style="border: 1px;">
+                    <div class="card-title text-white font-weight-light p-2" style="background-color: #02195e">{{ 'Documents statistiques' | trans}}</div>
+                    <div class="" style="height: 250px;overflow-y: scroll;">
+                        <table class="table">
+                            <thead>
+                            <tr class="alert-success">
+                                <th>{{ 'Doc' | trans}}</th>
+                                <th>{{ 'delivered' | trans}}</th>
+                            </tr>
+                            </thead>
+                            <tbody class="body_docs">
+                            <tr><td><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16"><span class="font-weight-bold ms-2 text-danger"> chargement...</span></td></tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card m-2" style="border: 1px;">
+                    <div class="card-title text-white p-2 m-1" style="background: linear-gradient(#2e5a17, #133b02)">
+                        Chargements en cours <i class="fa fa-refresh text-white ms-4 refresh" style="font-size: 24px;cursor: pointer;"></i>
+                    </div>
+                    <div class="" style="">
+                        <table class="table table-responsive m-2" style="height: 300px;width: 98%;overflow-y: scroll;">
+                            <thead>
+                            <tr class="font-weight-bold h3 text-white" style="background: #105a66; font-size: 12px;font-weight: bold;">
+                                <th style="font-size: 12px;font-weight: bold">Etat</th>
+                                <th style="font-size: 12px;font-weight: bold">N° CNT</th>
+                                <th style="font-size: 12px;font-weight: bold">Doc</th>
+                                <th style="font-size: 12px;font-weight: bold">N° Doc</th>
+                                <th style="font-size: 12px;font-weight: bold">Forêt</th>
+                                <th style="font-size: 12px;font-weight: bold">Destination</th>
+                                <th style="font-size: 12px;font-weight: bold">Usine</th>
+                                <th style="font-size: 12px;font-weight: bold">Chargé le</th>
+                                <th style="font-size: 12px;font-weight: bold">Nb billes</th>
+                                <th style="font-size: 12px;font-weight: bold">Volume (m<sup>3</sup>))</th>
+                                <th style="font-size: 12px;font-weight: bold">Immatriculation</th>
+                                <th style="font-size: 12px;font-weight: bold">Chauffeur</th>
+                            </tr>
+                            </thead>
+                            <tbody id="body_contenu">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="modal-users" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" style="height: 500px;">
+            <div class="modal-content p-4" style="background: linear-gradient(#efeeee, #effae7); font-size: 12px;">
+                <h4>Utilisateurs SNVLT</h4>
+                <table class="table table-responsive border-1" id="tbl-users">
+                    <thead>
+                    <tr class="font-weight-bold">
+                        <td>Nom</td>
+                        <td>email</td>
+                        <td>mobile</td>
+                        <td>Groupe</td>
+                        <td>Type Opérateur</td>
+                        <td>Structure</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in users %}
+                        <tr class="bg-white">
+                            <td style="font-size: 10px;">{{ user.nomUtilisateur }} {{ user.prenomsUtilisateur }}</td>
+                            <td style="font-size: 10px;">{{ user.email }}</td>
+                            <td style="font-size: 10px;">{{ user.mobile }}</td>
+                            <td style="font-size: 10px;">{{ user.codeGroupe.nomGroupe }}</td>
+                            <td style="font-size: 10px;">
+                                {% if(user.codeOperateur) %}
+                                    {{ user.codeOperateur.libelleOperateur }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td style="font-size: 10px;">-</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modal-cubage" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" style="height: 500px;">
+            <div class="modal-content" style="background: linear-gradient(#ffffff, #f9fcf7); font-size: 12px;">
+
+                <div class="modal-header">
+                    <h6 class="modal-title">Essences et volumes exploités</h6>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body volumes_essences text-center" style="font-size: 14px;">
+                    <h2 class="fw-light text-center mt-4 text-secondary">Chargement des données...</h2>
+                    <img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="200" style="margin-top: -8px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+	<link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+    
+	<link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css" />
+	
+	
+	<script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+	<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+    
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.2/moment.min.js"></script>
+    <script src="https://cdn.datatables.net/datetime/1.5.3/js/dataTables.dateTime.min.js"></script>
+
+<script>
+    let table = new DataTable('#tbl-users', {
+        responsive: true,
+        layout: {
+            topStart: {
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        title: 'Données Utilisateurs',
+                        text: 'Exporter en excel',
+                    }
+                ]
+            }
+        },
+        pageLength: 10,
+        colReorder: true,
+        language: {
+            processing:     "Traitement en cours...",
+            search:         "Rechercher&nbsp;:",
+            lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+            info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+            infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+            infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+            infoPostFix:    "",
+            loadingRecords: "Chargement en cours...",
+            zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+            emptyTable:     "Aucune donnée disponible dans le tableau",
+            paginate: {
+                first:      "Premier",
+                previous:   "Pr&eacute;c&eacute;dent",
+                next:       "Suivant",
+                last:       "Dernier"
+            },
+            aria: {
+                sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                sortDescending: ": activer pour trier la colonne par ordre décroissant"
+            }
+        }
+    });
+//    setInterval(function() {
+//
+//    }, 20000);
+
+    $(document).ready(function (){
+        //volume_exploitation();
+        mes_chargements();
+        stats();
+        docs_stats();
+        essences_volume();
+    })
+
+    $('.refresh').on('click', function (){
+        mes_chargements()
+    })
+
+
+    // Volume de billes sur tous les docs d'exploitation pour l'exercice en cours
+    function volume_exploitation(){
+        $.ajax({
+            url : '{{path('brh_cubagetotal')}}',
+            type: 'POST',
+            success: function(response){
+                let cubage = JSON.parse(response)
+                if (cubage.length > 0){
+                    let cubage_total = cubage[0].cubage
+                    $('.vol_tot').text(cubage_total.toLocaleString() + " m3");
+                }
+            }
+        })
+    }
+    // Stats
+    function stats(){
+        $.ajax({
+            url : '{{path('stats_auto')}}',
+            type: 'POST',
+            success: function(response){
+                let infos = JSON.parse(response)
+                if (infos.length > 0){
+                    //let cubage_total = cubage[0].cubage
+                    $('.nbUsers').text(infos[0].nb_users.toLocaleString());
+                    $('.nbAutorisations').text(infos[0].nb_auto.toLocaleString());
+                    $('.tot_auto').text(infos[0].nb_auto.toLocaleString() + " autorisation(s)");
+                    $('.tot_agrement').text(infos[0].nb_agrements.toLocaleString() + " agréement(s)");
+                    $('.vol_transfo').html(infos[0].transfo.toLocaleString() + " m<sup>3</sup>");
+                    $('.vol_tot').html(infos[0].cubage_exploitation.toLocaleString() + " m<sup>3</sup>");
+                }
+            }
+        })
+    }
+    // Volume de billes sur tous les docs d'exploitation pour l'exercice en cours
+    function mes_chargements(){
+        document.querySelector('#body_contenu').innerHTML = '<img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16"><span class="font-weight-bold ms-2 text-danger"> chargement...</span>';
+        $.ajax({
+            url: '{{ path('chrEnCours') }}',
+            type: 'POST',
+            success: function(response) {
+
+                let brh_liste = JSON.parse(response);
+                let contenu = "";
+                let table = document.querySelector("#my_brhs");
+                if (brh_liste.length > 0){
+                    for(var i = 0; i < brh_liste.length ; i++){
+
+                        contenu = contenu +'<tr class="bg-white " style="border-bottom: 1px solid lightgrey; font-size: 12px;">';
+                        if (brh_liste[i].etat === "VALIDATION USINE"){
+                            contenu = contenu + '<td class=""><span class="h5 ms-1  font-weight-bold w-100 text-dark text-left" style="font-size: 12px;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="16" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 12px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        } else if (brh_liste[i].etat === "VALIDATION RESPO EXPLOITATION") {
+                            contenu = contenu + '<td class=""><span class="h3 ms-1  text-dark font-weight-bold w-100 text-dark text-left" style="font-size: 12px;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 12px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        } else if (brh_liste[i].etat === "PARC CHANTIER") {
+                            contenu = contenu + '<td class=""><span class="badge h3 ms-1  font-weight-bold w-100 text-dark text-left" style="font-size: 12px;"><img src="{{ asset('assets/images/webapp/loading.png') }}" height="32" alt="" style="margin-right:5px;"><span style="font-weight:bold;font-size: 12px;">' + brh_liste[i].etat  + '</span></span></td>';
+                        }
+
+                        if (brh_liste[i].type_doc === "BCBGFH"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_brh" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-info font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-info font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        } else if (brh_liste[i].type_doc === "BCBP"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_bcbp" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbp">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-primary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-primary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        } else if (brh_liste[i].type_doc === "BCBGFH-FC"){
+                            contenu = contenu + '<td class=""><a class="text-dark font-weight-bold numero_bcbgfh" style="font-size: 12px;" href="#" id="' + brh_liste[i].id_page + '"  data-bs-toggle="modal" data-bs-target="#load_chargement_bcbgfh">' + brh_liste[i].numero_page + '</a></td>' ;
+                            contenu = contenu + '<td class=""><span class="text-secondary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].type_doc  + '</span></td>'+
+                                '<td class=""><span class="text-secondary font-weight-bold text-center" style="font-size: 12px;text-align: center;"> ' + brh_liste[i].numero_brh  + '</span></td>';
+                        }
+
+                        contenu = contenu + '<td class=""><span class="badge p-1 bg-dark font-weight-bold w-100 text-white" style="font-size: 12px;">' + brh_liste[i].foret  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].destination_brh  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;font-weight: bold; color: red;">' + brh_liste[i].usine_dest  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].date_chargement  + '</span></td>'+
+                            '<td class  ="text-center "><span class="text-danger font-weight-bold" style="font-size: 12px;">' + brh_liste[i].nb_billes  + '</span></td>'+
+                            '<td class="text-center "><span class="bg-danger p-1 text-white font-weight-bold text-center" style="font-size: 12px;">' + brh_liste[i].volume_brh  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].immat  + '</span></td>'+
+                            '<td class=""><span style="font-size: 12px;">' + brh_liste[i].conducteur  + '</span></td>';
+                        // '<td class="text-center"><a href="#" class="modifier_chargement"  data-bs-toggle="modal" data-bs-target="#load_chargement" id="' + brh_liste[i].id_page + '"><i class="mdi mdi-hand-okay text-danger" style="font-size: 32px;"></i></a></td>';
+                    }
+                    document.querySelector('#body_contenu').innerHTML = contenu;
+
+                    // Simple Datatable
+                    let table1 = document.querySelector('#my_validations_loading');
+                    let dataTable = new simpleDatatables.DataTable(table1);
+                } else {
+                    document.querySelector('#body_contenu').innerHTML = '<h3 class="text-danger">Aucun connaissement disponible</h3>';
+                }
+
+            },
+            error: function(error) {
+                console.log(error);
+            }
+        })
+    }
+
+    function docs_stats(){
+        let contenu = '';
+        $.ajax({
+            url : '{{path('docstats')}}',
+            type: 'POST',
+
+            success: function(response){
+                let infos = JSON.parse(response)
+                if (infos.length > 0){
+                    for(var i = 0; i < infos.length;  i++){
+                        contenu = contenu + '<tr>';
+                        contenu = contenu + '<td class="font-weight-bold">' + infos[i].document + '</td>';
+                        contenu = contenu + '<td class="font-weight-bold text-danger">' + infos[i].nb + '</td>';
+                        contenu = contenu + '</tr>';
+                    }
+                    document.querySelector('.body_docs').innerHTML = contenu;
+                } else {
+                    document.querySelector('.body_docs').innerHTML = '<h3 class="text-danger">Aucun document disponible</h3>';
+                }
+            }
+        })
+    }
+
+    function essences_volume(){
+        let contenu = '';
+        $.ajax({
+            url : '{{path('essences_volumes')}}',
+            type: 'POST',
+            success: function(response){
+                let reponse = JSON.parse(response)
+                if (reponse.length > 0){
+
+
+                    for(var i = 0; i < reponse.length;  i++){
+                        contenu = contenu + '<tr style="background-color: #bbf6cf;color:black;border-bottom: 1px solid white;">';
+                        contenu = contenu + '<td class="font-weight-bold">' + reponse[i].essence + '</td>';
+                        let vol = reponse[i].volume;
+                        contenu = contenu + '<td class="font-weight-bold">' + vol.toLocaleString() + '</td>';
+                        contenu = contenu + '</tr>';
+                    }
+
+                    document.querySelector('#body_essence').innerHTML = contenu;
+                } else {
+                    document.querySelector('#body_essence').innerHTML = 'Aucune essence disponible';
+                }
+
+                    //Chart Essences Administrator
+
+
+                }
+        })
+    }
+</script>

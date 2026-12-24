@@ -1,0 +1,750 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans%} - {% trans %}Users{% endtrans %}
+{% endblock %}
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <img src="{{ asset('assets/images/webapp/user.png') }}"  alt="{% trans %}users{% endtrans %}"> Gestion des utilisateurs
+    </h2>
+
+
+
+{% endblock %}
+
+{% block notifs %}
+{% endblock %}
+
+ {% block menu %}
+     {% include 'base/menu.html.twig' %}
+ {% endblock %}
+
+{% block page_content %}
+
+    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
+	<link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
+
+    <style>
+        .choix {
+            background-color: #d3f7d5;
+            color: black;
+            border-radius: 25px;
+            margin: 5px;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: lighter;
+        }
+
+        .btn-default {
+            background-color: #03580d;
+            color: white;
+
+        }
+    </style>
+
+
+    <h5 class="text-center alert-light p-1 lbl_nb_users" style=""></h5>
+    <section class="section  bg-white" style="border-top : 3px solid darkgreen;">
+        <div class="card bg-white">
+            <div class="btn-group">
+                <button class="btn btn-default choix" id="all_users" type="button">Tous les utilisateurs</button>
+                <button class="btn  choix" id="responsables" type="button">Responsables</button>
+            </div>
+            <hr>
+            <div class="border-1 alert-light border-secondary div_users p-1  bg-white" style="min-height: 300px;">
+                <h3 class="text-center fw-light mt-4">Chargement de tous les utilisateurs</h3>
+
+            </div>
+        </div>
+
+        {#Remove manager#}
+        <div class="modal fade" id="modal_remove_manager" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content">
+                    <div class="modal-header alert-success">
+                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/responsable.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> {{ 'Remove Manager' | trans}}</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="justify-content-start d-inline-flex">
+                            <div class="m-2">
+                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
+                            </div>
+                            <div class="m-2">
+                                <h4  class="text-dark ">{{ 'Voulez-vous retirer cet utilisateur en tant que Responsable ?' |trans}}</h4>
+                            </div>
+                        </div>
+                        <div class="text-center text-center mb-3 justify-content-center" style="margin-bottom: 15px;">
+                            <small class="text-danger font-weight-bold">{{ 'Sélectionnez un utilisateur dans la liste ci-dessous' | trans}}</small>
+                            <select class="form-control m-2" name="users" id="select_new_responsable" style="width:80%; border: 1px solid lightblue;">
+
+                            </select>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a type="button" class="btn btn-primary text-white font-weight-light" data-bs-dismiss="modal"  style="font-size: 16px;">
+                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>{{ 'Non'|trans }}
+                            </a>
+                            <a type="button" class="btn btn-danger remove_manager font-weight-light  accept_loading"  style="font-size: 16px;margin-left: 15px;">
+                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> {{ 'Oui, le retirer'|trans }}
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+		
+		{#Display profile#}
+	<div class="modal fade" id="modal_see_profile" data-bs-backdrop="static" tabindex="-1">
+					<div class="modal-dialog bg-white modal-xl">
+							<div class="modal-header alert-light">
+								<h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/responsable.png') }}" alt="user_profile" style="margin-right: 10px; height: 24px;"> {{ 'Profile' | trans}}</h5>
+								<button
+								type="button"
+								class="btn-close"
+								data-bs-dismiss="modal"
+								aria-label="Close"
+								></button>
+							</div>
+							<div class="modal-body contenu_profile">
+
+							</div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal_add_respo" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog bg-white modal-lg">
+                <div class="modal-header alert-light">
+                    <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/responsable.png') }}" alt="user_profile" style="margin-right: 10px; height: 24px;"> Ajouter un responsable</h5>
+                    <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body contenu_respo">
+                    <form class="modal-content" style="max-height: 700px;overflow-y: scroll;">
+                    <div class="container bg-white p-2" style="border: 2px solid darkgreen;">
+                        <div  class="w-100" style="width:100%;">
+
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey;padding: 0">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Titre</span>
+                                <select type="text" class="form-control h4 border-0 select_titre" required style="font-size: large" id="select_titre"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
+                                    <option value="0">Sélectionnez le titre de l'utilisateur</option>
+                                        {% for titre in titres %}
+                                            <option value="{{ titre.id }}">{{ titre.libelle }}</option>
+                                        {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Nom Utilisateur</span>
+                                <input type="text" class="form-control h4 border-0 fit-width" required style="font-size: large;text-transform: uppercase;" id="txt_nom"  aria-label="Nom utilisateur" aria-describedby="Nom utilisateur">
+                            </div>
+
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Prénom(s)</span>
+                                <input type="text" class="form-control h4 border-0" required style="font-size: large;text-transform: uppercase;" id="txt_prenom"  aria-label="Prenoms utilisateur" aria-describedby="Prenoms utilisateur">
+                            </div>
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Email</span>
+                                <input type="email" class="form-control h4 border-0" required style="font-size: large" id="txt_email"  aria-label="Email utilisateur" aria-describedby="Email utilisateur">
+                            </div>
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Mobile</span>
+                                <input type="text" class="form-control h4 border-0" required style="font-size: large;width: fit-content" id="txt_mobile"  aria-label="Mobile utilisateur" aria-describedby="Mobile utilisateur">
+                            </div>
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Fonction</span>
+                                <input type="text" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="txt_fonction"  aria-label="Fonction utilisateur" aria-describedby="Fonction utilisateur">
+                            </div>
+
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Langue</span>
+                                <select type="text" class="form-control h4 border-0 select_langue" required style="font-size: large" id="select_langue"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
+                                    <option value="0">Sélectionnez la langue</option>
+                                    <option value="fr">Français</option>
+                                    <option value="en">Anglais</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Vous êtes</span>
+                                <select type="text" class="form-control h4 border-0 select_op" required style="font-size: large" id="select_op"  aria-label="Type Operateur" aria-describedby="Operateur">
+                                    <option value="0">Sélectionnez le type Opérateur</option>
+                                    {% for op in type_op %}
+                                        <option value="{{ op.id }}">{{ op.libelleOperateur }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <select type="text" class="form-control h4 border-0 select_rattachement" style="font-size: large;background: #ccde96;display:none" id="select_rattachement" aria-label="Type Operateur" aria-describedby="Operateur">
+                                <option value="0">Sélectionnez votre ratachement</option>
+                                <option value="1">DIRECTION</option>
+                                <option value="2">SERVICE</option>
+                            </select>
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:14px;">Votre structure</span>
+                                <select type="text" class="form-control h4 border-0 select_entite" style="font-size: large" id="select_entite"  aria-label="Type Operateur" aria-describedby="Operateur">
+                                    <option value="0">Sélectionnez la structure</option>
+                                </select>
+                            </div>
+                            <div class="input-group mb-2" style="border: 1px solid lightgrey">
+                                <span class="input-group-text h4 alert-light"  style="min-width: 200px;font-size:14px;">Votre groupe</span>
+                                <select type="text" class="form-control h4 border-0 select_groupe" required style="font-size: large" id="select_groupe"  aria-label="groupe" aria-describedby="groupe">
+                                    <option value="0">Sélectionnez le groupe</option>
+                                    {% for groupe in groupes %}
+                                        <option value="{{ groupe.id }}">{{ groupe.nomGroupe }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button
+                                    type="button"
+                                    id="#btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close"
+                                    style="display: none"
+                            ></button>
+                            <div class="lbl_code"></div>
+                            <a type="button" class="btn btn-sm text-white font-weight-light btn_save_edit"  style="font-size: 12px;background-color: #025002;color: white;">
+                                 CREER
+                            </a>
+                        </div>
+                    </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+
+
+    <script>
+        let respo_id = 0;
+        let rowsPerPage = 10;
+        let rows = null;
+        let rowsCount = 0;
+        let pageCount = 0;
+        let currentPage = 1;
+        let nb_users = 0
+        let responsable = false;
+        getAllUsers()
+
+        function getAllUsers(){
+            let liste_users = "";
+            let nb_users = 0;
+            let denomination = "";
+            document.querySelector(".lbl_nb_users").innerHTML = ''
+            if (responsable === false){
+                denomination = "Tous les utilisateurs"
+                document.querySelector(".div_users").innerHTML = '<h1 class="font-weight-light text-primary mt-4 text-center">Chargement de tous les utilisateurs !</h1>';
+            } else {
+                denomination = "Tous les responsables"
+                document.querySelector(".div_users").innerHTML = '<h1 class="font-weight-light text-primary mt-4 text-center">Chargement des responsables !</h1>';
+            }
+             $.ajax({
+                url: '{{path('get_all_users')}}',
+                type: 'POST',
+                success: function(response) {
+                    let reponse = JSON.parse(response)
+                    if (reponse.code === 1){
+                        if (responsable === true){
+                            liste_users += '<div class="text-center alert-light p-1"><a href="" class="btn h3 btn-outline-primary font-weight-light mt-1" id="btn-add-responsable" data-toggle="modal" data-target="#modal_add_respo" style="font-size: 16px;font-weight: lighter;">Enregistrer un responsable</a></div><hr>'
+                        }
+                        liste_users += '<div class=""><table class="table table-responsive table-sm table-hover m-2 w-100" id="tbl_users" style="cursor:pointer;">'
+                       liste_users += '<thead  style="background: linear-gradient(#1d692d, #14462a); color: #ffffff;font-size: 13px;">'
+                        liste_users += '<tr style="padding: 10px;">'
+                        liste_users += '<td>Nom et Prénoms</td>'
+                        liste_users += '<td>Email</td>'
+                        liste_users += '<td>Groupe</td>'
+                        liste_users += '<td>Type Opérateur</td>'
+                        liste_users += '<td>Structure</td>'
+                        liste_users += '<td>Action</td>'
+                        liste_users += '</tr>'
+                        liste_users += '<tbody>'
+                        if (reponse.data.length > 0){
+                        for (var i = 0; i < reponse.data.length ; i++){
+                            if (responsable === true){
+                                     if (reponse.data[i].responsable === "OUI"){
+                                         nb_users++
+                                         if (reponse.data[i].bloque === "OUI"){
+                                             liste_users += '<tr class="" style="font-size: 13px;background-color: #fca4a4;font-weight: bold;">'
+                                         } else {
+                                             liste_users += '<tr style="font-size: 11px;">'
+                                         }
+                                         liste_users += '<td style="font-size: 11px;">'
+                                         if (reponse.data[i].photo){
+                                             liste_users += '<a class="utilisateur_infos" id="' + reponse.data[i].id + '" href="#"><img class="rounded-circle" src="{{ asset('images/uploads/users/') }}' + reponse.data[i].photo + '" alt="photo" height="24"></a>'
+                                         } else {
+                                             liste_users += '<a class="utilisateur_infos" id="' + reponse.data[i].id + '" href="#"><img class="rounded-circle" src="{{ asset('assets/images/webapp/user.png') }}" alt="photo" height="24"></a>'
+                                         }
+
+                                         liste_users += '<a class="user_infos" id="' + reponse.data[i].id + '" href="#" data-toggle="modal" data-target="#modal_see_profile"><span class="font-weight-bold ms-4 alert-light text-dark" style="border-radius: 25px;box-shadow: 2px 2px lightgrey;padding-left:5px;padding-right:5px;border:0;margin-left: 10px;font-weight: bold;font-size: 14px;;">'  + reponse.data[i].nom_prenoms + '</span></a>'
+                                         liste_users += '</td>'
+                                         liste_users += '<td style="font-size: 11px;">' + reponse.data[i].email + '</td>'
+                                         liste_users += '<td style="font-size: 11px;">' + reponse.data[i].groupe + '</td>'
+                                         liste_users += '<td style="font-size: 11px;">' + reponse.data[i].type_op + '</td>'
+                                         liste_users += '<td style="font-size: 11px;">' + reponse.data[i].structure + '</td>'
+                                         liste_users += '<td style="font-size: 11px;">'
+                                         if (reponse.data[i].bloque === "OUI"){
+                                             liste_users += '<a href="#"  class="debloquer" id="' + reponse.data[i].id + '"><img src="{{ asset('assets/icons/unlock.png') }}" style="height: 24px;width:24px;"  alt="Débloquer"></a>'
+                                         } else {
+                                             liste_users += '<a href="#"  class="bloquer" id="' + reponse.data[i].id + '"><img src="{{ asset('assets/icons/lock.png') }}" style="height: 24px;width:24px;"  alt="Bloquer"></a>'
+                                         }
+                                         liste_users += '</td>'
+                                         liste_users += '</tr>'
+                                     }
+                                } else {
+                                nb_users++
+                                if (reponse.data[i].bloque === "OUI"){
+                                    liste_users += '<tr class="" style="font-size: 13px;background-color: #fca4a4;font-weight: bold;">'
+                                } else {
+                                    liste_users += '<tr style="font-size: 11px;">'
+                                }
+                                liste_users += '<td style="font-size: 11px;">'
+                                if (reponse.data[i].photo){
+                                    liste_users += '<a class="utilisateur_infos" id="' + reponse.data[i].id + '" href="#" ><img class="rounded-circle" src="{{ asset('images/uploads/users/') }}' + reponse.data[i].photo + '" alt="photo" height="32"></a>'
+                                } else {
+                                    liste_users += '<a class="utilisateur_infos" id="' + reponse.data[i].id + '" href="#" ><img class="rounded-circle" src="{{ asset('assets/images/webapp/user.png') }}" alt="photo" height="32"></a>'
+                                }
+                                liste_users += '<a class="user_infos" id="' + reponse.data[i].id + '" href="#" data-toggle="modal" data-target="#modal_see_profile"><span class="font-weight-bold ms-4 alert-light text-dark" style="border-radius: 25px;box-shadow: 2px 2px lightgrey;padding-left:5px;padding-right:5px;border:0;margin-left: 10px;font-weight: bold;font-size: 14px;">'  + reponse.data[i].nom_prenoms + '</span></a>'
+                                liste_users += '</td>'
+                                liste_users += '<td style="font-size: 11px;">' + reponse.data[i].email + '</td>'
+                                liste_users += '<td style="font-size: 11px;">' + reponse.data[i].groupe + '</td>'
+                                liste_users += '<td style="font-size: 11px;">' + reponse.data[i].type_op + '</td>'
+                                liste_users += '<td style="font-size: 11px;">' + reponse.data[i].structure + '</td>'
+                                liste_users += '<td style="font-size: 11px;">'
+                                if (reponse.data[i].bloque === "OUI"){
+                                    liste_users += '<a href="#"  class="debloquer" id="' + reponse.data[i].id + '" ><img src="{{ asset('assets/icons/unlock.png') }}" style="height: 24px;width:24px;" alt="Débloquer"></a>'
+                                } else {
+                                    liste_users += '<a href="#"  class="bloquer" id="' + reponse.data[i].id + '"><img src="{{ asset('assets/icons/lock.png') }}" style="height: 24px;width:24px;"  alt="Bloquer"></a>'
+                                }
+                                liste_users += '</td>'
+                                liste_users += '</tr>'
+                            }
+
+                        }
+                        liste_users += '</tbody>'
+                        liste_users += '</table>'
+                        liste_users += '</div>'
+                       /* liste_users += '<div class="pagination mt-2">ma pagination</div>'*/
+
+                        document.querySelector(".div_users").innerHTML = liste_users;
+
+                        document.querySelector(".lbl_nb_users").innerHTML = '<span class="text-dark p-1" style="border: 1px lightgrey solid;font-size: 20px;border-radius: 25px;background: linear-gradient(#def9e2, #d2d3d0)">' + denomination + '<span class="badge text-white ms-4" style="font-size: 20px;border-radius: 25px;background: linear-gradient(red, orangered);margin-left: 10px;">' + nb_users + '</span></span>';
+                        render_toast_value(reponse.msg, reponse.code)
+
+
+                            let table = new DataTable('#tbl_users', {
+                                responsive: true,
+                                pageLength: 10,
+                                language: {
+                                    processing:     "Traitement en cours...",
+                                    search:         "Rechercher&nbsp;:",
+                                    lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
+                                    info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+                                    infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+                                    infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+                                    infoPostFix:    "",
+                                    loadingRecords: "Chargement en cours...",
+                                    zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
+                                    emptyTable:     "Aucune donnée disponible dans le tableau",
+                                    paginate: {
+                                        first:      "Premier",
+                                        previous:   "Pr&eacute;c&eacute;dent",
+                                        next:       "Suivant",
+                                        last:       "Dernier"
+                                    },
+                                    aria: {
+                                        sortAscending:  ": activer pour trier la colonne par ordre croissant",
+                                        sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                                    }
+                                }
+                            });
+
+
+                        } else {
+                            liste_users = '<h3 class="text-center text-danger">Aucun utilisateur enregistré !</h3>'
+                            document.querySelector(".div_users").innerHTML = liste_users;
+                        }
+                    } else {
+                        liste_users = '<h1 class="text-center text-danger"> Erreur ! </h1>'
+                        document.querySelector(".div_users").innerHTML = liste_users;
+                    }
+                },
+                error: function(error) {
+                    console.log(error);
+                    render_toast_value("Erreur constatée ! ", 0)
+                }
+            })
+            }
+
+        $("#all_users").on('click', function (){
+            responsable = false;
+            getAllUsers()
+        })
+        $("#responsables").on('click', function (){
+            responsable = true;
+            getAllUsers()
+        })
+        $("body").on('click','#btn-add-responsable', function (){
+            $('.lbl_code').html('')
+            $('.btn_save_edit').prop("disabled", false);
+                initialise_modal_respo()
+            })
+
+        $('body').on('click', '.remove_manager', function(){
+        let old_respo_id = respo_id;
+        let new_respo_id = document.querySelector('#select_new_responsable').value;
+
+        if(new_respo_id === null || new_respo_id === ""){
+            alert("VEUILLEZ SELECTIONNER L'UTILISATEUR SVP");
+        } else {
+            $.ajax({
+                url: '{{path('app_portail')}}snvlt/remove_respo/r/' + old_respo_id + '/' + new_respo_id,
+                type: 'POST',
+                success: function(response) {
+                    document.location.reload();
+                },
+                error: function(error) {
+                    console.log(error);
+                }
+            })
+        }
+
+        });
+
+        $('body').on('click', '.remove_respo', function(){
+        let id_user = this.id;
+        respo_id = id_user;
+        //alert(id_user);
+        $.ajax({
+            url: '{{path('app_portail')}}snvlt/getusers/' + id_user,
+            type: 'POST',
+            success: function(response) {
+                let contenu = "<option>{{ 'Utilisateurs disponibles' | trans }}</option>"
+                let my_users = JSON.parse(response);
+
+                for (var i = 0; i < my_users.length; i++){
+                    contenu = contenu + '<option value="' + my_users[i].id_user + '">' + my_users[i].nom_prenoms + '</option>'
+                }
+
+                document.querySelector('#select_new_responsable').innerHTML = contenu;
+            },
+            error: function(error) {
+                console.log(error);
+            }
+        })
+        });
+
+                $('body').on('click', '.bloquer', function (e){
+                    Swal.fire({
+                        title: 'Gestion des utilisateurs',
+                        html: "<h4 class='text-danger'>Voulez-vous bloquer l'utilisateur ?</h4>",
+                        imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#5daf11',
+                        background: '#f8e9e9',
+                        confirmButtonText: 'Oui, le bloquer',
+                        toast: true,
+                        padding: '3em'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url:'{{ path('secure_lock_user') }}/' + this.id ,
+                                type : 'POST',
+                                data : {id_user: this.id},
+                                success: function(response){
+                                    console.log(response);
+                                    let parentMenuInfo = JSON.parse(response);
+                                }
+                            });
+                            Swal.fire(
+                                '{% trans %}Bloqué !{% endtrans %}',
+                                'L\'utilisateur vient d\'être bloqué !',
+                                '{% trans %}Success{% endtrans %}' )
+                           .then((result) => {
+                                if (result.isConfirmed) {
+                                    getAllUsers()
+                                }
+                            });
+
+                        }
+                    });
+                });
+
+                $('body').on('click', '.debloquer', function (e){
+                    Swal.fire({
+                        title: '{% trans %}SNVLT SECURITY{% endtrans %}',
+                        html: "<h4 class='text-danger'>Voulez-vous débloquer l'utilisatexur ?</h4>",
+                        imageUrl: '{{ asset('assets/images/SNVLT.png') }}',
+                        showCancelButton: true,
+                        confirmButtonColor: '#5daf11',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Oui, Débloquer!',
+                        toast: true,
+                        padding: '1em',
+                        background: '#e6f8e8'
+
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url:'{{ path('secure_unlock_user') }}/' + this.id ,
+                                type : 'POST',
+                                data : {id_user: this.id},
+                                success: function(response){
+                                    console.log(response);
+                                    let parentMenuInfo = JSON.parse(response);
+                                }
+                            });
+                            Swal.fire(
+                                '{% trans %}Unlocked!{% endtrans %}',
+                                'L\'utilisateur a été débloqué !',
+                                '{% trans %}Success{% endtrans %}')
+                            .then((result) => {
+                                if (result.isConfirmed) {
+                                    getAllUsers()
+                                }
+                            });
+
+
+
+                        }
+
+                    });
+                });
+
+                $('body').on('click', '.user_infos', function(){
+                    let contenu = "";
+                    document.querySelector(".contenu_profile").innerHTML = '<h3 class="text-danger text-center">Chargement du profil utilisateur...</h3>';
+                    $.ajax({
+                        url:'{{ path('user_details') }}/' + this.id ,
+                        type : 'POST',
+                        data : {id_user: this.id},
+                        success: function(response){
+                            console.log(response);
+                            let userInfos = JSON.parse(response);
+                            contenu += '<div class="row">'
+                            if (userInfos.photo === "" || userInfos.photo === null){
+                                contenu += '<div class="col-4 p-2 text-center"><img class="rounded-circle" src="{{ asset('assets/images/webapp/user.png') }}" alt="photo" style="height:250px;margin-bottom:25px;"><h3 class="font-weight-bold">' + userInfos.nom_prenoms + '</h3></div>'
+                            } else {
+                                contenu += '<div class="col-4 p-2 text-center"><img src="{{ asset('/images/uploads/users/') }}' + userInfos.photo + '" alt="" style="height:250px;margin-bottom:25px;"><h3 class="font-weight-bold">' + userInfos.nom_prenoms + '</h3></div>'
+                            }
+                            contenu += '<div class="col-6 offset-2 p-2">'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Dernière connexion :</div><div class="col-md-8 font-weight-bold text-danger">' + userInfos.derniere_connexion + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Email :</div><div class="col-md-8 font-weight-bold">' + userInfos.email + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Mobile</div><div class="col-md-8 font-weight-bold">' + userInfos.mobile + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Fonction</div><div class="col-md-8 font-weight-bold">' + userInfos.fonction + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Type Opérateur</div><div class="col-md-8 font-weight-bold">' + userInfos.type_operateur + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Structure</div><div class="col-md-8 font-weight-bold">' + userInfos.structure + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Groupe</div><div class="col-md-8 font-weight-bold">' + userInfos.groupe + '</div></div>'
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Type Opérateur</div><div class="col-md-8 font-weight-bold">' + userInfos.type_operateur + '</div></div>'
+                            if (userInfos.bloque === "OUI"){
+                                contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Bloqué ?</div><div class="col-md-8 font-weight-bold text-danger">' + userInfos.bloque + '</div></div>'
+                            } else{
+                                contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Bloqué ?</div><div class="col-md-8 font-weight-bold">' + userInfos.bloque + '</div></div>'
+                            }
+                            contenu += '<div class="alert-light row mb-2"><div class="col-md-4">Est Responsable ?</div><div class="col-md-8 font-weight-bold">' + userInfos.responsable + '</div></div>'
+                            contenu += '</div>'
+                            contenu += '</div>'
+                           document.querySelector(".contenu_profile").innerHTML = contenu;
+                        }
+                    });
+
+                })
+
+                $('.choix').on('click', function (){
+                    $('.choix').removeClass("btn-default")
+                    $(this).addClass("btn-default")
+                });
+
+
+
+
+            // Fonction d’affichage
+            function displayRows(page){
+                let start = (page - 1) * rowsPerPage;
+                let end = start + rowsPerPage;
+                rows.hide();
+                rows.slice(start, end).show();
+                $(".pagination button").removeClass("active");
+                $(".pagination button").eq(page-1).addClass("active");
+            }
+
+
+        function initialise_modal_respo(){
+            $('#txt_nom').val('');
+            $('#txt_prenom').val('');
+            $('#txt_email').val('');
+            $('#txt_mobile').val('+225');
+            $('#txt_fonction').val('');
+            $('#select_titre').val('0');
+            $('#select_langue').val('0');
+            $('#select_op').val('0');
+            $('#select_entite').val('0');
+            $('#select_groupe').val('0');
+            $('.select_rattachement').val('0');
+            $('#txt_nom').focus();
+            $('.btn_save_edit').text("CREER")
+        }
+
+        $('.btn_save_edit').on('click', function (){
+            if ($('#txt_nom').val() === ''){
+                render_toast_value("Le nom est obligatoire", 0)
+            } else if ($('#txt_prenom').val() === ''){
+                render_toast_value("Le prénom est obligatoire", 0)
+            } else if ($('#txt_contact').val() === ''){
+                render_toast_value("Le contact est obligatoire", 0)
+            } else if ($('#txt_mobile').val() === '' || $('#txt_mobile').val().length < 8){
+                render_toast_value("Le téléphone est obligatoire", 0)
+            } else if ($('#select_titre').val() === '0'){
+                render_toast_value("Le titre est obligatoire", 0)
+            } else if ($('#select_op').val() === '0'){
+                render_toast_value("Le Type Opérateur est obligatoire", 0)
+            } else if ($('#select_entite').val() === '0'){
+                render_toast_value("La structure est obligatoire", 0)
+            } else if ($('#select_groupe').val() === null){
+                render_toast_value("Le groupe est obligatoire", 0)
+            } else if ($('#select_langue').val() === '0'){
+                render_toast_value("La langue est obligatoire", 0)
+            }  else {
+                this.innerText = "Enregistrement..."
+                this.style.BackgroundColor = "red"
+                this.style.Color = "white"
+                var obj = {};
+
+                obj.nom =  $("#txt_nom").val();
+                obj.prenoms =  $("#txt_prenom").val();
+                obj.email =  $("#txt_email").val();
+                obj.mobile =  $("#txt_mobile").val();
+                obj.titre =  $("#select_titre").val();
+                obj.groupe =  $("#select_groupe").val();
+                obj.langue =  $("#select_langue").val();
+                obj.op =  $("#select_op").val();
+                obj.entite =  $("#select_entite").val();
+                obj.fonction =  $("#txt_fonction").val();
+                obj.rattachement =  $(".select_rattachement").val();
+
+                var data = JSON.stringify(obj);
+
+                $.ajax({
+                    'url': '{{ path('app_portail') }}snvlt/users/create-responsable/' + data,
+                    'type': 'POST',
+                    success: function(response) {
+                        let Reponse = JSON.parse(response);
+
+                        if (Reponse.code === 1 || Reponse.code === 3){
+                            $('.lbl_code').html('<span class="font-weight-bold h3">Mot de passe : </span><span class="font-weight-bold text-danger ms-2 h3">' +  Reponse.result + '</span>')
+                            $('.btn_save_edit').prop("disabled", true);
+                            getAllUsers()
+                            initialise_modal_respo();
+                        }
+                        render_toast_value(Reponse.msg, Reponse.code)
+                    }
+                })
+            }
+        });
+        function getStructure(code_op, valeur_entite){
+
+            let url = '';
+            let valeur = code_op;
+            let contenu = '<option value="0">Sélectionnez l\'entité</option>';
+
+
+            document.querySelector('.select_rattachement').style = "display:none;";
+            if (valeur === "1"){
+                $('.select_rattachement').addClass("input-group mb-2");
+                document.querySelector('.select_rattachement').style = "font-size: large;background: #ccde96;";
+
+            } else if (valeur === "2"){
+                url = "{{ path('json_exploitants') }}"
+            } else if (valeur === "3"){
+                url = "{{ path('json_usines_all') }}"
+            } else if (valeur === "4"){
+                url = "{{ path('json_exportateurs') }}"
+            } else if (valeur === "5"){
+                url = "{{ path('json_dr') }}"
+            } else if (valeur === "6"){
+                url = "{{ path('json_ddef_all') }}"
+            } else if (valeur === "7"){
+                url = "{{ path('json_cantonnement') }}"
+
+            } else if (valeur === "9"){
+                url = "{{ path('json_ois') }}"
+            } else if (valeur === "10"){
+                url = "{{ path('json_pf') }}"
+            } else if (valeur === "11"){
+                url = "{{ path('json_sodefor') }}"
+            }
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                success: function (response){
+                    let reponse = JSON.parse(response);
+                    for(var i=0; i < reponse.length; i++){
+                        contenu = contenu + '<option value="' + reponse[i].id + '">' + reponse[i].rs + '</option>'
+                    }
+                    document.querySelector('.select_entite').innerHTML = contenu
+                    document.querySelector('.select_entite').value = valeur_entite;
+                }
+            })
+
+
+
+        }
+        $('.select_rattachement').on('change', function (){ fct_service_rattachement(this.value)});
+        $('.select_op').on('change', function (){ getStructure(this.value, "0"); getGroupe(this.value)});
+
+        function fct_service_rattachement(type_service, valeur){
+
+            let url = '';
+            let contenu  = '<option value="0">Sélectionnez la structure</option>';
+            if (type_service === "1"){
+                url = "{{ path('json_directions_minef') }}"
+            } else if (type_service === "2"){
+                url = "{{ path('json_services_minef') }}"
+            }
+            $.ajax({
+                url: url,
+                type: 'POST',
+                success: function (response){
+                    let value = JSON.parse(response);
+                    for(var i=0; i < value.length; i++){
+                        contenu = contenu + '<option value="' + value[i].id + '">' + value[i].rs + '</option>'
+                    }
+                    document.querySelector('.select_entite').innerHTML = contenu
+
+                    document.querySelector('.select_entite').value = valeur;
+                    //alert(valeur)
+                }
+            })
+        }
+        function getGroupe(code_op){
+            let contenu = "";
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/users/getGroupeSys/' + code_op,
+                type: 'POST',
+                success: function (response){
+                    let value = JSON.parse(response);
+                    for(var i=0; i < value.length; i++){
+                        contenu = contenu + '<option value="' + value[i].id_groupe + '">' + value[i].groupe + '</option>'
+                    }
+                    document.querySelector('.select_groupe').innerHTML = contenu
+                }
+            })
+        }
+            </script>
+
+
+
+{% endblock %}
