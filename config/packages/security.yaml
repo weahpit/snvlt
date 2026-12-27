@@ -43,6 +43,7 @@ security:
          # Pages publiques (connexion, inscription, mot de passe, portail)
          - { path: '^/$', roles: PUBLIC_ACCESS }
          - { path: '^/snvlt/?$', roles: PUBLIC_ACCESS }
+         - { path: '^/snvlt/2fa/verifier$', roles: PUBLIC_ACCESS }
          - { path: '^/snvlt/registration', roles: PUBLIC_ACCESS }
          - { path: '^/snvlt/check_email', roles: PUBLIC_ACCESS }
          - { path: '^/snvlt/check_phone', roles: PUBLIC_ACCESS }

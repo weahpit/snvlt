@@ -29,187 +29,213 @@
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
 
     <style>
-        .drop-container {
-            position: relative;
-            display: flex;
-            gap: 10px;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100px;
-            padding: 10px;
-            border-radius: 10px;
-            border: 2px solid black;
-            color: #444;
-            cursor: pointer;
-            transition: background .2s ease-in-out, border .2s ease-in-out;
-            width : 100%;
-            margin-left: 10px;
-        }
-
-        .drop-container:hover,
-        .drop-container.drag-active {
-            background: #eee;
-            border-color: #111;
-        }
-
-        .drop-container:hover .drop-title,
-        .drop-container.drag-active .drop-title {
-            color: #222;
-        }
-
-        .drop-title {
-            color: #444;
-            font-size: 20px;
-            font-weight: bold;
-            text-align: center;
-            transition: color .2s ease-in-out;
-        }
-
-        input[type=file] {
-            width: 300px;
-            max-width: 100%;
-            color: #444;
-            padding: 5px;
-            background: #fff;
-            border-radius: 10px;
-            border: 1px solid #555;
-        }
-
-        input[type=file]::file-selector-button {
-            margin-right: 20px;
-            border: none;
-            background: #084cdf;
-            padding: 10px 20px;
-            border-radius: 10px;
-            color: #fff;
-            cursor: pointer;
-            transition: background .2s ease-in-out;
-        }
-
-        input[type=file]::file-selector-button:hover {
-            background: #0d45a5;
-        }
+        .inv-page{max-width:1440px;margin:0 auto;color:#1f2d23}
+        .inv-hero{background:linear-gradient(135deg,#0c4128 0%,#1f7a4d 58%,#3d9a6a 100%);border-radius:20px;padding:24px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;box-shadow:0 14px 34px rgba(12,65,40,.18);position:relative;overflow:hidden}
+        .inv-hero:after{content:"";position:absolute;right:-40px;top:-70px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.09)}
+        .inv-hero h1{font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:.01em}
+        .inv-hero p{margin:0;font-size:14px;color:rgba(255,255,255,.86);line-height:1.55;max-width:720px}
+        .inv-hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;position:relative;z-index:1}
+        .inv-tabs{display:flex;gap:8px;flex-wrap:wrap;background:#f2f8f4;border:1px solid #dcebe2;border-radius:16px;padding:8px;margin:18px 0}
+        .inv-tabs .nav-link{border:0;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:700;color:#35513b;background:transparent;display:inline-flex;align-items:center;gap:8px;transition:.18s ease}
+        .inv-tabs .nav-link:hover{background:#e7f3ec;color:#0c4128}
+        .inv-tabs .nav-link.active{background:#fff;color:#0c4128;box-shadow:0 6px 16px rgba(12,65,40,.10)}
+        .inv-tabs .nav-link i{font-size:17px}
+        .inv-pane{border:1px solid #dcebe2 !important;border-radius:18px !important;background:#fff !important;padding:22px !important;box-shadow:0 10px 26px rgba(12,65,40,.06)}
+        .inv-import-grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:22px;align-items:start}
+        .inv-card{background:#fff;border:1px solid #e1eee7;border-radius:16px;box-shadow:0 8px 24px rgba(12,65,40,.06);overflow:hidden}
+        .inv-card-head{padding:16px 18px;border-bottom:1px solid #edf4ef;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .inv-card-title{font-size:16px;font-weight:800;color:#0c4128;margin:0;display:flex;align-items:center;gap:8px}
+        .inv-card-title i{font-size:20px}
+        .inv-card-body{padding:18px}
+        .inv-form-fields .form-group,.inv-form-fields .mb-3{margin-bottom:14px}
+        .inv-form-fields label,.inv-card-body label{font-size:13px;font-weight:700;color:#345343;margin-bottom:6px}
+        .inv-form-fields input,.inv-form-fields select,.inv-card-body input[type=text],.inv-card-body input[type=date],.inv-card-body select{border:1.5px solid rgba(12,65,40,.2);border-radius:11px;padding:10px 12px;font-size:14px;background:#fbfdfc;color:#1f2d23;outline:none;width:100%;transition:.18s ease}
+        .inv-form-fields input:focus,.inv-form-fields select:focus,.inv-card-body input[type=text]:focus,.inv-card-body select:focus{border-color:#1f7a4d;background:#fff;box-shadow:0 0 0 3px rgba(31,122,77,.12)}
+        .inv-card-body select#select_operateurs{margin-bottom:14px}
+        .inv-upload-zone{border:2px dashed #9cc9af !important;border-radius:14px;background:#f8fcf9;padding:22px 16px;min-height:160px;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.2s ease;width:100%;margin:0}
+        .inv-upload-zone:hover,.inv-upload-zone.drag-active{background:#eef8f2;border-color:#1f7a4d !important}
+        .inv-upload-icon{width:48px;height:48px;border-radius:50%;background:#e7f6ed;color:#1f7a4d;display:flex;align-items:center;justify-content:center;font-size:25px}
+        .inv-upload-title{font-size:15px;font-weight:800;color:#0c4128;text-align:center}
+        .inv-upload-sub{font-size:12.5px;color:#6b8076;text-align:center}
+        .inv-upload-zone input[type=file]{width:100%;max-width:290px;margin-top:8px;padding:6px;background:#fff;border:1px solid #cfe4d8;border-radius:9px;font-size:12.5px;color:#486054}
+        .inv-upload-zone input[type=file]::file-selector-button{margin-right:10px;border:0;background:#0c4128;padding:8px 12px;border-radius:8px;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s ease}
+        .inv-upload-zone input[type=file]::file-selector-button:hover{background:#1f7a4d}
+        .inv-file-name{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;padding:7px 11px;border-radius:9px;background:#e7f6ed;border:1px solid #bfe3cd;color:#0c4128;font-size:12.5px;font-weight:700;word-break:break-all}
+        .inv-file-name:empty{display:none}
+        .inv-btn-primary{background:linear-gradient(135deg,#0c4128,#1f7a4d);color:#fff !important;border:0;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px rgba(12,65,40,.20);transition:.18s ease}
+        .inv-btn-primary:hover{transform:translateY(-1px);color:#fff;box-shadow:0 10px 22px rgba(12,65,40,.26)}
+        .inv-btn-outline{background:#fff;color:#0c4128 !important;border:1px solid #cfe4d8;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:7px;transition:.18s ease}
+        .inv-btn-outline:hover{background:#f2faf5;border-color:#9cc9af}
+        .inv-help{background:#f7fbf8;border:1px solid #e2eee7;border-radius:13px;padding:14px 16px;margin-bottom:14px}
+        .inv-help h5{font-size:13.5px;font-weight:800;color:#0c4128;margin:0 0 6px}
+        .inv-help p{font-size:12.5px;color:#5a7265;margin:0 0 8px}
+        .inv-status-legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+        .inv-status-legend span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e1eee7;border-radius:8px;padding:5px 9px;font-size:12px;color:#35513b;font-weight:600}
+        .inv-status-legend b{font-size:14px}
+        .inv-status-legend .p{color:#b02a37}.inv-status-legend .s{color:#b55802}.inv-status-legend .e{color:#0c6b3d}
+        .inv-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700}
+        .inv-legend span{display:inline-flex;align-items:center;gap:6px}
+        .inv-legend span:before{content:"";width:16px;height:3px;border-radius:2px;display:inline-block}
+        .inv-legend .laac{color:#0b5ed7}.inv-legend .laac:before{background:#0b5ed7}
+        .inv-legend .err{color:#b02a37}.inv-legend .err:before{background:#b02a37}
+        .inv-legend .inv{color:#35513b}.inv-legend .inv:before{background:#35513b}
+        .inv-table-wrap{max-height:330px;overflow:auto;border:1px solid #e1eee7;border-radius:12px;background:#fff}
+        .inv-table-wrap-lg{max-height:460px}
+        .inv-table{width:100%;margin:0 !important;border-collapse:separate;border-spacing:0;font-size:13px}
+        .inv-table thead th{position:sticky;top:0;z-index:2;background:#0c4128 !important;color:#fff !important;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:11px 10px;border:0 !important;white-space:nowrap}
+        .inv-table tbody td{padding:9px 10px;border-bottom:1px solid #eef4f0;color:#2d4638;vertical-align:middle}
+        .inv-table tbody tr:nth-child(even){background:#fafdfb}
+        .inv-table tbody tr:hover{background:#f2faf5}
+        .inv-table tbody tr:last-child td{border-bottom:0}
+        #charger_btn{background:linear-gradient(135deg,#0c4128,#1f7a4d) !important;color:#fff !important;border:0;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:800;box-shadow:0 8px 18px rgba(12,65,40,.20);align-items:center;justify-content:center;gap:8px;text-decoration:none}
+        #charger_btn[style*="display:inline"]{display:flex !important}
+        #charger_btn:hover{color:#fff !important;transform:translateY(-1px)}
+        #charger_btn i{font-size:19px}
+        .inv-section-card{margin-top:22px}
+        .inv-head-dark{background:linear-gradient(135deg,#0c4128,#1f7a4d);border-bottom:0}
+        .inv-head-dark .inv-card-title{color:#fff}
+        .inv-select{border:1px solid rgba(255,255,255,.35) !important;border-radius:10px !important;background:#fff !important;color:#0c4128 !important;font-size:13px !important;font-weight:700;padding:8px 11px !important;min-width:220px;max-width:100%}
+        #liste_inv_non_abattus h3{font-size:15px;font-weight:800;border-radius:10px;padding:10px 12px !important;margin-bottom:10px !important}
+        #liste_inv_non_abattus .alert-danger{background:#fdf0f1 !important;color:#a52834 !important;border:1px solid #f3cfd3}
+        #liste_inv_non_abattus .table{font-size:13px;border:0 !important}
+        #liste_inv_non_abattus .table thead th{background:#0c4128 !important;color:#fff !important;border:0;padding:10px;font-size:12px;white-space:nowrap}
+        #liste_inv_non_abattus .table td{border-bottom:1px solid #eef4f0;padding:9px 10px;vertical-align:middle}
+        #liste_inv_non_abattus .numero_arbre{background:#0c4128 !important;color:#fff !important;font-size:14px !important;border-radius:8px;text-decoration:none}
+        #liste_inv_non_abattus .list-group{border-radius:11px;overflow:auto;border:1px solid #e1eee7}
+        #btn_ajouter_element{background:linear-gradient(135deg,#0c4128,#1f7a4d) !important;border:0 !important;border-radius:10px !important;font-weight:800 !important;padding:10px 14px !important}
+        .inv-pane .table{font-size:13px;margin-bottom:0}
+        .inv-pane .table thead th{background:#0c4128 !important;color:#fff !important;border:0;padding:10px;font-size:12px;white-space:nowrap}
+        .inv-pane .table tbody td{padding:9px 10px;border-bottom:1px solid #eef4f0;vertical-align:middle}
+        .inv-pane > div[style]{border:0 !important;background:transparent !important;border-radius:0 !important}
+        .inv-pane .dataTables_wrapper{font-size:13px}
+        .lbl_erreur{font-size:13.5px;font-weight:700;margin:10px 0 0}
+        @media(max-width:1100px){.inv-import-grid{grid-template-columns:1fr}}
+        @media(max-width:720px){.inv-hero{padding:20px}.inv-hero h1{font-size:20px}.inv-pane{padding:14px !important}.inv-tabs .nav-link{padding:9px 12px;font-size:13px}.inv-card-body{padding:14px}}
     </style>
 
-    <section class="section bg-white p-2" style="border: 0px darkgrey solid; border-top: 2px solid darkgreen;">
-{#        <img src="{{ asset('assets/images/banniere_inventaire.png') }}" style="width: 100%" alt="inventaire_forestier">#}
+    <section class="section bg-white p-2 inv-page" style="border:0;border-top:0;">
+        <div class="inv-hero">
+            <div>
+                <h1><i class="mdi mdi-forest me-2"></i> Inventaire forestier</h1>
+                <p>Importez vos fichiers de prospection, contrôlez les données avant chargement et suivez vos inventaires en toute sécurité.</p>
+            </div>
+            <span class="inv-hero-badge"><i class="mdi mdi-shield-check-outline"></i> Données vérifiées SNVLT</span>
+        </div>
+
         {% if(app.user.codeOperateur.id == 2) %}
             <nav>
-                <div class="nav nav-tabs  nav-underline" id="nav-tab" role="tablist" style="font-size: 20px;">
-                    <button class="nav-link" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true">Charger Fichier Inventaire</button>
-                    <button class="nav-link" id="movements-tab" data-bs-toggle="tab" data-bs-target="#movements" type="button" role="tab" aria-controls="movements" aria-selected="false">LAAC depuis inventaire existant</button>
-                    <button class="nav-link" id="inv-tab" data-bs-toggle="tab" data-bs-target="#inv" type="button" role="tab" aria-controls="inv" aria-selected="false">Fichier Inventaire</button>
-                    <button class="nav-link" id="archives-tab" data-bs-toggle="tab" data-bs-target="#archives" type="button" role="tab" aria-controls="archives" aria-selected="false">Archives</button>
+                <div class="nav nav-tabs inv-tabs" id="nav-tab" role="tablist">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true"><i class="mdi mdi-file-upload-outline"></i> Charger un fichier inventaire</button>
+                    <button class="nav-link" id="movements-tab" data-bs-toggle="tab" data-bs-target="#movements" type="button" role="tab" aria-controls="movements" aria-selected="false"><i class="mdi mdi-tree-outline"></i> LAAC depuis inventaire existant</button>
+                    <button class="nav-link" id="inv-tab" data-bs-toggle="tab" data-bs-target="#inv" type="button" role="tab" aria-controls="inv" aria-selected="false"><i class="mdi mdi-format-list-bulleted"></i> Fichier inventaire</button>
+                    <button class="nav-link" id="archives-tab" data-bs-toggle="tab" data-bs-target="#archives" type="button" role="tab" aria-controls="archives" aria-selected="false"><i class="mdi mdi-archive-outline"></i> Archives</button>
                 </div>
             </nav>
             <div class="tab-content" id="nav-tabContent">
 
-                <div class="tab-pane fade show active p-2" style="border:2px solid black;" id="overview" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+                <div class="tab-pane fade show active inv-pane" id="overview" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
                     {# Charger Fichier Inventaire #}
-
-                    <div class="row  p-2">
-                        <div class="col-md-4">
-                            <h3 class="text-danger">Chargez votre fichier inventaire</h3>
-                            {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-                            {% if(app.user.codeOperateur.id == 1) %}
-
-                                <select class="mb-2 w-100" name="operateurs" id="select_operateurs">
-                                    <option value="0">Liste des opérateurs</option>
-                                    {% for operateur in operateurs %}
-                                        {% if (operateur.sigle) %}
-                                            <option value="{{ operateur.id }}">{{ operateur.sigle }}</option>
-                                        {% else %}
-                                            <option>{{ operateur.raisonSocialeExploitant }}</option>
-                                        {% endif %}
-                                    {% endfor %}
-                                </select>
-                            {% endif %}
-                            {{ form_row(form.code_attribution) }}
-                            {{ form_row(form.date_inventaire) }}
-                            <div class="row form-group p-1 w-100">
-
+                    <div class="inv-import-grid">
+                        <div class="inv-card">
+                            <div class="inv-card-head">
+                                <h3 class="inv-card-title"><i class="mdi mdi-file-upload-outline"></i> Importer un fichier</h3>
+                            </div>
+                            <div class="inv-card-body">
+                                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                                {% if(app.user.codeOperateur.id == 1) %}
+                                    <select class="mb-2 w-100" name="operateurs" id="select_operateurs">
+                                        <option value="0">Liste des opérateurs</option>
+                                        {% for operateur in operateurs %}
+                                            {% if (operateur.sigle) %}
+                                                <option value="{{ operateur.id }}">{{ operateur.sigle }}</option>
+                                            {% else %}
+                                                <option>{{ operateur.raisonSocialeExploitant }}</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                {% endif %}
+                                <div class="inv-form-fields">
+                                    {{ form_row(form.code_attribution) }}
+                                    {{ form_row(form.date_inventaire) }}
+                                </div>
                                 <div style="display: none">
                                     {{ form_row(form.fichier) }}
                                 </div>
 
-                                <label for="images" class="drop-container" id="dropcontainer">
-
+                                <label for="images" class="drop-container inv-upload-zone" id="dropcontainer">
+                                    <span class="inv-upload-icon"><i class="mdi mdi-cloud-upload-outline"></i></span>
+                                    <span class="inv-upload-title">Déposez ou choisissez votre fichier CSV</span>
+                                    <span class="inv-upload-sub">Format attendu : modèle SNVLT (.csv)</span>
                                     <input type="file" id="images" accept="text/csv" required>
                                 </label>
 
-                                <span class="bg-dark badge mb-4 mt-4 text-white fichiername " style="font-size: 18px;height: 30px;margin-left: 10px;"></span>
+                                <span class="fichiername inv-file-name"></span>
+                                <div class="mt-3">
+                                    <button type="submit" id="btn_temp" class="btn inv-btn-primary w-100"><i class="mdi mdi-upload"></i> Lire les données</button>
+                                </div>
+                                {{ form_end(form) }}
                             </div>
-                            <div class="mb-3">
-                                <button type="submit" id="btn_temp" class="btn bg-primary text-white w-100 p-1" style="width: 100%; font-size: 20px;border:2px solid darkgreen;"><i class="mdi mdi-upload" style="font-size: 20px;"></i>Lire les données</button>
-                            </div>
-                            {{ form_end(form) }}
                         </div>
-                        <div class="col-md-8" style="border: 2px solid black;">
-                            <div class="d-xl-flex justify-content-between align-items-start">
-                                <h3 class="text-dark font-weight-bold mb-2 mt-2">
-                                    Contenu de votre dernier fichier chargé
-                                </h3>
-                                <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-                                    <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
-                                        <a href="{{ asset('data/Template_Prospection.zip') }}" style="background: #b55802;color: #fbf8f8;font-size: 16px;border: #fbf8f8 solid 1px;" class="btn btn-warning"><i class="mdi mdi-download" style="margin-right: 5px;"></i>{% trans %}Download template{% endtrans %}</a>
+
+                        <div class="inv-card">
+                            <div class="inv-card-head">
+                                <h3 class="inv-card-title"><i class="mdi mdi-table-eye"></i> Contenu du dernier fichier chargé</h3>
+                                <a href="{{ asset('data/Template_Prospection.zip') }}" class="btn inv-btn-outline"><i class="mdi mdi-download"></i> {% trans %}Download template{% endtrans %}</a>
+                            </div>
+                            <div class="inv-card-body">
+                                <div class="inv-help">
+                                    <h5>Assurez-vous de fournir un fichier identique au modèle proposé par SNVLT</h5>
+                                    <p>Dans la colonne Statut, renseigner :</p>
+                                    <div class="inv-status-legend">
+                                        <span><b class="p">P</b> Protéger</span>
+                                        <span><b class="s">S</b> Semencier</span>
+                                        <span><b class="e">E</b> Exploiter (LAAC)</span>
+                                    </div>
+                                    <div class="inv-legend">
+                                        <span class="laac">LAAC</span>
+                                        <span class="err">ERREUR</span>
+                                        <span class="inv">INVENTORIÉ</span>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="row alert-light p-1 ms-2 me-2" style="border: 1px dashed black;">
-                                <h5 class="alert-info">Assurez-vous de fournir un fichier identique au modèle proposé par SNVLT</h5>
-                                <h5 class="col-md-6 font-weight-bold">Dans la colonne Statut, Renseigner :</h5>
-                                <div class="col-md-4">
-                                    <h6><span style="font-size: 18px;font-weight: bold;color: orangered;">P</span> pour PROTEGER</h6>
-                                    <h6><span style="font-size: 18px;font-weight: bold;color: orangered;">S</span> pour SEMENCIER</h6>
-                                    <h6><span style="font-size: 18px;font-weight: bold;color: orangered;">E</span> pour EXPLOITER (LAAC)</h6>
-                                </div> </div>
-                            <div class="mt-1 ms-2">
-                                <span class="font-weight-bold">Légende : </span>
-                                <span class="font-weight-bold text-primary ms-4"> ------ LAAC</span>
-                                <span class="font-weight-bold text text-danger ms-4"> ------ ERREUR</span>
-                                <span class="font-weight-bold text text-dark ms-4"> ------ INVENTORIE</span>
-                            </div>
-                            <h4 class="lbl_erreur text-danger text-center mt-4"></h4>
-                            <table class="table table-responsive" style="height: 250px;border:1px solid lightgrey">
-                                <thead class=" bg-primary text-white">
-                                <tr class="bg-light sticky-top font-weight-bold" style="border:1px solid lightgrey">
-                                    <th>N°</th>
-                                    <th>Essence</th>
-                                    <th>Zone H.</th>
-                                    <th>X</th>
-                                    <th>Y</th>
-                                    <th>Lng</th>
-                                    <th>Dm</th>
-                                    <th>Volume</th>
-                                    <th>Etat</th>
-                                    <th>Motif</th>
-
-                                </tr>
-                                </thead>
-                                <tbody id ="liste_temp">
-
-                                </tbody>
-                            </table>
-                            <div class="mt-2 mb-4">
-
-
-                                <a class="btn text-dark mt-5 mb-4 w-100"  id="charger_btn" href="#">
-                                    <i class="mdi mdi-database" style="font-size: 24px; width:100%;"></i> Charger <i class="mdi mdi-arrow-right" style="font-size: 24px"></i>
-                                </a>
-
+                                <h4 class="lbl_erreur text-danger text-center"></h4>
+                                <div class="inv-table-wrap">
+                                    <table class="table inv-table">
+                                        <thead>
+                                        <tr>
+                                            <th>N°</th>
+                                            <th>Essence</th>
+                                            <th>Zone H.</th>
+                                            <th>X</th>
+                                            <th>Y</th>
+                                            <th>Lng</th>
+                                            <th>Dm</th>
+                                            <th>Volume</th>
+                                            <th>Etat</th>
+                                            <th>Motif</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="liste_temp"></tbody>
+                                    </table>
+                                </div>
+                                <div class="mt-3">
+                                    <a class="btn inv-btn-primary w-100" id="charger_btn" href="#">
+                                        <i class="mdi mdi-database"></i> Charger les données <i class="mdi mdi-arrow-right"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                        {#<a href="{{ path('lac_temp') }}" class="btn">Test</a>#}
-                        <div class="row p-2" style="border: 1px solid lightgrey; width: 100%;">
+                    </div>
 
-
-                            <div class="" style="border: 1px solid lightgrey; width: 100%;background: #f3fbff">
-                                <h3 class="text-center bg-info text-white p-2">Fichier de Prospection forestière</h3>
-                                <table class="table  table-stripped" style="height: 300px;">
-                                    <thead class=" bg-primary text-white">
-                                    <tr class="alert-success">
+                    <div class="inv-card inv-section-card">
+                        <div class="inv-card-head">
+                            <h3 class="inv-card-title"><i class="mdi mdi-forest"></i> Fichier de prospection forestière</h3>
+                        </div>
+                        <div class="inv-card-body">
+                            <div class="inv-table-wrap inv-table-wrap-lg">
+                                <table class="table inv-table">
+                                    <thead>
+                                    <tr>
                                         <th>{% trans %}No{% endtrans %}</th>
                                         <th>{% trans %}spices{% endtrans %}</th>
                                         <th>{% trans %}Zone{% endtrans %}</th>
@@ -219,36 +245,32 @@
                                         <th>{% trans %}d{% endtrans %}</th>
                                         <th>{% trans %}Volume{% endtrans %}</th>
                                         <th>{% trans %}Date Inventaire{% endtrans %}</th>
-
                                     </tr>
                                     </thead>
-                                    <tbody id ="liste_inv">
-
-                                    </tbody>
+                                    <tbody id="liste_inv"></tbody>
                                 </table>
                             </div>
                         </div>
-
                     </div>
                 </div>
-                <div class="tab-pane fade" id="movements" role="tabpanel" aria-labelledby="nav-profile-tab" tabindex="0">
-                    <div class="" style="border: 1px solid lightgrey; width: 100%;background: #f5f9fb">
-                        <div class="align-content-md-start d-inline-flex p-1" style="background: #bc3b04;width: 100%">
-                            <select class="m-1" style="background: #f7e0e0" name="liste_forets" id="liste_forets">
 
-                            </select>
-                            <h3 class="text-center text-white p-1 font-weight-light">Liste des arbres absents de la LAAC</h3>
+                <div class="tab-pane fade inv-pane" id="movements" role="tabpanel" aria-labelledby="movements-tab" tabindex="0">
+                    <div class="inv-card">
+                        <div class="inv-card-head inv-head-dark">
+                            <h3 class="inv-card-title"><i class="mdi mdi-tree-outline"></i> Liste des arbres absents de la LAAC</h3>
+                            <select class="inv-select" name="liste_forets" id="liste_forets"></select>
                         </div>
-                        <div class="row" id ="liste_inv_non_abattus"></div>
-
+                        <div class="inv-card-body">
+                            <div class="row" id="liste_inv_non_abattus"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="tab-pane fade" id="inv" role="tabpanel" aria-labelledby="nav-contact-tab" tabindex="0">
-                    <div class="" style="border: 1px solid lightgrey; width: 100%;background: #f5f9fb">
 
-                        <table class="table  table-stripped" id="moninv" style="height: 300px;">
-                            <thead class="text-white">
-                            <tr class="text-white" style="background: #4e4d4d">
+                <div class="tab-pane fade inv-pane" id="inv" role="tabpanel" aria-labelledby="inv-tab" tabindex="0">
+                    <div class="inv-table-wrap inv-table-wrap-lg" style="max-height:560px;">
+                        <table class="table inv-table" id="moninv">
+                            <thead>
+                            <tr>
                                 <th>{% trans %}No{% endtrans %}</th>
                                 <th>{% trans %}N° Arbre Inventaire{% endtrans %}</th>
                                 <th>{% trans %}N° Arbre CP{% endtrans %}</th>
@@ -263,21 +285,18 @@
                                 <th>{% trans %}Date Inventaire{% endtrans %}</th>
                                 <th>{% trans %}LAAC ?{% endtrans %}</th>
                                 <th>{% trans %}Autorisé ?{% endtrans %}</th>
-
                             </tr>
                             </thead>
-                            <tbody id ="mon_inv">
-
-                            </tbody>
+                            <tbody id="mon_inv"></tbody>
                         </table>
                     </div>
                 </div>
-                <div class="tab-pane fade" id="archives" role="tabpanel" aria-labelledby="nav-disabled-tab" tabindex="0">
-                    <div class="" style="border: 1px solid lightgrey; width: 100%;background: #f5f9fb">
 
-                        <table class="table table-responsive table-stripped w-100" id="tbl_archives" style="">
-                            <thead class="text-white">
-                            <tr class="text-white" style="background: #4e4d4d;width:100px;">
+                <div class="tab-pane fade inv-pane" id="archives" role="tabpanel" aria-labelledby="archives-tab" tabindex="0">
+                    <div class="inv-table-wrap inv-table-wrap-lg" style="max-height:560px;">
+                        <table class="table inv-table" id="tbl_archives">
+                            <thead>
+                            <tr>
                                 <th>{% trans %}No{% endtrans %}</th>
                                 <th>{% trans %}N° Arbre Inventaire{% endtrans %}</th>
                                 <th>{% trans %}Forest{% endtrans %}</th>
@@ -289,21 +308,18 @@
                                 <th>{% trans %}d{% endtrans %}</th>
                                 <th>{% trans %}Volume{% endtrans %}</th>
                                 <th>{% trans %}Date Inventaire{% endtrans %}</th>
-
                             </tr>
                             </thead>
-                            <tbody id ="body_archives">
-
-                            </tbody>
+                            <tbody id="body_archives"></tbody>
                         </table>
                     </div>
                 </div>
             </div>
-
         {% endif %}
         <button id="btn_chargement" data-bs-target="#chargement_snvlt" data-bs-toggle="modal" style="display: none;">Ouvrir</button>
         <button id="btn_envoi" data-bs-target="#envoi_snvlt" data-bs-toggle="modal" style="display: none;">Ouvrir</button>
     </section>
+
     {# Modal de chargement#}
     <div class="modal fade" id="chargement_snvlt"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

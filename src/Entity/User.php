@@ -196,22 +196,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?bool $superviseur_groupe = null;
 
-    // --- Authentification à double facteur (TOTP) ---
-
-    #[ORM\Column(options: ['default' => false])]
-    private bool $twoFactorEnabled = false;
+    #[ORM\Column(nullable: true)]
+    private ?bool $two_factor_enabled = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $twoFactorSecret = null;
+    private ?string $two_factor_secret = null;
 
     #[ORM\Column(type: Types::JSON, nullable: true)]
-    private ?array $twoFactorBackupCodes = null;
+    private ?array $two_factor_backup_codes = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $twoFactorConfirmedAt = null;
+    private ?\DateTimeInterface $two_factor_confirmed_at = null;
 
     #[ORM\Column(nullable: true)]
-    private ?int $twoFactorLastStep = null;
+    private ?int $two_factor_last_step = null;
 
     public function __construct()
     {
@@ -1074,67 +1072,60 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    // --- Authentification à double facteur (TOTP) ---
 
-    public function isTwoFactorEnabled(): bool
+
+    public function isTwoFactorEnabled(): ?bool
     {
-        return $this->twoFactorEnabled === true;
+        return $this->two_factor_enabled;
     }
 
-    public function setTwoFactorEnabled(bool $twoFactorEnabled): static
+    public function setTwoFactorEnabled(?bool $two_factor_enabled): static
     {
-        $this->twoFactorEnabled = $twoFactorEnabled;
-
+        $this->two_factor_enabled = $two_factor_enabled;
         return $this;
     }
 
     public function getTwoFactorSecret(): ?string
     {
-        return $this->twoFactorSecret;
+        return $this->two_factor_secret;
     }
 
-    public function setTwoFactorSecret(?string $twoFactorSecret): static
+    public function setTwoFactorSecret(?string $two_factor_secret): static
     {
-        $this->twoFactorSecret = $twoFactorSecret;
-
+        $this->two_factor_secret = $two_factor_secret;
         return $this;
     }
 
     public function getTwoFactorBackupCodes(): ?array
     {
-        return $this->twoFactorBackupCodes;
+        return $this->two_factor_backup_codes;
     }
 
-    public function setTwoFactorBackupCodes(?array $twoFactorBackupCodes): static
+    public function setTwoFactorBackupCodes(?array $two_factor_backup_codes): static
     {
-        $this->twoFactorBackupCodes = $twoFactorBackupCodes;
-
+        $this->two_factor_backup_codes = $two_factor_backup_codes;
         return $this;
     }
 
-    public function getTwoFactorConfirmedAt(): ?\DateTimeImmutable
+    public function getTwoFactorConfirmedAt(): ?\DateTimeInterface
     {
-        return $this->twoFactorConfirmedAt;
+        return $this->two_factor_confirmed_at;
     }
 
-    public function setTwoFactorConfirmedAt(?\DateTimeImmutable $twoFactorConfirmedAt): static
+    public function setTwoFactorConfirmedAt(?\DateTimeInterface $two_factor_confirmed_at): static
     {
-        $this->twoFactorConfirmedAt = $twoFactorConfirmedAt;
-
+        $this->two_factor_confirmed_at = $two_factor_confirmed_at;
         return $this;
     }
 
     public function getTwoFactorLastStep(): ?int
     {
-        return $this->twoFactorLastStep;
+        return $this->two_factor_last_step;
     }
 
-    public function setTwoFactorLastStep(?int $twoFactorLastStep): static
+    public function setTwoFactorLastStep(?int $two_factor_last_step): static
     {
-        $this->twoFactorLastStep = $twoFactorLastStep;
-
+        $this->two_factor_last_step = $two_factor_last_step;
         return $this;
     }
-
-
 }

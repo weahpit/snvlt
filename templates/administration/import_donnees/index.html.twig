@@ -1,0 +1,425 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}SNVLT - Importation des donnees{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <i class="fa fa-database me-2"></i> Importation des donnees
+    </h2>
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+<style>
+    .import-shell{max-width:1180px;margin:0 auto;color:#1f2d23}
+    .import-hero{background:linear-gradient(135deg,#0c4128,#1f7a4d);color:#fff;border-radius:20px;padding:26px 28px;box-shadow:0 14px 34px rgba(12,65,40,.18);margin-bottom:22px}
+    .import-hero h3{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:.01em}
+    .import-hero p{margin:0;opacity:.9;font-size:14px;line-height:1.6}
+    .import-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+    .import-tab{border:1px solid rgba(12,65,40,.2);background:#fff;color:#1b3a29;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;transition:.18s ease}
+    .import-tab.active{background:#0c4128;border-color:#0c4128;color:#fff;box-shadow:0 8px 18px rgba(12,65,40,.2)}
+    .import-card{background:#fff;border:1px solid rgba(12,65,40,.1);border-radius:18px;padding:24px;box-shadow:0 10px 26px rgba(12,65,40,.07)}
+    .import-card h4{font-size:17px;font-weight:800;color:#0c4128;margin-bottom:4px}
+    .import-card .hint{font-size:13px;color:#61756a;margin-bottom:18px;line-height:1.55}
+    .import-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .import-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .import-field{display:flex;flex-direction:column;gap:6px}
+    .import-field label{font-size:13px;font-weight:700;color:#345343}
+    .import-field input,.import-field select{border:1.5px solid rgba(12,65,40,.22);border-radius:10px;padding:10px 12px;font-size:14px;background:#fbfdfc;color:#1f2d23;outline:none}
+    .import-field input:focus,.import-field select:focus{border-color:#1f7a4d;box-shadow:0 0 0 3px rgba(31,122,77,.12);background:#fff}
+    .import-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+    .import-btn{border:0;border-radius:11px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px}
+    .import-btn.primary{background:linear-gradient(135deg,#0c4128,#1f7a4d);color:#fff;box-shadow:0 8px 18px rgba(12,65,40,.2)}
+    .import-btn.light{background:#eef5f0;color:#0c4128;border:1px solid rgba(12,65,40,.18)}
+    .import-btn:disabled{opacity:.55;cursor:not-allowed}
+    .import-alert{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px;display:none}
+    .import-alert.show{display:block}
+    .import-alert.ok{background:#e8f6ee;color:#0c4128;border:1px solid #b9e2ca}
+    .import-alert.error{background:#fdecee;color:#a52834;border:1px solid #f4c2c7}
+    .import-alert.info{background:#f1f7fb;color:#22506e;border:1px solid #c6dfef}
+    .import-section{margin-top:22px;display:none}
+    .import-section.show{display:block}
+    .import-section h5{font-size:15px;font-weight:800;color:#0c4128;margin-bottom:10px}
+    .import-stat{display:inline-flex;align-items:center;gap:8px;background:#f4faf6;border:1px solid #d7ecdf;border-radius:10px;padding:8px 12px;margin:0 8px 8px 0;font-size:13px;color:#294a38}
+    .import-table-wrap{overflow:auto;max-height:300px;border:1px solid #dfeae3;border-radius:12px}
+    .import-table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .import-table th{position:sticky;top:0;background:#0c4128;color:#fff;text-align:left;padding:9px 10px;white-space:nowrap}
+    .import-table td{padding:8px 10px;border-bottom:1px solid #edf2ef;white-space:nowrap;color:#2c3e33}
+    .import-table tr:nth-child(even) td{background:#fafdfb}
+    .import-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .import-chip{background:#eef5f0;color:#1b3a29;border-radius:999px;padding:4px 9px;font-size:12px}
+    .import-chip.warn{background:#fff4e5;color:#8a5a12}
+    .import-loader{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:importSpin .7s linear infinite;display:none}
+    .import-btn.light .import-loader{border-color:rgba(12,65,40,.2);border-top-color:#0c4128}
+    .import-btn.loading .import-loader{display:inline-block}
+    @keyframes importSpin{to{transform:rotate(360deg)}}
+    @media(max-width:760px){.import-grid,.import-grid.three{grid-template-columns:1fr}.import-card{padding:18px}.import-hero{padding:20px}}
+</style>
+
+<div class="import-shell">
+    <div class="import-hero">
+        <h3>Importer vos donnees dans le modele SNVLT</h3>
+        <p>Deux sources sont disponibles : un fichier CSV par table, ou une connexion directe en lecture a votre ancienne base PostgreSQL. Les colonnes sont automatiquement rapprochees par leur nom ; verifiez toujours l'apercu avant de lancer l'import.</p>
+    </div>
+
+    <div class="import-tabs">
+        <button type="button" class="import-tab active" data-tab="csv"><i class="fa fa-file-text-o me-2"></i>Fichier CSV</button>
+        <button type="button" class="import-tab" data-tab="legacy"><i class="fa fa-plug me-2"></i>Ancienne base PostgreSQL</button>
+    </div>
+
+    <div class="import-card" id="tab_csv">
+        <h4>Importer depuis un fichier CSV</h4>
+        <p class="hint">Le fichier doit contenir une ligne d'en-tete avec les noms des colonnes. Les separateurs virgule, point-virgule et tabulation sont reconnus automatiquement. Exemple : un export de la table <code>metier.foret</code> vers la table cible <code>metier.foret</code>.</p>
+
+        <form id="csv_form">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <div class="import-grid">
+                <div class="import-field">
+                    <label for="csv_target">Table cible du modele SNVLT</label>
+                    <select name="table_cible" id="csv_target" required>
+                        <option value="">Choisissez une table cible</option>
+                        {% for table in tables_cibles %}
+                            <option value="{{ table }}">{{ table }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="import-field">
+                    <label for="csv_file">Fichier CSV</label>
+                    <input type="file" name="fichier_csv" id="csv_file" accept=".csv,text/csv" required>
+                </div>
+            </div>
+            <div class="import-actions">
+                <button type="submit" class="import-btn light" id="csv_analyze_btn">
+                    <span class="import-loader"></span><i class="fa fa-search"></i> Analyser le fichier
+                </button>
+                <button type="button" class="import-btn primary" id="csv_import_btn" disabled>
+                    <span class="import-loader"></span><i class="fa fa-upload"></i> Lancer l'import
+                </button>
+                <select id="csv_mode" style="max-width:220px;border:1.5px solid rgba(12,65,40,.22);border-radius:10px;padding:10px 12px;">
+                    <option value="skip">Ignorer les doublons</option>
+                    <option value="update">Mettre a jour les doublons</option>
+                </select>
+            </div>
+        </form>
+
+        <div id="csv_alert" class="import-alert"></div>
+
+        <div id="csv_preview_section" class="import-section">
+            <h5>Apercu du mappage</h5>
+            <div id="csv_stats"></div>
+            <div id="csv_missing"></div>
+            <div id="csv_unmapped" style="margin-top:10px"></div>
+            <div class="import-table-wrap" style="margin-top:14px">
+                <table class="import-table" id="csv_preview_table"></table>
+            </div>
+        </div>
+    </div>
+
+    <div class="import-card" id="tab_legacy" style="display:none">
+        <h4>Importer depuis l'ancienne base PostgreSQL</h4>
+        <p class="hint">Renseignez les acces en lecture a la base existante. Les identifiants ne sont pas enregistres : ils servent uniquement a ouvrir la connexion pendant cette operation. Copiez une table a la fois, dans l'ordre des dependances (referentiels, puis documents).</p>
+
+        <form id="legacy_form">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <div class="import-grid three">
+                <div class="import-field">
+                    <label for="legacy_host">Hote</label>
+                    <input type="text" name="host" id="legacy_host" placeholder="localhost" required>
+                </div>
+                <div class="import-field">
+                    <label for="legacy_port">Port</label>
+                    <input type="number" name="port" id="legacy_port" value="5432" min="1" max="65535">
+                </div>
+                <div class="import-field">
+                    <label for="legacy_database">Base de donnees</label>
+                    <input type="text" name="database" id="legacy_database" placeholder="bd_snvlt" required>
+                </div>
+                <div class="import-field">
+                    <label for="legacy_user">Utilisateur</label>
+                    <input type="text" name="user" id="legacy_user" autocomplete="off" required>
+                </div>
+                <div class="import-field">
+                    <label for="legacy_password">Mot de passe</label>
+                    <input type="password" name="password" id="legacy_password" autocomplete="new-password">
+                </div>
+                <div class="import-field">
+                    <label>&nbsp;</label>
+                    <button type="button" class="import-btn light" id="legacy_test_btn">
+                        <span class="import-loader"></span><i class="fa fa-plug"></i> Tester et charger les tables
+                    </button>
+                </div>
+            </div>
+
+            <div class="import-grid" style="margin-top:18px">
+                <div class="import-field">
+                    <label for="legacy_source">Table source (ancienne base)</label>
+                    <select name="table_source" id="legacy_source" required>
+                        <option value="">Testez la connexion d'abord</option>
+                    </select>
+                </div>
+                <div class="import-field">
+                    <label for="legacy_target">Table cible du modele SNVLT</label>
+                    <select name="table_cible" id="legacy_target" required>
+                        <option value="">Choisissez une table cible</option>
+                        {% for table in tables_cibles %}
+                            <option value="{{ table }}">{{ table }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="import-actions">
+                <button type="button" class="import-btn primary" id="legacy_import_btn" disabled>
+                    <span class="import-loader"></span><i class="fa fa-download"></i> Importer la table
+                </button>
+                <select id="legacy_mode" style="max-width:220px;border:1.5px solid rgba(12,65,40,.22);border-radius:10px;padding:10px 12px;">
+                    <option value="skip">Ignorer les doublons</option>
+                    <option value="update">Mettre a jour les doublons</option>
+                </select>
+            </div>
+        </form>
+
+        <div id="legacy_alert" class="import-alert"></div>
+    </div>
+
+    <div style="margin-top:16px;font-size:13px;color:#61756a;line-height:1.6">
+        <strong>Bon a savoir :</strong> l'import se fait dans une transaction et les sequences PostgreSQL sont remises a niveau apres chaque table. Pour les tables volumineuses, commencez par les referentiels, puis les autorisations, les documents et enfin les pages et lignes.
+    </div>
+</div>
+
+<script>
+(function () {
+    var endpoints = {
+        csvAnalyze: '{{ path('app_import_csv_analyser') }}',
+        csvImport: '{{ path('app_import_csv_executer') }}',
+        legacyTables: '{{ path('app_import_legacy_tables') }}',
+        legacyImport: '{{ path('app_import_legacy_executer') }}'
+    };
+
+    function showAlert(id, message, type) {
+        var box = document.getElementById(id);
+        if (!box) return;
+        box.textContent = message || '';
+        box.className = 'import-alert ' + (message ? 'show ' + (type || 'info') : '');
+    }
+
+    function setBusy(btn, busy) {
+        if (!btn) return;
+        btn.disabled = !!busy;
+        btn.classList.toggle('loading', !!busy);
+    }
+
+    function postForm(url, formData) {
+        formData.append('_token', document.querySelector('input[name="_token"]').value);
+        return fetch(url, {
+            method: 'POST',
+            body: formData,
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        }).then(function (response) {
+            return response.json().catch(function () {
+                return {ok: false, message: 'Reponse serveur illisible.'};
+            });
+        });
+    }
+
+    function tab(name) {
+        document.querySelectorAll('.import-tab').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-tab') === name);
+        });
+        document.getElementById('tab_csv').style.display = name === 'csv' ? 'block' : 'none';
+        document.getElementById('tab_legacy').style.display = name === 'legacy' ? 'block' : 'none';
+    }
+    document.querySelectorAll('.import-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () { tab(btn.getAttribute('data-tab')); });
+    });
+
+    function chip(label, warn) {
+        var span = document.createElement('span');
+        span.className = 'import-chip' + (warn ? ' warn' : '');
+        span.textContent = label;
+        return span;
+    }
+
+    function renderPreview(preview, totalRows) {
+        var stats = document.getElementById('csv_stats');
+        stats.innerHTML = '';
+        var mappedCount = Object.keys(preview.mapping || {}).length;
+        stats.appendChild(chip('Colonnes mappees : ' + mappedCount));
+        stats.appendChild(chip('Lignes estimees : ' + totalRows));
+        if (preview.delimiter === ';') stats.appendChild(chip('Separateur : point-virgule'));
+        else if (preview.delimiter === '\t') stats.appendChild(chip('Separateur : tabulation'));
+        else stats.appendChild(chip('Separateur : virgule'));
+
+        var missing = document.getElementById('csv_missing');
+        missing.innerHTML = '';
+        if (preview.missing_required && preview.missing_required.length) {
+            missing.appendChild(chip('Colonnes obligatoires manquantes : ' + preview.missing_required.join(', '), true));
+        }
+
+        var unmapped = document.getElementById('csv_unmapped');
+        unmapped.innerHTML = '';
+        if (preview.unmapped_headers && preview.unmapped_headers.length) {
+            var line = document.createElement('div');
+            line.style.marginBottom = '6px';
+            line.appendChild(chip('Colonnes du fichier ignorees : ' + preview.unmapped_headers.join(', '), true));
+            unmapped.appendChild(line);
+        }
+        if (preview.unmapped_targets && preview.unmapped_targets.length) {
+            var line2 = document.createElement('div');
+            line2.appendChild(chip('Colonnes cibles laissees par defaut : ' + preview.unmapped_targets.join(', ')));
+            unmapped.appendChild(line2);
+        }
+
+        var table = document.getElementById('csv_preview_table');
+        table.innerHTML = '';
+        var thead = document.createElement('thead');
+        var tr = document.createElement('tr');
+        (preview.headers || []).forEach(function (h) {
+            var th = document.createElement('th');
+            var target = preview.mapping && preview.mapping[h] ? ' -> ' + preview.mapping[h] : ' (ignoree)';
+            th.textContent = h + target;
+            tr.appendChild(th);
+        });
+        thead.appendChild(tr);
+        table.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        (preview.rows || []).forEach(function (row) {
+            var tr2 = document.createElement('tr');
+            (preview.headers || []).forEach(function (_, i) {
+                var td = document.createElement('td');
+                td.textContent = row[i] === null || row[i] === undefined ? '' : row[i];
+                tr2.appendChild(td);
+            });
+            tbody.appendChild(tr2);
+        });
+        table.appendChild(tbody);
+        document.getElementById('csv_preview_section').classList.add('show');
+    }
+
+    var csvForm = document.getElementById('csv_form');
+    if (csvForm) {
+        csvForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            showAlert('csv_alert', '', 'info');
+            var btn = document.getElementById('csv_analyze_btn');
+            var importBtn = document.getElementById('csv_import_btn');
+            importBtn.disabled = true;
+            setBusy(btn, true);
+            postForm(endpoints.csvAnalyze, new FormData(csvForm)).then(function (data) {
+                setBusy(btn, false);
+                if (!data.ok) {
+                    showAlert('csv_alert', data.message || 'Analyse impossible.', 'error');
+                    document.getElementById('csv_preview_section').classList.remove('show');
+                    return;
+                }
+                showAlert('csv_alert', data.message || 'Apercu pret.', 'ok');
+                renderPreview(data.preview || {}, data.total_rows || 0);
+                var missing = (data.preview && data.preview.missing_required) || [];
+                importBtn.disabled = missing.length > 0;
+                if (missing.length) {
+                    showAlert('csv_alert', 'Import bloque : ajoutez les colonnes obligatoires manquantes dans le CSV.', 'error');
+                }
+            }).catch(function () {
+                setBusy(btn, false);
+                showAlert('csv_alert', 'Analyse impossible. Verifiez le fichier.', 'error');
+            });
+        });
+    }
+
+    var csvImportBtn = document.getElementById('csv_import_btn');
+    if (csvImportBtn) {
+        csvImportBtn.addEventListener('click', function () {
+            var target = document.getElementById('csv_target').value;
+            if (!target) { showAlert('csv_alert', 'Choisissez la table cible.', 'error'); return; }
+            var fd = new FormData();
+            fd.append('table_cible', target);
+            fd.append('mode', document.getElementById('csv_mode').value);
+            setBusy(csvImportBtn, true);
+            showAlert('csv_alert', 'Import en cours, merci de patienter...', 'info');
+            postForm(endpoints.csvImport, fd).then(function (data) {
+                setBusy(csvImportBtn, false);
+                showAlert('csv_alert', data.message || 'Import termine.', data.ok ? 'ok' : 'error');
+                if (data.ok) { csvImportBtn.disabled = true; }
+            }).catch(function () {
+                setBusy(csvImportBtn, false);
+                showAlert('csv_alert', 'Import impossible. Verifiez les donnees.', 'error');
+            });
+        });
+    }
+
+    function legacyCredentials() {
+        var fd = new FormData();
+        fd.append('host', document.getElementById('legacy_host').value);
+        fd.append('port', document.getElementById('legacy_port').value);
+        fd.append('database', document.getElementById('legacy_database').value);
+        fd.append('user', document.getElementById('legacy_user').value);
+        fd.append('password', document.getElementById('legacy_password').value);
+        return fd;
+    }
+
+    var legacyTestBtn = document.getElementById('legacy_test_btn');
+    if (legacyTestBtn) {
+        legacyTestBtn.addEventListener('click', function () {
+            showAlert('legacy_alert', '', 'info');
+            setBusy(legacyTestBtn, true);
+            postForm(endpoints.legacyTables, legacyCredentials()).then(function (data) {
+                setBusy(legacyTestBtn, false);
+                if (!data.ok) {
+                    showAlert('legacy_alert', data.message || 'Connexion impossible.', 'error');
+                    return;
+                }
+                var select = document.getElementById('legacy_source');
+                select.innerHTML = '';
+                var empty = document.createElement('option');
+                empty.value = '';
+                empty.textContent = 'Choisissez une table source';
+                select.appendChild(empty);
+                (data.tables || []).forEach(function (t) {
+                    var opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = t;
+                    select.appendChild(opt);
+                });
+                showAlert('legacy_alert', 'Connexion reussie : ' + (data.tables || []).length + ' table(s) trouvee(s).', 'ok');
+                document.getElementById('legacy_import_btn').disabled = false;
+            }).catch(function () {
+                setBusy(legacyTestBtn, false);
+                showAlert('legacy_alert', 'Connexion impossible.', 'error');
+            });
+        });
+    }
+
+    var legacyImportBtn = document.getElementById('legacy_import_btn');
+    if (legacyImportBtn) {
+        legacyImportBtn.addEventListener('click', function () {
+            var source = document.getElementById('legacy_source').value;
+            var target = document.getElementById('legacy_target').value;
+            if (!source || !target) {
+                showAlert('legacy_alert', 'Choisissez la table source et la table cible.', 'error');
+                return;
+            }
+            var fd = legacyCredentials();
+            fd.append('table_source', source);
+            fd.append('table_cible', target);
+            fd.append('mode', document.getElementById('legacy_mode').value);
+            setBusy(legacyImportBtn, true);
+            showAlert('legacy_alert', 'Import de ' + source + ' en cours, merci de patienter...', 'info');
+            postForm(endpoints.legacyImport, fd).then(function (data) {
+                setBusy(legacyImportBtn, false);
+                showAlert('legacy_alert', data.message || 'Import termine.', data.ok ? 'ok' : 'error');
+            }).catch(function () {
+                setBusy(legacyImportBtn, false);
+                showAlert('legacy_alert', 'Import impossible. Verifiez les donnees.', 'error');
+            });
+        });
+    }
+})();
+</script>
+{% endblock %}

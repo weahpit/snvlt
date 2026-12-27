@@ -1,0 +1,169 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    SNVLT - Authentification à deux facteurs
+{% endblock %}
+
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2">
+        <i class="fa fa-shield me-2"></i> Authentification à deux facteurs (2FA)
+    </h2>
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+<style>
+    .tfa-shell{max-width:860px;margin:0 auto;color:#1f2d23}
+    .tfa-card{background:#fff;border:1px solid rgba(12,65,40,.1);border-radius:20px;box-shadow:0 14px 34px rgba(12,65,40,.08);overflow:hidden;margin-bottom:20px}
+    .tfa-head{padding:22px 26px;border-bottom:1px solid #e8f0eb;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .tfa-head h3{font-size:18px;font-weight:800;color:#0c4128;margin:0;display:flex;align-items:center;gap:8px}
+    .tfa-body{padding:24px 26px 26px}
+    .tfa-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800}
+    .tfa-badge.on{background:#e7f6ed;color:#0c6b3d;border:1px solid #bfe3cd}
+    .tfa-badge.off{background:#fdf0e7;color:#9a4b12;border:1px solid #f3d3bb}
+    .tfa-text{font-size:14px;color:#486054;line-height:1.65;margin-bottom:16px}
+    .tfa-steps{margin:0 0 18px;padding-left:20px;font-size:14px;color:#35513b;line-height:1.8}
+    .tfa-setup-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+    .tfa-qr{background:#f7fbf8;border:1px solid #e2eee7;border-radius:16px;padding:14px;text-align:center}
+    .tfa-qr img{width:220px;height:220px;max-width:100%;border-radius:8px;background:#fff}
+    .tfa-qr small{display:block;color:#6b8076;font-size:12px;margin-top:8px}
+    .tfa-secret{background:#f7fbf8;border:1px dashed #b9d7c5;border-radius:12px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;color:#0c4128;word-break:break-all;letter-spacing:.06em;margin:8px 0 14px}
+    .tfa-label{font-size:13px;font-weight:700;color:#345343;margin:0 0 6px;display:block}
+    .tfa-input{width:100%;border:1.5px solid rgba(12,65,40,.2);border-radius:11px;padding:11px 13px;font-size:15px;background:#fbfdfc;color:#1f2d23;outline:none;transition:.18s ease}
+    .tfa-input:focus{border-color:#1f7a4d;background:#fff;box-shadow:0 0 0 3px rgba(31,122,77,.12)}
+    .tfa-btn{background:linear-gradient(135deg,#0c4128,#1f7a4d);color:#fff;border:0;border-radius:11px;padding:11px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(12,65,40,.22);display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+    .tfa-btn:hover{color:#fff;transform:translateY(-1px)}
+    .tfa-btn.danger{background:#fff;color:#a52834;border:1px solid rgba(176,42,55,.35);box-shadow:none}
+    .tfa-btn.danger:hover{background:#b02a37;color:#fff}
+    .tfa-btn.light{background:#fff;color:#0c4128;border:1px solid #cfe4d8;box-shadow:none}
+    .tfa-btn.light:hover{background:#f2faf5;color:#0c4128}
+    .tfa-form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+    .tfa-form-row .tfa-input{max-width:220px}
+    .tfa-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px;list-style:none;padding:0}
+    .tfa-codes li{background:#f7fbf8;border:1px solid #dbece3;border-radius:10px;padding:9px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;color:#0c4128;text-align:center;letter-spacing:.08em}
+    .tfa-alert{background:#fff6e5;border:1px solid #f2d49b;color:#7a4a06;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-bottom:16px}
+    .tfa-meta{font-size:12.5px;color:#6b8076;margin-top:12px}
+    .tfa-divider{height:1px;background:#edf3ef;margin:22px 0}
+    @media(max-width:720px){.tfa-setup-grid{grid-template-columns:1fr}.tfa-qr{max-width:280px;margin:0 auto}.tfa-codes{grid-template-columns:1fr}.tfa-body,.tfa-head{padding-left:18px;padding-right:18px}}
+</style>
+
+<section class="section">
+    <div class="tfa-shell">
+        <div class="tfa-card">
+            <div class="tfa-head">
+                <h3><i class="fa fa-shield"></i> Protection de votre compte</h3>
+                {% if two_factor_active %}
+                    <span class="tfa-badge on"><i class="fa fa-check-circle"></i> 2FA activée</span>
+                {% else %}
+                    <span class="tfa-badge off"><i class="fa fa-exclamation-circle"></i> 2FA désactivée</span>
+                {% endif %}
+            </div>
+            <div class="tfa-body">
+                {% if two_factor_active %}
+                    <p class="tfa-text">
+                        Votre compte est protégé par une vérification en deux étapes. À chaque connexion, un code à 6 chiffres
+                        sera demandé après votre mot de passe.
+                    </p>
+                    {% if confirmed_at %}
+                        <p class="tfa-meta"><i class="fa fa-clock-o"></i> Activée le {{ confirmed_at|date('d/m/Y à H:i') }}</p>
+                    {% endif %}
+                    <p class="tfa-meta"><i class="fa fa-life-ring"></i> Codes de secours disponibles : <strong>{{ nb_backup_codes }}</strong></p>
+
+                    {% if new_backup_codes is not empty %}
+                        <div class="tfa-divider"></div>
+                        <div class="tfa-alert">
+                            <strong>Conservez ces codes de secours en lieu sûr.</strong> Ils ne seront plus affichés ensuite et chacun ne peut être utilisé qu'une seule fois.
+                        </div>
+                        <ul class="tfa-codes">
+                            {% for code in new_backup_codes %}
+                                <li>{{ code }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <div class="tfa-divider"></div>
+                    <form method="post" action="{{ path('app_2fa_backup_codes') }}" onsubmit="return confirm('Générer de nouveaux codes de secours ? Les anciens codes ne seront plus valides.');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('2fa_backup_codes') }}">
+                        <button type="submit" class="tfa-btn light"><i class="fa fa-refresh"></i> Régénérer les codes de secours</button>
+                    </form>
+
+                    <div class="tfa-divider"></div>
+                    <h4 class="tfa-label" style="font-size:15px;">Désactiver la 2FA</h4>
+                    <p class="tfa-text" style="margin-bottom:10px;">Pour des raisons de sécurité, confirmez avec votre mot de passe.</p>
+                    <form method="post" action="{{ path('app_2fa_disable') }}" onsubmit="return confirm('Désactiver définitivement la 2FA sur ce compte ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('2fa_disable') }}">
+                        <div class="tfa-form-row">
+                            <input type="password" class="tfa-input" name="password" placeholder="Votre mot de passe" required autocomplete="current-password">
+                            <button type="submit" class="tfa-btn danger"><i class="fa fa-ban"></i> Désactiver la 2FA</button>
+                        </div>
+                    </form>
+                {% else %}
+                    <p class="tfa-text">
+                        Ajoutez une protection supplémentaire à votre compte. Une fois activée, la connexion demandera un code
+                        généré par une application d'authentification (Google Authenticator, Authy, Microsoft Authenticator, etc.).
+                    </p>
+                    <ol class="tfa-steps">
+                        <li>Scannez le QR code ci-dessous avec votre application d'authentification.</li>
+                        <li>Ou saisissez la clé manuelle dans l'application.</li>
+                        <li>Entrez le code à 6 chiffres généré pour confirmer l'activation.</li>
+                    </ol>
+
+                    <div class="tfa-setup-grid">
+                        <div class="tfa-qr">
+                            {% if qr_url %}
+                                <img src="{{ qr_url }}" alt="QR code d'activation 2FA" loading="lazy">
+                                <small>Scannez avec votre application</small>
+                            {% else %}
+                                <p class="tfa-text">QR code indisponible.</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="tfa-label">Clé manuelle</label>
+                            <div class="tfa-secret" id="tfa_secret">{{ secret }}</div>
+                            <button type="button" class="tfa-btn light" id="tfa_copy_secret"><i class="fa fa-copy"></i> Copier la clé</button>
+
+                            <div class="tfa-divider"></div>
+                            <form method="post" action="{{ path('app_2fa_activate') }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('2fa_setup') }}">
+                                <label class="tfa-label" for="tfa_code">Code de vérification à 6 chiffres</label>
+                                <div class="tfa-form-row">
+                                    <input type="text" class="tfa-input" id="tfa_code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required style="text-align:center;letter-spacing:.2em;font-weight:700;">
+                                    <button type="submit" class="tfa-btn"><i class="fa fa-check"></i> Activer la 2FA</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="{{ path('my_profile') }}" class="tfa-btn light"><i class="fa fa-arrow-left"></i> Retour à mon profil</a>
+        </div>
+    </div>
+</section>
+
+<script>
+(function () {
+    var copyBtn = document.getElementById('tfa_copy_secret');
+    var secretEl = document.getElementById('tfa_secret');
+    if (!copyBtn || !secretEl) { return; }
+    copyBtn.addEventListener('click', function () {
+        var text = secretEl.textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+                copyBtn.innerHTML = '<i class="fa fa-check"></i> Clé copiée';
+                window.setTimeout(function () { copyBtn.innerHTML = '<i class="fa fa-copy"></i> Copier la clé'; }, 1800);
+            });
+        }
+    });
+})();
+</script>
+{% endblock %}

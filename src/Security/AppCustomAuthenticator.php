@@ -4,6 +4,9 @@ namespace App\Security;
 
 use App\Controller\Services\AdministrationService;
 use App\Entity\User;
+use App\Service\ReCaptchaService;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -28,21 +31,42 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
 
     public const LOGIN_ROUTE = 'app_login';
 
-    public function __construct(private UrlGeneratorInterface $urlGenerator, private AdministrationService $administrationService, private ManagerRegistry $registry)
-    {
+    public function __construct(
+        private UrlGeneratorInterface $urlGenerator,
+        private AdministrationService $administrationService,
+        private ManagerRegistry $registry,
+        private ReCaptchaService $recaptcha,
+        private UserPasswordHasherInterface $passwordHasher
+    ) {
     }
 
     public function authenticate(Request $request): Passport
     {
         $email = $request->request->get('email', '');
+        $password = str_replace('#', '%23', (string) $request->request->get('password', ''));
 
         $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
         $request->getSession()->set('user_session', $email);
 
-        //dd(str_replace("#","%23", $request->request->get('password', '')));
+        // Verification robot obligatoire avant toute tentative d'authentification.
+        if (!$this->recaptcha->verify((string) $request->request->get('g-recaptcha-response', ''), $request->getClientIp())) {
+            throw new CustomUserMessageAuthenticationException(
+                $this->recaptcha->getLastError() ?: 'Veuillez valider la verification robot.'
+            );
+        }
+
+        // Si le mot de passe est valide et que la 2FA est active, on suspend la connexion
+        // pour demander le code TOTP / code de secours avant de creer le jeton de securite.
+        $user = $this->registry->getRepository(User::class)->findOneBy(['email' => $email]);
+        if ($user && $user->isTwoFactorEnabled() && $this->passwordHasher->isPasswordValid($user, $password)) {
+            $request->getSession()->set('pending_2fa_user_id', $user->getId());
+            $request->getSession()->set('pending_2fa_started', time());
+            throw new TwoFactorRequiredException();
+        }
+
         return new Passport(
             new UserBadge($email),
-            new PasswordCredentials(str_replace("#","%23", $request->request->get('password', ''))),
+            new PasswordCredentials($password),
             [
                 new CsrfTokenBadge('authenticate', $request->request->get('_csrf_token')),
                 new RememberMeBadge(),
@@ -50,7 +74,7 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
         );
     }
 
-    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
+    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): Response
     {
         $request->getSession()->set('snvlt_last_activity', time());
         $email = $request->getSession()->get('user_session');
@@ -92,6 +116,16 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
+        if ($exception instanceof TwoFactorRequiredException) {
+            if ($request->isXmlHttpRequest()) {
+                return new JsonResponse([
+                    'code' => '2FA_REQUIRED',
+                    'message' => 'Un code de verification en deux etapes est requis.',
+                ]);
+            }
+            return new RedirectResponse($this->urlGenerator->generate(self::LOGIN_ROUTE));
+        }
+
         if ($request->isXmlHttpRequest()) {
             return new JsonResponse([
                 'code' => 'ERROR',
@@ -112,6 +146,10 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
 
     private function messageEchecConnexion(AuthenticationException $exception): string
     {
+        if ($exception instanceof CustomUserMessageAuthenticationException) {
+            return $exception->getMessage();
+        }
+
         $key = strtolower((string) $exception->getMessageKey());
 
         if (str_contains($key, 'disabled') || str_contains($key, 'not active')) {

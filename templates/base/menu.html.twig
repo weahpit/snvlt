@@ -8,6 +8,14 @@
                 <span class="menu-title">{% trans %}Dashboard{% endtrans %}</span>
             </a>
         </li>
+        {% if (app.user.codeGroupe and app.user.codeGroupe.id == 1) or is_granted('ROLE_ADMIN') %}
+            <li class="nav-item">
+                <a class="nav-link" href="{{ path('app_import_donnees') }}">
+                    <span class="icon-bg"><i class="fa fa-database menu-icon"></i></span>
+                    <span class="menu-title">Importation des données</span>
+                </a>
+            </li>
+        {% endif %}
         {% for menu in liste_menus %}
             {% if (liste_parent.findOnlyParent(menu.id, app.user.codeGroupe.id)) %}
                 <li class="nav-item">

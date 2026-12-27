@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Controller\Services\AdministrationService;
 use App\Entity\Admin\Exercice;
+use App\Entity\User;
+use App\Service\ReCaptchaService;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -16,9 +18,11 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 class SecurityController extends AbstractController
 {
 
-    public function __construct(private AdministrationService $service, private ManagerRegistry $registry)
-    {
-
+    public function __construct(
+        private AdministrationService $service,
+        private ManagerRegistry $registry,
+        private ReCaptchaService $recaptchaService
+    ) {
     }
 
     #[Route(path: 'snvlt', name: 'app_login')]
@@ -26,6 +30,36 @@ class SecurityController extends AbstractController
     {
         $session = $request->getSession();
         $isAjax = $request->isXmlHttpRequest();
+
+        // Etape 2 de la connexion : l'utilisateur a valide son mot de passe et doit saisir son code 2FA.
+        $pending2fa = $session->get('pending_2fa_user_id');
+        if ($pending2fa && !$this->getUser()) {
+            if ((time() - (int) $session->get('pending_2fa_started', 0)) > 600) {
+                $session->remove('pending_2fa_user_id');
+                $session->remove('pending_2fa_started');
+            } else {
+                $pendingUser = $this->registry->getRepository(User::class)->find($pending2fa);
+                $parametres = [
+                    'last_username' => '',
+                    'error' => null,
+                    'mode_selection_exercice' => false,
+                    'mode_2fa' => true,
+                    'pending_2fa_email' => $pendingUser ? $pendingUser->getEmail() : '',
+                    'exercices' => [],
+                    'exo_en_cours' => null,
+                    'rallonge' => null,
+                    'is_rallonge' => false,
+                    'recaptcha_site_key' => $this->recaptchaService->getSiteKey(),
+                ];
+                if ($isAjax) {
+                    return new JsonResponse([
+                        'code' => '2FA_REQUIRED',
+                        'html' => $this->renderView('security/_auth_panel.html.twig', $parametres),
+                    ]);
+                }
+                return $this->render('security/login.html.twig', $parametres);
+            }
+        }
 
         // Un utilisateur déjà connecté revient sur /snvlt :
         // - s'il a déjà choisi un exercice, on ouvre directement le tableau de bord ;
@@ -56,6 +90,9 @@ class SecurityController extends AbstractController
                 'last_username' => '',
                 'error' => null,
                 'mode_selection_exercice' => true,
+                'mode_2fa' => false,
+                'pending_2fa_email' => '',
+                'recaptcha_site_key' => $this->recaptchaService->getSiteKey(),
                 'exercices' => $this->registry->getRepository(Exercice::class)->findBy([], ['annee' => 'DESC']),
                 'exo_en_cours' => $this->registry->getRepository(Exercice::class)->findOneBy([], ['annee' => 'DESC']),
                 'rallonge' => $rallonge,
@@ -81,6 +118,9 @@ class SecurityController extends AbstractController
             'last_username' => $lastUsername,
             'error' => $error,
             'mode_selection_exercice' => false,
+            'mode_2fa' => false,
+            'pending_2fa_email' => '',
+            'recaptcha_site_key' => $this->recaptchaService->getSiteKey(),
             'exercices' => [],
             'exo_en_cours' => null,
             'rallonge' => null,

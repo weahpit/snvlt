@@ -8,7 +8,7 @@
     <h2 class="text-dark font-weight-bold mb-2">
         <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forest Prospection{% endtrans %}
     </h2>
-    <a href="{{ asset('data/template_LAC.xls') }}" style="background: #b55802;color: #fbf8f8;font-size: 16px;border: #fbf8f8 solid 1px;" class="btn btn-warning"><i class="mdi mdi-download" style="margin-right: 5px;"></i>{% trans %}Download template{% endtrans %}</a>{#
+    <a href="{{ asset('data/template_LAC.xls') }}" style="background:#fff;color:#0c4128;font-size:14px;font-weight:700;border:1px solid #cfe4d8;border-radius:10px;padding:8px 14px;"><i class="mdi mdi-download" style="margin-right:5px;"></i>{% trans %}Download template{% endtrans %}</a>{#
     <h4 class="text-dark">{% trans %}This place is dedicated to logger's prospection{% endtrans %}</h4>#}
 {% endblock %}
 
@@ -29,58 +29,115 @@
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
 
     <script src="{{ asset('assets/assets_other/js/config.js') }}"></script>
-    <hr>
-    <section class="section bg-white p-1">
-        {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-        <div class="p-2 alert-light row">
+    <style>
+        .pros-page{max-width:1440px;margin:0 auto;color:#1f2d23}
+        .pros-hero{background:linear-gradient(135deg,#0c4128 0%,#1f7a4d 58%,#3d9a6a 100%);border-radius:20px;padding:24px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;box-shadow:0 14px 34px rgba(12,65,40,.18);position:relative;overflow:hidden;margin-bottom:18px}
+        .pros-hero:after{content:"";position:absolute;right:-40px;top:-70px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.09)}
+        .pros-hero h1{font-size:23px;font-weight:800;margin:0 0 6px}
+        .pros-hero p{margin:0;font-size:14px;color:rgba(255,255,255,.86);line-height:1.55;max-width:720px}
+        .pros-hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;position:relative;z-index:1}
+        .pros-card{background:#fff;border:1px solid #e1eee7;border-radius:16px;box-shadow:0 8px 24px rgba(12,65,40,.06);overflow:hidden;margin-bottom:20px}
+        .pros-card-head{padding:16px 18px;border-bottom:1px solid #edf4ef;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .pros-card-title{font-size:16px;font-weight:800;color:#0c4128;margin:0;display:flex;align-items:center;gap:8px}
+        .pros-card-body{padding:18px}
+        .pros-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:16px;align-items:end}
+        .pros-field .form-group,.pros-field .mb-3{margin-bottom:0}
+        .pros-field label{font-size:13px;font-weight:700;color:#345343;margin-bottom:6px;display:block}
+        .pros-field input,.pros-field select{border:1.5px solid rgba(12,65,40,.2) !important;border-radius:11px;padding:10px 12px;font-size:14px;background:#fbfdfc;color:#1f2d23;outline:none;width:100%;transition:.18s ease}
+        .pros-field input:focus,.pros-field select:focus{border-color:#1f7a4d !important;background:#fff;box-shadow:0 0 0 3px rgba(31,122,77,.12)}
+        .pros-field input[type=file]{padding:6px;font-size:12.5px}
+        .pros-field input[type=file]::file-selector-button{margin-right:10px;border:0;background:#0c4128;padding:8px 12px;border-radius:8px;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+        .pros-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-bottom:2px}
+        .pros-btn-primary{background:linear-gradient(135deg,#0c4128,#1f7a4d) !important;color:#fff !important;border:0 !important;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px rgba(12,65,40,.20);transition:.18s ease}
+        .pros-btn-primary:hover{transform:translateY(-1px)}
+        .pros-btn-outline{background:#fff !important;color:#0c4128 !important;border:1px solid #cfe4d8 !important;border-radius:11px;padding:10px 14px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s ease}
+        .pros-btn-outline:hover{background:#f2faf5 !important;border-color:#9cc9af !important}
+        .pros-file-name{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#e7f6ed;border:1px solid #bfe3cd;color:#0c4128;font-size:12px;font-weight:700;word-break:break-all}
+        .pros-file-name:empty{display:none}
+        .pros-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+        .pros-alloc-list{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+        .pros-alloc-list li a{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid #e1eee7;border-radius:10px;background:#f7fbf8;color:#0c4128;font-size:13.5px;font-weight:700;text-decoration:none;transition:.18s ease}
+        .pros-alloc-list li a:hover{background:#e7f6ed;border-color:#9cc9af;transform:translateX(2px)}
+        .pros-alloc-list li a:before{content:"▸";font-family:inherit;font-size:16px;color:#1f7a4d}
+        .pros-count{display:inline-flex;align-items:center;gap:6px;background:#e7f6ed;color:#0c4128;border:1px solid #bfe3cd;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+        .pros-table-wrap{max-height:420px;overflow:auto;border:1px solid #e1eee7;border-radius:12px;background:#fff}
+        .pros-table{width:100%;margin:0 !important;font-size:13px;border-collapse:separate;border-spacing:0}
+        .pros-table thead th{position:sticky;top:0;z-index:2;background:#0c4128 !important;color:#fff !important;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:11px 10px;border:0 !important;white-space:nowrap}
+        .pros-table tbody td{padding:9px 10px;border-bottom:1px solid #eef4f0;color:#2d4638}
+        .pros-table tbody tr:nth-child(even){background:#fafdfb}
+        @media(max-width:1000px){.pros-form-grid{grid-template-columns:1fr 1fr}.pros-actions{grid-column:1 / -1}.pros-grid{grid-template-columns:1fr}}
+        @media(max-width:640px){.pros-form-grid{grid-template-columns:1fr}.pros-hero{padding:20px}.pros-hero h1{font-size:20px}.pros-card-body{padding:14px}}
+    </style>
 
-            <div class="col-md-2 mt-3">{{ form_row(form.code_attribution) }}</div>
-            <div class="col-md-3 justify-content-start d-flex">{{ form_row(form.fichier) }}
-                <span class="bg-dark badge text-white fichiername mt-4" style="font-size: 18px;height: 30px;margin-left: 5px;"></span>
+    <section class="section bg-white p-0 pros-page">
+        <div class="pros-hero">
+            <div>
+                <h1><i class="mdi mdi-file-tree-outline me-2"></i> Importation de la prospection forestière</h1>
+                <p>Chargez votre fichier de prospection, consultez vos allocations et préparez les données avant leur enregistrement.</p>
             </div>
-            <div class="col-md-1 mt-4"><input type="submit" class="btn btn-sm btn-primary" value="Charger"></div>
-            <div class="col-md-2 mt-3"><button
-                    type="button"
-                    class="btn btn-outline-dark chargerBtn"
-                    data-bs-toggle="modal"
-                    data-bs-target="#backDropModal"
-                    style="font-size: 16px;"
-            >
-                {% trans %}Display and upload data{% endtrans %}
-                </button></div>
-
+            <span class="pros-hero-badge"><i class="mdi mdi-shield-check-outline"></i> Import sécurisé SNVLT</span>
         </div>
-        {{ form_end(form) }}
-        <div class="row p-2 text-center mx-auto alert-success">
-            <div class="col-md-2 bg-white m-2 text-center" style="border: lightgrey solid 1px">
-                <span class="fw-bold text-dark" style="font-weight: bold">{% trans %}My allocations{% endtrans %}</span>
-                <ul class="list-group alert-light-primary"  style="height: 300px;overflow-y: auto;">
-                    {% for attribution in mes_attribution %}
-                        <li class="list-group-item list-group-item-action text-center"><a href="#" class="fs-7 fw-bold" style="color: #435a69;font-weight: bold;font-size: 20px;" id="{{ attribution.id }}" >{{ attribution.codeForet.denomination }}</a></li>
-                    {% endfor %}
-                </ul>
+
+        <div class="pros-card">
+            <div class="pros-card-head">
+                <h3 class="pros-card-title"><i class="mdi mdi-file-upload-outline"></i> Importer un fichier</h3>
             </div>
-            <div class="col-md-9 m-2 p-2 bg-white" style="border: lightgrey solid 1px">
-                <div class="justify-content-center">
-                    <table class="table table-stripped" style="height: 300px;">
-                        <thead class=" bg-primary text-white">
-                        <tr class="alert-success">
-                            <th>{% trans %}spices{% endtrans %}</th>
-                            <th>{% trans %}Zone{% endtrans %}</th>
-                            <th>{% trans %}X{% endtrans %}</th>
-                            <th>{% trans %}Y{% endtrans %}</th>
-                            <th>{% trans %}L{% endtrans %}</th>
-                            <th>{% trans %}d{% endtrans %}</th>
-                            <th>{% trans %}Volume{% endtrans %}</th>
-
-                        </tr>
-                        </thead>
-                        <tbody>
-
-                        </tbody>
-                    </table>
+            <div class="pros-card-body">
+                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+                <div class="pros-form-grid">
+                    <div class="pros-field">{{ form_row(form.code_attribution) }}</div>
+                    <div class="pros-field">
+                        {{ form_row(form.fichier) }}
+                        <span class="fichiername pros-file-name"></span>
+                    </div>
+                    <div class="pros-actions">
+                        <input type="submit" class="btn pros-btn-primary" value="Charger">
+                        <button type="button" class="btn pros-btn-outline chargerBtn" data-bs-toggle="modal" data-bs-target="#backDropModal">
+                            <i class="mdi mdi-eye-outline"></i> {% trans %}Display and upload data{% endtrans %}
+                        </button>
+                    </div>
                 </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
 
+        <div class="pros-grid">
+            <div class="pros-card">
+                <div class="pros-card-head">
+                    <h3 class="pros-card-title"><i class="mdi mdi-map-marker-radius-outline"></i> {% trans %}My allocations{% endtrans %}</h3>
+                    <span class="pros-count">{{ mes_attribution|length }} forêt(s)</span>
+                </div>
+                <div class="pros-card-body">
+                    <ul class="pros-alloc-list">
+                        {% for attribution in mes_attribution %}
+                            <li><a href="#" id="{{ attribution.id }}">{{ attribution.codeForet.denomination }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pros-card">
+                <div class="pros-card-head">
+                    <h3 class="pros-card-title"><i class="mdi mdi-table-eye"></i> Données de prospection</h3>
+                </div>
+                <div class="pros-card-body">
+                    <div class="pros-table-wrap">
+                        <table class="table pros-table">
+                            <thead>
+                            <tr>
+                                <th>{% trans %}spices{% endtrans %}</th>
+                                <th>{% trans %}Zone{% endtrans %}</th>
+                                <th>{% trans %}X{% endtrans %}</th>
+                                <th>{% trans %}Y{% endtrans %}</th>
+                                <th>{% trans %}L{% endtrans %}</th>
+                                <th>{% trans %}d{% endtrans %}</th>
+                                <th>{% trans %}Volume{% endtrans %}</th>
+                            </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

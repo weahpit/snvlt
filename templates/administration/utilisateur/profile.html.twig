@@ -1,119 +1,155 @@
 {% extends 'template_base.html.twig' %}
 
 {% block Title %}
-    {% trans %}SNVLT{% endtrans%} - {% trans %}My profile{% endtrans %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}My profile{% endtrans %}
 {% endblock %}
 
 {% block titre_page %}
     <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/user_profile.png') }}" alt="profile">  {% trans %}My profile{% endtrans %}
+        <img src="{{ asset('assets/images/webapp/user_profile.png') }}" alt="profile"> {% trans %}My profile{% endtrans %}
     </h2>
 {% endblock %}
 
- {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
-
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
-
-{% block page_content %}
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-
-    <section class="section bg-light">
-        {{ form_start(form, {'attr': {novalidate: 'novalidate', 'class':'form-horizontal form-material mx-2'}}) }}
-
-
-
-        <div class="row p-2">
-            <div class="col-lg-4 col-xlg-3 col-md-5">
-                <div class="card">
-
-
-                    <div class="card-body profile-card">
-                        <center class="mt-4">
-                            {% if (mes_infos.photo) %}
-                            <img src="{{ asset('images/uploads/users/') }}{{ mes_infos.photo }}"
-                                       class="rounded-circle" width="150"  alt="user-avatar" id="uploadedAvatar"/>
-                            {% else %}
-                                <img src="{{ asset('assets/images/webapp/user.png') }}"
-                                     class="rounded-circle" width="150"  alt="user-avatar" id="uploadedAvatar"/>
-                            {% endif %}
-                            <h4 class="card-title mt-2">{{ mes_infos.prenomsUtilisateur }} {{ mes_infos.nomUtilisateur }}</h4>
-                            <h6 class="card-subtitle">{{ mes_infos.codeGroupe.nomGroupe }}</h6>
-                            <div class="w-100 mt-3">
-                                {{form_row(form.photo, {'attr':{'class':'account-file-input','id':'upload','hidden':'true', 'accept':'image/png, image/jpeg'}})}}
-                                <button type="button" class="btn btn-outline-danger account-image-reset mb-4" style="font-size: 16px; font-weight: bold;">
-                                    <i class="bx bx-reset d-block d-sm-none"></i>
-                                    <span class="d-none d-sm-block">{% trans %}Reset{% endtrans %}</span>
-                                </button>
-
-                                <p class="text-dark mb-0">{% trans %}Allowed JPG, GIF or PNG. Max size of 800K{% endtrans %}</p>
-                            </div>
-                        </center>
-                    </div>
-                </div>
-            </div>
-            <!-- Column -->
-            <!-- Column -->
-            <div class="col-lg-8 col-xlg-9 col-md-7">
-                <div class="card">
-                    <div class="card-body">
-                            <div class="form-group">
-                                <label class="col-md-12 mb-0 text-danger">{% trans %}Firstname{% endtrans %}</label>
-                                <div class="col-md-12">
-                                    {{form_row(form.prenoms_utilisateur)}}
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="col-md-12 mb-0 text-danger">{% trans %}Lastname{% endtrans %}</label>
-                                <div class="col-md-12">
-                                    {{form_row(form.nom_utilisateur)}}
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="col-md-12 text-danger">{% trans %}Email{% endtrans %}</label>
-                                <div class="col-md-12">
-                                    {{form_row(form.email)}}
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="col-md-12 text-danger">{% trans %}Phone No{% endtrans %}</label>
-                                <div class="col-md-12">
-                                    {{form_row(form.mobile)}}
-                                </div>
-                            </div>
-
-                            <div class="form-group align-content-lg-start">
-                                <div class="col-sm-12 d-flex">
-                                    <button type="submit" class="btn btn-success mx-auto mx-md-0 text-white">{% trans %}Update Profile{% endtrans %}</button>
-                                </div>
-                            </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Column -->
-        </div>
-
-        <!--Modification de l'dr -->
-        {{ form_end(form) }}
-
-        <div class="row p-2">
-            <div class="col-12">
-                {% include 'administration/utilisateur/_two_factor.html.twig' %}
-            </div>
-        </div>
-
-    </section>
-    <script src='{{ asset('assets/assets_other/js/pages-account-settings-account.js') }}'></script>
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
-
-
-    <script src="{{ asset('assets/webapp/assets/js/main.js') }}"></script>
-
-
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
 {% endblock %}
 
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .profile-shell{max-width:1120px;margin:0 auto;color:#1f2d23}
+    .profile-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+    .profile-card{background:#fff;border:1px solid rgba(12,65,40,.1);border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(12,65,40,.08)}
+    .profile-cover{height:118px;background:linear-gradient(135deg,#0c4128 0%,#1f7a4d 55%,#4a9d72 100%);position:relative}
+    .profile-cover:after{content:"";position:absolute;right:-34px;bottom:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)}
+    .profile-cover:before{content:"";position:absolute;left:-22px;top:-30px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08)}
+    .profile-identity{padding:0 24px 24px;text-align:center;margin-top:-64px;position:relative;z-index:2}
+    .profile-avatar-wrap{position:relative;display:inline-block}
+    .profile-avatar{width:132px;height:132px;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 10px 24px rgba(12,65,40,.20);background:#eef5f0}
+    .profile-avatar-badge{position:absolute;right:6px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#1f7a4d;color:#fff;display:flex;align-items:center;justify-content:center;border:3px solid #fff;font-size:12px;box-shadow:0 4px 10px rgba(12,65,40,.2)}
+    .profile-name{font-size:21px;font-weight:800;margin:12px 0 4px;color:#163528;line-height:1.2}
+    .profile-group{display:inline-flex;align-items:center;gap:6px;background:#eef5f0;color:#0c4128;border:1px solid #d4e8dc;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+    .profile-reset{margin-top:14px;border:1px solid rgba(176,42,55,.35);background:#fff;color:#a52834;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:.18s ease}
+    .profile-reset:hover{background:#b02a37;border-color:#b02a37;color:#fff}
+    .profile-note{font-size:12px;color:#75877d;margin-top:9px;line-height:1.5}
+    .profile-info-card{background:#fff;border:1px solid rgba(12,65,40,.1);border-radius:20px;box-shadow:0 14px 34px rgba(12,65,40,.08);overflow:hidden}
+    .profile-info-head{padding:22px 26px;border-bottom:1px solid #e8f0eb;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .profile-info-head h3{font-size:18px;font-weight:800;color:#0c4128;margin:0}
+    .profile-info-head span{font-size:13px;color:#6b8076}
+    .profile-form-body{padding:24px 26px 26px}
+    .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .profile-field{display:flex;flex-direction:column;gap:7px}
+    .profile-field label{font-size:13px;font-weight:700;color:#345343;margin:0}
+    .profile-field input{border:1.5px solid rgba(12,65,40,.2);border-radius:11px;padding:11px 13px;font-size:14.5px;background:#fbfdfc;color:#1f2d23;outline:none;width:100%;transition:.18s ease}
+    .profile-field input:focus{border-color:#1f7a4d;background:#fff;box-shadow:0 0 0 3px rgba(31,122,77,.12)}
+    .profile-field .form-group,.profile-field .mb-3{margin-bottom:0}
+    .profile-actions{display:flex;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid #edf3ef}
+    .profile-submit{background:linear-gradient(135deg,#0c4128,#1f7a4d);color:#fff;border:0;border-radius:11px;padding:12px 22px;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(12,65,40,.22);transition:.18s ease;display:inline-flex;align-items:center;gap:8px}
+    .profile-submit:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(12,65,40,.28)}
+    .profile-submit:active{transform:translateY(0)}
+    .profile-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .profile-meta-item{display:flex;align-items:center;gap:8px;background:#f7fbf8;border:1px solid #e2eee7;border-radius:10px;padding:8px 11px;font-size:12.5px;color:#486054}
+    .profile-meta-item i{color:#1f7a4d}
+    @media(max-width:900px){.profile-layout{grid-template-columns:1fr}.profile-cover{height:100px}}
+    @media(max-width:620px){.profile-grid{grid-template-columns:1fr}.profile-form-body,.profile-info-head{padding-left:18px;padding-right:18px}.profile-identity{padding-left:18px;padding-right:18px}}
+</style>
+
+<section class="section">
+    {{ form_start(form, {'attr': {novalidate: 'novalidate', 'class': 'profile-form'}}) }}
+    <div class="profile-shell">
+        <div class="profile-layout">
+            <div class="profile-card">
+                <div class="profile-cover"></div>
+                <div class="profile-identity">
+                    <div class="profile-avatar-wrap">
+                        {% if (mes_infos.photo) %}
+                            <img src="{{ asset('images/uploads/users/') }}{{ mes_infos.photo }}" class="profile-avatar" alt="Photo de profil" id="uploadedAvatar"/>
+                        {% else %}
+                            <img src="{{ asset('assets/images/webapp/user.png') }}" class="profile-avatar" alt="Photo de profil" id="uploadedAvatar"/>
+                        {% endif %}
+                        <span class="profile-avatar-badge"><i class="fa fa-camera"></i></span>
+                    </div>
+                    <h4 class="profile-name">{{ mes_infos.prenomsUtilisateur }} {{ mes_infos.nomUtilisateur }}</h4>
+                    <span class="profile-group"><i class="fa fa-users"></i> {{ mes_infos.codeGroupe.nomGroupe }}</span>
+
+                    <div class="mt-3">
+                        {{ form_widget(form.photo, {'attr': {'class': 'account-file-input', 'id': 'upload', 'hidden': 'true', 'accept': 'image/png, image/jpeg'}}) }}
+                        <button type="button" class="profile-reset account-image-reset">
+                            <i class="fa fa-refresh me-1"></i> {% trans %}Reset{% endtrans %}
+                        </button>
+                        <p class="profile-note">{% trans %}Allowed JPG, GIF or PNG. Max size of 800K{% endtrans %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-info-card">
+                <div class="profile-info-head">
+                    <h3><i class="fa fa-user-circle-o me-2"></i> Informations personnelles</h3>
+                    <span>Mettez a jour vos coordonnees</span>
+                </div>
+                <div class="profile-form-body">
+                    <div class="profile-grid">
+                        <div class="profile-field">
+                            <label for="{{ form.prenoms_utilisateur.vars.id }}">{% trans %}Firstname{% endtrans %}</label>
+                            {{ form_widget(form.prenoms_utilisateur) }}
+                        </div>
+                        <div class="profile-field">
+                            <label for="{{ form.nom_utilisateur.vars.id }}">{% trans %}Lastname{% endtrans %}</label>
+                            {{ form_widget(form.nom_utilisateur) }}
+                        </div>
+                        <div class="profile-field">
+                            <label for="{{ form.email.vars.id }}">{% trans %}Email{% endtrans %}</label>
+                            {{ form_widget(form.email) }}
+                        </div>
+                        <div class="profile-field">
+                            <label for="{{ form.mobile.vars.id }}">{% trans %}Phone No{% endtrans %}</label>
+                            {{ form_widget(form.mobile) }}
+                        </div>
+                    </div>
+
+                    <div class="profile-meta">
+                        <span class="profile-meta-item"><i class="fa fa-envelope-o"></i> {{ mes_infos.email }}</span>
+                        {% if mes_infos.mobile %}<span class="profile-meta-item"><i class="fa fa-phone"></i> {{ mes_infos.mobile }}</span>{% endif %}
+                    </div>
+
+                    <div class="profile-actions">
+                        <button type="submit" class="profile-submit">
+                            <i class="fa fa-check"></i> {% trans %}Update Profile{% endtrans %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{ form_end(form) }}
+
+    <div class="profile-info-card" style="margin-top:22px;">
+        <div class="profile-info-head">
+            <h3><i class="fa fa-shield me-2"></i> Sécurité du compte</h3>
+            {% if mes_infos.twoFactorEnabled %}
+                <span class="profile-group" style="background:#e7f6ed;color:#0c6b3d;border-color:#bfe3cd;"><i class="fa fa-check-circle"></i> 2FA activée</span>
+            {% else %}
+                <span class="profile-group" style="background:#fdf0e7;color:#9a4b12;border-color:#f3d3bb;"><i class="fa fa-exclamation-circle"></i> 2FA désactivée</span>
+            {% endif %}
+        </div>
+        <div class="profile-form-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="max-width:560px;">
+                <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:#1f2d23;">Authentification à deux facteurs</p>
+                <p style="margin:0;font-size:13px;color:#6b8076;line-height:1.55;">Protégez votre compte avec un code à 6 chiffres à chaque connexion.</p>
+            </div>
+            <a href="{{ path('app_2fa_setup') }}" class="profile-submit" style="text-decoration:none;">
+                <i class="fa fa-shield"></i> Gérer la 2FA
+            </a>
+        </div>
+    </div>
+</section>
+
+<script src='{{ asset('assets/assets_other/js/pages-account-settings-account.js') }}'></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+<script src="{{ asset('assets/webapp/assets/js/main.js') }}"></script>
+{% endblock %}

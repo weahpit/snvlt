@@ -24,6 +24,54 @@
     <!-- Connexion CSS -->
     <link href="{{ asset('assets/login_files/') }}connexion.css" rel="stylesheet">
     <link rel="stylesheet" crossorigin="anonymous" href="{{ asset('assets/login_files/') }}main.css"><link href="{{ asset('assets/login_files/') }}connexion_002.css" rel="stylesheet"><style type="text/css" class="abn_style" nonce="">
+
+        /* Verification 2FA et reCAPTCHA */
+        .auth-2fa-panel {
+            border-top: 4px solid #0c4128 !important;
+            padding: 6px 4px 14px;
+        }
+        .auth-2fa-panel .title {
+            text-align: center;
+            margin: 18px 0 8px;
+            font-size: 21px;
+            font-weight: 700;
+            color: #0c4128;
+        }
+        .auth-2fa-panel .user-connected {
+            text-align: center;
+            color: #35513b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+        .auth-2fa-field {
+            max-width: 340px;
+            margin: 0 auto 14px;
+        }
+        .auth-2fa-field input.f-elem {
+            text-align: center;
+            letter-spacing: .18em;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .auth-recaptcha-wrap {
+            margin: 14px auto 4px;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .auth-recaptcha-wrap #recaptcha_widget {
+            min-height: 78px;
+            display: flex;
+            justify-content: center;
+        }
+        .auth-recaptcha-hint {
+            margin: 6px 0 0;
+            font-size: 12px;
+            color: #4a6b55;
+            text-align: center;
+        }
     </style>
     <style>
         /* Fond du splash transparent sans supprimer les images du portail */
@@ -212,6 +260,110 @@
         .form-connect .under-hr {
             text-align: center;
         }
+
+        /* Splash de transition Connexion -> Choix de l'exercice */
+        .auth-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 15%, rgba(74, 157, 114, .34), transparent 34%),
+                        radial-gradient(circle at 82% 80%, rgba(12, 65, 40, .38), transparent 36%),
+                        rgba(6, 38, 24, .78);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        .auth-splash.is-visible {
+            display: flex;
+            animation: authSplashFade .22s ease both;
+        }
+        .auth-splash.is-leaving {
+            animation: authSplashOut .2s ease both;
+        }
+        .auth-splash-card {
+            width: 100%;
+            max-width: 380px;
+            padding: 32px 28px 30px;
+            border-radius: 22px;
+            text-align: center;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: 0 24px 60px rgba(4, 28, 18, .34);
+            border: 1px solid rgba(255, 255, 255, .6);
+        }
+        .auth-splash-ring {
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-splash-ring::before,
+        .auth-splash-ring::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+        }
+        .auth-splash-ring::before {
+            border: 3px solid rgba(12, 65, 40, .14);
+        }
+        .auth-splash-ring::after {
+            border: 3px solid transparent;
+            border-top-color: #1f7a4d;
+            border-right-color: #0c4128;
+            animation: authSplashSpin 1s linear infinite;
+        }
+        .auth-splash-ring img {
+            height: 46px;
+            width: auto;
+            max-width: 74px;
+            object-fit: contain;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-splash-card h2 {
+            margin: 0 0 6px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #0c4128;
+            letter-spacing: .01em;
+        }
+        .auth-splash-card p {
+            margin: 0 0 20px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #5d7467;
+        }
+        .auth-splash-bar {
+            height: 6px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e5f0e9;
+        }
+        .auth-splash-bar span {
+            display: block;
+            width: 42%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0c4128, #4a9d72);
+            animation: authSplashBar 1.15s ease-in-out infinite;
+        }
+        @keyframes authSplashSpin { to { transform: rotate(360deg); } }
+        @keyframes authSplashBar {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(250%); }
+        }
+        @keyframes authSplashFade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes authSplashOut { from { opacity: 1; } to { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            .auth-splash-ring::after, .auth-splash-bar span { animation: none; }
+            .auth-splash-bar span { width: 70%; }
+        }
         .auth-panel-enter {
             animation: authPanelIn .28s ease both;
         }
@@ -225,7 +377,111 @@
             to { opacity: 1; transform: translateY(0); }
         }
         @media (prefers-reduced-motion: reduce) {
-            .auth-panel-enter { animation: none; }
+    
+        /* Splash de transition Connexion -> Choix de l'exercice */
+        .auth-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 15%, rgba(74, 157, 114, .34), transparent 34%),
+                        radial-gradient(circle at 82% 80%, rgba(12, 65, 40, .38), transparent 36%),
+                        rgba(6, 38, 24, .78);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        .auth-splash.is-visible {
+            display: flex;
+            animation: authSplashFade .22s ease both;
+        }
+        .auth-splash.is-leaving {
+            animation: authSplashOut .2s ease both;
+        }
+        .auth-splash-card {
+            width: 100%;
+            max-width: 380px;
+            padding: 32px 28px 30px;
+            border-radius: 22px;
+            text-align: center;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: 0 24px 60px rgba(4, 28, 18, .34);
+            border: 1px solid rgba(255, 255, 255, .6);
+        }
+        .auth-splash-ring {
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-splash-ring::before,
+        .auth-splash-ring::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+        }
+        .auth-splash-ring::before {
+            border: 3px solid rgba(12, 65, 40, .14);
+        }
+        .auth-splash-ring::after {
+            border: 3px solid transparent;
+            border-top-color: #1f7a4d;
+            border-right-color: #0c4128;
+            animation: authSplashSpin 1s linear infinite;
+        }
+        .auth-splash-ring img {
+            height: 46px;
+            width: auto;
+            max-width: 74px;
+            object-fit: contain;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-splash-card h2 {
+            margin: 0 0 6px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #0c4128;
+            letter-spacing: .01em;
+        }
+        .auth-splash-card p {
+            margin: 0 0 20px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #5d7467;
+        }
+        .auth-splash-bar {
+            height: 6px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e5f0e9;
+        }
+        .auth-splash-bar span {
+            display: block;
+            width: 42%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0c4128, #4a9d72);
+            animation: authSplashBar 1.15s ease-in-out infinite;
+        }
+        @keyframes authSplashSpin { to { transform: rotate(360deg); } }
+        @keyframes authSplashBar {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(250%); }
+        }
+        @keyframes authSplashFade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes authSplashOut { from { opacity: 1; } to { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            .auth-splash-ring::after, .auth-splash-bar span { animation: none; }
+            .auth-splash-bar span { width: 70%; }
+        }
+        .auth-panel-enter { animation: none; }
             .auth-panel-loading { transition: none; }
         }
     </style>
@@ -243,7 +499,20 @@
 
 
 
+
+<div id="auth_splash" class="auth-splash" role="status" aria-live="polite" aria-hidden="true">
+    <div class="auth-splash-card">
+        <div class="auth-splash-ring">
+            <img src="{{ asset('assets/images/') }}boislegal_logo.png" alt="SNVLT">
+        </div>
+        <h2>Préparation de votre espace</h2>
+        <p>Chargement des exercices disponibles...</p>
+        <div class="auth-splash-bar"><span></span></div>
+    </div>
+</div>
+
 <div class="modal-backdrop"></div>
+
 
 <script src="{{ asset('assets/login_files/') }}jquery191.min.js"></script>
 
@@ -253,8 +522,89 @@
             loginUrl: '{{ path('app_login') }}',
             tdbUrl: '{{ path('app_tdb_admin') }}',
             ckLgBase: '{{ path('app_portail') }}snvlt/ck_lg/',
-            ajaxLogoutUrl: '{{ path('app_ajax_logout') }}'
+            ajaxLogoutUrl: '{{ path('app_ajax_logout') }}',
+            verify2faUrl: '{{ path('app_2fa_verify') }}',
+            recaptchaSiteKey: '{{ recaptcha_site_key|default('')|e('js') }}'
         };
+
+        var recaptchaWidgetId = null;
+        var recaptchaScriptLoading = false;
+
+        function onRecaptchaCallback(token) {
+            var input = document.getElementById('recaptchaResponse');
+            if (input) {
+                input.value = token || '';
+            }
+        }
+
+        function onRecaptchaExpired() {
+            var input = document.getElementById('recaptchaResponse');
+            if (input) {
+                input.value = '';
+            }
+        }
+
+        window.snvltRecaptchaCallback = onRecaptchaCallback;
+        window.snvltRecaptchaExpired = onRecaptchaExpired;
+
+        function renderRecaptcha() {
+            var container = document.getElementById('recaptcha_widget');
+            if (!container || !authConfig.recaptchaSiteKey || typeof grecaptcha === 'undefined' || !grecaptcha.render) {
+                return;
+            }
+            if (container.getAttribute('data-rendered') === '1') {
+                return;
+            }
+            try {
+                recaptchaWidgetId = grecaptcha.render(container, {
+                    sitekey: authConfig.recaptchaSiteKey,
+                    callback: onRecaptchaCallback,
+                    'expired-callback': onRecaptchaExpired,
+                    hl: 'fr'
+                });
+                container.setAttribute('data-rendered', '1');
+            } catch (e) {
+                // Le widget sera retente au prochain affichage du panneau.
+            }
+        }
+
+        function initRecaptcha() {
+            var container = document.getElementById('recaptcha_widget');
+            if (!container || !authConfig.recaptchaSiteKey) {
+                return;
+            }
+            if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
+                renderRecaptcha();
+                return;
+            }
+            if (recaptchaScriptLoading) {
+                return;
+            }
+            recaptchaScriptLoading = true;
+            window.snvltRecaptchaOnload = function () {
+                recaptchaScriptLoading = false;
+                renderRecaptcha();
+            };
+            var script = document.createElement('script');
+            script.src = 'https://www.google.com/recaptcha/api.js?onload=snvltRecaptchaOnload&render=explicit&hl=fr';
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+
+        function resetRecaptcha() {
+            if (recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined' && grecaptcha.reset) {
+                try {
+                    grecaptcha.reset(recaptchaWidgetId);
+                } catch (e) {
+                    // ignore
+                }
+            }
+            var input = document.getElementById('recaptchaResponse');
+            if (input) {
+                input.value = '';
+            }
+        }
 
         function authRequest(url, options) {
             options = options || {};
@@ -297,12 +647,37 @@
             panel.classList.toggle('auth-panel-loading', !!loading);
         }
 
+
+        function showSplash() {
+            var splash = document.getElementById('auth_splash');
+            if (!splash) {
+                return;
+            }
+            splash.classList.remove('is-leaving');
+            splash.classList.add('is-visible');
+            splash.setAttribute('aria-hidden', 'false');
+        }
+
+        function hideSplash() {
+            var splash = document.getElementById('auth_splash');
+            if (!splash) {
+                return;
+            }
+            splash.classList.add('is-leaving');
+            window.setTimeout(function () {
+                splash.classList.remove('is-visible', 'is-leaving');
+                splash.setAttribute('aria-hidden', 'true');
+            }, 200);
+        }
+
         function replaceAuthPanel(html) {
             var container = document.querySelector('.form-connect');
             if (!container || !html) {
                 return false;
             }
             container.innerHTML = html;
+            recaptchaWidgetId = null;
+            initRecaptcha();
             var panel = document.getElementById('auth_panel');
             if (panel) {
                 panel.classList.remove('auth-panel-enter');
@@ -314,14 +689,17 @@
 
         function loadAuthPanel() {
             setPanelLoading(true);
+            showSplash();
             return authRequest(authConfig.loginUrl, { method: 'GET' })
                 .then(function (result) {
                     if (result.data && result.data.html && replaceAuthPanel(result.data.html)) {
+                        window.setTimeout(hideSplash, 180);
                         return true;
                     }
                     throw new Error('Panneau indisponible');
                 })
                 .catch(function () {
+                    hideSplash();
                     window.location.href = authConfig.loginUrl;
                     return false;
                 });
@@ -331,6 +709,8 @@
             return loadAuthPanel();
         }
 
+        initRecaptcha();
+
         document.addEventListener('submit', function (event) {
             var form = event.target;
             if (!form || form.id !== 'form_identification') {
@@ -338,6 +718,15 @@
             }
             event.preventDefault();
             showAuthError('');
+
+            if (authConfig.recaptchaSiteKey) {
+                var captchaInput = document.getElementById('recaptchaResponse');
+                if (!captchaInput || !captchaInput.value) {
+                    showAuthError('Veuillez valider la verification robot avant de vous connecter.');
+                    return;
+                }
+            }
+
             setPanelLoading(true);
 
             var submitButton = form.querySelector('#submit');
@@ -349,6 +738,9 @@
                 method: 'POST',
                 body: new FormData(form)
             }).then(function (result) {
+                if (result.data && result.data.code === '2FA_REQUIRED') {
+                    return openExerciceChoix();
+                }
                 if (result.data && result.data.code === 'CHOIX_EXERCICE') {
                     return openExerciceChoix();
                 }
@@ -363,11 +755,56 @@
                         : 'Connexion impossible. Veuillez réessayer.');
                 throw new Error(message);
             }).catch(function (error) {
+                hideSplash();
                 setPanelLoading(false);
                 if (submitButton) {
                     submitButton.disabled = false;
                 }
+                resetRecaptcha();
                 showAuthError(error && error.message ? error.message : 'Connexion impossible. Veuillez réessayer.');
+            });
+        });
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!form || form.id !== 'form_2fa') {
+                return;
+            }
+            event.preventDefault();
+            showAuthError('');
+
+            var codeInput = form.querySelector('#code_2fa');
+            var code = codeInput ? codeInput.value.trim() : '';
+            if (!code) {
+                showAuthError('Veuillez saisir votre code de verification.');
+                return;
+            }
+
+            var submitButton = form.querySelector('#btn_2fa');
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            authRequest(authConfig.verify2faUrl, {
+                method: 'POST',
+                body: new FormData(form)
+            }).then(function (result) {
+                if (result.data && result.data.code === 'CHOIX_EXERCICE') {
+                    return openExerciceChoix();
+                }
+                if (result.data && result.data.code === 'SUCCESS') {
+                    window.location.href = result.data.redirect || authConfig.tdbUrl;
+                    return true;
+                }
+                var message = (result.data && result.data.message)
+                    ? result.data.message
+                    : 'Code de verification incorrect ou expire.';
+                throw new Error(message);
+            }).catch(function (error) {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+                showAuthError(error && error.message ? error.message : 'Code de verification incorrect ou expire.');
             });
         });
 

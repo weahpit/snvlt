@@ -3,7 +3,30 @@
 
     <div id="auth_error" class="alert alert-danger text-center" style="display:none;border-radius:12px;margin:12px 0;" role="alert"></div>
 
-    {% if mode_selection_exercice %}
+    {% if mode_2fa %}
+        <div class="form-bg-blue auth-2fa-panel" style="border-top: darkgreen solid 4px;">
+            <p class="title">Vérification en deux étapes</p>
+            {% for message in app.session.flashBag.get('error') %}
+                <div class="alert alert-danger text-center" role="alert" style="border-radius:12px;margin:12px 0;">{{ message }}</div>
+            {% endfor %}
+            <p class="user-connected">
+                Connexion pour <strong>{{ pending_2fa_email }}</strong><br>
+                Saisissez le code à 6 chiffres de votre application d'authentification ou un code de secours.
+            </p>
+            <form class="connect" id="form_2fa" method="post" novalidate>
+                <div class="form-field auth-2fa-field">
+                    <input class="f-elem" type="text" name="code" id="code_2fa" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required autofocus>
+                    <div class="placeholder-in-border">Code de vérification</div>
+                </div>
+                <input type="hidden" name="_token" value="{{ csrf_token('2fa_login') }}">
+                <div class="exercice-actions">
+                    <button type="submit" id="btn_2fa" class="btn btn-primary btn-lg btn-block">Vérifier le code</button>
+                    <a href="{{ path('app_logout') }}" class="btn btn-danger btn-lg btn-block">Annuler</a>
+                </div>
+            </form>
+            <p class="under-hr" style="margin-top:14px;">Codes de secours : utilisez l'un des codes affichés lors de l'activation si vous n'avez plus accès à votre téléphone.</p>
+        </div>
+    {% elseif mode_selection_exercice %}
         <div class="form-bg-blue exercice-panel">
             <p class="title">Sélectionnez l'exercice forestier</p>
             <p class="user-connected">
@@ -93,6 +116,16 @@
                     </div>
                 </div>
                 <input name="passevc" type="hidden" value="ok">
+                {% if recaptcha_site_key is defined and recaptcha_site_key %}
+                    <div class="auth-recaptcha-wrap">
+                        <div id="recaptcha_widget"></div>
+                        <p class="auth-recaptcha-hint">Vérification robot obligatoire pour protéger votre compte.</p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning" role="alert" style="border-radius:12px;margin:12px 0;font-size:13px;">
+                        La vérification robot n'est pas configurée. Contactez l'administrateur.
+                    </div>
+                {% endif %}
                 <input type="hidden" id="recaptchaResponse" name="g-recaptcha-response">
                 <div class="btn-submit">
                     <input id="submit" type="submit" value="Connexion" class="btnlogin">
