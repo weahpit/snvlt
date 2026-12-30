@@ -20,7 +20,7 @@
 "Actions": "Actions"
 "Add": "Ajouter"
 "Add Agreement": "Ajouter un agrément"
-"Add Authorization Type": "Ajouter un type d'autorisation"
+"Add Authorization Type": 'Ajouter un type d\''autorisation'
 "Add Autorisation": "Ajouter une autorisation"
 "Add BRH Data": "Ajouter des données BRH"
 "Add BTGU Data": "Ajouter des données BTGU"
@@ -42,7 +42,7 @@
 "Add a manager": "Ajouter un responsable"
 "Add widget": "Ajouter un widget"
 "Address": "Adresse"
-"Admin Console": "Console d'administration"
+"Admin Console": 'Console d\''administration'
 "Administrator": "Administrateur"
 "Administrator Groups": "Groupes administrateurs"
 "Agent": "Agent"
@@ -60,11 +60,11 @@
 "Attributions": "Attributions"
 "August": "Août"
 "Authorization": "Autorisation"
-"Authorization Date": "Date d'autorisation"
-"Authorization No": "N° d'autorisation"
-"Authorization type": "Type d'autorisation"
+"Authorization Date": 'Date d\''autorisation'
+"Authorization No": 'N° d\''autorisation'
+"Authorization type": 'Type d\''autorisation'
 "Authorizations": "Autorisations"
-"Authorizations Requests": "Demandes d'autorisation"
+"Authorizations Requests": 'Demandes d\''autorisation'
 "Authorize": "Autoriser"
 "BAD REQUEST SENT. CHECK VALUES SUBMITTED": "REQUÊTE INVALIDE. VÉRIFIEZ LES VALEURS SAISIES"
 "BCBP": "BCBP"
@@ -135,10 +135,10 @@
 "Data": "Données"
 "Data for this forest": "Données pour cette forêt"
 "Date": "Date"
-"Date Arrivée": "Date d'arrivée"
+"Date Arrivée": 'Date d\''arrivée'
 "Date Chargement": "Date de chargement"
 "Date Départ": "Date de départ"
-"Date Inventaire": "Date d'inventaire"
+"Date Inventaire": 'Date d\''inventaire'
 "Date Tronçonnage": "Date de tronçonnage"
 "Date of mouvement": "Date du mouvement"
 "Day": "Jour"
@@ -166,20 +166,15 @@
 "Do not accept": "Ne pas accepter"
 "Do not reject": "Ne pas refuser"
 "Do you want to accept all loadings?": "Voulez-vous accepter tous les chargements ?"
-"Do you want to accept all loadings? ": "Voulez-vous accepter tous les chargements ?"
 "Do you want to accept this request": "Voulez-vous accepter cette demande ?"
-"Do you want to accept this request ": "Voulez-vous accepter cette demande ?"
 "Do you want to accept this requester as a member of your organization?": "Voulez-vous accepter ce demandeur comme membre de votre organisation ?"
 "Do you want to authorize this loading on your factory park?": "Voulez-vous autoriser ce chargement sur le parc de votre usine ?"
-"Do you want to authorize this loading on your factory park? ": "Voulez-vous autoriser ce chargement sur le parc de votre usine ?"
 "Do you want to authorize this loading to the selected destination ?": "Voulez-vous autoriser ce chargement vers la destination sélectionnée ?"
 "Do you want to deliver these documents ?": "Voulez-vous délivrer ces documents ?"
-"Do you want to deliver these documents ? ": "Voulez-vous délivrer ces documents ?"
 "Do you want to lock this user ?": "Voulez-vous verrouiller cet utilisateur ?"
 "Do you want to sign these documents ?": "Voulez-vous signer ces documents ?"
-"Do you want to sign these documents ? ": "Voulez-vous signer ces documents ?"
 "Do you want to unlock this user ?": "Voulez-vous déverrouiller cet utilisateur ?"
-"Do you want to upload inventory data ?": "Voulez-vous téléverser les données d'inventaire ?"
+"Do you want to upload inventory data ?": 'Voulez-vous téléverser les données d\''inventaire ?'
 "Doc": "Doc"
 "Document": "Document"
 "Document Authentication": "Authentification du document"
@@ -191,7 +186,6 @@
 "Document Type": "Type de document"
 "Document delivery": "Délivrance de documents"
 "Document dilivered on ": "Document délivré le "
-"Document dilivered on  ": "Document délivré le "
 "Document type": "Type de document"
 "Documents Reception": "Réception des documents"
 "Documents requested": "Documents demandés"
@@ -201,13 +195,13 @@
 "Douane": "Douane"
 "Download template": "Télécharger le modèle"
 "Driver": "Chauffeur"
-"Due Date": "Date d'échéance"
-"Due date": "Date d'échéance"
+"Due Date": 'Date d\''échéance'
+"Due date": 'Date d\''échéance'
 "Durée": "Durée"
 "Décision": "Décision"
 "ETAT B": "ETAT B"
 "ETAT B No": "N° ETAT B"
-"Edit Authorization Type": "Modifier le type d'autorisation"
+"Edit Authorization Type": 'Modifier le type d\''autorisation'
 "Edit Contract": "Modifier le contrat"
 "Edit Departmental Direction": "Modifier la Direction Départementale"
 "Edit Document Type": "Modifier le type de document"
@@ -215,7 +209,7 @@
 "Edit Group": "Modifier le groupe"
 "Edit Ministry Direction": "Modifier la Direction du Ministère"
 "Edit Model": "Modifier le modèle"
-"Edit Printer": "Modifier l'imprimeur"
+"Edit Printer": 'Modifier l\''imprimeur'
 "Edit Product Nature": "Modifier la nature de produit"
 "Edit Regional Direction": "Modifier la Direction Régionale"
 "Elapsed time": "Temps écoulé"
@@ -226,7 +220,7 @@
 "Emis le": "Émis le"
 "Enter": "Saisir"
 "Enter Validation Code": "Saisir le code de validation"
-"Enter number of items to generate": "Saisissez le nombre d'éléments à générer"
+"Enter number of items to generate": 'Saisissez le nombre d\''éléments à générer'
 "Entity": "Entité"
 "Etat": "État"
 "Exercise": "Exercice"
@@ -272,8 +266,8 @@
 "Hammer": "Marteau"
 "Hi": "Bonjour"
 "Hygrometric State": "État hygrométrique"
-"I send my request": "J'envoie ma demande"
-"I understand": "J'ai compris"
+"I send my request": 'J\''envoie ma demande'
+"I understand": 'J\''ai compris'
 "IN USE": "UTILISÉ"
 "If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password.": "Si un compte correspond à votre adresse e-mail, un e-mail vient d'être envoyé avec un lien pour réinitialiser votre mot de passe."
 "If you don't receive an email please check your spam folder or": "Si vous ne recevez pas d'e-mail, vérifiez votre dossier de courrier indésirable ou"
@@ -317,8 +311,8 @@
 "Loading data": "Chargement des données"
 "Loading date": "Date de chargement"
 "Loading logs": "Chargement de grumes"
-"Loading of logs accepted by the factory": "Chargement de grumes accepté par l'usine"
-"Loading of logs refused and reported by the factory": "Chargement de grumes refusé et signalé par l'usine"
+"Loading of logs accepted by the factory": 'Chargement de grumes accepté par l\''usine'
+"Loading of logs refused and reported by the factory": 'Chargement de grumes refusé et signalé par l\''usine'
 "Loading of logs to my factory": "Chargement de grumes vers mon usine"
 "Loading validation": "Validation du chargement"
 "Loading...": "Chargement..."
@@ -347,7 +341,7 @@
 "May": "Mai"
 "Media": "Média"
 "Mediatèque": "Médiathèque"
-"Membership validation": "Validation de l'adhésion"
+"Membership validation": 'Validation de l\''adhésion'
 "Message": "Message"
 "Ministry Directions": "Directions du Ministère"
 "Mobile": "Mobile"
@@ -387,7 +381,7 @@
 "No Data Available": "Aucune donnée disponible"
 "No element found for this package": "Aucun élément trouvé pour ce colis"
 "No record": "Aucun enregistrement"
-"Nombre Elements": "Nombre d'éléments"
+"Nombre Elements": 'Nombre d\''éléments'
 "Non": "Non"
 "Notification type": "Type de notification"
 "Notifications": "Notifications"
@@ -395,15 +389,15 @@
 "Number": "Numéro"
 "Number of Cantonments": "Nombre de cantonnements"
 "Number of DD": "Nombre de DD"
-"Number of Elements": "Nombre d'éléments"
-"Number of agents": "Nombre d'agents"
-"Number of elements": "Nombre d'éléments"
+"Number of Elements": 'Nombre d\''éléments'
+"Number of agents": 'Nombre d\''agents'
+"Number of elements": 'Nombre d\''éléments'
 "Number of logs": "Nombre de grumes"
 "Number of pages": "Nombre de pages"
 "Number of pages to generate": "Nombre de pages à générer"
 "Number of services": "Nombre de services"
-"Number of trees": "Nombre d'arbres"
-"Number of users": "Nombre d'utilisateurs"
+"Number of trees": 'Nombre d\''arbres'
+"Number of users": 'Nombre d\''utilisateurs'
 "N°": "N°"
 "N° Arbre CP": "N° Arbre CP"
 "N° Arbre Inv": "N° Arbre Inv"
@@ -416,11 +410,11 @@
 "Office Printer": "Imprimeur de bureau"
 "Oi": "OI"
 "Only services or Directions with fullfilled Responsible emails can be displayed below": "Seuls les services ou directions avec un e-mail de responsable renseigné peuvent être affichés ci-dessous"
-"Open Date": "Date d'ouverture"
+"Open Date": 'Date d\''ouverture'
 "Operator": "Opérateur"
 "Operator Request Validation": "Validation des demandes opérateurs"
 "Operator Requests": "Demandes opérateurs"
-"Operator Type": "Type d'opérateur"
+"Operator Type": 'Type d\''opérateur'
 "Operator request Verification and Validation service": "Service de vérification et validation des demandes opérateurs"
 "Overview": "Aperçu"
 "Owner": "Propriétaire"
@@ -447,7 +441,7 @@
 "Photo Feuillet BCBP": "Photo Feuillet BCBP"
 "Plantation Wood Authorisation": "Autorisation bois de plantation"
 "Plantation Wood Autorizations": "Autorisations bois de plantation"
-"Please Fill input concerning Factory, date and destination before continue": "Veuillez renseigner l'usine, la date et la destination avant de continuer"
+"Please Fill input concerning Factory, date and destination before continue": 'Veuillez renseigner l\''usine, la date et la destination avant de continuer'
 "Please Fill input with star before continue": "Veuillez remplir les champs obligatoires (*) avant de continuer"
 "Please enter code to display documents": "Veuillez saisir le code pour afficher les documents"
 "Please, Select a Cantonment": "Veuillez sélectionner un cantonnement"
@@ -533,9 +527,9 @@
 "Select a month": "Sélectionnez un mois"
 "Select a service": "Sélectionnez un service"
 "Select an exporter": "Sélectionnez un exportateur"
-"Select an operator type": "Sélectionnez un type d'opérateur"
+"Select an operator type": 'Sélectionnez un type d\''opérateur'
 "Select loading": "Sélectionnez un chargement"
-"Select tree No": "Sélectionnez le n° d'arbre"
+"Select tree No": 'Sélectionnez le n° d\''arbre'
 "Send password reset email": "Envoyer l'e-mail de réinitialisation"
 "Sender": "Expéditeur"
 "September": "Septembre"
@@ -558,7 +552,7 @@
 "Statistical document sheet": "Fiche de document statistique"
 "Statistical_Document_Type": "Type_Document_Statistique"
 "Status": "Statut"
-"Status for step validation": "Statut de l'étape de validation"
+"Status for step validation": 'Statut de l\''étape de validation'
 "Statut": "Statut"
 "Stock Billons": "Stock de billons"
 "Stock Rebus": "Stock de rebuts"
@@ -575,16 +569,15 @@
 "The loading is sent to manager!": "Le chargement est envoyé au responsable !"
 "The loading is validate!": "Le chargement est validé !"
 "The retrive code is required to collect documents in the office delivery documents": "Le code de retrait est requis pour collecter les documents au bureau de délivrance"
-"The user is now active": "L'utilisateur est maintenant actif"
-"The user is now blocked": "L'utilisateur est maintenant bloqué"
+"The user is now active": 'L\''utilisateur est maintenant actif'
+"The user is now blocked": 'L\''utilisateur est maintenant bloqué'
 "The values seem to be invalid": "Les valeurs semblent invalides"
 "These documents have already signed by you": "Ces documents ont déjà été signés par vous"
 "Thickness": "Épaisseur"
 "This Phone No is already in use by an existing user in the system": "Ce numéro de téléphone est déjà utilisé par un utilisateur existant"
 "This action is irreversible": "Cette action est irréversible"
-"This action is irreversible ": "Cette action est irréversible "
 "This document is authorized in the system": "Ce document est autorisé dans le système"
-"This document is not stored in SNVLT database": "Ce document n'est pas enregistré dans la base SNVLT"
+"This document is not stored in SNVLT database": 'Ce document n\''est pas enregistré dans la base SNVLT'
 "This email is already in use by an existing user in the system": "Cet e-mail est déjà utilisé par un utilisateur existant"
 "This foresst is currently in activity": "Cette forêt est actuellement en activité"
 "This link will expire in": "Ce lien expirera dans"
@@ -608,8 +601,8 @@
 "Type Dossier": "Type de dossier"
 "Type Service": "Type de service"
 "Type Transformation": "Type de transformation"
-"Type of Activity": "Type d'activité"
-"Type of Operator": "Type d'opérateur"
+"Type of Activity": 'Type d\''activité'
+"Type of Operator": 'Type d\''opérateur'
 "Type of Service": "Type de service"
 "Type of Transformation": "Type de transformation"
 "Type of movement": "Type de mouvement"
@@ -629,7 +622,7 @@
 "Validation LAAC": "Validation LAAC"
 "Validation of loading": "Validation du chargement"
 "Vehicle registration": "Immatriculation du véhicule"
-"Verifying Document Authenticity": "Vérification de l'authenticité du document"
+"Verifying Document Authenticity": 'Vérification de l\''authenticité du document'
 "Village": "Village"
 "Villages Forest Approval": "Agrément forêt villageoise"
 "Villages Forest Autorizations": "Autorisations forêts villageoises"
@@ -646,7 +639,6 @@
 "WEBSITE": "SITE_WEB"
 "WITHDROWN": "RETIRÉ"
 "We need your approbation": "Nous avons besoin de votre approbation"
-"We need your approbation ": "Nous avons besoin de votre approbation"
 "Webmapping": "Cartographie web"
 "Widget": "Widget"
 "Widgets": "Widgets"
@@ -663,8 +655,8 @@
 "Yes, Unlock": "Oui, déverrouiller"
 "Yes, Validate": "Oui, valider"
 "Yes, lock": "Oui, verrouiller"
-"You have no permissions with this account to access this page": "Vous n'avez pas les permissions nécessaires pour accéder à cette page"
-"You have recieved notifications. Please click on bell above": "Vous avez reçu des notifications. Cliquez sur la cloche ci-dessus"
+"You have no permissions with this account to access this page": 'Vous n\''avez pas les permissions nécessaires pour accéder à cette page'
+"You have recieved notifications. Please click on bell above": 'Vous avez reçu des notifications. Cliquez sur la cloche ci-dessus'
 "You must type all values before sending request": "Vous devez saisir toutes les valeurs avant d'envoyer la demande"
 "You want to refuse this request": "Vous souhaitez refuser cette demande"
 "Your file contains errors. Please Fix it": "Votre fichier contient des erreurs. Veuillez les corriger"

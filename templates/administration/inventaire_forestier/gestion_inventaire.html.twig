@@ -5,17 +5,18 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forest Prospection{% endtrans %}
-    </h2>
-
-    <div class="mb-2 mt-2">
-        <span id="lbl_exploitant" class="h5 text-danger font-weight-bold"></span>
-
-        <select name="foret" id="foret" data-placeholder="foret" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
-
-        </select>
-
+    <div class="snv-hero snv-hero-blue">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-forest"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Inventaire Admin</h2>
+                <p class="snv-hero-sub">Recherchez et consultez les arbres inventoriés par forêt, état ou exploitant.</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <span id="lbl_exploitant" class="snv-count" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)"></span>
+            <select name="foret" id="foret" data-placeholder="foret" class="snv-select" aria-label="Sélectionner une forêt"></select>
+        </div>
     </div>
 {% endblock %}
 
@@ -28,6 +29,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.dataTables.css">
@@ -35,10 +37,28 @@
 
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
 
+    <style>
+        .snv-ga-page.section{background:transparent!important;border:0!important;padding:0!important;min-height:500px}
+        .snv-ga-page > div:first-of-type{background:#fbfcfe!important;border:1px solid #e5ebf2!important;border-radius:16px!important;padding:16px!important;box-shadow:0 6px 22px rgba(15,40,70,.06);color:#27425d!important}
+        .snv-ga-page > div:first-of-type label{color:#27425d!important;font-weight:700}
+        .snv-ga-page > div:first-of-type select{background:#fff!important;border:1px solid #d5e0ec!important;border-radius:10px!important;height:38px!important;font-size:14px!important;color:#233649!important;padding:6px 10px}
+        .snv-ga-page > div:first-of-type select:focus{border-color:#155e9b!important;box-shadow:0 0 0 3px rgba(21,94,155,.12);outline:0}
+        .snv-ga-page #btn_rechercher{background:#155e9b!important;color:#fff!important;border:0!important;border-radius:10px!important;height:38px!important;font-size:14px!important;font-weight:700;padding:8px 18px!important;margin-left:10px!important}
+        .snv-ga-page #btn_rechercher:hover{background:#114d80!important}
+        .snv-ga-page > div:nth-of-type(2){border:1px solid #e5ebf2!important;border-radius:16px!important;background:#fff!important;box-shadow:0 6px 22px rgba(15,40,70,.06);padding:8px}
+        .snv-ga-page #tbl_donnees{width:100%!important;border-collapse:separate;border-spacing:0;font-size:.86rem;margin-bottom:0;border:0!important}
+        .snv-ga-page #tbl_donnees thead tr{background:#f3f6fa!important;color:#27425d!important}
+        .snv-ga-page #tbl_donnees thead th{background:#f3f6fa!important;color:#27425d!important;border-bottom:1px solid #dde7f1!important;padding:11px 10px!important;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.04em;font-weight:800;white-space:nowrap}
+        .snv-ga-page #tbl_donnees tbody td{padding:11px 10px!important;border-bottom:1px solid #eef2f7!important;vertical-align:middle;color:#233649}
+        .snv-ga-page #tbl_donnees tbody tr:hover{background:#f7fafd!important}
+        .snv-ga-page .contenu_div .info_donnees{color:#27425d!important}
+        .snv-ga-page .dataTables_wrapper .dataTables_filter input,.snv-ga-page .dataTables_wrapper .dataTables_length select{border:1px solid #d5e0ec!important;border-radius:10px!important;padding:6px 10px!important}
+    </style>
+
 
     <!-- Latest compiled and minified CSS -->
 
-    <section class="section bg-white p-3" style="min-height: 500px; border: 1px lightgrey solid; border-top: 4px darkgreen solid;">
+    <section class="section snv-page snv-ga-page">
         <div class="p-1 text-white text-center" style="background: linear-gradient(darkgreen, forestgreen)">
             <label class="ms-2 mt-1" for="foret" style="font-size: 19px;">Critère</label>
             <select class="ms-2 mt-1" name="critere" id="critere" style="height: 30px;max-width: 250px;background: white;font-size: 19px;border:1px lightgrey solid;margin-left: 5px;">
@@ -162,11 +182,11 @@
                     data_json = liste_chr;
                     if (liste_chr.length > 0){
 
-                        contenu = '<div class="text-dark text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button><div class="info_donnees"></div></div>'
+                        contenu = '<div class="snv-doc-head"><button id="btn-export" class="snv-btn snv-btn-primary"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button><div class="info_donnees"></div></div>'
                         contenu = contenu + '<div class="">';
-                        contenu = contenu + '<table class="table table-responsive border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<table class="table snv-table" id="tbl_donnees">'
                         contenu = contenu + '<thead>';
-                        contenu = contenu + '<tr style="background-color: #054105;color: white;">';
+                        contenu = contenu + '<tr>';
                         contenu = contenu + '<th class="text-center">Etat</th>';
                         contenu = contenu + '<th class="text-center">Date Inventaire</th>';
                         contenu = contenu + '<th class="text-center">N° Arbre</th>';
@@ -239,11 +259,11 @@
                     let liste_chr = JSON.parse(response);
                     if (liste_chr.length > 0){
 
-                        contenu = '<div class="text-dark text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button><div class="info_donnees"></div></div>'
+                        contenu = '<div class="snv-doc-head"><button id="btn-export" class="snv-btn snv-btn-primary"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button><div class="info_donnees"></div></div>'
                         contenu = contenu + '<div class="">';
-                        contenu = contenu + '<table class="table table-responsive border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<table class="table snv-table" id="tbl_donnees">'
                         contenu = contenu + '<thead>';
-                        contenu = contenu + '<tr style="background-color: #054105;color: white;">';
+                        contenu = contenu + '<tr>';
                         contenu = contenu + '<th class="text-center">Etat</th>';
                         contenu = contenu + '<th class="text-center">Date Inventaire</th>';
                         contenu = contenu + '<th class="text-center">N° Arbre</th>';
@@ -318,11 +338,11 @@
                 success : function (response){
                     let liste_chr = JSON.parse(response);
                     if (liste_chr.length > 0){
-                        contenu = '<div class="text-dark text-center p-2" style="background: linear-gradient(#d6d7d8, #d8f9f0)"><button id="btn-export" class="btn btn-secondary font-weight-light" style="font-size: 16px;">Exporter en Excel</button><div class="info_donnees"></div></div>'
+                        contenu = '<div class="snv-doc-head"><button id="btn-export" class="snv-btn snv-btn-primary"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button><div class="info_donnees"></div></div>'
                         contenu = contenu + '<div class="">';
-                        contenu = contenu + '<table class="table table-responsive border-2" style="border:solid lightgrey 1px;" id="tbl_donnees">'
+                        contenu = contenu + '<table class="table snv-table" id="tbl_donnees">'
                         contenu = contenu + '<thead>';
-                        contenu = contenu + '<tr style="background-color: #054105;color: white;">';
+                        contenu = contenu + '<tr>';
                         contenu = contenu + '<th class="text-center">Etat</th>';
                         contenu = contenu + '<th class="text-center">Date Inventaire</th>';
                         contenu = contenu + '<th class="text-center">N° Arbre</th>';

@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-<h2 class="text-dark font-weight-bold mb-2">
+<h2 class="text-dark font-weight-bold mb-2 snv-page-title">
     <img src="{{ asset('assets/images/webapp/usine.png') }}" alt="factory">  {% trans %}Wood Factories{% endtrans %}
 </h2>
 <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -25,6 +25,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
@@ -41,7 +42,7 @@
         }
     </style>
     <section class="" style="border-top: solid 2px darkblue;height: 600px;overflow-y: scroll;">
-        <div class="card">
+        <div class="card snv-card">
 
             <div class="card-body">
                 <table class="table table-responsive table-hover" id="usines">

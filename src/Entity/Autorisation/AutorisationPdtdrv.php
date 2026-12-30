@@ -61,7 +61,7 @@ class AutorisationPdtdrv
         return $this->date_autorisation;
     }
 
-    public function setDateAutorisation(\DateTimeInterface $date_autorisation): static
+    public function setDateAutorisation(?\DateTimeInterface $date_autorisation): static
     {
         $this->date_autorisation = $date_autorisation;
 

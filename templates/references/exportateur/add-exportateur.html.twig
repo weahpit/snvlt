@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/exportateur.png') }}" alt="exportateur">  Exportateurs
     </h2>
 {% endblock %}
@@ -15,11 +15,12 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css"/>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
 
-    <section class="section">
-        <div class="card">
+    <section class="section snv-page">
+        <div class="card snv-card">
 
             <div class="card-body">
                 <h3 class="text-danger">

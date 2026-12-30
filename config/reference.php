@@ -1924,6 +1924,23 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         collect_components?: bool|Param, // Collect components instances // Default: true
  *     },
  * }
+ * @psalm-type StimulusConfig = array{
+ *     controller_paths?: list<scalar|Param|null>,
+ *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
+ * }
+ * @psalm-type TurboConfig = array{
+ *     broadcast?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         entity_template_prefixes?: list<scalar|Param|null>,
+ *         doctrine_orm?: bool|array{ // Enable the Doctrine ORM integration
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *     },
+ *     default_transport?: scalar|Param|null, // Default: "default"
+ *     mercure?: array{
+ *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
+ *     },
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1959,6 +1976,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     recaptcha?: RecaptchaConfig,
  *     nelmio_cors?: NelmioCorsConfig,
  *     twig_component?: TwigComponentConfig,
+ *     stimulus?: StimulusConfig,
+ *     turbo?: TurboConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1997,6 +2016,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         recaptcha?: RecaptchaConfig,
  *         nelmio_cors?: NelmioCorsConfig,
  *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         turbo?: TurboConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -2033,6 +2054,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         recaptcha?: RecaptchaConfig,
  *         nelmio_cors?: NelmioCorsConfig,
  *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         turbo?: TurboConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -2070,6 +2093,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         recaptcha?: RecaptchaConfig,
  *         nelmio_cors?: NelmioCorsConfig,
  *         twig_component?: TwigComponentConfig,
+ *         stimulus?: StimulusConfig,
+ *         turbo?: TurboConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

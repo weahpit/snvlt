@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/service_minef.png') }}" alt="services_ministere">  Services MINEF
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -24,11 +24,12 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
 
-    <section class="section">
+    <section class="section snv-page">
         <div class="card" style="border-top: solid 3px #024202">
 
             <div class="card-body">

@@ -5,710 +5,1053 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/generate_doc.png') }}" alt="{% trans %}Direction{% endtrans %}">  Génération de Documents
-    </h2>
+    <div class="snv-gen-hero" style="width: 100%;">
+        <div class="snv-gen-hero-left">
+            <span class="snv-gen-hero-icon"><i class="mdi mdi-file-document-plus-outline"></i></span>
+            <div>
+                <h2 class="snv-gen-hero-title">Génération de documents</h2>
+                <p class="snv-gen-hero-sub">Générez manuellement les documents des opérateurs en relation avec les autorisations enregistrées.</p>
+            </div>
+        </div>
+        <div class="snv-gen-hero-actions">
+            <span class="snv-gen-hero-pill"><i class="mdi mdi-calendar-check-outline"></i> Exercice {{ annee }}</span>
+        </div>
+    </div>
 {% endblock %}
 
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
 
- {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
-
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 
 {% block page_content %}
-    <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
+    {% include '_snvlt_select_filter.html.twig' %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
 
-        <div class="text-white p-2 m-2 w-100" style="background-color: #f96b36; font-size: 20px;">Cette section vous permet de générer manuellement des documents Opérateurs en relation avec les autorisations enregistrées.</div>
-        <div class="card">
-            <div class="card-body">
-                <div class="row justify-content-start" style="border: rgba(211,211,211,0.31) 1px solid">
-                    <div class="col-md-3 " style="width: 100%;">
-                        <div class="row mb-2 mt-2 doc_type">
-                            <select class="col-12"  name="doc_type" id="doc_type" style="font-size: 16px;background-color: rgba(204,240,217,0.99); border: 1px solid lightgrey;color: black;width: 90%;">
-                                <option value="0">-- Sélectionnez un document---</option>
+    <style>
+        .snv-gen-page{color:#233649}
+        .snv-gen-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:18px;background:#fff;border:1px solid #e6eef5;box-shadow:0 10px 28px rgba(18,50,80,.07);margin-bottom:18px;position:relative;overflow:hidden}
+        .snv-gen-hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#2f8bc9,#1f7a45)}
+        .snv-gen-hero-left{display:flex;align-items:center;gap:16px}
+        .snv-gen-hero-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#eef7fb;color:#155e9b;font-size:30px;flex:none}
+        .snv-gen-hero-title{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:.2px;color:#14263a}
+        .snv-gen-hero-sub{margin:4px 0 0;font-size:.86rem;color:#6b7c8a;max-width:760px}
+        .snv-gen-hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+        .snv-gen-hero-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:#f4f9fc;border:1px solid #dbe9f3;color:#155e9b;font-size:.82rem;font-weight:700}
+        .snv-gen-hero-pill i{font-size:18px}
+        .snv-gen-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+        .snv-gen-stat{background:#fff;border:1px solid #e6eef5;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(18,50,80,.04)}
+        .snv-gen-stat-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+        .snv-gen-stat-ico.blue{background:#eaf4fb;color:#155e9b}
+        .snv-gen-stat-ico.green{background:#eaf7ef;color:#1f7a45}
+        .snv-gen-stat-ico.amber{background:#fff6df;color:#9a6700}
+        .snv-gen-stat-ico.violet{background:#f3edff;color:#6b3fa0}
+        .snv-gen-stat-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.6px;color:#7a8a9c;font-weight:800;margin:0}
+        .snv-gen-stat-value{font-size:1.45rem;font-weight:800;color:#14263a;line-height:1.15;margin:2px 0 0}
+        .snv-gen-card{background:#fff;border:1px solid #e6eef5;border-radius:16px;box-shadow:0 6px 22px rgba(18,50,80,.05);overflow:hidden;margin-bottom:18px}
+        .snv-gen-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid #edf3f8;background:#fcfdfe}
+        .snv-gen-card-head h3{margin:0;font-size:1rem;font-weight:800;color:#14263a;display:flex;align-items:center;gap:9px}
+        .snv-gen-card-head h3 i{color:#155e9b;font-size:20px}
+        .snv-gen-card-head p{margin:3px 0 0;font-size:.78rem;color:#7a8a9c}
+        .snv-gen-card-body{padding:20px 22px}
+        .snv-gen-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px;align-items:start}
+        .snv-gen-fields{display:grid;grid-template-columns:1fr;gap:14px}
+        .snv-gen-field label{display:block;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.55px;color:#5a6f84;margin-bottom:6px}
+        .snv-gen-field label .req{color:#c62828}
+        .snv-gen-field .form-control,.snv-gen-field .form-select{width:100%;border:1px solid #dbe6f0;border-radius:10px;padding:10px 12px;font-size:.88rem;background:#fff;color:#233649;box-shadow:none}
+        .snv-gen-field .form-control:focus,.snv-gen-field .form-select:focus{border-color:#2f8bc9;box-shadow:0 0 0 3px rgba(47,139,201,.12)}
+        .snv-gen-field .form-control[readonly]{background:#f7fafc;color:#5a6f84}
+        .snv-gen-field-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .snv-gen-field-row .form-control{flex:1;min-width:90px}
+        .snv-gen-field-row .form-control.small{flex:0 0 84px;min-width:84px;text-align:center}
+        .snv-gen-field-row .sep{color:#9aabbb;font-weight:700}
+        .snv-gen-doc-type{background:#fff;border:1px solid #e6eef5;border-radius:14px;padding:16px}
+        .snv-gen-doc-type h4{margin:0 0 12px;font-size:.78rem;text-transform:uppercase;letter-spacing:.55px;color:#155e9b;font-weight:800}
+        .snv-gen-doc-type .snv-gen-field{margin-bottom:12px}
+        .snv-gen-doc-type .snv-gen-field:last-child{margin-bottom:0}
+        .snv-gen-submit{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;padding-top:16px;border-top:1px solid #edf3f8}
+        .snv-gen-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+        .snv-gen-btn:hover{transform:translateY(-1px);text-decoration:none}
+        .snv-gen-btn i{font-size:18px;line-height:1}
+        .snv-gen-btn-primary{background:#155e9b;color:#fff;box-shadow:0 6px 16px rgba(21,94,155,.18)}
+        .snv-gen-btn-primary:hover{background:#114d80;color:#fff}
+        .snv-gen-btn-success{background:#1f7a45;color:#fff;box-shadow:0 6px 16px rgba(31,122,69,.16)}
+        .snv-gen-btn-success:hover{background:#176338;color:#fff}
+        .snv-gen-btn-danger{background:#c62828;color:#fff}
+        .snv-gen-btn-danger:hover{background:#a91f1f;color:#fff}
+        .snv-gen-btn-ghost{background:#f4f8fb;color:#27425d;border:1px solid #dbe6f0}
+        .snv-gen-btn-ghost:hover{background:#eaf2f8;color:#27425d}
+        .snv-gen-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .snv-gen-infos{background:#f8fbfd;border:1px solid #e1ecf5;border-radius:14px;padding:14px;min-height:64px;margin-top:16px}
+        .snv-gen-infos:empty{display:none}
+        .snv-gen-info-title{display:flex;align-items:center;gap:8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.55px;color:#155e9b;font-weight:800;margin-bottom:8px}
+        .snv-gen-info-row{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e0ebf3;font-size:.83rem}
+        .snv-gen-info-row:last-child{border-bottom:0}
+        .snv-gen-info-row span:first-child{color:#6b7c8a}
+        .snv-gen-info-row span:last-child{font-weight:700;color:#14263a;text-align:right}
+        .snv-gen-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #edf3f8;background:#fcfdfe}
+        .snv-gen-toolbar-left,.snv-gen-toolbar-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+        .snv-gen-search{position:relative;min-width:260px}
+        .snv-gen-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8a9aad;font-size:18px}
+        .snv-gen-search input{width:100%;border:1px solid #dbe6f0;border-radius:10px;padding:9px 12px 9px 38px;font-size:.86rem;background:#fff;outline:none}
+        .snv-gen-search input:focus{border-color:#2f8bc9;box-shadow:0 0 0 3px rgba(47,139,201,.12)}
+        .snv-gen-select{border:1px solid #dbe6f0;border-radius:10px;padding:9px 12px;font-size:.86rem;background:#fff;min-width:170px;outline:none}
+        .snv-gen-select:focus{border-color:#2f8bc9;box-shadow:0 0 0 3px rgba(47,139,201,.12)}
+        .snv-gen-table-wrap{padding:4px 10px 14px}
+        table.snv-gen-table{width:100%!important;border-collapse:separate;border-spacing:0;margin:0!important}
+        table.snv-gen-table thead th{background:#f5f9fc!important;color:#34506b!important;font-size:.7rem!important;text-transform:uppercase;letter-spacing:.55px;font-weight:800!important;border-bottom:1px solid #e0ebf3!important;padding:11px 10px!important;white-space:nowrap}
+        table.snv-gen-table tbody td{padding:11px 10px!important;border-bottom:1px solid #eef4f8!important;vertical-align:middle!important;font-size:.83rem;color:#233649}
+        table.snv-gen-table tbody tr:hover{background:#f8fbfd!important}
+        table.snv-gen-table tbody tr.snv-gen-row-green{background:#f7fcf9!important}
+        table.snv-gen-table tbody tr.snv-gen-row-amber{background:#fffdf6!important}
+        table.snv-gen-table tbody tr.snv-gen-row-blue{background:#f7fbff!important}
+        .snv-gen-type{display:inline-flex;align-items:center;padding:4px 8px;border-radius:7px;background:#eef7fb;color:#155e9b;font-size:.72rem;font-weight:800;letter-spacing:.2px}
+        .snv-gen-num{font-weight:700;color:#14263a}
+        .snv-gen-muted{color:#7a8a9c;font-size:.78rem}
+        .snv-gen-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;border:1px solid #f0c7c7;background:#fff7f7;color:#c62828;cursor:pointer;transition:background .15s ease,transform .15s ease}
+        .snv-gen-icon-btn:hover{background:#fdeaea;transform:translateY(-1px)}
+        .snv-gen-icon-btn i{font-size:17px}
+        .snv-gen-state{display:flex;align-items:center;justify-content:center;gap:10px;padding:36px 16px;color:#155e9b;font-weight:600}
+        .snv-gen-empty{padding:30px 16px;text-align:center;color:#7a8a9c}
+        .snv-gen-spinner{width:20px;height:20px;border:3px solid #d6e7f3;border-top-color:#155e9b;border-radius:50%;animation:snvspin .8s linear infinite;display:inline-block}
+        @keyframes snvspin{to{transform:rotate(360deg)}}
+        .snv-gen-modal .modal-content{border:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(8,25,45,.22)}
+        .snv-gen-modal .modal-header{padding:18px 22px;border-bottom:1px solid #e8eef5;align-items:center}
+        .snv-gen-modal .modal-title{font-size:1rem;font-weight:800;margin:0;display:flex;align-items:center;gap:9px}
+        .snv-gen-modal .modal-title i{font-size:21px}
+        .snv-gen-modal .modal-body{padding:20px 22px}
+        .snv-gen-modal .modal-footer{padding:14px 22px;border-top:1px solid #e8eef5;background:#fcfdfe}
+        .snv-gen-modal-head-blue{background:#f4f9fd;color:#155e9b}
+        .snv-gen-modal-head-red{background:#fff5f5;color:#8e1b1b}
+        .snv-gen-modal .btn-close{opacity:.7}
+        .snv-gen-alert{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px;font-size:.86rem}
+        .snv-gen-alert i{font-size:22px;flex:none;line-height:1}
+        .snv-gen-alert-warn{background:#fff9ec;border:1px solid #f1d9a7;color:#5c4a1d}
+        .snv-gen-alert-warn i{color:#b07900}
+        .snv-gen-alert-danger{background:#fff5f5;border:1px solid #f0c7c7;color:#5c1d1d}
+        .snv-gen-alert-danger i{color:#c62828}
+        .snv-gen-alert strong{display:block;margin-bottom:2px}
+        .snv-gen-confirm{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+        @media(max-width:992px){.snv-gen-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.snv-gen-grid{grid-template-columns:1fr}}
+        @media(max-width:576px){.snv-gen-hero{padding:18px}.snv-gen-hero-title{font-size:1.18rem}.snv-gen-stats{grid-template-columns:1fr}.snv-gen-search{min-width:100%;width:100%}.snv-gen-toolbar-left,.snv-gen-toolbar-right{width:100%}.snv-gen-toolbar-right .snv-gen-btn{flex:1;justify-content:center}.snv-gen-card-body{padding:18px}}
+    </style>
+
+    <style>
+        /* Renforcement du contraste de la page Génération de documents */
+        .snv-gen-page{color:#0b2238;background:#f4f8fc;border:1px solid #c9dcec;border-radius:20px;padding:18px}
+        .snv-gen-hero{background:linear-gradient(120deg,#eaf4fc 0%,#ffffff 55%,#eef8f1 100%);border:1px solid #b9d3e8;border-left:7px solid #0f5c99;box-shadow:0 12px 30px rgba(11,50,85,.12)}
+        .snv-gen-hero-title{color:#08243f}
+        .snv-gen-hero-sub{color:#2f4c66;font-weight:500}
+        .snv-gen-hero-icon{background:#d7eaf8;color:#0b4f86;border:1px solid #b9d3e8}
+        .snv-gen-hero-pill{background:#e1effa;border-color:#b3cfe6;color:#0b4f86}
+        .snv-gen-stat{border:1px solid #c5d8e9;box-shadow:0 6px 18px rgba(11,50,85,.08);background:#fff}
+        .snv-gen-stat-label{color:#294a66}
+        .snv-gen-stat-value{color:#08243f}
+        .snv-gen-card{border:1px solid #c5d8e9;box-shadow:0 8px 24px rgba(11,50,85,.08)}
+        .snv-gen-card-head{background:#eaf3fb;border-bottom:1px solid #c5d8e9}
+        .snv-gen-card-head h3{color:#08243f}
+        .snv-gen-card-head p{color:#34526b}
+        .snv-gen-card-head h3 i{color:#0b4f86}
+        .snv-gen-doc-type{background:#f7fbff;border-color:#c5d8e9}
+        .snv-gen-doc-type h4{color:#0b4f86}
+        .snv-gen-field label{color:#294a66}
+        .snv-gen-field .form-control,.snv-gen-field .form-select{border-color:#b3c9dc;color:#0b2238;background:#fff}
+        .snv-gen-field .form-control[readonly]{background:#e9f1f8;color:#294a66}
+        .snv-gen-field-row .sep{color:#34526b}
+        .snv-gen-infos{background:#eef6fc;border-color:#b9d3e8}
+        .snv-gen-info-title{color:#0b4f86}
+        .snv-gen-info-row span:first-child{color:#34526b}
+        .snv-gen-info-row span:last-child{color:#08243f}
+        .snv-gen-toolbar{background:#eaf3fb;border-bottom-color:#c5d8e9}
+        .snv-gen-search input,.snv-gen-select{border-color:#b3c9dc;color:#0b2238;background:#fff}
+        .snv-gen-btn-ghost{background:#fff;color:#123b5c;border:1px solid #b3c9dc}
+        .snv-gen-btn-primary{background:#0f5c99;color:#fff}
+        .snv-gen-btn-success{background:#17653a;color:#fff}
+        .snv-gen-table-wrap{background:#fff}
+        table.snv-gen-table thead th{background:#155e9b!important;color:#fff!important;border-bottom:2px solid #0f4a7a!important}
+        table.snv-gen-table tbody td{color:#0b2238;border-bottom-color:#d4e2ee!important}
+        table.snv-gen-table tbody tr:hover{background:#eef7ff!important}
+        table.snv-gen-table tbody tr.snv-gen-row-green{background:#eaf8ef!important}
+        table.snv-gen-table tbody tr.snv-gen-row-amber{background:#fff7df!important}
+        table.snv-gen-table tbody tr.snv-gen-row-blue{background:#eaf3ff!important}
+        .snv-gen-type{background:#d8ebfa;color:#0b4a7a;border:1px solid #b3cfe6}
+        .snv-gen-num{color:#08243f}
+        .snv-gen-muted{color:#34526b}
+        .snv-gen-state{color:#0b4f86}
+        .snv-gen-collapse-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid #b3c9dc;background:#fff;color:#123b5c;border-radius:9px;padding:8px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+        .snv-gen-collapse-btn:hover{background:#e3eef8;color:#08243f}
+        .snv-gen-collapse-btn i{font-size:18px;transition:transform .2s ease}
+        .snv-gen-collapse-btn.is-collapsed i{transform:rotate(-90deg)}
+        .snv-gen-docs-body.is-collapsed{display:none}
+    </style>
+
+    <section class="snv-gen-page">
+        <div class="snv-gen-stats">
+            <div class="snv-gen-stat">
+                <span class="snv-gen-stat-ico blue"><i class="mdi mdi-file-multiple-outline"></i></span>
+                <div><p class="snv-gen-stat-label">Documents générés</p><p class="snv-gen-stat-value" id="gen_stat_total">0</p></div>
+            </div>
+            <div class="snv-gen-stat">
+                <span class="snv-gen-stat-ico green"><i class="mdi mdi-file-document-outline"></i></span>
+                <div><p class="snv-gen-stat-label">Pages générées</p><p class="snv-gen-stat-value" id="gen_stat_pages">0</p></div>
+            </div>
+            <div class="snv-gen-stat">
+                <span class="snv-gen-stat-ico amber"><i class="mdi mdi-shape-outline"></i></span>
+                <div><p class="snv-gen-stat-label">Types de documents</p><p class="snv-gen-stat-value" id="gen_stat_types">0</p></div>
+            </div>
+            <div class="snv-gen-stat">
+                <span class="snv-gen-stat-ico violet"><i class="mdi mdi-account-group-outline"></i></span>
+                <div><p class="snv-gen-stat-label">Opérateurs concernés</p><p class="snv-gen-stat-value" id="gen_stat_ops">0</p></div>
+            </div>
+        </div>
+
+        <div class="snv-gen-card">
+            <div class="snv-gen-card-head">
+                <div>
+                    <h3><i class="mdi mdi-file-document-plus-outline"></i> Générateur de documents</h3>
+                    <p>Choisissez le type de document, l'opérateur concerné et les informations de délivrance.</p>
+                </div>
+            </div>
+            <div class="snv-gen-card-body">
+                <div class="snv-gen-grid">
+                    <div class="snv-gen-doc-type">
+                        <h4>Paramètres du document</h4>
+                        <div class="snv-gen-field">
+                            <label for="doc_type">Type de document <span class="req">*</span></label>
+                            <select class="form-select" name="doc_type" id="doc_type">
+                                <option value="0">-- Sélectionnez un document --</option>
                                 {% for doc in type_doc %}
                                     <option value="{{ doc.id }}">{{ doc.abv }}</option>
                                 {% endfor %}
                             </select>
                         </div>
-                        <div class="exploitants" style="display:none;">
-                           <select class=""  name="exploitants" id="exploitants" style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez un exploitant---</option>
+
+                        <div class="snv-gen-field exploitants" style="display:none;">
+                            <label for="exploitants">Exploitant</label>
+                            <select class="form-select" name="exploitants" id="exploitants">
+                                <option value="0">-- Sélectionnez un exploitant --</option>
                                 {% for exploitant in exploitants %}
                                     <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
                                 {% endfor %}
                             </select>
-                            <span class="text-danger">*</span>
                         </div>
-                        <div class="reprises" style="display:none;">
-                            <select class="ms-2 " name="reprises" id="reprises"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez une forêt---</option>
+
+                        <div class="snv-gen-field reprises" style="display:none;">
+                            <label for="reprises">Forêt</label>
+                            <select class="form-select" name="reprises" id="reprises">
+                                <option value="0">-- Sélectionnez une forêt --</option>
                                 {% for reprise in reprises %}
                                     {% if (reprise.codeAttribution) %}
                                         <option value="{{ reprise.id }}">{{ reprise.codeAttribution.codeForet.denomination }}</option>
                                     {% endif %}
                                 {% endfor %}
                             </select>
-                            <span class="text-danger">*</span>
                         </div>
-                        <div class="row form-group has-error has-feedback mb-2 fc" style="display:none;">
-                            <select class="col-12"  name="fc" id="fc"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez une forêt classée---</option>
+
+                        <div class="snv-gen-field fc" style="display:none;">
+                            <label for="fc">Forêt classée</label>
+                            <select class="form-select" name="fc" id="fc">
+                                <option value="0">-- Sélectionnez une forêt classée --</option>
                                 {% for fc in fcs %}
                                     <option value="{{ fc.id }}">{{ fc.denomination }}</option>
                                 {% endfor %}
                             </select>
-                            <span class="text-danger">*</span>
                         </div>
-                        <div class="row form-group has-error has-feedback mb-2 mt-2 contrats" style="display:none;">
-                            <select class="col-12  mt-2 "  name="contrats" id="contrats"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                {#<option value="0">-- Sélectionnez un contrat---</option>#}
 
-                            </select>
-                            <span class="text-danger">*</span>
+                        <div class="snv-gen-field contrats" style="display:none;">
+                            <label for="contrats">Contrat</label>
+                            <select class="form-select" name="contrats" id="contrats"></select>
                         </div>
-                        <div class="row form-group has-error has-feedback mb-2 usines" style="display:none;">
-                           <select class="col-12"  name="usines" id="usines"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez une usine---</option>
-                               {% for usine in usines %}
-                                   <option value="{{ usine.id }}">{{ usine.raisonSocialeUsine}}</option>
-                               {% endfor %}
-                            </select>
-                            <span class="text-danger">*</span>
-                        </div>
-                        <div class="row form-group has-error has-feedback mb-2 parcelles" style="display:none;">
-                             <select class="col-12"  name="parcelles" id="parcelles"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez une parcelle villageoise---</option>
-                                 {% for parcelle in parcelles %}
-                                     <option value="{{ parcelle.id }}">{{ parcelle.codeAttributionPv.codeParcelle.denomination}}</option>
-                                 {% endfor %}
-                            </select>
-                            <span class="text-danger">*</span>
-                        </div>
-                        <div class="row form-group has-error has-feedback mb-2 commercants" style="display:none;">
-                             <select class="col-12"  name="commercants" id="commercants"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez un commerçant---</option>
-                                 {% for commercant in commercants %}
-                                     <option value="{{ commercant.id }}">{{ commercant.numeroCommercant}}, {{ commercant.nom }} {{ commercant.prenoms }}</option>
-                                 {% endfor %}
-                            </select>
-                            <span class="text-danger">*</span>
-                        </div>
-                        <div class="row form-group has-error has-feedback mb-2 exportateurs" style="display:none;">
-                            <select class="col-12"  name="exportateurs" id="exportateurs"  style="font-size: 16px;background-color: #b2dcf1; border: 1px solid lightgrey;width: 90%;">
-                                <option value="0">-- Sélectionnez un exportateur---</option>
-                                {% for auto_export in autos_export %}
-                                    <option value="{{ auto_export.id  }}">{{ auto_export.codeAgreement.codeExportateur.sigle}}</option>
+
+                        <div class="snv-gen-field usines" style="display:none;">
+                            <label for="usines">Usine</label>
+                            <select class="form-select" name="usines" id="usines">
+                                <option value="0">-- Sélectionnez une usine --</option>
+                                {% for usine in usines %}
+                                    <option value="{{ usine.id }}">{{ usine.raisonSocialeUsine }}</option>
                                 {% endfor %}
                             </select>
-                            <span class="text-danger">*</span>
                         </div>
-                        <div class="form-group  alert-warning text-white mt-2 mb-2 infos" style="width: 100%;border: 2px solid darkgreen">
 
+                        <div class="snv-gen-field parcelles" style="display:none;">
+                            <label for="parcelles">Parcelle villageoise</label>
+                            <select class="form-select" name="parcelles" id="parcelles">
+                                <option value="0">-- Sélectionnez une parcelle villageoise --</option>
+                                {% for parcelle in parcelles %}
+                                    <option value="{{ parcelle.id }}">{{ parcelle.codeAttributionPv.codeParcelle.denomination }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
+
+                        <div class="snv-gen-field commercants" style="display:none;">
+                            <label for="commercants">Commerçant</label>
+                            <select class="form-select" name="commercants" id="commercants">
+                                <option value="0">-- Sélectionnez un commerçant --</option>
+                                {% for commercant in commercants %}
+                                    <option value="{{ commercant.id }}">{{ commercant.numeroCommercant }}, {{ commercant.nom }} {{ commercant.prenoms }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="snv-gen-field exportateurs" style="display:none;">
+                            <label for="exportateurs">Exportateur</label>
+                            <select class="form-select" name="exportateurs" id="exportateurs">
+                                <option value="0">-- Sélectionnez un exportateur --</option>
+                                {% for auto_export in autos_export %}
+                                    <option value="{{ auto_export.id }}">{{ auto_export.codeAgreement.codeExportateur.sigle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="snv-gen-infos infos"></div>
                     </div>
 
-                    <div class="col-md-8 offset-1 row p-2 m-2 mx-auto" style="border: 1px solid lightgrey;background-color: #fbf9f9">
-                        <div class="col-md-12" style="width: 100%;">
-                            <div class="row mb-2">
-                                <span class="col-5 text-dark">{{ 'Document Name' | trans }}</span><span class="text-danger col-1">*</span>
-                                <div class="col-">
-                                <select class="font-weight-bold"  name="lettre" id="lettre"  style="font-size: 16px;background-color: #f4f2d7; border: 1px solid lightgrey;margin-right: 4px;display:none;">
-                                    <option value="A">A</option>
-                                    <option value="B">B</option>
-                                    <option value="C">C</option>
-                                    <option value="D">D</option>
-                                    <option value="E">E</option>
-                                    <option value="F">F</option>
-                                    <option value="G">G</option>
-                                    <option value="H">H</option>
-                                    <option value="I">I</option>
-                                    <option value="J">J</option>
-                                    <option value="K">K</option>
-                                    <option value="L">L</option>
-                                    <option value="M">M</option>
-                                    <option value="N">N</option>
-                                    <option value="O">O</option>
-                                    <option value="P">P</option>
-                                    <option value="Q">Q</option>
-                                    <option value="R">R</option>
-                                    <option value="S">S</option>
-                                    <option value="T">T</option>
-                                    <option value="U">U</option>
-                                    <option value="V">V</option>
-                                    <option value="W">W</option>
-                                    <option value="X">X</option>
-                                    <option value="Y">Y</option>
-                                    <option value="Z">Z</option>
-                                </select>
-                                <input class="text-center font-weight-bold" type="text" name="numero_doc" id="numero_doc"  style="font-size: 16px;background-color: #f4f2d7; border: 1px solid lightgrey;text-transform: uppercase;margin-right: 4px;width: 75px;">
-                                <input class="text-center font-weight-bold" type="text" readonly name="docname" id="docname"  style="font-size: 16px;background-color: #f4f2d7; border: 1px solid lightgrey;text-transform: uppercase;margin-right: 4px;width: 75px;"> /
-                                <input class="text-center font-weight-bold" type="text" name="annee" id="annee"  style="font-size: 16px;background-color: #f4f2d7; border: 1px solid lightgrey;text-transform: uppercase;margin-right: 4px;width: 30px;">
-
+                    <div>
+                        <div class="snv-gen-fields">
+                            <div class="snv-gen-field">
+                                <label>Nom du document <span class="req">*</span></label>
+                                <div class="snv-gen-field-row">
+                                    <select class="form-select" name="lettre" id="lettre" style="display:none;max-width:90px;">
+                                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option><option value="K">K</option><option value="L">L</option><option value="M">M</option><option value="N">N</option><option value="O">O</option><option value="P">P</option><option value="Q">Q</option><option value="R">R</option><option value="S">S</option><option value="T">T</option><option value="U">U</option><option value="V">V</option><option value="W">W</option><option value="X">X</option><option value="Y">Y</option><option value="Z">Z</option>
+                                    </select>
+                                    <input type="text" class="form-control" name="numero_doc" id="numero_doc" placeholder="N° document" style="text-transform:uppercase;max-width:150px;">
+                                    <input type="text" class="form-control" name="docname" id="docname" readonly placeholder="Type">
+                                    <span class="sep">/</span>
+                                    <input type="text" class="form-control small" name="annee" id="annee" readonly>
                                 </div>
                             </div>
 
-                            <hr class="bg-white">
-                            <div class="row mb-2">
-                                <span class="col-5 text-dark">{{ 'Delivered at' | trans }}</span><span class="text-danger col-1">*</span>
-                                <input class="col-6 font-weight-bold" type="date" name="date_delivrance" id="date_delivrance"  style="font-size: 16px;background-color: #f4f2d7; border: 1px solid lightgrey;">
+                            <div class="snv-gen-field">
+                                <label for="date_delivrance">Date de délivrance <span class="req">*</span></label>
+                                <input type="date" class="form-control" name="date_delivrance" id="date_delivrance">
                             </div>
-                            <div class="row mb-2 text-dark">
-                                <span class="col-5">{{ 'First Page No' | trans }}</span><span class="text-danger col-1">*</span>
-                                <input class="col-6 font-weight-bold" type="number" name="premiere_page" id="premiere_page" style="font-size: 16px;background-color: #f2eaeb; border: 1px solid lightgrey;">
+
+                            <div class="snv-gen-field">
+                                <label for="premiere_page">Première page <span class="req">*</span></label>
+                                <input type="number" class="form-control" name="premiere_page" id="premiere_page" min="1" value="0" placeholder="N° de la première page">
                             </div>
-                            <div class="row justify-content-end">
-                                <a href="#" class="btn btn-sm  text-white font-weight-light col-md-6"  id="btn_save" style="background: #045c6a; font-size: 16px;"><i class="mdi mdi-settings text-white" style="font-size: 18px; margin-right: 5px;height: 30px;"></i>{{ 'Generate document' | trans }}</a>
+
+                            <div class="snv-gen-submit">
+                                <button type="button" class="snv-gen-btn snv-gen-btn-primary" id="btn_save"><i class="mdi mdi-cog-outline"></i> Générer le document</button>
                             </div>
                         </div>
-
                     </div>
-
-
                 </div>
+            </div>
+        </div>
 
-
-                {#Table des documents créés#}
-
-                <script src="{{ asset('assets/bootstrap-5.3.2/dist/js/bootstrap.min.js') }}"></script>
-                <hr>
-                <div class="table_document mt-3" style="border-top: 3px solid #053369;">
-
+        <div class="snv-gen-card">
+            <div class="snv-gen-card-head">
+                <div>
+                    <h3><i class="mdi mdi-format-list-bulleted-square"></i> Documents générés</h3>
+                    <p>Liste des documents générés pour l'exercice en cours.</p>
                 </div>
-
+                <button type="button" class="snv-gen-collapse-btn" id="gen_toggle_docs" aria-expanded="true" aria-controls="gen_docs_body">
+                    <i class="mdi mdi-chevron-down"></i><span>Rabattre</span>
+                </button>
             </div>
-
-        </div>
-        <!-- Générer les pages du document-->
-        <div class="modal fade" id="generer" data-bs-backdrop="static" tabindex="-1">
-            <div class="modal-dialog">
-                <form class="modal-content">
-                    <div class="modal-header alert-success">
-                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/generate_doc.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> {{ 'Generate Operator Document' | trans}}</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="display: none;">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="justify-content-start d-inline-flex">
-                            <div class="m-2">
-                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
-                            </div>
-                            <div class="m-2">
-                                <label for="motif" class="text-dark font-weight-bold">{{ 'Nous avons besoin de votre autorisation ' |trans}}</label>
-                                <h6  class="text-danger ">Voulez-vous générer ce document dans le système ?</h6>
-                            </div>
+            <div id="gen_docs_body" class="snv-gen-docs-body">
+                <div class="snv-gen-toolbar">
+                    <div class="snv-gen-toolbar-left">
+                        <div class="snv-gen-search">
+                            <i class="mdi mdi-magnify"></i>
+                            <input type="text" id="gen_search" placeholder="Rechercher un document, un opérateur, un numéro..." autocomplete="off">
                         </div>
-
-                        <div class="text-center mt-3">
-                            <a type="button" class="btn btn-danger text-white font-weight-light refuse_loading" data-bs-dismiss="modal" id="#"  style="font-size: 16px;">
-                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>{{ 'Cancel'|trans }}
-                            </a>
-                            <a type="button" class="btn btn-success accepter font-weight-light  terminate" id="btn_generate" style="font-size: 16px;margin-left: 15px;">
-                                <i class="mdi mdi-settings text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> {{ 'Generate'|trans }}
-                            </a>
-                        </div>
+                        <select class="snv-gen-select" id="gen_filter_type" aria-label="Filtrer par type de document">
+                            <option value="all">Tous les types</option>
+                            {% for doc in type_doc %}
+                                <option value="{{ doc.abv }}">{{ doc.abv }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-                </form>
-            </div>
-        </div>
-
-		<!-- Supprimer un document-->
-        <div class="modal fade" id="supprimer" data-bs-backdrop="static" tabindex="-1">
-            <div class="modal-dialog">
-                <form class="modal-content">
-                    <div class="modal-header alert-success">
-                        <h5 class="modal-title" id="backDropModalTitle"><img src="{{ asset('assets/images/webapp/generate_doc.png') }}" alt="loading" style="margin-right: 10px; height: 32px;"> {{ 'Generate Operator Document' | trans}}</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="display: none;">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                    <div class="snv-gen-toolbar-right">
+                        <button type="button" class="snv-gen-btn snv-gen-btn-ghost" id="gen_refresh"><i class="mdi mdi-refresh"></i> Actualiser</button>
+                        <button type="button" class="snv-gen-btn snv-gen-btn-primary" id="gen_export"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button>
                     </div>
-                    <div class="modal-body">
-                        <div class="justify-content-start d-inline-flex">
-                            <div class="m-2">
-                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
-                            </div>
-                            <div class="m-2">
-                                <label for="supprimer" class="text-danger h3 font-weight-bold">Vous êtes sur le point de supprimer ce document !</label>
-                                <div class="suppression_doc"></div>
-                            </div>
-                        </div>
-
-                        <div class="text-center mt-3">
-                            <a type="button" class="btn btn-success text-white font-weight-light" data-bs-dismiss="modal" id="#"  style="font-size: 16px;">
-                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i>{{ 'Cancel'|trans }}
-                            </a>
-                            <a type="button" class="btn btn-danger font-weight-light  delete_doc" id="btn_delete_doc" style="font-size: 16px;margin-left: 15px;">
-                                <i class="mdi mdi-settings text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i> Supprimer
-                            </a>
-                        </div>
-                    </div>
-                </form>
+                </div>
+                <div class="snv-gen-table-wrap table_document">
+                    <table class="table snv-gen-table" id="table_doc_generes">
+                        <thead>
+                        <tr>
+                            <th>Type de document</th>
+                            <th>N°</th>
+                            <th>Opérateur</th>
+                            <th>Nombre de pages</th>
+                            <th>Date de délivrance</th>
+                            <th>Créé le</th>
+                            <th>Créé par</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="gen_state" class="snv-gen-state"><span class="snv-gen-spinner"></span> Chargement des documents...</div>
+                </div>
             </div>
         </div>
+    </section>
 
-    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+    {# Confirmation de génération #}
+    <div class="modal fade snv-gen-modal" id="generer" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header snv-gen-modal-head-blue">
+                    <h5 class="modal-title"><i class="mdi mdi-file-document-plus-outline"></i> Générer le document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="snv-gen-alert snv-gen-alert-warn">
+                        <i class="mdi mdi-alert-outline"></i>
+                        <div>
+                            <strong>Confirmation requise</strong>
+                            Voulez-vous générer ce document dans le système ? Cette action créera le document et ses pages associées.
+                        </div>
+                    </div>
+                    <div class="snv-gen-confirm">
+                        <button type="button" class="snv-gen-btn snv-gen-btn-ghost" data-bs-dismiss="modal"><i class="mdi mdi-cancel"></i> Annuler</button>
+                        <button type="button" class="snv-gen-btn snv-gen-btn-success" id="btn_generate"><i class="mdi mdi-check-circle-outline"></i> Générer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Confirmation de suppression #}
+    <div class="modal fade snv-gen-modal" id="supprimer" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header snv-gen-modal-head-red">
+                    <h5 class="modal-title"><i class="mdi mdi-delete-outline"></i> Supprimer le document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="snv-gen-alert snv-gen-alert-danger">
+                        <i class="mdi mdi-alert-outline"></i>
+                        <div>
+                            <strong>Vous êtes sur le point de supprimer ce document !</strong>
+                            <span class="suppression_doc"></span>
+                        </div>
+                    </div>
+                    <div class="snv-gen-confirm">
+                        <button type="button" class="snv-gen-btn snv-gen-btn-ghost" data-bs-dismiss="modal"><i class="mdi mdi-cancel"></i> Annuler</button>
+                        <button type="button" class="snv-gen-btn snv-gen-btn-danger" id="btn_delete_doc"><i class="mdi mdi-delete-outline"></i> Supprimer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
 
     <script>
-        let annee =  "{{ annee }}";
-        let infos_operateur = false;
-        let id_doc_suivi = 0;
-        document.querySelector('#doc_type').selectedIndex = 0;
+        (function () {
+            'use strict';
 
-        suivi_docs();
+            var URL_LIST = '{{ path('suivi_doc') }}';
+            var URL_ADD = '{{ path('app_portail') }}snvlt/add_doc_admin/';
+            var URL_DELETE = '{{ path('app_portail') }}snvlt/generate_doc/supprimer/';
+            var URL_EXPLOITANT_REPRISE = '{{ path('app_portail') }}snvlt/generate_doc_exploitant/';
+            var URL_CONTRATS = '{{ path('app_portail') }}snvlt/search_fc/';
+            var URL_EXPLOITANT_CONTRAT = '{{ path('app_portail') }}snvlt/generate_doc_contrat/';
+            var URL_USINE = '{{ path('app_portail') }}snvlt/generate_doc_usine/';
+            var URL_EXPORTATEUR = '{{ path('app_portail') }}snvlt/generate_doc_export/';
+            var URL_PARCELLE = '{{ path('app_portail') }}snvlt/generate_doc_parcelle/';
+            var URL_LETTRE = '{{ path('app_portail') }}snvlt/generate_display_lettre/';
 
+            var annee = "{{ annee }}";
+            var infos_operateur = false;
+            var id_doc_suivi = 0;
+            var allDocs = [];
+            var genTable = null;
+            var genLoading = false;
+            var canDelete = {% if(app.user.codeGroupe.id == 1 or (app.user.codeGroupe.id == 16 and app.user.isResponsable)) %}true{% else %}false{% endif %};
 
+            function esc(value) {
+                if (value === null || value === undefined) return '';
+                return String(value).replace(/[&<>"']/g, function (c) {
+                    return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c];
+                });
+            }
 
+            function parseJson(response) {
+                if (response === null || response === undefined) return null;
+                if (typeof response === 'object') return response;
+                try {
+                    var first = JSON.parse(response);
+                    if (typeof first === 'string') {
+                        try { return JSON.parse(first); } catch (e) { return first; }
+                    }
+                    return first;
+                } catch (e) { return null; }
+            }
 
-            $('#reprises').on('change', function () {
-                document.querySelector('.infos').innerHTML = "";
-                infos_operateur = false;
-                get_exploitant_reprise(this.value)
-            });
+            function notify(message, type) {
+                if (window.Swal) {
+                    window.Swal.fire({
+                        toast: true, position: 'top-end', background: type === 1 ? '#eaf7ef' : (type === 2 ? '#fff6df' : '#fff5f5'),
+                        color: type === 1 ? '#1f5a35' : (type === 2 ? '#5c4a1d' : '#8e1b1b'),
+                        showConfirmButton: false, timer: 3200,
+                        icon: type === 1 ? 'success' : (type === 2 ? 'warning' : 'error'), title: message
+                    });
+                } else if (type !== 1) {
+                    alert(message);
+                }
+            }
 
-            $('#fc').on('change', function () {
-                document.querySelector('.infos').innerHTML = "";
-                infos_operateur = false;
-                if (this.value === "" || this.value === null || this.value === "0"){
-                    document.querySelector('.contrats').style = "display:none";
+            function forceShowModal(el) {
+                if (!el) return;
+                el.classList.add('show');
+                el.style.display = 'block';
+                el.removeAttribute('aria-hidden');
+                el.setAttribute('aria-modal', 'true');
+                var old = document.getElementById('snv-gen-fallback-backdrop');
+                if (old) old.remove();
+                var bd = document.createElement('div'); bd.id = 'snv-gen-fallback-backdrop'; bd.className = 'modal-backdrop fade show';
+                document.body.appendChild(bd);
+                document.body.classList.add('modal-open');
+            }
+            function forceHideModal(el) {
+                if (!el) return;
+                el.classList.remove('show');
+                el.style.display = 'none';
+                el.setAttribute('aria-hidden', 'true');
+                var bd = document.getElementById('snv-gen-fallback-backdrop');
+                if (bd) bd.remove();
+                document.body.classList.remove('modal-open');
+            }
+            function openModal(selector) {
+                var el = document.querySelector(selector);
+                if (!el) return;
+                try {
+                    if (window.bootstrap && bootstrap.Modal) {
+                        bootstrap.Modal.getOrCreateInstance(el).show();
+                        setTimeout(function () { if (!el.classList.contains('show')) { forceShowModal(el); } }, 80);
+                        return;
+                    }
+                } catch (e) {}
+                forceShowModal(el);
+            }
+            function hideModal(selector) {
+                var el = document.querySelector(selector);
+                if (!el) return;
+                try {
+                    if (window.bootstrap && bootstrap.Modal && bootstrap.Modal.getInstance(el)) {
+                        bootstrap.Modal.getInstance(el).hide();
+                        return;
+                    }
+                } catch (e) {}
+                forceHideModal(el);
+            }
+
+            function setBusy(button, busy, label) {
+                if (!button) return;
+                button.disabled = !!busy;
+                if (busy) {
+                    button.dataset.originalHtml = button.innerHTML;
+                    button.innerHTML = '<span class="snv-gen-spinner" style="width:14px;height:14px;border-width:2px;"></span> ' + esc(label || 'Traitement...');
+                } else if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                }
+            }
+
+            function showState(html) {
+                var state = document.getElementById('gen_state');
+                if (state) { state.innerHTML = html || ''; state.style.display = html ? 'flex' : 'none'; }
+                var wrap = document.querySelector('#table_doc_generes_wrapper');
+                if (!wrap) {
+                    var tbl = document.getElementById('table_doc_generes');
+                    wrap = tbl && tbl.closest ? tbl.closest('.dt-container') : null;
+                }
+                if (wrap) wrap.style.display = html ? 'none' : '';
+            }
+
+            function renderStats() {
+                var pages = 0;
+                var types = {};
+                var ops = {};
+                allDocs.forEach(function (d) {
+                    pages += parseInt(d.nb_pages || 0, 10) || 0;
+                    if (d.type_doc) types[d.type_doc] = true;
+                    if (d.operator) ops[d.operator] = true;
+                });
+                document.getElementById('gen_stat_total').textContent = allDocs.length;
+                document.getElementById('gen_stat_pages').textContent = pages;
+                document.getElementById('gen_stat_types').textContent = Object.keys(types).length;
+                document.getElementById('gen_stat_ops').textContent = Object.keys(ops).length;
+            }
+
+            function getFilteredDocs() {
+                var q = (document.getElementById('gen_search').value || '').trim().toLowerCase();
+                var type = document.getElementById('gen_filter_type').value;
+                return allDocs.filter(function (d) {
+                    if (type !== 'all' && String(d.type_doc) !== type) return false;
+                    if (!q) return true;
+                    var hay = [d.type_doc, d.numero, d.operator, d.date_delivrance, d.cree_le, d.cree_par].join(' ').toLowerCase();
+                    return hay.indexOf(q) !== -1;
+                });
+            }
+
+            function drawDocs() {
+                var rows = getFilteredDocs();
+                if (!genTable) return;
+                genTable.clear();
+                genTable.rows.add(rows);
+                genTable.draw();
+                if (rows.length === 0) {
+                    showState('<div class="snv-gen-empty"><i class="mdi mdi-database-off-outline" style="font-size:32px;display:block;margin-bottom:6px;"></i>Aucun document généré ne correspond à votre recherche.</div>');
                 } else {
-                    document.querySelector('.contrats').style = "display:inline";
-                    recherche_contrats(this.value)
+                    showState('');
+                    if (genTable.columns && genTable.columns.adjust) genTable.columns.adjust();
                 }
-            });
-
-            $('#contrats').on('change', function () {
-                document.querySelector('.infos').innerHTML = "";
-                infos_operateur = false;
-                get_exploitant_contrat_bcbgfh(this.value)
-            });
-
-			$('body').on('click', '.btn_supprimer', function () {
-                id_doc_suivi = this.id;
-            });
-
-            $('#usines').on('change', function () {
-                document.querySelector('.infos').innerHTML = "";
-                infos_operateur = false;
-                get_usine(this.value)
-            });
-            $('#exportateurs').on('change', function () {
-                document.querySelector('.infos').innerHTML = "";
-                infos_operateur = false;
-                get_exportateur(this.value)
-            });
-
-            $('#parcelles').on('change', function () {
-                document.querySelector('.infos').innerHTML = "";
-                infos_operateur = false;
-                get_exploitant_pv(this.value)
-            });
-
-            $('#doc_type').on('change', function (){
-            initialise ();
-            display_lettre(this.value);
-            document.querySelector('#docname').value = this.options[this.selectedIndex].text;
-            if (this.value === "1" || this.value === "2" ){
-                document.querySelector('.reprises').style = "display:inline";
-            } else if (this.value === "3"){
-                document.querySelector('.parcelles').style = "display:inline";
-            }else if (this.value === "4"){
-                document.querySelector('.reprises').style = "display:inline";
-            }else if (this.value === "21"){
-                document.querySelector('.fc').style = "display:inline";
-            }else if (
-                this.value === "5" ||
-                this.value === "6" ||
-                this.value === "7" ||
-                this.value === "8" ||
-                this.value === "9" ||
-                this.value === "10" ||
-                this.value === "11" ||
-                this.value === "12" ||
-                this.value === "13" ||
-                this.value === "15"
-            ){
-                document.querySelector('.usines').style = "display:inline";
-            }else if (this.value === "14" || this.value === "19"  ){
-                document.querySelector('.exportateurs').style = "display:inline";
-            }else if (this.value === "18" || this.value === "20"  ){
-                document.querySelector('.commercants').style = "display:inline";
             }
 
-        })
+            function initGenTable() {
+                if (typeof DataTable === 'undefined') { return; }
+                if (genTable) { genTable.destroy(); genTable = null; }
+                if (!document.getElementById('table_doc_generes')) return;
+                genTable = new DataTable('#table_doc_generes', {
+                    data: [],
+                    columns: [
+                        { data: 'type_doc', render: function (d) { return '<span class="snv-gen-type">' + esc(d || '-') + '</span>'; } },
+                        { data: 'numero', render: function (d) { return '<span class="snv-gen-num">' + esc(d || '-') + '</span>'; } },
+                        { data: 'operator', render: function (d) { return esc(d || '-'); } },
+                        { data: 'nb_pages', render: function (d) { return esc(d === null || d === undefined ? '-' : d); } },
+                        { data: 'date_delivrance', render: function (d) { return esc(d || '-'); } },
+                        { data: 'cree_le', render: function (d) { return esc(d || '-'); } },
+                        { data: 'cree_par', render: function (d) { return esc(d || '-'); } },
+                        {
+                            data: null,
+                            orderable: false,
+                            searchable: false,
+                            render: function (data) {
+                                if (!canDelete) return '<span class="snv-gen-muted">—</span>';
+                                return '<button type="button" class="snv-gen-icon-btn btn_supprimer" id="' + esc(data.id_doc_suivi) + '" data-bs-toggle="modal" data-bs-target="#supprimer" title="Supprimer le document"><i class="mdi mdi-delete-outline"></i></button>';
+                            }
+                        }
+                    ],
+                    order: [],
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    searching: false,
+                    language: {
+                        processing: 'Traitement en cours...',
+                        lengthMenu: 'Afficher _MENU_ éléments',
+                        info: "Affichage de l'élément _START_ à _END_ sur _TOTAL_ éléments",
+                        infoEmpty: 'Affichage de 0 à 0 sur 0 élément',
+                        infoFiltered: '(filtré sur _MAX_ éléments au total)',
+                        loadingRecords: 'Chargement...',
+                        zeroRecords: 'Aucun document à afficher',
+                        emptyTable: 'Aucun document généré',
+                        paginate: {first: 'Premier', previous: 'Précédent', next: 'Suivant', last: 'Dernier'}
+                    },
+                    createdRow: function (row, data) {
+                        if (data.operateur === 2) row.classList.add('snv-gen-row-green');
+                        else if (data.operateur === 3) row.classList.add('snv-gen-row-amber');
+                        else if (data.operateur === 9) row.classList.add('snv-gen-row-blue');
+                    }
+                });
+            }
 
+            function suivi_docs() {
+                if (genLoading) return;
+                genLoading = true;
+                showState('<span class="snv-gen-spinner"></span> Chargement des documents...');
+                $.ajax({
+                    url: URL_LIST,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        if (Array.isArray(parsed)) {
+                            allDocs = parsed;
+                        } else if (parsed && Array.isArray(parsed.data)) {
+                            allDocs = parsed.data;
+                        } else {
+                            allDocs = [];
+                        }
+                        renderStats();
+                        if (!genTable) initGenTable();
+                        drawDocs();
+                    },
+                    error: function (xhr) {
+                        var parsed = parseJson(xhr.responseText);
+                        notify((parsed && (parsed.message || parsed.msg)) || 'Erreur lors du chargement des documents.', 0);
+                        if (!genTable) initGenTable();
+                        drawDocs();
+                    },
+                    complete: function () { genLoading = false; }
+                });
+            }
 
-        $('#btn_delete_doc').on('click', function () {
-            infos_suppression(id_doc_suivi)
-        });
+            function initialise() {
+                document.querySelector('.reprises').style.display = 'none';
+                document.querySelector('.contrats').style.display = 'none';
+                document.querySelector('.fc').style.display = 'none';
+                document.querySelector('.usines').style.display = 'none';
+                document.querySelector('.exploitants').style.display = 'none';
+                document.querySelector('.parcelles').style.display = 'none';
+                document.querySelector('.commercants').style.display = 'none';
+                document.querySelector('.exportateurs').style.display = 'none';
 
-        $('#btn_save').on('click', function () {
+                ['reprises', 'contrats', 'fc', 'usines', 'exploitants', 'parcelles', 'commercants', 'exportateurs'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.selectedIndex = 0;
+                });
 
-            if (
-                document.querySelector('#date_delivrance').value === "" ||
-                document.querySelector('#premiere_page').value === "" ||
-                document.querySelector('#premiere_page').value === "0" ||
-                document.querySelector('#doc_type').value === "0" ||
-                document.querySelector('#numero_doc').value === "" ||
-                document.querySelector('#docname').value === "" ||
-                document.querySelector('#annee').value === "" ||
-                infos_operateur  === false
-            ){
-                render_toast_value("Merci de renseigner SVP toutes les informations étoilées!", 0)
+                document.querySelector('#annee').value = String(annee).substr(2);
+                libere_champs();
+            }
 
-            } else {
-                let date_jour = new Date();
-                let date_doc = new Date(document.querySelector('#date_delivrance').value);
+            function libere_champs() {
+                document.querySelector('#lettre').selectedIndex = -1;
+                document.querySelector('#docname').value = '';
+                document.querySelector('#numero_doc').value = '';
+                document.querySelector('#date_delivrance').value = '';
+                document.querySelector('#premiere_page').value = 0;
+                document.querySelector('.infos').innerHTML = '';
+                infos_operateur = false;
+            }
 
-                if (date_doc > date_jour){
-                    render_toast_value("Assurez-vous que la date sélectionnée soit antérieure ou égale à la date du jour", 2)
+            function ajout_doc() {
+                var obj = {};
+                var valeur = '';
+                if ($('#lettre').val()) {
+                    valeur = $('#lettre').val() + ' ' + $('#docname').val() + ' ' + $('#annee').val() + ' - ' + $('#numero_doc').val();
                 } else {
-                    $('#generer').modal('show');
+                    valeur = $('#docname').val() + ' ' + $('#annee').val() + ' - ' + $('#numero_doc').val();
                 }
 
-            }
-        });
+                obj.numero = valeur.replaceAll('/', '-');
+                obj.date_delivrance = $('#date_delivrance').val();
+                obj.type_doc = $('#doc_type').val();
+                obj.reprise = $('#reprises').val();
+                obj.contrat = $('#contrats').val();
+                obj.parcelles = $('#parcelles').val();
+                obj.usine = $('#usines').val();
+                obj.exploitant = $('#exploitants').val();
+                obj.exportateur = $('#exportateurs').val();
+                obj.commercant = $('#commercants').val();
+                obj.premiere_page = $('#premiere_page').val();
 
-
-        $('#btn_generate').on('click', function (){
-                    ajout_doc();
-            })
-
-
-		$('#generer').on('hidden.bs.modal', function () {
-				this.render();
-			})
-
-        function initialise (){
-            //document.querySelector('#doc_type').selectedIndex = 0;
-            document.querySelector('.reprises').style = "display:none";
-            document.querySelector('.contrats').style = "display:none";
-            document.querySelector('.fc').style = "display:none";
-            document.querySelector('.usines').style = "display:none";
-            document.querySelector('.exploitants').style = "display:none";
-            document.querySelector('.usines').style = "display:none";
-            document.querySelector('.parcelles').style = "display:none";
-            document.querySelector('.commercants').style     = "display:none";
-            document.querySelector('.exportateurs').style = "display:none";
-
-            document.querySelector('#reprises').selectedIndex = 0;
-            document.querySelector('#contrats').selectedIndex = 0;
-            document.querySelector('#fc').selectedIndex = 0;
-            document.querySelector('#usines').selectedIndex = 0;
-            document.querySelector('#exploitants').selectedIndex = 0;
-            document.querySelector('#usines').selectedIndex = 0;
-            document.querySelector('#parcelles').selectedIndex = 0;
-            document.querySelector('#commercants').selectedIndex = 0;
-            document.querySelector('#exportateurs').selectedIndex = 0;
-
-            document.querySelector('#annee').value= annee.substr(2);
-
-            libere_champs()
-        }
-
-        function libere_champs(){
-            document.querySelector('#lettre').selectedIndex = -1;
-            document.querySelector('#docname').value = null;
-            document.querySelector('#numero_doc').value = null;
-            document.querySelector('#date_delivrance').value = null;
-            document.querySelector('#premiere_page').value = 0;
-            document.querySelector('.infos').innerHTML = "";
-            infos_operateur = false;
-        }
-
-        function ajout_doc(){
-            var obj = {};
-
-            let type_doc =  $('#doc_type').val();
-            let valeur = "";
-            if ($('#lettre').val()){
-                valeur = $('#lettre').val() + " " + $('#docname').val() + " " + $('#annee').val() + " - " + $('#numero_doc').val();
-            } else {
-                valeur = $('#docname').val() + " " + $('#annee').val() + " - " + $('#numero_doc').val();
+                var data = JSON.stringify(obj);
+                var btn = document.getElementById('btn_generate');
+                setBusy(btn, true, 'Génération...');
+                $.ajax({
+                    url: URL_ADD + encodeURIComponent(data),
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var first = Array.isArray(parsed) ? (parsed[0] || {}) : (parsed || {});
+                        var code = String(first.code || first.CODE || '').toUpperCase();
+                        if (code === 'SUCCESS') {
+                            notify('Le document a été généré avec succès !', 1);
+                            hideModal('#generer');
+                            initialise();
+                            suivi_docs();
+                        } else if (code === 'ERROR_DOC') {
+                            notify('Aucun document saisi !', 0);
+                        } else if (code === 'NUMBER_EXISTS') {
+                            notify('Le document a été déjà généré !', 0);
+                        } else {
+                            notify((first.message || first.msg) || 'Erreur lors de la génération du document.', 0);
+                        }
+                    },
+                    error: function (xhr) {
+                        var parsed = parseJson(xhr.responseText);
+                        notify((parsed && (parsed.message || parsed.msg)) || 'Erreur lors de la génération du document.', 0);
+                    },
+                    complete: function () { setBusy(btn, false); }
+                });
             }
 
-            obj.numero = valeur;
-            obj.date_delivrance = $('#date_delivrance').val();
-            obj.type_doc = $('#doc_type').val();
-            obj.reprise = $('#reprises').val();
-            obj.contrat = $('#contrats').val();
-            obj.parcelles = $('#parcelles').val();
-            obj.usine = $('#usines').val();
-            obj.exploitant = $('#exploitants').val();
-            obj.exportateur = $('#exportateurs').val();
-            obj.commercant = $('#commercants').val();
+            function infos_suppression(id_doc) {
+                var btn = document.getElementById('btn_delete_doc');
+                setBusy(btn, true, 'Suppression...');
+                $.ajax({
+                    url: URL_DELETE + encodeURIComponent(id_doc),
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var first = Array.isArray(parsed) ? (parsed[0] || {}) : (parsed || {});
+                        var code = String(first.code || first.CODE || '').toUpperCase();
+                        if (code === 'SUCCESS') {
+                            notify('Succès ! Le document ' + (first.description || '') + ' a été supprimé.', 1);
+                            hideModal('#supprimer');
+                            suivi_docs();
+                        } else if (code === 'HAS_DATA') {
+                            notify('Désolé ! Ce document contient des données et ne peut pas être supprimé sur cette page.', 2);
+                        } else {
+                            notify('Erreur lors de la suppression du document.', 0);
+                        }
+                    },
+                    error: function (xhr) {
+                        var parsed = parseJson(xhr.responseText);
+                        notify((parsed && (parsed.message || parsed.msg)) || 'Erreur lors de la suppression du document.', 0);
+                    },
+                    complete: function () { setBusy(btn, false); }
+                });
+            }
 
-           // obj.commercant = $('#soit_transmis').val();
-            obj.premiere_page = $('#premiere_page').val();
+            function setInfos(title, rows) {
+                var html = '<div class="snv-gen-info-title"><i class="mdi mdi-account-check-outline"></i>' + esc(title) + '</div>';
+                rows.forEach(function (row) {
+                    if (row[1] === null || row[1] === undefined || row[1] === '') return;
+                    html += '<div class="snv-gen-info-row"><span>' + esc(row[0]) + '</span><span>' + esc(row[1]) + '</span></div>';
+                });
+                document.querySelector('.infos').innerHTML = html;
+                infos_operateur = true;
+            }
 
-            var data = JSON.stringify(obj);
+            function loadInfos(url, title, builder) {
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var info = Array.isArray(parsed) ? parsed[0] : parsed;
+                        if (!info) { infos_operateur = false; return; }
+                        setInfos(title, builder(info));
+                    },
+                    error: function () { infos_operateur = false; }
+                });
+            }
 
-            $.ajax({
-                url : '{{path('app_portail')}}snvlt/add_doc_admin/' + data,
-                type : 'POST',
-                success : function (response){
-                    let reponse = JSON.parse(response);
+            function get_exploitant_reprise(id_reprise) {
+                if (!id_reprise || id_reprise === '0') { infos_operateur = false; return; }
+                loadInfos(URL_EXPLOITANT_REPRISE + id_reprise, 'Exploitant de la forêt', function (i) {
+                    return [['Raison sociale', i.rs], ['Code', i.code], ['Marteau', i.marteau], ['CEF', i.cef], ['DR', i.dr]];
+                });
+            }
 
-                    if (reponse[0].code === "SUCCESS"){
-                        suivi_docs()
-                        initialise()
-                        render_toast_value("Le document a été généré avec succès!", 1)
-
-                    } else if (reponse[0].code === "ERROR_DOC"){
-                        render_toast_value("Aucun document saisi!", 0)
-
-                    } else if (reponse[0].code === "NUMBER_EXISTS"){
-                        render_toast_value("Le document a été déjà généré!", 0)
+            function recherche_contrats(id_fc) {
+                if (!id_fc || id_fc === '0') return;
+                $.ajax({
+                    url: URL_CONTRATS + id_fc,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var infos = parseJson(response);
+                        if (!Array.isArray(infos)) infos = [];
+                        var contenu = '<option value="0">-- Sélectionnez le contrat --</option>';
+                        infos.forEach(function (item) {
+                            contenu += '<option value="' + esc(item.id) + '">' + esc(item.contrat) + '</option>';
+                        });
+                        document.querySelector('#contrats').innerHTML = contenu;
                     }
-                    $("#generer .btn-close").click()
-                }
-            })
+                });
+            }
 
-        }
+            function get_exploitant_contrat_bcbgfh(id_contrat) {
+                if (!id_contrat || id_contrat === '0') { infos_operateur = false; return; }
+                loadInfos(URL_EXPLOITANT_CONTRAT + id_contrat, 'Exploitant du contrat', function (i) {
+                    return [['Raison sociale', i.rs], ['Code', i.code], ['Marteau', i.marteau], ['CEF', i.cef], ['DR', i.dr]];
+                });
+            }
 
-        function suivi_docs(){
-            let contenu_table ="";
-            document.querySelector('.table_document').innerHTML = '<div class="text-center mt-4"><img class="spinload my-auto mt-4 mb-4" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="200" style="margin-top: -8px;"><div class="text-center"></div></div>';
+            function get_usine(id_usine) {
+                if (!id_usine || id_usine === '0') { infos_operateur = false; return; }
+                loadInfos(URL_USINE + id_usine, 'Informations de l\'usine', function (i) {
+                    return [['Raison sociale', i.rs], ['Code', i.code], ['CEF', i.cef], ['DR', i.dr]];
+                });
+            }
 
-            $.ajax({
-                url:'{{ path('suivi_doc') }}',
-                type: 'POST',
-                success : function (response){
-                    let doc_liste = JSON.parse(response);
-                    contenu_table = '<h3 class="text-center text-dark mb-3 p-1 font-weight-light" style="background-color: #9bccda">Liste des documents générés</h3>'
-                    contenu_table = contenu_table + '<div class="p-2" ><table class="table mt-2 table-responsive" style="width: 100%;" id="table_doc_generes">'+
-                                                    '<thead style="width: 100%;">' +
-                                                    '<tr class="text-white font-weight-bold" style="width: 100%;background-color: rgba(36,94,58,0.99);">'+
-                                                    '<th>{{ 'Document Type' | trans}}</th>'+
-                                                    '<th>{{ 'No' | trans}}</th>'+
-                                                    '<th>{{ 'Operator' | trans}}</th>'+
-                                                    '<th>{{ 'Number of pages' | trans}}</th>'+
-                                                    '<th>{{ 'Delivery date' | trans}}</th>'+
-                                                    '<th>{{ 'Created at' | trans}}</th>'+
-                                                    '<th>{{ 'Created by' | trans}}</th>'+
-													{% if(app.user.codeGroupe.id == 1 or (app.user.codeGroupe.id == 16 and app.user.isResponsable)) %}
-                                                    '<th>{{ 'Actions' | trans}}</th>'+
-													{% endif %}
-                                                    '</tr>'+
-                                                    '</thead>'+
-                                                    '<tbody class="body_contenu">';
+            function get_exportateur(id_auto_export) {
+                if (!id_auto_export || id_auto_export === '0') { infos_operateur = false; return; }
+                loadInfos(URL_EXPORTATEUR + id_auto_export, 'Informations de l\'exportateur', function (i) {
+                    return [['Raison sociale', i.rs], ['Agrément N°', i.agreement], ['Autorisation N°', i.autorisation], ['Code exportateur', i.code], ['CEF', i.cef], ['DR', i.dr]];
+                });
+            }
 
-                                    for(var i = 0; i < doc_liste.length ; i++){
+            function get_exploitant_pv(id_parcelle) {
+                if (!id_parcelle || id_parcelle === '0') { infos_operateur = false; return; }
+                loadInfos(URL_PARCELLE + id_parcelle, 'Informations de la parcelle', function (i) {
+                    return [['Attribué à', i.attributaire], ['Autorisé à', (i.rs || '') + (i.code ? ' - ' + i.code : '')], ['CEF', i.cef], ['DR', i.dr]];
+                });
+            }
 
-                                        if (doc_liste[i].operateur === 2){
-                                            contenu_table = contenu_table +'<tr class="alert-success">';
-                                        } else if (doc_liste[i].operateur === 3){
-                                            contenu_table = contenu_table +'<tr class="alert-warning">';
-                                        } else if (doc_liste[i].operateur === 9){
-                                            contenu_table = contenu_table +'<tr class="alert-primary">';
-                                        } else {
-                                            contenu_table = contenu_table +'<tr>';
-                                        }
-
-
-
-                        contenu_table = contenu_table + '<td>' + doc_liste[i].type_doc + '</td>' +
-                            '<td>' + doc_liste[i].numero + '</td>' +
-                            '<td>' + doc_liste[i].operator + '</td>' +
-                            '<td>' + doc_liste[i].nb_pages + '</td>' +
-                            '<td>' + doc_liste[i].date_delivrance + '</td>' +
-                            '<td>' + doc_liste[i].cree_le + '</td>' +
-                            '<td>' + doc_liste[i].cree_par + '</td>' +
-							{% if(app.user.codeGroupe.id == 1  or (app.user.codeGroupe.id == 16 and app.user.isResponsable)) %}
-                            '<td><img src="{{ asset('assets/icons/16x16/delete_2.png') }}" class="btn_supprimer" style="cursor:pointer;margin-left:5px;height:16px;width:16px;" alt="supprimer" data-bs-target="#supprimer" data-bs-toggle="modal" id="' + doc_liste[i].id_doc_suivi + '"></td>'+
-							{% endif %}
-							'</tr>';
+            function display_lettre(id_doc) {
+                if (!id_doc || id_doc === '0') return;
+                $.ajax({
+                    url: URL_LETTRE + id_doc,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var infos = parseJson(response);
+                        var info = Array.isArray(infos) ? infos[0] : infos;
+                        var lettre = info && info.lettre === 'OUI';
+                        var select = document.querySelector('#lettre');
+                        select.style.display = lettre ? 'inline-block' : 'none';
+                        if (lettre) { select.focus(); } else { document.querySelector('#numero_doc').focus(); }
                     }
-                    contenu_table = contenu_table + '</tbody></table></div>';
-                    document.querySelector('.table_document').innerHTML = contenu_table;
+                });
+            }
 
-                    // Simple Datatable
-                    let table1 = document.querySelector('#table_doc_generes');
-                    let dataTable = new simpleDatatables.DataTable(table1);
+            function exportDocs() {
+                var rows = getFilteredDocs().map(function (d) {
+                    return {
+                        'Type de document': d.type_doc || '',
+                        'N°': d.numero || '',
+                        'Opérateur': d.operator || '',
+                        'Nombre de pages': d.nb_pages || '',
+                        'Date de délivrance': d.date_delivrance || '',
+                        'Créé le': d.cree_le || '',
+                        'Créé par': d.cree_par || ''
+                    };
+                });
+                if (rows.length === 0) { notify('Aucune donnée à exporter.', 2); return; }
+                if (window.XLSX) {
+                    var ws = XLSX.utils.json_to_sheet(rows);
+                    var wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Documents');
+                    XLSX.writeFile(wb, 'Documents_generes.xlsx');
+                    return;
                 }
-            })
-        }
+                var headers = Object.keys(rows[0]);
+                var csv = headers.join(';') + '\n' + rows.map(function (row) {
+                    return headers.map(function (h) { return '"' + String(row[h] === null || row[h] === undefined ? '' : row[h]).replace(/"/g, '""') + '"'; }).join(';');
+                }).join('\n');
+                var blob = new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8;'});
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Documents_generes.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
 
-        function get_exploitant_reprise(id_reprise){
-            let contenu ="";
-            $.ajax({
-                url:'{{ path('app_portail') }}snvlt/generate_doc_exploitant/' + id_reprise,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-                    contenu = contenu + '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].rs + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].code + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].marteau + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].cef + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 mb-2">' + infos[0].dr + '</h5>' ;
+            $(function () {
+                var today = new Date().toISOString().split('T')[0];
+                $('#date_delivrance').attr('max', today);
+                $('#doc_type').prop('selectedIndex', 0);
+                initialise();
+                try { initGenTable(); } catch (e) { genTable = null; }
+                try { suivi_docs(); } catch (e) {}
 
-                    document.querySelector('.infos').innerHTML = contenu;
-                    infos_operateur = true;
-                }
-            })
-        }
+                $('#reprises').on('change', function () {
+                    document.querySelector('.infos').innerHTML = '';
+                    infos_operateur = false;
+                    get_exploitant_reprise(this.value);
+                });
 
-        function recherche_contrats(id_fc){
-            let contenu ="";
-            $.ajax({
-                url:'{{ path('app_portail') }}snvlt/search_fc/' + id_fc,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-                    contenu = '<option value="0">-- Sélectionnez le contrat SVP</option>'
-                    for (var i=0; i< infos.length; i++){
-                        contenu = contenu + '<option value="' + infos[i].id + '">' + infos[i].contrat + '</option>' ;
-                    }
-                    document.querySelector('#contrats').innerHTML = contenu;
-                    //infos_operateur = true;
-                }
-            })
-        }
-
-        function get_exploitant_contrat_bcbgfh(id_contrat){
-            let contenu ="";
-            $.ajax({
-                url:'{{ path('app_portail') }}snvlt/generate_doc_contrat/' + id_contrat,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-                    contenu = contenu + '<h5 class="font-weight-bold text-dark mt-2 p-1"> <b class="text-danger">Raison sociale</b> :' + infos[0].rs + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1"> <b class="text-danger">Code</b> : ' + infos[0].code + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1"> <b class="text-danger">Marteau</b> :' + infos[0].marteau + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1"> <b class="text-danger">CEF</b> :' + infos[0].cef + '</h5>' +
-                                        '<h5 class="font-weight-bold text-dark mt-2 p-1"><b class="text-danger">DR</b> :' + infos[0].dr + '</h5>' ;
-
-                    document.querySelector('.infos').innerHTML = contenu;
-                    infos_operateur = true;
-                }
-            })
-        }
-
-        function get_usine(id_usine){
-            let contenu ="";
-            $.ajax({
-                url:'{{path('app_portail')}}snvlt/generate_doc_usine/' + id_usine,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-                    contenu = contenu + '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].rs + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].code + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].cef + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 mb-2">' + infos[0].dr + '</h5>' ;
-
-                    document.querySelector('.infos').innerHTML = contenu;
-                    infos_operateur = true;
-                }
-            })
-        }
-        function get_exportateur(id_auto_export){
-            let contenu ="";
-            $.ajax({
-                url:'{{path('app_portail')}}snvlt/generate_doc_export/' + id_auto_export,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-                    contenu = contenu + '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].rs + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">Agrément N° ' + infos[0].agreement + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">Autorisation N° ' + infos[0].autorisation + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">Code Exportateur : ' + infos[0].code + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].cef + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 mb-2">' + infos[0].dr + '</h5>' ;
-
-                    document.querySelector('.infos').innerHTML = contenu;
-                    infos_operateur = true;
-                }
-            })
-        }
-        function get_exploitant_pv(id_parcelle){
-            let contenu ="";
-            $.ajax({
-                url:'{{path('app_portail')}}snvlt/generate_doc_parcelle/' + id_parcelle,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-                    contenu = contenu + '<h5 class="font-weight-bold text-dark mt-2 p-1"> Attribué à ' + infos[0].attributaire + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1"> Autorisé à ' + infos[0].rs + " - " + infos[0].code + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 p-1">' + infos[0].cef + '</h5>' +
-                        '<h5 class="font-weight-bold text-dark mt-2 mb-2">' + infos[0].dr + '</h5>' ;
-
-                    document.querySelector('.infos').innerHTML = contenu;
-                    infos_operateur = true;
-                }
-            })
-        }
-
-		function display_lettre(id_doc){
-            let contenu ="";
-            $.ajax({
-                url:'{{path('app_portail')}}snvlt/generate_display_lettre/' + id_doc,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
-
-                    if ( infos[0].lettre === "OUI") {
-                        document.querySelector('#lettre').style = "display:inline;font-size: 16px;background-color: #f4f2d7; border: 1px solid lightgrey;margin-right: 4px;";
-						$('#lettre').focus();
+                $('#fc').on('change', function () {
+                    document.querySelector('.infos').innerHTML = '';
+                    infos_operateur = false;
+                    if (!this.value || this.value === '0') {
+                        document.querySelector('.contrats').style.display = 'none';
                     } else {
-
-                        document.querySelector('#lettre').style = "display:none";
-						$('#numero_doc').focus();
+                        document.querySelector('.contrats').style.display = 'block';
+                        recherche_contrats(this.value);
                     }
+                });
 
-                }
-            })
-        }
+                $('#contrats').on('change', function () {
+                    document.querySelector('.infos').innerHTML = '';
+                    infos_operateur = false;
+                    get_exploitant_contrat_bcbgfh(this.value);
+                });
 
-		function infos_suppression(id_doc){
-            let contenu ="";
-            $.ajax({
-                url:'{{path('app_portail')}}snvlt/generate_doc/supprimer/' + id_doc,
-                type: 'POST',
-                success : function (response){
-                    let infos = JSON.parse(response);
+                $('#usines').on('change', function () {
+                    document.querySelector('.infos').innerHTML = '';
+                    infos_operateur = false;
+                    get_usine(this.value);
+                });
 
-                    if ( infos[0].code === "SUCCESS") {
-                        render_toast_value("Succès! Le document " + infos[0].description + " a été supprimé", 1);
-                        suivi_docs()
-                        initialise()
-                    }else if ( infos[0].code === "HAS_DATA") {
-                        render_toast_value("Désolé! Ce document contient des données et ne peut être supprimé sur cette page", 2);
-                    } else if ( infos[0].code === "ERROR"){
-                        render_toast_value("Erreur lors de la suppression du document", 0)
+                $('#exportateurs').on('change', function () {
+                    document.querySelector('.infos').innerHTML = '';
+                    infos_operateur = false;
+                    get_exportateur(this.value);
+                });
+
+                $('#parcelles').on('change', function () {
+                    document.querySelector('.infos').innerHTML = '';
+                    infos_operateur = false;
+                    get_exploitant_pv(this.value);
+                });
+
+                $('#doc_type').on('change', function () {
+                    initialise();
+                    display_lettre(this.value);
+                    var selected = this.options[this.selectedIndex];
+                    document.querySelector('#docname').value = selected ? selected.text : '';
+                    if (this.value === '1' || this.value === '2' || this.value === '4') {
+                        document.querySelector('.reprises').style.display = 'block';
+                    } else if (this.value === '3') {
+                        document.querySelector('.parcelles').style.display = 'block';
+                    } else if (this.value === '21') {
+                        document.querySelector('.fc').style.display = 'block';
+                    } else if (['5','6','7','8','9','10','11','12','13','15'].indexOf(this.value) !== -1) {
+                        document.querySelector('.usines').style.display = 'block';
+                    } else if (this.value === '14' || this.value === '19') {
+                        document.querySelector('.exportateurs').style.display = 'block';
+                    } else if (this.value === '18' || this.value === '20') {
+                        document.querySelector('.commercants').style.display = 'block';
                     }
+                });
 
-                }
-            })
-            $("#supprimer .btn-close").click()
-        }
-        function render_toast_value(valeur, type_valeur){
-            let couleur = '#ffaeae'; // Erreur
-            let couleur_texte = '#be0303'; // Erreur
-            let icon = 'error';
-            let iconColor = "red"
-            valeur ='<span class="text-black" style="font-size: 16px;">' + valeur + '</span>'
-            if(type_valeur === 1){ couleur_texte ='#2a7904'; couleur = '#cdfcb6'; icon = 'success';iconColor = '#2a7904'} // Succès
-            else if (type_valeur === 2){couleur_texte ='#051000'; couleur = '#fada8c'; icon = 'warning'; iconColor = "#a87803"} // Avertissement
-            else if (type_valeur === 3){couleur_texte ='#051000'; couleur = '#89d7bc'; icon = 'information'; iconColor = "#056b79"} // Infos
-            Swal.fire({
-                toast: true,
-                background: couleur,
-                color: couleur_texte,
-                position: "top-end",
-                modal : true,
-                timer : 7000,
-                icon: icon,
-                iconColor: iconColor,
-                title: valeur,
-                showConfirmButton: false
+                $('body').on('click', '.btn_supprimer', function () {
+                    id_doc_suivi = this.id;
+                    var doc = allDocs.find(function (d) { return String(d.id_doc_suivi) === String(id_doc_suivi); });
+                    document.querySelector('.suppression_doc').textContent = doc ? ('Document : ' + (doc.type_doc || '') + ' N° ' + (doc.numero || '')) : '';
+                });
+
+                $('#btn_delete_doc').on('click', function () {
+                    infos_suppression(id_doc_suivi);
+                });
+
+                $('#btn_save').on('click', function () {
+                    var dateVal = document.querySelector('#date_delivrance').value;
+                    var pageVal = document.querySelector('#premiere_page').value;
+                    if (dateVal === '' || pageVal === '' || pageVal === '0' || $('#doc_type').val() === '0' || $('#numero_doc').val() === '' || $('#docname').val() === '' || $('#annee').val() === '' || infos_operateur === false) {
+                        notify('Merci de renseigner toutes les informations étoilées !', 2);
+                        return;
+                    }
+                    if (new Date(dateVal + 'T00:00:00') > new Date()) {
+                        notify('Assurez-vous que la date sélectionnée soit antérieure ou égale à la date du jour.', 2);
+                        return;
+                    }
+                    openModal('#generer');
+                });
+
+                $('#btn_generate').on('click', function () {
+                    ajout_doc();
+                });
+
+                $(document).on('click', '.snv-gen-modal [data-bs-dismiss="modal"]', function () {
+                    if (window.bootstrap && bootstrap.Modal && bootstrap.Modal.getInstance(this.closest('.modal'))) { return; }
+                    forceHideModal(this.closest('.modal'));
+                });
+                $(document).on('keydown', function (e) {
+                    if (e.key === 'Escape') { $('.snv-gen-modal.show').each(function () { forceHideModal(this); }); }
+                });
+
+                var searchTimer = null;
+                $('#gen_search').on('input', function () {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(drawDocs, 180);
+                });
+                $('#gen_filter_type').on('change', drawDocs);
+                $('#gen_refresh').on('click', suivi_docs);
+                $('#gen_export').on('click', exportDocs);
+                $('#gen_toggle_docs').on('click', function () {
+                    var body = document.getElementById('gen_docs_body');
+                    if (!body) return;
+                    var collapsed = body.classList.toggle('is-collapsed');
+                    this.classList.toggle('is-collapsed', collapsed);
+                    this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                    var label = this.querySelector('span');
+                    if (label) label.textContent = collapsed ? 'Dérouler' : 'Rabattre';
+                    if (!collapsed && genTable && genTable.columns && genTable.columns.adjust) genTable.columns.adjust();
+                });
             });
-        }
+        })();
     </script>
 {% endblock %}

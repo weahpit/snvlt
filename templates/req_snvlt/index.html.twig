@@ -12,7 +12,15 @@
     {% include 'base/notifs.html.twig' %}
 {% endblock %}
 
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
+        <img src="{{ asset('assets/images/webapp/request.jpg') }}" height="64" alt="Requêtes"> Requêtes
+    </h2>
+{% endblock %}
+
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
 
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
@@ -60,4 +68,6 @@
 
     </script>
 
+
+    </div>
 {% endblock %}

@@ -61,9 +61,6 @@ class TypeDocumentController_ extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/data", name="app_type_document_data", methods={"GET"})
-     */
     #[Route('/data', name: "app_type_document_data", methods: 'GET')]
     public function getData(EntityManagerInterface $em): JsonResponse
     {

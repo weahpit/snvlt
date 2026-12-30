@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/grille_legalite.png') }}" alt="attribution">  {% trans %}Legality Grid{% endtrans %}
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -25,6 +25,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.2/dist/css/bootstrap.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
@@ -36,7 +37,7 @@
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
 
     <section class="section sticky-top" style="border-top: solid 2px darkblue;">
-        <div class="card">
+        <div class="card snv-card">
 
 
             <div class="card-body">

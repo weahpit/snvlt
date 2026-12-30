@@ -9,6 +9,7 @@
 {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <style>
         #notification-container {
             position: fixed;
@@ -39,7 +40,8 @@
         @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
     </style>
 
-    <h2 class="text-dark font-weight-bold mb-2">
+    <section class="section snv-page">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/icons/16x16/settings.png') }}" alt="{{ titre }}"> {{ titre }}
     </h2>
 
@@ -71,6 +73,7 @@
     </div>
 
     <div id="notification-container"></div>
+    </section>
 
     <script>
         // Pass server-side variables to JavaScript

@@ -111,7 +111,7 @@ class Documentbrh
         return $this->delivre_docbrh;
     }
 
-    public function setDelivreDocbrh(\DateTimeInterface $delivre_docbrh): static
+    public function setDelivreDocbrh(?\DateTimeInterface $delivre_docbrh): static
     {
         $this->delivre_docbrh = $delivre_docbrh;
 
@@ -136,7 +136,7 @@ class Documentbrh
         return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(?\DateTimeInterface $created_at): static
     {
         $this->created_at = $created_at;
 

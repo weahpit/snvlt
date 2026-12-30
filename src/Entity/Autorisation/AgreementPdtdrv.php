@@ -68,7 +68,7 @@ class AgreementPdtdrv
         return $this->date_ouverture;
     }
 
-    public function setDateOuverture(\DateTimeInterface $date_ouverture): static
+    public function setDateOuverture(?\DateTimeInterface $date_ouverture): static
     {
         $this->date_ouverture = $date_ouverture;
 
@@ -92,7 +92,7 @@ class AgreementPdtdrv
         return $this->creaeted_at;
     }
 
-    public function setCreaetedAt(\DateTimeInterface $creaeted_at): static
+    public function setCreaetedAt(?\DateTimeInterface $creaeted_at): static
     {
         $this->creaeted_at = $creaeted_at;
 

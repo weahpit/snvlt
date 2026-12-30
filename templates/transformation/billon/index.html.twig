@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold">
+    <h2 class="text-dark font-weight-bold snv-page-title">
         <img src="{{ asset('assets/images/webapp/tronconnage.png') }}" alt="{% trans %}clipping-tool{% endtrans %}">  Tronçonnage
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -28,6 +28,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />

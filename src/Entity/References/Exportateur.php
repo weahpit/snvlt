@@ -40,7 +40,7 @@ class Exportateur
     private ?string $email_exportateur = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $date_creation = null;
+    private ?\DateTimeImmutable $date_creation = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $personne_ressource = null;
@@ -58,7 +58,7 @@ class Exportateur
     private ?string $created_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $updated_by = null;

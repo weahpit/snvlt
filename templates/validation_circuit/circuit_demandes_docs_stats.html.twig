@@ -4,7 +4,7 @@
     {% trans %}SNVLT{% endtrans%} - {{ notification.sujet }}
 {% endblock %}
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/notification.png') }}"  alt="{{ notification.reference }}">{{ notification.sujet }}
     </h2>
 {% endblock %}
@@ -16,11 +16,12 @@
      {% include 'base/notifs.html.twig' %}
  {% endblock %}
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
 
 
 
-    <section class="section p-3  mx-auto bg-white border-1">
+    <section class="section p-3  mx-auto bg-white border-1 snv-page">
         <div class="w-100 text-dark text-dark"><p class="p-2" style="font-size: 20px;background-color: #e7e2e2" >{{ notification.description }}</p></div>
 
 

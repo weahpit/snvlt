@@ -122,7 +122,7 @@
             <span class="inv-hero-badge"><i class="mdi mdi-shield-check-outline"></i> Données vérifiées SNVLT</span>
         </div>
 
-        {% if(app.user.codeOperateur.id == 2) %}
+        {% if(app.user.codeOperateur.id == 2 or app.user.codeOperateur.id == 1 or is_granted('ROLE_ADMIN') or is_granted('ROLE_MINEF')) %}
             <nav>
                 <div class="nav nav-tabs inv-tabs" id="nav-tab" role="tablist">
                     <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true"><i class="mdi mdi-file-upload-outline"></i> Charger un fichier inventaire</button>
@@ -142,14 +142,14 @@
                             </div>
                             <div class="inv-card-body">
                                 {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-                                {% if(app.user.codeOperateur.id == 1) %}
+                                {% if(app.user.codeOperateur.id == 1 or is_granted('ROLE_ADMIN') or is_granted('ROLE_MINEF')) %}
                                     <select class="mb-2 w-100" name="operateurs" id="select_operateurs">
                                         <option value="0">Liste des opérateurs</option>
                                         {% for operateur in operateurs %}
                                             {% if (operateur.sigle) %}
                                                 <option value="{{ operateur.id }}">{{ operateur.sigle }}</option>
                                             {% else %}
-                                                <option>{{ operateur.raisonSocialeExploitant }}</option>
+                                                <option value="{{ operateur.id }}">{{ operateur.raisonSocialeExploitant }}</option>
                                             {% endif %}
                                         {% endfor %}
                                     </select>
@@ -361,23 +361,26 @@
             let fichiername = document.querySelector('.fichiername')
 
             let id_new_fiche = 0;
-            $('#btn_chargement').click();
             document.querySelector('#charger_btn').style = "display:none"
 
             {% if (app.user.codeOperateur.id == 2) %}
+                $('#btn_chargement').click();
                 attributions_inventaire();
                 mon_inventaire({{ app.user.codeExploitant.id }})
             {% else %}
             document.querySelector('.foret').innerHTML = '<option value="0">--Sélectionnez une forêt--</option>'
+            $('#chargement_snvlt .btn-close').click();
+            window.pendingSelectedAttribution = {{ selected_attribution|default(0) }};
+            {% if selected_exploitant|default(0) > 0 %}
+            $('#select_operateurs').val({{ selected_exploitant }}).trigger('change');
+            {% endif %}
             {% endif %}
 
             $('#btn_temp').on('click', function (){
                 $('#btn_envoi').click();
             })
 
-            $('#select_operateurs').on('change', function(){
-                let valeur = this.value;
-                //alert(valeur)
+            function charge_attributions_admin(valeur, callback) {
                 let contenu_att = "";
                 $.ajax({
                     url: '{{path('app_portail')}}snvlt/inventaire/admin/s_atributions_inventaire/'+ valeur,
@@ -392,16 +395,27 @@
                             }
                         }
                         document.querySelector('.foret').innerHTML = contenu_att;
+                        if (typeof callback === 'function') { callback(); }
                     },
                     error: function(error) {
 
+                    }
+                });
+            }
+            $('#select_operateurs').on('change', function(){
+                charge_attributions_admin(this.value, function () {
+                    if (window.pendingSelectedAttribution && window.pendingSelectedAttribution > 0) {
+                        let att = window.pendingSelectedAttribution;
+                        window.pendingSelectedAttribution = 0;
+                        $('.foret').val(att).trigger('change');
                     }
                 });
             });
 			etatButton();
             archives_inventaire();
             $('#fiche_prospection_code_attribution').on('change', function (){
-                actualise_inventaire(this.value)
+                actualise_inventaire(this.value);
+                {% if (app.user.codeOperateur.id != 2) %}affiche_inventaire_temp();{% endif %}
             });
 
             $('.monfichier').on('change', function (){
@@ -496,6 +510,7 @@
                 $.ajax({
                     url : '{{ path('lac_temp') }}',
                     type: 'POST',
+                    data: { id_attribution: document.querySelector('.foret').value },
                     success: function(response){
                         let liste_arbres = JSON.parse(response)
                         if (liste_arbres.length > 0){
@@ -552,9 +567,11 @@
                                 }
                             }
                         }
-                        document.querySelector('.foret').value = code_att;
+                        if (code_att > 0) {
+                            document.querySelector('.foret').value = code_att;
+                            actualise_inventaire(code_att);
+                        }
                         document.querySelector('#liste_temp').innerHTML = contenu_arbres;
-                        actualise_inventaire(code_att)
                         $('#chargement_snvlt .btn-close').click();
                     },
                     error : function (){
@@ -704,6 +721,7 @@
                 $.ajax({
                     url : '{{ path('app_inventaire_add') }}',
                     type: 'POST',
+                    data: { id_attribution: document.querySelector('.foret').value },
                     success: function(response){
                         let liste_att = JSON.parse(response)
                         if (liste_att[0].code === "FILE_ERROR"){
@@ -739,6 +757,7 @@
                 $.ajax({
                     url : '{{ path('app_inventaire_check') }}',
                     type: 'POST',
+                    data: { id_attribution: document.querySelector('.foret').value },
                     success: function(response){
                         let liste_att = JSON.parse(response)
 

@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/batiment.png') }}" alt="{% trans %}DR{% endtrans %}">  Modifier la DR
     </h2>
 {% endblock %}
@@ -19,8 +19,9 @@
 {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
-    <section class="section">
+    <section class="section snv-page">
         <div class="p-2">
                 {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
                 <div class="row bg-white m-1">

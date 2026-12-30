@@ -4,7 +4,13 @@ namespace App\Controller;
 
 use App\Controller\Services\AdministrationService;
 use App\Entity\User;
+use App\Repository\Administration\NotificationRepository;
+use App\Repository\GroupeRepository;
+use App\Repository\MenuPermissionRepository;
+use App\Repository\MenuRepository;
 use App\Service\TwoFactorService;
+use App\Service\Security\LoginThrottler;
+use App\Service\Security\SingleSessionService;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -23,17 +29,23 @@ class TwoFactorController extends AbstractController
         private TwoFactorService $twoFactorService,
         private ManagerRegistry $registry,
         private AdministrationService $administrationService,
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
+        private LoginThrottler $loginThrottler,
+        private SingleSessionService $singleSession
     ) {
     }
 
     #[Route('', name: 'app_2fa_setup', methods: ['GET'])]
-    public function setup(Request $request): Response
+    public function setup(
+                            Request $request, MenuRepository $menus,
+                          MenuPermissionRepository $permissions,
+                          NotificationRepository $notification): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
         $user = $this->getCurrentUser();
         $session = $request->getSession();
 
+        $code_groupe = $user->getCodeGroupe()->getId();
         $newBackupCodes = $session->get('two_factor_new_backup_codes', []);
         $session->remove('two_factor_new_backup_codes');
 
@@ -59,6 +71,12 @@ class TwoFactorController extends AbstractController
             'new_backup_codes' => $newBackupCodes,
             'nb_backup_codes' => count($user->getTwoFactorBackupCodes() ?? []),
             'confirmed_at' => $user->getTwoFactorConfirmedAt(),
+            "all_menus"=>$menus->findAll(),
+            'mes_notifs'=>$notification->findBy(['to_user'=>$user, 'lu'=>false],[],5,0),
+            'menus'=>$permissions->findBy(['code_groupe_id'=>$code_groupe]),
+            'groupe'=>$code_groupe,
+            'liste_parent'=>$permissions,
+            'liste_menus'=>$menus->findOnlyParent(),
         ]);
     }
 
@@ -172,8 +190,20 @@ class TwoFactorController extends AbstractController
             return $this->twoFactorError($request, 'Compte introuvable ou 2FA desactivee.');
         }
 
+        $ip = (string) ($request->getClientIp() ?: 'unknown');
+        if ($this->loginThrottler->isLoginBlocked($ip, (string) $user->getEmail())) {
+            $remaining = $this->loginThrottler->getBlockedSeconds($ip, (string) $user->getEmail());
+            $minutes = max(1, (int) ceil($remaining / 60));
+            return $this->twoFactorError($request, sprintf(
+                'Trop de tentatives de connexion échouées. Votre accès est bloqué pendant %d minute%s. Réessayez plus tard.',
+                $minutes,
+                $minutes > 1 ? 's' : ''
+            ));
+        }
+
         $result = $this->twoFactorService->verifyUserCode($user, (string) $request->request->get('code', ''));
         if (empty($result['ok'])) {
+            $this->loginThrottler->registerLoginFailure($ip, (string) $user->getEmail());
             return $this->twoFactorError($request, 'Code de verification incorrect ou deja utilise.');
         }
         if (isset($result['step'])) {
@@ -194,6 +224,8 @@ class TwoFactorController extends AbstractController
             $tokenStorage->setToken($token);
         }
 
+        $this->loginThrottler->clearLogin($ip, (string) $user->getEmail());
+        $this->singleSession->start($user, $request);
         $session->set('user_session', $user->getEmail());
         $session->set('snvlt_last_activity', time());
         $now = new \DateTimeImmutable();

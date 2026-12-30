@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/menu.png') }}" alt="groupe" height="40">  Gestion de menus
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -26,6 +26,7 @@
 
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <style>
         .text-input {
@@ -38,7 +39,7 @@
     <h3 class="text-center text-danger lbl_enr"></h3>
 
     <section class="section sticky-top" style="border-top: solid 2px darkblue;overflow-y: scroll;">
-        <div class="card">
+        <div class="card snv-card">
             <div class="p-1 m-2 w-100 div_events text-dark">
                 <h1 class="text-secondary font-weight-light text-center mt-4"></h1>
                 <div class="row">

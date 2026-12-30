@@ -9,7 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 
-    <h2 class="text-dark font-weight-bold">
+    <h2 class="text-dark font-weight-bold snv-page-title">
         <img src="{{ asset('assets/images/webapp/wood.png') }}" alt="{% trans %}Direction{% endtrans %}">  {% trans %}Production Journalière{% endtrans %}
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -29,6 +29,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style_snvlt.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />

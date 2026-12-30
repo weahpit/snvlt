@@ -5,12 +5,18 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/contract2.png') }}" alt="attribution">  Contrats BCBGFH
-    </h2>
-    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
-           <a class="btn btn-primary font-weight-light p-2 mt-2" style="border: 0px; font-size: 16px;" href="{{ path('edit_contrat_bcbgfh') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>{% trans %}Add{% endtrans %}</a>
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-file-sign"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Contrats BCBGFH</h2>
+                <p class="snv-hero-sub">Consultez et modifiez les contrats de bois des forêts classées.</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('edit_contrat_bcbgfh') }}">
+                <i class="mdi mdi-plus-circle-outline"></i>{% trans %}Add{% endtrans %}
+            </a>
         </div>
     </div>
 {% endblock %}
@@ -20,14 +26,41 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
-    <section class="section" style="border: 1px solid green">
-        <div style="border: 2px solid darkgreen"></div>
-        <div class="card">
-            <div class="card-body">
-                <table class="table" id="contrat_bcbgfh">
+    {% set nb_total = contrats|length %}
+    {% set total_tiges = 0 %}
+    {% set total_volume = 0 %}
+    {% for contrat in contrats %}
+        {% set total_tiges = total_tiges + contrat.nbTiges %}
+        {% set total_volume = total_volume + contrat.volumeCumul %}
+    {% endfor %}
+    <section class="section snv-page">
+        <div class="snv-stats snv-stats-3">
+            <div class="snv-stat">
+                <span class="snv-stat-ico green"><i class="mdi mdi-file-document-outline"></i></span>
+                <div><p class="snv-stat-label">Total contrats</p><p class="snv-stat-value">{{ nb_total }}</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico blue"><i class="mdi mdi-tree-outline"></i></span>
+                <div><p class="snv-stat-label">Nombre total de tiges</p><p class="snv-stat-value">{{ total_tiges }}</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico amber"><i class="mdi mdi-cube-outline"></i></span>
+                <div><p class="snv-stat-label">Volume cumulé</p><p class="snv-stat-value">{{ total_volume }}</p></div>
+            </div>
+        </div>
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <div class="snv-toolbar-left">
+                    <h3 class="snv-toolbar-title"><i class="mdi mdi-format-list-bulleted"></i> Liste des contrats BCBGFH-FC</h3>
+                    <span class="snv-count">{{ nb_total }} contrat(s)</span>
+                </div>
+            </div>
+            <div class="snv-table-wrap">
+                <table class="table snv-table" id="contrat_bcbgfh">
                     <thead>
                     <tr>
                         <th class="text-center">N° Contrat</th>
@@ -40,28 +73,26 @@
                     </thead>
                     <tbody>
                     {% for contrat in contrats %}
-
                         <tr>
-
-                                <td class="text-center"><a class="text-primary editContrat" href="#" data-bs-toggle="modal" data-bs-target="#modif_contrat" id="{{ contrat.id }}">{{ contrat.numeroContrat }} du {{ contrat.dateContrat | date('d/m/Y') }}</a></td>
-                                <td class="text-center">{{ contrat.duree }}</td>
-                                <td class="text-center">{{ contrat.nbTiges }}</td>
-                                <td class="text-center">{{ contrat.volumeCumul }}</td>
-                                <td>{{ contrat.codeForet.denomination }}</td>
-                                {% if( contrat.codeExploitant.sigle ) %}
-                                    <td class="">{{ contrat.codeExploitant.sigle }}</td>
-                                {% else %}
-                                    <td class="">{{ contrat.codeExploitant.raisonSocialeExploitant }}</td>
-                                {% endif %}
+                            <td class="text-center"><a class="snv-link editContrat" href="#" data-bs-toggle="modal" data-bs-target="#modif_contrat" id="{{ contrat.id }}">{{ contrat.numeroContrat }} du {{ contrat.dateContrat | date('d/m/Y') }}</a></td>
+                            <td class="text-center">{{ contrat.duree }}</td>
+                            <td class="text-center">{{ contrat.nbTiges }}</td>
+                            <td class="text-center">{{ contrat.volumeCumul }}</td>
+                            <td>{{ contrat.codeForet.denomination }}</td>
+                            {% if( contrat.codeExploitant.sigle ) %}
+                                <td>{{ contrat.codeExploitant.sigle }}</td>
+                            {% else %}
+                                <td>{{ contrat.codeExploitant.raisonSocialeExploitant }}</td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                     </tbody>
-            </table>
+                </table>
             </div>
         </div>
     </section>
 
-    <div class="modal fade" id="modif_contrat"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal fade snv-modal" id="modif_contrat"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-xl">
             <div class="modal-content bg-white">
                 <div class="modal-header alert-success">
@@ -74,7 +105,7 @@
                             aria-label="Close"
                     ></button>
                 </div>
-                <div class="modal-body text-center" style="border: 3px solid #004803">
+                <div class="modal-body text-center">
                     <h3 class="text-danger loading">Chargement...</h3>
 
                     <div class="input-group mb-2" style="border: 1px solid lightgrey">

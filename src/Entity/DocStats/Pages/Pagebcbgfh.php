@@ -140,7 +140,7 @@ class Pagebcbgfh
         return $this->date_chargementbcbgfh;
     }
 
-    public function setDateChargementbcbgfh(\DateTimeInterface $date_chargementbcbgfh): static
+    public function setDateChargementbcbgfh(?\DateTimeInterface $date_chargementbcbgfh): static
     {
         $this->date_chargementbcbgfh = $date_chargementbcbgfh;
 

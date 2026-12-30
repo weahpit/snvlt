@@ -468,6 +468,10 @@
 <script src="{{ asset('assets/tabs/js/jquery.steps.js') }}"></script>
 
 <script src="{{ asset('assets/tabs/js/main.js') }}"></script>
+<script>
+/* snv-dashboard-collapse-menus : tous les menus du tableau de bord sont replies au chargement */
+(function(){function closeMenus(){document.querySelectorAll('#sidebar .collapse.show, #sidebar .collapsing').forEach(function(el){el.classList.remove('show','collapsing');el.classList.add('collapse');el.style.height='';});document.querySelectorAll('#sidebar [data-toggle="collapse"], #sidebar [data-bs-toggle="collapse"]').forEach(function(a){a.setAttribute('aria-expanded','false');a.classList.remove('collapsed');});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(closeMenus,80);setTimeout(closeMenus,400);});}else{setTimeout(closeMenus,80);setTimeout(closeMenus,400);}})();
+</script>
 </body>
 
 </html>

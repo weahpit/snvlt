@@ -41,7 +41,7 @@ class Cantonnement
     #[ORM\OneToMany(mappedBy: 'code_cantonnement', targetEntity: Usine::class)]
     private Collection $usines;
 
-    #[ORM\OneToMany(mappedBy: 'code_direction', targetEntity: User::class)]
+    #[ORM\OneToMany(mappedBy: 'code_cantonnement', targetEntity: User::class)]
     private Collection $utilisateurs;
 
     #[ORM\ManyToOne(inversedBy: 'cantonnements')]
@@ -63,7 +63,7 @@ class Cantonnement
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\OneToMany(mappedBy: 'code_cantonnement', targetEntity: Exportateur::class)]
     private Collection $exportateurs;

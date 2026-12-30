@@ -5,23 +5,27 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/wood truck.png') }}" alt="btgu">  {% trans %}My BTGU{% endtrans %} -
-        [
-        <span class="alert-success p-2" style="font-size: 16px;">{{ document_name.numeroDocbtgu }}</span>
-        - <span class="alert-info p-2 ms-2" style="font-size: 16px;">{{ document_name.codeUsine.sigle }}</span>
-        - <span class="alert-warning p-2 ms-2" style="font-size: 16px;">{{ document_name.codeUsine.codeCantonnement.nomCantonnement }}</span>
-        ]
-        <label for="#" class="badge rounded-5 bg-primary p-2 text-white" style = "font-size:16px;" id = "lbl_dest"></label>
-        <label for="#" class="badge rounded-5 bg-primary p-2 text-white" style="font-size:16px;margin-left: 5px" id = "lbl_usine"></label>
-    </h2>
-    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-        <div class="btn-group p-2 rounded-5 justify-content-end" role="group" aria-label="Basic example">
-            <a href="#" class="btn btn-sm  text-white font-weight-light" id="btn_save" style="background: #316a02; font-size: 16px;margin: 10px;"><i class="mdi mdi-content-save text-white" style="font-size: 18px; margin-right: 5px;"></i>Enregistrer entête</a>
-            <a class="btn text-white p-2 " data-bs-target="#transfert" data-bs-toggle="modal" style="border: 0px; font-size: 16px;background: linear-gradient(#7a5003, #512e23);margin: 10px;" href="#" id="transfer_chargement"> <i class="mdi mdi-check-all" style="font-size: 20px;margin-right: 10px;"></i>Transférer le chargement</a>
+    <div class="snv-doc-hero">
+        <div class="snv-doc-hero-left">
+            <span class="snv-doc-hero-icon"><i class="mdi mdi-truck-check-outline"></i></span>
+            <div>
+                <h1>{% trans %}My BTGU{% endtrans %}</h1>
+                <p>Bordereau de transit de grumes : entête, chargement et transfert vers l'usine.</p>
+                <div class="snv-doc-hero-pills">
+                    <span class="snv-doc-hero-pill"><i class="mdi mdi-card-text-outline"></i> {{ document_name.numeroDocbtgu }}</span>
+                    <span class="snv-doc-hero-pill"><i class="mdi mdi-factory"></i> {{ document_name.codeUsine.sigle }}</span>
+                    <span class="snv-doc-hero-pill"><i class="mdi mdi-map-marker-outline"></i> {{ document_name.codeUsine.codeCantonnement.nomCantonnement }}</span>
+                    <label class="snv-doc-hero-pill" id="lbl_dest"></label>
+                    <label class="snv-doc-hero-pill" id="lbl_usine"></label>
+                </div>
+            </div>
         </div>
+        <div class="snv-doc-hero-actions">
+            <a class="btn" href="#" id="btn_save"><i class="mdi mdi-content-save-outline"></i>Enregistrer entête</a>
+            <a class="btn" href="#" id="transfer_chargement" data-bs-target="#transfert" data-bs-toggle="modal"><i class="mdi mdi-check-all"></i>Transférer le chargement</a>
+        </div>
+        <div class="snv-doc-hero-termine lbl_termine" id="lbl_termine"></div>
     </div>
-    <h1 class="bg-success text-white lbl_termine p-1"></h1>
 {% endblock %}
 
 
@@ -34,6 +38,9 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include 'doc_stats/entetes/_snv_doc_theme.html.twig' %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
 
@@ -47,7 +54,7 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
     </style>
-    <section class="section p-3" style="background:radial-gradient(#dff49d, #f2f1cc); border: 1px #c1bebe solid">
+    <section class="section p-3 snv-doc-page" style="background:radial-gradient(#dff49d, #f2f1cc); border: 1px #c1bebe solid">
         <div class="" style="background: transparent">
             <div class="row justify-content-start" style="border: rgba(211,211,211,0.31) 1px solid">
                 <div class="col-md-4" style="width: 100%;">
@@ -528,9 +535,9 @@
             })
         }
         function transfert_effectue(){
-            document.querySelector('#btn-save').disabled = true;
+            document.querySelector('#btn_save').disabled = true;
             document.querySelector('#transfer_chargement').disabled = true;
-            document.querySelector('#lbl_termine').text = "Ce bordereau a déjà été transféré à l'usine de destination";
+            document.querySelector('#lbl_termine').textContent = "Ce bordereau a déjà été transféré à l'usine de destination";
 
         }
 
@@ -587,7 +594,7 @@
                 $('#date_chargement').val() === "" ||
                 $('#date_chargement').val() === null ||
                 $('#date_depart').val() === null ||
-                $('#date_depart').val() === "" ||
+                $('#date_depart').val() === ""
                 //$('#date_arrivee').val() === null ||
                 //$('#date_arrivee').val() === ""
             ){
@@ -735,8 +742,8 @@
             document.querySelector('#immatriculation').value ="";
             document.querySelector('#mois').value ="";
             document.querySelector('#annee').value ="";
-            document.querySelector('#lbl_dest').text ="";
-            document.querySelector('#lbl_usine').text ="";
+            document.querySelector('#lbl_dest').textContent = "";
+            document.querySelector('#lbl_usine').textContent = "";
             document.querySelector('#parc_usine').focus();
             //initialiser();
         }

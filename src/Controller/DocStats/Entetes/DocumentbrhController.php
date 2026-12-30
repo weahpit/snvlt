@@ -1590,8 +1590,14 @@ class DocumentbrhController extends AbstractController
 
                 $derniere_page = $this->saisies->premierePageNonSaisie($documentbrh->getId(), 2);
 
+                $foret_numero = $documentbrh?->getNumForet();
+                if (!$foret_numero && $documentbrh?->getCodeReprise()?->getCodeAttribution()?->getCodeForet()) {
+                    $foret_numero = $documentbrh->getCodeReprise()->getCodeAttribution()->getCodeForet()->getNumeroForet();
+                }
+
                 return $this->render('doc_stats/entetes/documentbrh/affiche_brh.html.twig', [
                     'document_name'=>$documentbrh,
+                    'foret_numero'=>$foret_numero,
                     'liste_menus'=>$menus->findOnlyParent(),
                     "all_menus"=>$menus->findAll(),
                     'menus'=>$permissions->findBy(['code_groupe_id'=>$code_groupe]),

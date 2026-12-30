@@ -9,9 +9,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DocumentController extends AbstractController
 {
-    /**
-     * @Route("/document/download/{id}", name="app_document_download")
-     */
+
+    #[Route("/document/download/{id}", name: "app_document_download")]
     public function download(Document $document): Response
     {
         // This is a placeholder. The actual implementation will depend on how the files are stored.

@@ -73,7 +73,7 @@ class Essence
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\OneToMany(mappedBy: 'code_essence', targetEntity: InventaireForestier::class)]
     private Collection $inventaireForestiers;

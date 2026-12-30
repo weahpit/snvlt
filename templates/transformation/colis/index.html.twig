@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/package.png') }}" alt="{% trans %}Direction{% endtrans %}">
         {% if (app.user.codeindustriel) %}
             {% trans %}Wood packages{% endtrans %}
@@ -34,6 +34,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/loading.css') }}" />
@@ -99,7 +100,7 @@
     </style>
 
     <section class="section" style="border-top: 2px solid darkblue;">
-        <div class="card">
+        <div class="card snv-card">
             <div class="border border-1" style="padding: 5px;">
                 {% if not app.user.codeindustriel %}
                     <select name="usines" id="usines" class="ms-2 bg-white mt-2 mb-3 dropdown-select">

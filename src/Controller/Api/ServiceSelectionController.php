@@ -67,9 +67,7 @@ class ServiceSelectionController extends AbstractController
         return $this->json($data);
     }
 
-    /**
-     * @Route("/services_by_category", name="api_services_by_category", methods={"GET"})
-     */
+    #[Route("/services_by_category", name: "api_services_by_category", methods: "GET")]
     public function getServicesByCategory(Request $request, CatalogueServicesRepository $repo): JsonResponse
     {
         $categorieId = $request->query->get('categorie_id');
@@ -98,9 +96,7 @@ class ServiceSelectionController extends AbstractController
         return $this->json($data);
     }
 
-    /**
-     * @Route("/types_demande_options", name="api_types_demande_options", methods={"GET"})
-     */
+    #[Route("/types_demande_options", name: "api_types_demande_options", methods: "GET")]
     public function getTypeDemandeOptions(TypeDemandeRepository $repo): JsonResponse
     {
         $types = $repo->findAll();

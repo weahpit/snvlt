@@ -48,7 +48,7 @@ class GrilleLegalite
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\ManyToMany(targetEntity: TypeAutorisation::class, mappedBy: 'code_doc_grille')]
     private Collection $typeAutorisations;

@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/saisie_brh.png') }}" height="64" alt="requetes">  Suivi des saisies
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -26,6 +26,8 @@
 {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
 
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.5/css/buttons.dataTables.css">
@@ -559,4 +561,6 @@
 
     </script>
 
+
+    </div>
 {% endblock %}

@@ -98,7 +98,7 @@ class Caroi
         return $this->craeted_at;
     }
 
-    public function setCraetedAt(\DateTimeInterface $craeted_at): static
+    public function setCraetedAt(?\DateTimeInterface $craeted_at): static
     {
         $this->craeted_at = $craeted_at;
 

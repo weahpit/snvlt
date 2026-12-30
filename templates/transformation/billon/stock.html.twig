@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/billons.png') }}" height="92" alt="{% trans %}Direction{% endtrans %}">  {% trans %}Stock Billons{% endtrans %}
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -27,6 +27,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
 
     {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
@@ -34,7 +35,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.0.1/css/buttons.dataTables.css">
 
     <section class="section" style="border: 1px solid lightgrey; border-top: 3px solid darkgreen;">
-        <div class="card">
+        <div class="card snv-card">
 
             <div class="card-body" id="body_contenu">
 

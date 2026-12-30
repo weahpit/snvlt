@@ -81,7 +81,7 @@ use App\Repository\GroupeRepository;
 use App\Repository\MenuPermissionRepository;
 use App\Repository\MenuRepository;
 use App\Repository\UserRepository;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -175,7 +175,7 @@ class GenerationController extends AbstractController
                         $num_doc = "";
                         $date_doc = "";
 
-                        // Le document a générer est un CP
+// ====> Le document a générer est un CP
                         if ($type_doc->getId() == 1){
                             $numdoc = $registry->getRepository(Documentcp::class)->findOneBy(["numero_doccp"=>str_replace("-", "/", $arraydata->numero)]);
                             // dd($numdoc);
@@ -197,7 +197,7 @@ class GenerationController extends AbstractController
                                 $doccp->setTransmission(true);
                                 $doccp->setEtat(true);
                                 $doccp->setFini(false);
-                                $doccp->setDelivreDoccp(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $doccp->setDelivreDoccp(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $doccp->setCodeReprise($registry->getRepository(Reprise::class)->find($arraydata->reprise));
                                 $doccp->setNumForet($doccp->getCodeReprise()->getCodeAttribution()->getCodeForet()->getNumeroForet());
                                 $doccp->setVolume(0);
@@ -226,7 +226,7 @@ class GenerationController extends AbstractController
                                     $pagecp->setMois(0);
                                     $registry->getManager()->persist($pagecp);
                                 }
-
+                                $registry->getManager()->flush();
                                 $id_doc = $doccp->getId();
                                 $num_doc = $doccp->getNumeroDoccp();
                                 if ($doccp->getCodeReprise()->getCodeAttribution()->getCodeExploitant()->getSigle()){
@@ -270,7 +270,7 @@ class GenerationController extends AbstractController
 
 
                         }
-                        // Le document a générer est un BRH
+// ====>  Le document a générer est un BRH
                         elseif ($type_doc->getId() == 2){
                             $numdoc = $registry->getRepository(Documentbrh::class)->findOneBy(["numero_docbrh"=>str_replace("-", "/", $arraydata->numero)]);
                             // dd($numdoc);
@@ -295,7 +295,7 @@ class GenerationController extends AbstractController
                                 $docbrh->setEtat(true);
                                 $docbrh->setFini(false);
                                 $docbrh->setVolume(0);
-                                $docbrh->setDelivreDocbrh(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docbrh->setDelivreDocbrh(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docbrh->setCodeReprise($registry->getRepository(Reprise::class)->find($arraydata->reprise));
                                 $docbrh->setNumForet($docbrh->getCodeReprise()->getCodeAttribution()->getCodeForet()->getNumeroForet());
                                 $docbrh->setVolume(0);
@@ -329,6 +329,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagebrh);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docbrh->getId();
                                 $num_doc = $docbrh->getNumeroDocbrh();
                                 if ($docbrh->getCodeReprise()->getCodeAttribution()->getCodeExploitant()->getSigle()){
@@ -369,7 +370,7 @@ class GenerationController extends AbstractController
                                 );
                             }
                         }
-                        // Le document a générer est un BCBP
+// ====>  Le document a générer est un BCBP
                         elseif ($type_doc->getId() == 3){
                             $numdoc = $registry->getRepository(Documentbcbp::class)->findOneBy(["numero_docbcbp"=>str_replace("-", "/", $arraydata->numero)]);
                             // dd($numdoc);
@@ -390,7 +391,7 @@ class GenerationController extends AbstractController
                                 $docbcbp->setTypeDocument($type_doc);
                                 $docbcbp->setTransmission(true);
                                 $docbcbp->setEtat(true);
-                                $docbcbp->setDelivreDocbcbp(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docbcbp->setDelivreDocbcbp(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docbcbp->setCodeAutorisationPv($registry->getRepository(AutorisationPv::class)->find($arraydata->parcelles));
 
                                 $registry->getManager()->persist($docbcbp);
@@ -412,6 +413,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pagebcbp);
                                 }
+                                $registry->getManager()->flush();
                                 $id_doc = $docbcbp->getId();
                                 $num_doc = $docbcbp->getNumeroDocbcbp();
 
@@ -423,8 +425,6 @@ class GenerationController extends AbstractController
 
 
                                 $nb = 0;
-
-
                                 $registry->getManager()->flush();
                                 $nbPages =$registry->getRepository(Pagebcbp::class)->findBy(['code_docbcbp'=>$docbcbp]);
                                 foreach ($nbPages as $page){
@@ -470,7 +470,7 @@ class GenerationController extends AbstractController
                                 $docetatb->setTypeDocument($type_doc);
                                 $docetatb->setTransmission(true);
                                 $docetatb->setEtat(true);
-                                $docetatb->setDelivreDocetatb(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docetatb->setDelivreDocetatb(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $code_foret = $registry->getRepository(Reprise::class)->find($arraydata->reprise)->getCodeAttribution()->getCodeForet();
                                 $docetatb->setCodeForet($code_foret);
 
@@ -491,7 +491,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pageetatb);
                                 }
-
+                                $registry->getManager()->flush();
                                 $id_doc = $docetatb->getId();
                                 $num_doc = $docetatb->getNumeroDocetatb();
                                 $op = $docetatb->getCodeForet()->getDenomination();
@@ -544,7 +544,7 @@ class GenerationController extends AbstractController
                                 $doclje->setTypeDocument($type_doc);
                                 $doclje->setTransmission(true);
                                 $doclje->setEtat(true);
-                                $doclje->setDelivreDoclje(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $doclje->setDelivreDoclje(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $doclje->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($doclje);
@@ -564,7 +564,9 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pagelje);
                                 }
+                                $registry->getManager()->flush();
                                 $id_doc = $doclje->getId();
+                                //dd($id_doc);
                                 $num_doc = $doclje->getNumeroDoclje();
                                 if ($doclje->getCodeUsine()->getSigle()){
                                     $op = $doclje->getCodeUsine()->getSigle();
@@ -621,7 +623,7 @@ class GenerationController extends AbstractController
                                 $docbtgu->setTypeDocument($type_doc);
                                 $docbtgu->setTransmission(true);
                                 $docbtgu->setEtat(true);
-                                $docbtgu->setDelivreDocbtgu(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docbtgu->setDelivreDocbtgu(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docbtgu->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docbtgu);
@@ -641,7 +643,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pagebtgu);
                                 }
-
+                                $registry->getManager()->flush();
                                 $id_doc = $docbtgu->getId();
                                 $num_doc = $docbtgu->getNumeroDocbtgu();
                                 if($docbtgu->getCodeUsine()){
@@ -702,7 +704,7 @@ class GenerationController extends AbstractController
                                 $docfp->setTypeDocument($type_doc);
                                 $docfp->setTransmission(true);
                                 $docfp->setEtat(true);
-                                $docfp->setDelivreDocfp(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docfp->setDelivreDocfp(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docfp->setCodeUsin($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docfp);
@@ -722,6 +724,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pagefp);
                                 }
+                                $registry->getManager()->flush();
                                 $id_doc = $docfp->getId();
                                 $num_doc = $docfp->getNumeroDocfp();
                                 //dd($docfp);
@@ -778,7 +781,7 @@ class GenerationController extends AbstractController
                                 $docetate->setTypeDocument($type_doc);
                                 $docetate->setTransmission(true);
                                 $docetate->setEtat(true);
-                                $docetate->setDelivreDocetate(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docetate->setDelivreDocetate(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docetate->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
                                 //dd($date_delivrance);
                                 $registry->getManager()->persist($docetate);
@@ -798,6 +801,8 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pageetate);
                                 }
+
+                                $registry->getManager()->flush();
                                 $id_doc = $docetate->getId();
                                 $num_doc = $docetate->getNumeroDocetate();
 
@@ -856,7 +861,7 @@ class GenerationController extends AbstractController
                                 $docetate2->setTypeDocument($type_doc);
                                 $docetate2->setTransmission(true);
                                 $docetate2->setEtat(true);
-                                $docetate2->setDelivreDocetate2(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docetate2->setDelivreDocetate2(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docetate2->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docetate2);
@@ -876,7 +881,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pageetate2);
                                 }
-
+                                $registry->getManager()->flush();
                                 $id_doc = $docetate2->getId();
                                 $num_doc = $docetate2->getNumeroDocetate2();
 
@@ -934,7 +939,7 @@ class GenerationController extends AbstractController
                                 $docetatg->setTypeDocument($type_doc);
                                 $docetatg->setTransmission(true);
                                 $docetatg->setEtat(true);
-                                $docetatg->setDelivreDocetatg(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docetatg->setDelivreDocetatg(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docetatg->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docetatg);
@@ -954,7 +959,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pageetatg);
                                 }
-
+                                $registry->getManager()->flush();
                                 $id_doc = $docetatg->getId();
                                 $num_doc = $docetatg->getNumeroDocetatg();
 
@@ -1012,7 +1017,7 @@ class GenerationController extends AbstractController
                                 $docetath->setTypeDocument($type_doc);
                                 $docetath->setTransmission(true);
                                 $docetath->setEtat(true);
-                                $docetath->setDelivreDocetath(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docetath->setDelivreDocetath(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docetath->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docetath);
@@ -1032,6 +1037,8 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pageetath);
                                 }
+
+                                $registry->getManager()->flush();
                                 $id_doc = $docetath->getId();
                                 $num_doc = $docetath->getNumeroDocetath();
 
@@ -1089,7 +1096,7 @@ class GenerationController extends AbstractController
                                 $docdmp->setTypeDocument($type_doc);
                                 $docdmp->setTransmission(true);
                                 $docdmp->setEtat(true);
-                                $docdmp->setDelivreDocdmp(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docdmp->setDelivreDocdmp(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docdmp->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docdmp);
@@ -1110,6 +1117,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagedmp);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docdmp->getId();
                                 $num_doc = $docdmp->getNumeroDocdmp();
 
@@ -1166,7 +1174,7 @@ class GenerationController extends AbstractController
                                 $docdmv->setTypeDocument($type_doc);
                                 $docdmv->setTransmission(true);
                                 $docdmv->setEtat(true);
-                                $docdmv->setDelivreDocdmv(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docdmv->setDelivreDocdmv(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docdmv->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docdmv);
@@ -1188,6 +1196,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagedmv);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docdmv->getId();
                                 $num_doc = $docdmv->getNumeroDocdmv();
 
@@ -1243,7 +1252,7 @@ class GenerationController extends AbstractController
                                 $docpdtdrv->setTypeDocument($type_doc);
                                 $docpdtdrv->setTransmission(true);
                                 $docpdtdrv->setEtat(true);
-                                $docpdtdrv->setDelivreDocpdtdrv(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docpdtdrv->setDelivreDocpdtdrv(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docpdtdrv->setCodeUsine($registry->getRepository(Usine::class)->find($arraydata->usine));
 
                                 $registry->getManager()->persist($docpdtdrv);
@@ -1264,6 +1273,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagepdtdrv);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docpdtdrv->getId();
                                 $num_doc = $docpdtdrv->getNumeroDocpdtdrv();
 
@@ -1321,7 +1331,7 @@ class GenerationController extends AbstractController
                                 $docbcburb->setTypeDocument($type_doc);
                                 $docbcburb->setTransmission(true);
                                 $docbcburb->setEtat(true);
-                                $docbcburb->setDelivreDocbcburb(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docbcburb->setDelivreDocbcburb(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docbcburb->setPermis($registry->getRepository(AutorisationPs::class)->find($arraydata->commercant));
 
                                 $registry->getManager()->persist($docbcburb);
@@ -1344,6 +1354,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagebcburb);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docbcburb->getId();
                                 $num_doc = $docbcburb->getNumeroDocbcburb();
 
@@ -1401,7 +1412,7 @@ class GenerationController extends AbstractController
                                 $docbrepf->setTypeDocument($type_doc);
                                 $docbrepf->setTransmission(true);
                                 $docbrepf->setEtat(true);
-                                $docbrepf->setDelivreDocbrepf(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docbrepf->setDelivreDocbrepf(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docbrepf->setCodeAutorisationExportateur($registry->getRepository(AutorisationExportateur::class)->find($arraydata->exportateur));
 
                                 $registry->getManager()->persist($docbrepf);
@@ -1421,7 +1432,7 @@ class GenerationController extends AbstractController
 
                                     $registry->getManager()->persist($pagebrepf);
                                 }
-
+                                $registry->getManager()->flush();
                                 $id_doc = $docbrepf->getId();
                                 $num_doc = $docbrepf->getNumeroDocbrepf();
 
@@ -1479,7 +1490,7 @@ class GenerationController extends AbstractController
                                 $docrsdpf->setTypeDocument($type_doc);
                                 $docrsdpf->setTransmission(true);
                                 $docrsdpf->setEtat(true);
-                                $docrsdpf->setDelivreDocresdpf(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docrsdpf->setDelivreDocresdpf(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docrsdpf->setCodeCommercant($registry->getRepository(Reprise::class)->find($arraydata->commercant));
 
                                 $registry->getManager()->persist($docrsdpf);
@@ -1500,6 +1511,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagersdpf);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docrsdpf->getId();
                                 $num_doc = $docrsdpf->getNumeroDocrsdpf();
                                 if ($docrsdpf->getCodeCommercant()->getPrenoms() && $docrsdpf->getCodeCommercant()->getNom()){
@@ -1554,7 +1566,7 @@ class GenerationController extends AbstractController
                                 $docbcbgfh->setTypeDocument($type_doc);
                                 $docbcbgfh->setTransmission(true);
                                 $docbcbgfh->setEtat(true);
-                                $docbcbgfh->setDelivreDocbcbgfh(\DateTime::createFromFormat('Y-m-d', $date_delivrance));
+                                $docbcbgfh->setDelivreDocbcbgfh(\DateTimeImmutable::createFromFormat('Y-m-d', $date_delivrance));
                                 $docbcbgfh->setCodeContrat($registry->getRepository(ContratBcbgfh::class)->find($arraydata->contrat));
 
                                 $registry->getManager()->persist($docbcbgfh);
@@ -1577,6 +1589,7 @@ class GenerationController extends AbstractController
                                     $registry->getManager()->persist($pagebcbgfh);
                                 }
 
+                                $registry->getManager()->flush();
                                 $id_doc = $docbcbgfh->getId();
                                 $num_doc = $docbcbgfh->getNumeroDocbcbgfh();
                                 if ($docbcbgfh->getCodeContrat()->getCodeExploitant()->getSigle()){
@@ -1623,7 +1636,7 @@ class GenerationController extends AbstractController
 
                 }
 
-                return new JsonResponse(json_encode($reponse));
+                return new JsonResponse($reponse);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
             }
@@ -1648,11 +1661,11 @@ class GenerationController extends AbstractController
         // Enregistrement du document dans la table Suivi de document
         $doc_suivi = new SuiviDoc();
 
-        $doc_suivi->setCreatedAt(new \DateTime());
+        $doc_suivi->setCreatedAt(new \DateTimeImmutable());
         $doc_suivi->setCreatedBy($user);
         $doc_suivi->setIdDocGenere($id_doc);
         $doc_suivi->setNumeroDoc($num_doc);
-        $doc_suivi->setDateDelivrance(DateTime::createFromFormat('Y-m-d', $date_doc));
+        $doc_suivi->setDateDelivrance(DateTimeImmutable::createFromFormat('Y-m-d', $date_doc));
         $doc_suivi->setNbPagesGenerees($nbPages);
         $doc_suivi->setDocumentType($type_doc);
         $doc_suivi->setOperateur($operateur);
@@ -1713,7 +1726,7 @@ class GenerationController extends AbstractController
 
 
 
-                return  new JsonResponse(json_encode($documents));
+                return  new JsonResponse($documents);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
             }
@@ -1754,7 +1767,7 @@ class GenerationController extends AbstractController
                         'dr'=>$reprise->getCodeAttribution()->getCodeForet()->getCodeCantonnement()->getCodeDr()->getDenomination()
                     );
 
-                    return new JsonResponse(json_encode($infos));
+                    return new JsonResponse($infos);
                 }
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -1815,7 +1828,7 @@ class GenerationController extends AbstractController
                             'dr'=>$dr
                         );
 
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     }
                 } else {
                     return $this->redirectToRoute('app_no_permission_user_active');
@@ -1863,7 +1876,7 @@ class GenerationController extends AbstractController
                         'dr'=>$dr
                     );
 
-                    return new JsonResponse(json_encode($infos));
+                    return new JsonResponse($infos);
                 }
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -1914,7 +1927,7 @@ class GenerationController extends AbstractController
                         'dr'=>$dr
                     );
 
-                    return new JsonResponse(json_encode($infos));
+                    return new JsonResponse($infos);
                 }
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -1951,7 +1964,7 @@ class GenerationController extends AbstractController
                         'dr'=>$parcelle->getCodeAttributionPv()->getCodeParcelle()->getCodeCantonnement()->getCodeDr()->getDenomination()
                     );
 
-                    return new JsonResponse(json_encode($infos));
+                    return new JsonResponse($infos);
                 }
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -1991,7 +2004,7 @@ class GenerationController extends AbstractController
                         'lettre'=>$lettre
                     );
 
-                    return new JsonResponse(json_encode($infos));
+                    return new JsonResponse($infos);
                 }
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -2078,7 +2091,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 2){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentbrh::class)->find((int) $id_doc_genere);
@@ -2128,7 +2141,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 3){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentbcbp::class)->find((int) $id_doc_genere);
@@ -2178,7 +2191,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 4){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentetatb::class)->find((int) $id_doc_genere);
@@ -2208,7 +2221,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 5){
                         // Recherche du LJE
                         $doc = $registry->getRepository(Documentlje::class)->find((int) $id_doc_genere);
@@ -2258,7 +2271,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 6){
                         // Recherche du BTGU
                         $doc = $registry->getRepository(Documentbtgu::class)->find((int) $id_doc_genere);
@@ -2308,7 +2321,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 7){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentfp::class)->find((int) $id_doc_genere);
@@ -2358,7 +2371,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 8){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentetate::class)->find((int) $id_doc_genere);
@@ -2408,7 +2421,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 9){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentetate2::class)->find((int) $id_doc_genere);
@@ -2458,7 +2471,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 10){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentetatg::class)->find((int) $id_doc_genere);
@@ -2508,7 +2521,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 11){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentetath::class)->find((int) $id_doc_genere);
@@ -2558,7 +2571,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 12){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentdmp::class)->find((int) $id_doc_genere);
@@ -2608,7 +2621,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 13){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentdmv::class)->find((int) $id_doc_genere);
@@ -2658,7 +2671,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 15){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentpdtdrv::class)->find((int) $id_doc_genere);
@@ -2708,7 +2721,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 18){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentbcburb::class)->find((int) $id_doc_genere);
@@ -2758,7 +2771,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 19){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentbrepf::class)->find((int) $id_doc_genere);
@@ -2808,7 +2821,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 20){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentrsdpf::class)->find((int) $id_doc_genere);
@@ -2858,7 +2871,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     } elseif ($doc_type->getId() == 21){
                         // Recherche du BRH
                         $doc = $registry->getRepository(Documentbcbgfh::class)->find((int) $id_doc_genere);
@@ -2908,7 +2921,7 @@ class GenerationController extends AbstractController
                                 'code'=>'ERROR'
                             );
                         }
-                        return new JsonResponse(json_encode($infos));
+                        return new JsonResponse($infos);
                     }
 
                 }
@@ -2948,7 +2961,7 @@ class GenerationController extends AbstractController
                         'dr'=>$contrat->getCodeForet()->getCodeCantonnement()->getCodeDr()->getDenomination()
                     );
 
-                    return new JsonResponse(json_encode($infos));
+                    return new JsonResponse($infos);
                 }
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -2998,7 +3011,7 @@ class GenerationController extends AbstractController
                     }
                     sort($contrats);
                 }
-                return new JsonResponse(json_encode($contrats));
+                return new JsonResponse($contrats);
 
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');

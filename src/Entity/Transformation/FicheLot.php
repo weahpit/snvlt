@@ -74,7 +74,7 @@ class FicheLot
         return $this->date_lot;
     }
 
-    public function setDateLot(\DateTimeInterface $date_lot): static
+    public function setDateLot(?\DateTimeInterface $date_lot): static
     {
         $this->date_lot = $date_lot;
 

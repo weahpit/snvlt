@@ -4,7 +4,7 @@
     {% trans %}SNVLT{% endtrans%} - {% trans %All }Users{% endtrans %}
 {% endblock %}
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/user.png') }}"  alt="{% trans %}users{% endtrans %}">  {% trans %}All Users{% endtrans %}
     </h2>
 {% endblock %}
@@ -17,10 +17,11 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section p-2 bg-white">
-        <div class="card">
+    <section class="section p-2 bg-white snv-page">
+        <div class="card snv-card">
 
             <div class="card-body">
                 <a class="link  font-weight-bold" style="font-size: 24px;" href="#">{{ 'All users' }}</a>

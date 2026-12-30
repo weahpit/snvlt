@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/loading.png') }}" alt="{% trans %}btgu{% endtrans %}">    Déchargement Grumes BTGU - [Connaissement N° : {{ chargement.numeroPagebtgu }}]
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -27,6 +27,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
 

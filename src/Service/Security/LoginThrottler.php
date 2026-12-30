@@ -7,9 +7,9 @@ namespace App\Service\Security;
  */
 class LoginThrottler
 {
-    private const MAX_PER_ACCOUNT = 5;
+    private const MAX_PER_ACCOUNT = 3;
     private const MAX_PER_IP = 25;
-    private const WINDOW_SECONDS = 900; // 15 minutes
+    private const WINDOW_SECONDS = 300; // 5 minutes
 
     public function __construct(private SecurityRateLimiter $limiter)
     {
@@ -25,6 +25,16 @@ class LoginThrottler
     {
         $this->limiter->hit($this->accountKey($ip, $email), self::WINDOW_SECONDS);
         $this->limiter->hit($this->ipKey($ip), self::WINDOW_SECONDS);
+    }
+
+    public function getBlockedSeconds(string $ip, string $email): int
+    {
+        $accountRemaining = $this->limiter->remainingSeconds($this->accountKey($ip, $email));
+        $ipRemaining = $this->limiter->isOver($this->ipKey($ip), self::MAX_PER_IP)
+            ? $this->limiter->remainingSeconds($this->ipKey($ip))
+            : 0;
+
+        return max($accountRemaining, $ipRemaining);
     }
 
     public function clearLogin(string $ip, string $email): void

@@ -12,7 +12,7 @@
  {% endblock %}
 
         {% block titre_page %}
-            <h2 class="text-dark font-weight-bold mb-2">
+            <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
                 <img src="{{ asset('assets/images/webapp/dashboard.png') }}" alt="tdb">  {% trans %}Dashboard{% endtrans %}
             </h2>
             <div class="d-sm-flex justify-content-xl-between align-items-center mb-2 p-2">
@@ -70,9 +70,11 @@
         {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_dashboard_theme.html.twig' %}
+    <div class="snv-dash">
     <hr>
 
-    <div class="row bg-white " style="border-top: 5px solid darkgreen;">
+    <div class="row bg-white " style="border-top: 0; background: transparent !important;">
         {% if (app.user.codeGroupe.id == 1) %}
             {% include 'tdb_admin/fragments_dashboard/admin_dashboard.html.twig' %}
         {% elseif (app.user.codeOperateur.id == 5) %}
@@ -89,6 +91,8 @@
             {% include 'tdb_admin/fragments_dashboard/ind_dashboard.html.twig' %}
         {% elseif (app.user.codeOperateur.id == 9) %}
             {% include 'tdb_admin/fragments_dashboard/oi_dashboard.html.twig' %}
+        {% elseif (app.user.codeOperateur.id == 10) %}
+            {% include 'tdb_admin/fragments_dashboard/minef_dashboard.html.twig' %}
         {% elseif (app.user.codeOperateur.id == 1) %}
             <div class="mx-auto py-auto alert-success" style="height: 500px;">
                 <img class="mt-5" src="{{ asset('assets/images/logo_snvlt.png') }}" height="350" alt="logo_eaux_et_forets_ci">
@@ -96,6 +100,7 @@
             </div>
         {% endif %}
 
+    </div>
     </div>
         <script src="{{ asset('assets/apexcharts-bundle/dist/apexcharts.min.js') }}"></script>
     <script>
@@ -119,6 +124,14 @@
         function convert_to_date(valeur)
         {
             return stringToDate(valeur, "mm-dd-yyyy","-")
+        }
+
+        function snvRenderChart(selector, options){
+            const el = document.querySelector(selector);
+            if (!el || typeof ApexCharts === 'undefined') { return null; }
+            const chart = new ApexCharts(el, options);
+            chart.render();
+            return chart;
         }
 
         var options_op_essences = {
@@ -170,8 +183,7 @@
             }]
         };
 
-        var chart_op_essence = new ApexCharts(document.querySelector("#donnees_essences"), options_op_essences);
-        chart_op_essence.render();
+        var chart_op_essence = snvRenderChart("#donnees_essences", options_op_essences);
 
         var optionsjauge = {
             series: [{
@@ -201,11 +213,11 @@
                 colors: ['transparent']
             },
             xaxis: {
-                categories: ['PEF', 'PS', 'PV', 'IND', 'PDT DRV'],
+                categories: ['PEF', 'PS', 'PV', 'EXPORT'],
             },
             yaxis: {
                 title: {
-                    text: '$ (thousands)'
+                    text: 'Nombre'
                 }
             },
             fill: {
@@ -220,13 +232,12 @@
             }
         };
 
-        var chart_jauge = new ApexCharts(document.querySelector("#chartjauge"), optionsjauge);
-        chart_jauge.render();
+        var chart_jauge = snvRenderChart("#chartjauge", optionsjauge);
 
         var options = {
             series: [
                 {% for operateur in operateurs %}
-                    {{ operateur.users.count }},
+                    {{ operateurs_counts[operateur.id]|default(0) }},
                 {% endfor %}
             ],
             labels: [
@@ -272,8 +283,7 @@
         };
 
 
-        var chart = new ApexCharts(document.querySelector("#chart_operateurs"), options);
-        chart.render();
+        var chart = snvRenderChart("#chart_operateurs", options);
 
         //Suivi des publications OI
         var options_oi = {
@@ -325,8 +335,7 @@
         };
 
 
-        var chart_oi = new ApexCharts(document.querySelector("#chart_oi_rapports"), options_oi);
-        chart_oi.render();
+        var chart_oi = snvRenderChart("#chart_oi_rapports", options_oi);
 
 
         {#var options_saisies = {#}
@@ -424,8 +433,7 @@
             }
         };
 
-        var chart_quotas_dr = new ApexCharts(document.querySelector("#chart_quotas_dr"), options_quotas_dr);
-        chart_quotas_dr.render();
+        var chart_quotas_dr = snvRenderChart("#chart_quotas_dr", options_quotas_dr);
 
         // Graph Quotas DDEF
         var options_quotas_ddef = {
@@ -511,8 +519,7 @@
             }
         };
 
-        var chart_cef = new ApexCharts(document.querySelector("#chart_cef_data"), options_cef);
-        chart_cef.render();
+        var chart_cef = snvRenderChart("#chart_cef_data", options_cef);
 
 
         var options_parc = {
@@ -542,8 +549,7 @@
             }
         };
 
-        var chart_parc = new ApexCharts(document.querySelector("#chart_parc_usine"), options_parc);
-        chart_parc.render();
+        var chart_parc = snvRenderChart("#chart_parc_usine", options_parc);
 
 
 

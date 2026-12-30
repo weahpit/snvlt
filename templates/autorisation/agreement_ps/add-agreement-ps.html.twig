@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="snv-page-title">
         <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="attribution">  Agréements Produits Secondaires - {% trans %}[ADD]{% endtrans %}
     </h2>
 {% endblock %}
@@ -23,7 +23,10 @@
 {% block page_content %}
     {% set options = option_service.findAll %}
     <link href="{{ asset('assets/dselect-main/dist/css/dselect.css') }}" rel="stylesheet" />
-    <section class="section">
+        {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include '_snvlt_add_form_theme.html.twig' %}
+
+<section class="section snv-page snv-add-page">
         <div class="p-2 w-100 banniere"></div>
         <div class="card">
             <div class="card-body">

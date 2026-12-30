@@ -89,7 +89,7 @@ class AutorisationPs
         return $this->date_delivrance;
     }
 
-    public function setDateDelivrance(\DateTimeInterface $date_delivrance): static
+    public function setDateDelivrance(?\DateTimeInterface $date_delivrance): static
     {
         $this->date_delivrance = $date_delivrance;
 
@@ -101,7 +101,7 @@ class AutorisationPs
         return $this->date_expiration;
     }
 
-    public function setDateExpiration(\DateTimeInterface $date_expiration): static
+    public function setDateExpiration(?\DateTimeInterface $date_expiration): static
     {
         $this->date_expiration = $date_expiration;
 
@@ -149,7 +149,7 @@ class AutorisationPs
         return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(?\DateTimeInterface $created_at): static
     {
         $this->created_at = $created_at;
 

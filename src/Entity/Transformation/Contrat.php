@@ -192,7 +192,7 @@ class Contrat
         return $this->date_contrat;
     }
 
-    public function setDateContrat(\DateTimeInterface $date_contrat): static
+    public function setDateContrat(?\DateTimeInterface $date_contrat): static
     {
         $this->date_contrat = $date_contrat;
 
@@ -240,7 +240,7 @@ class Contrat
         return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(?\DateTimeInterface $created_at): static
     {
         $this->created_at = $created_at;
 

@@ -496,9 +496,6 @@ class NouvelleDemandeController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/{id}/submit", name="app_nouvelle_demande_submit", methods={"POST"})
-     */
     #[Route('/{id}/submit', name: 'app_nouvelle_demande_submit', methods: 'POST')]
     public function submitForValidation(NouvelleDemande $demande): JsonResponse
     {

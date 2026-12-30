@@ -121,7 +121,7 @@ class Billon
         return $this->date_billonnage;
     }
 
-    public function setDateBillonnage(\DateTimeInterface $date_billonnage): static
+    public function setDateBillonnage(?\DateTimeInterface $date_billonnage): static
     {
         $this->date_billonnage = $date_billonnage;
 

@@ -4,6 +4,7 @@ namespace App\Controller\Carto;
 
 use App\Controller\Services\AdministrationService;
 
+use App\Entity\Administration\InventaireForestier;
 use App\Entity\Autorisation\Attribution;
 use App\Entity\Autorisation\Reprise;
 use App\Entity\DocStats\Entetes\Documentbrh;
@@ -369,6 +370,92 @@ class ProjectionsController extends AbstractController
     }
 
     /**
+     * Retourne les arbres LAAC d'une forêt pour la projection cartographique.
+     */
+    #[Route(
+        '/api/spacial-data-layer/lac',
+        name: 'app_spacial_data_layer_lac'
+    )]
+    public function lac(
+        Request $request,
+        ManagerRegistry $registry
+    ): JsonResponse {
+
+        if (!$this->hasCartoAccess()) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Accès non autorisé.'
+            ], 403);
+        }
+
+        $idForet = $request->query->get('id_foret');
+
+        if (!$idForet) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Le paramètre "id_foret" est requis.'
+            ], 400);
+        }
+
+        $foret = $registry
+            ->getRepository(Foret::class)
+            ->find($idForet);
+
+        if (!$foret) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Forêt introuvable.'
+            ], 404);
+        }
+
+        $inventaires = $registry
+            ->getRepository(InventaireForestier::class)
+            ->findBy(
+                [
+                    'code_foret' => $foret,
+                    'lac' => true
+                ],
+                ['numero_arbre' => 'ASC']
+            );
+
+        $data = [];
+
+        foreach ($inventaires as $inventaire) {
+            if ($inventaire->getX() === null || $inventaire->getY() === null) {
+                continue;
+            }
+
+            $data[] = [
+                'id' => $inventaire->getId(),
+                'numero_arbre' => $inventaire->getNumeroArbre(),
+                'essence' => $inventaire->getCodeEssence()
+                    ? $inventaire->getCodeEssence()->getNomVernaculaire()
+                    : null,
+                'x' => $inventaire->getX(),
+                'y' => $inventaire->getY(),
+                'lng' => $inventaire->getLng(),
+                'dm' => $inventaire->getDm(),
+                'volume' => $inventaire->getVolume(),
+                'zone' => $inventaire->getZoneh()
+                    ? $inventaire->getZoneh()->getZone()
+                    : null,
+                'valide' => $inventaire->isValide()
+            ];
+        }
+
+        return $this->json([
+            'success' => true,
+            'foret' => [
+                'id' => $foret->getId(),
+                'numero_foret' => $foret->getNumeroForet(),
+                'denomination' => $foret->getDenomination()
+            ],
+            'total' => count($data),
+            'data' => $data
+        ]);
+    }
+
+    /**
      * Retourne les positions géographiques des billes BRH.
      */
     #[Route(
@@ -448,6 +535,10 @@ class ProjectionsController extends AbstractController
             SELECT
                 e.*,
                 l.*,
+                f.id AS foret_id,
+                f.numero_foret AS foret_numero,
+                f.denomination AS foret_denomination,
+                d.num_foret AS document_num_foret,
 
                 ST_AsGeoJSON(
                     ST_Transform(
@@ -466,6 +557,21 @@ class ProjectionsController extends AbstractController
 
             INNER JOIN metier.essence e
                 ON l.nom_essencebrh_id = e.id
+
+            LEFT JOIN metier.pagebrh p
+                ON p.id = l.code_pagebrh_id
+
+            LEFT JOIN metier.documentbrh d
+                ON d.id = p.code_docbrh_id
+
+            LEFT JOIN metier.reprise r
+                ON r.id = d.code_reprise_id
+
+            LEFT JOIN metier.attribution a
+                ON a.id = r.code_attribution_id
+
+            LEFT JOIN metier.foret f
+                ON f.id = a.code_foret_id
 
             WHERE l.code_pagebrh_id = :id_chargement
         ";

@@ -56,6 +56,20 @@ class SecurityRateLimiter
         return (int) $data['count'];
     }
 
+    public function remainingSeconds(string $key): int
+    {
+        $item = $this->cache->getItem($this->normalizeKey($key));
+        if (!$item->isHit()) {
+            return 0;
+        }
+        $data = $item->get();
+        if (!is_array($data) || ($data['exp'] ?? 0) < time()) {
+            return 0;
+        }
+
+        return max(0, (int) ($data['exp'] ?? 0) - time());
+    }
+
     public function reset(string $key): void
     {
         $this->cache->deleteItem($this->normalizeKey($key));

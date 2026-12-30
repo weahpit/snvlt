@@ -117,7 +117,7 @@ class Contacter
         return $this->creatded_at;
     }
 
-    public function setCreatdedAt(\DateTimeInterface $creatded_at): static
+    public function setCreatdedAt(?\DateTimeInterface $creatded_at): static
     {
         $this->creatded_at = $creatded_at;
 

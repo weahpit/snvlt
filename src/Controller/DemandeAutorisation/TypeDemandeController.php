@@ -23,9 +23,8 @@ use App\Entity\DemandeAutorisation\TypeDocument;
  */
 class TypeDemandeController extends AbstractController
 {
-    /**
-     * @Route("/index", name="app_type_demandes_index")
-     */
+
+    #[Route("/index", name: "app_type_demandes_index")]
     public function index(MenuRepository $menus, NotificationRepository $notification, MenuPermissionRepository $permissions, UserRepository $userRepository): Response
     {
         $user = $userRepository->find($this->getUser());
@@ -64,9 +63,7 @@ class TypeDemandeController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/data", name="app_type_Demande_data", methods={"GET"})
-     */
+    #[Route("/data", name: "app_type_Demande_data", methods: 'GET')]
     public function getData(EntityManagerInterface $em): JsonResponse
     {
         try {
@@ -88,9 +85,7 @@ class TypeDemandeController extends AbstractController
         }
     }
 
-    /**
-     * @Route("/form", name="app_type_Demande_form")
-     */
+    #[Route("/form", name: "app_type_Demande_form")]
     public function form(Request $request, EntityManagerInterface $em): Response
     {
         $id = $request->query->get('id');
@@ -107,9 +102,7 @@ class TypeDemandeController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/save", name="app_type_demande_save", methods={"POST"})
-     */
+    #[Route("/save", name: "app_type_demande_save", methods: 'POST')]
     public function save(Request $request, EntityManagerInterface $em): JsonResponse
     {
         try {
@@ -171,10 +164,7 @@ class TypeDemandeController extends AbstractController
         }
     }
 
-
-    /**
-     * @Route("/{id}/details", name="app_type_demande_details", methods={"GET"})
-     */
+    #[Route("/{id}/details", name: "app_type_demande_details", methods: 'GET')]
     public function getDetails(TypeDemande $typeDemande, EntityManagerInterface $em): JsonResponse
     {
         try {
@@ -211,9 +201,7 @@ class TypeDemandeController extends AbstractController
         }
     }
 
-    /**
-     * @Route("/{id}/documents", name="app_type_demande_save_documents", methods={"POST"})
-     */
+    #[Route("/{id}/documents", name: "app_type_demande_save_documents", methods: 'POST')]
     public function saveDocuments(Request $request, TypeDemande $typeDemande, EntityManagerInterface $em): JsonResponse
     {
         try {

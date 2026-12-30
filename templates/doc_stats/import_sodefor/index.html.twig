@@ -1,20 +1,144 @@
-{% extends 'base.html.twig' %}
+{% extends 'template_base.html.twig' %}
 
-{% block title %}Hello ImportSodeforController!{% endblock %}
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Importation SODEFOR
+{% endblock %}
 
-{% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
+        <img src="{{ asset('assets/images/webapp/e-bordereau.png') }}" height="64" alt="Importation SODEFOR"> Importation SODEFOR
+    </h2>
+{% endblock %}
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/xampp/htdocs/svl/src/Controller/DocStats/ImportSodeforController.php</code></li>
-        <li>Your template at <code>C:/xampp/htdocs/svl/templates/doc_stats/import_sodefor/index.html.twig</code></li>
-    </ul>
-</div>
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
+        <div class="snv-hero snv-hero-green">
+            <div class="snv-hero-left">
+                <div class="snv-hero-icon"><i class="mdi mdi-database-import"></i></div>
+                <div>
+                    <h1 class="snv-hero-title">Données SODEFOR</h1>
+                    <p class="snv-hero-sub">Importez les données de chargement au format e-bordereau dans la plateforme SNVLT.</p>
+                </div>
+            </div>
+            <div class="snv-hero-actions">
+                {% if is_granted('ROLE_SODEFOR') or is_granted('ROLE_ADMIN') or is_granted('ROLE_MINEF') or is_granted('ROLE_DPIF_SAISIE') %}
+                    <a href="{{ path('app_doc_stats_entetes_document_api') }}" class="snv-btn snv-btn-light">
+                        <i class="mdi mdi-file-upload-outline"></i> Ouvrir l'interface d'import
+                    </a>
+                {% endif %}
+                <a href="{{ asset('data/modele-e-bordereau.zip') }}" class="snv-btn snv-btn-ghost">
+                    <i class="mdi mdi-download"></i> Modèle e-bordereau
+                </a>
+            </div>
+        </div>
+
+        <div class="snv-stats snv-stats-3">
+            <div class="snv-stat">
+                <div class="snv-stat-ico green"><i class="mdi mdi-factory"></i></div>
+                <div>
+                    <p class="snv-stat-label">Usines destinataires</p>
+                    <p class="snv-stat-value">{{ usines_dest|length }}</p>
+                </div>
+            </div>
+            <div class="snv-stat">
+                <div class="snv-stat-ico green"><i class="mdi mdi-pine-tree"></i></div>
+                <div>
+                    <p class="snv-stat-label">Périmètres forestiers</p>
+                    <p class="snv-stat-value">{{ liste_forets|length }}</p>
+                </div>
+            </div>
+            <div class="snv-stat">
+                <div class="snv-stat-ico amber"><i class="mdi mdi-file-delimited-outline"></i></div>
+                <div>
+                    <p class="snv-stat-label">Format attendu</p>
+                    <p class="snv-stat-value" style="font-size:1.05rem;">CSV · 4 Mo max.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="snv-card mb-3">
+            <div class="snv-toolbar">
+                <h2 class="snv-toolbar-title"><i class="mdi mdi-information-outline"></i> Déroulement de l'importation</h2>
+                <span class="snv-count"><i class="mdi mdi-shield-check-outline"></i> Traitement sécurisé</span>
+            </div>
+            <div class="p-3">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:14px;">
+                            <span class="snv-badge snv-badge-ok mb-2">Étape 1</span>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Télécharger le modèle</h3>
+                            <p class="snv-muted mb-0">Utilisez le modèle officiel e-bordereau pour préparer vos données de chargement.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:14px;">
+                            <span class="snv-badge snv-badge-retire mb-2">Étape 2</span>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Préparer le fichier CSV</h3>
+                            <p class="snv-muted mb-0">Renseignez l'usine, le feuillet, la date, la forêt, l'exploitant, l'essence, les coordonnées et le volume.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:14px;">
+                            <span class="snv-badge snv-badge-abandon mb-2">Étape 3</span>
+                            <h3 class="h6 fw-bold mt-2 mb-1">Charger et contrôler</h3>
+                            <p class="snv-muted mb-0">Déposez le fichier dans l'interface d'import, puis vérifiez le résultat du traitement et les lignes rejetées.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 p-3" style="background:#edf5ef;border:1px solid #d5e6db;border-radius:14px;">
+                    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                        <div>
+                            <strong class="d-block">Prêt à importer vos données SODEFOR ?</strong>
+                            <span class="snv-muted">L'interface d'import e-bordereau est disponible pour les profils autorisés.</span>
+                        </div>
+                        {% if is_granted('ROLE_SODEFOR') or is_granted('ROLE_ADMIN') or is_granted('ROLE_MINEF') or is_granted('ROLE_DPIF_SAISIE') %}
+                            <a href="{{ path('app_doc_stats_entetes_document_api') }}" class="snv-btn snv-btn-primary">
+                                <i class="mdi mdi-arrow-right-circle-outline"></i> Accéder à l'import
+                            </a>
+                        {% else %}
+                            <span class="snv-badge snv-badge-retire"><i class="mdi mdi-lock-outline"></i> Accès réservé aux profils autorisés</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if liste_forets|length > 0 %}
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <h2 class="snv-toolbar-title"><i class="mdi mdi-pine-tree"></i> Périmètres forestiers disponibles</h2>
+                <span class="snv-count">{{ liste_forets|length }} forêt(s)</span>
+            </div>
+            <div class="snv-table-wrap">
+                <table class="snv-table">
+                    <thead>
+                    <tr>
+                        <th>N° Forêt</th>
+                        <th>Dénomination</th>
+                        <th>Type</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for foret in liste_forets|slice(0, 12) %}
+                        <tr>
+                            <td><span class="snv-badge snv-badge-foret">{{ foret.numeroForet }}</span></td>
+                            <td>{{ foret.denomination }}</td>
+                            <td>{{ foret.codeTypeForet ? foret.codeTypeForet.libelle : '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
 {% endblock %}

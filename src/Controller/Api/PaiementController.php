@@ -74,10 +74,7 @@ class PaiementController extends AbstractController
     }
 
 
-    /**
-     * @Route("/admin/user/pef", name="app_user_pef_data", methods={"GET"})
-     */
-
+    #[Route("/paiement/new", name: "app_user_pef_data", methods: "GET")]
     public function getUserPefs(EntityManagerInterface $em): JsonResponse
     {
         $user = $this->getUser();
@@ -109,10 +106,7 @@ class PaiementController extends AbstractController
     }
 
 
-
-    /**
-     * @Route("/paiement/transactions", name="api_create_transaction", methods={"POST"})
-     */
+    #[Route("/paiement/transactions", name: "api_create_transaction", methods: "POST")]
     public function createTransaction(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);

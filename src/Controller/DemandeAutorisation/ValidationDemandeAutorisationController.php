@@ -231,9 +231,7 @@ class ValidationDemandeAutorisationController extends AbstractController
         return new JsonResponse($data);
     }
 
-    /**
-     * @Route("/{id}/rejected-documents", name="app_validation_demande_rejected_documents", methods={"GET"})
-     */
+    #[Route("/{id}/rejected-documents", name: "app_validation_demande_rejected_documents", methods: 'GET')]
     public function getRejectedDocuments(NouvelleDemande $demande): JsonResponse
     {
         $rejectedDocuments = [];

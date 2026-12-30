@@ -36,10 +36,7 @@ class GenericReferenceController extends AbstractController
         return $titles[$entityName] ?? 'Gestion de Référence';
     }
 
-
-    /**
-     * @Route("/{entityName}/index", name="app_generic_reference_index")
-     */
+    #[Route("/{entityName}/index", name: "app_generic_reference_index")]
     public function index(string $entityName, MenuRepository $menus, NotificationRepository $notification, MenuPermissionRepository $permissions, UserRepository $userRepository): Response
     {
         $entityClass = $this->getEntityClass($entityName);
@@ -70,9 +67,7 @@ class GenericReferenceController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/{entityName}/data", name="app_generic_reference_data", methods={"GET"})
-     */
+    #[Route("/{entityName}/data", name: "app_generic_reference_data", methods: 'GET')]
     public function getData(string $entityName, EntityManagerInterface $em): JsonResponse
     {
         $entityClass = $this->getEntityClass($entityName);
@@ -98,9 +93,7 @@ class GenericReferenceController extends AbstractController
         }
     }
 
-    /**
-     * @Route("/{entityName}/save", name="app_generic_reference_save", methods={"POST"})
-     */
+    #[Route("/{entityName}/save", name: "app_generic_reference_save", methods: 'POST')]
     public function save(string $entityName, Request $request, EntityManagerInterface $em): JsonResponse
     {
         $entityClass = $this->getEntityClass($entityName);

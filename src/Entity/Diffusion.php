@@ -106,7 +106,7 @@ class Diffusion
         return $this->date_emission;
     }
 
-    public function setDateEmission(\DateTimeInterface $date_emission): static
+    public function setDateEmission(?\DateTimeInterface $date_emission): static
     {
         $this->date_emission = $date_emission;
 

@@ -78,9 +78,8 @@ class PaiementWorkflowController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/paiement/new", name="app_paiement_workflow")
-     */
+
+    #[Route("/paiement/new", name: "app_paiement_workflow")]
     public function index(
         Request $request,
         UrlGeneratorInterface $urlGenerator,

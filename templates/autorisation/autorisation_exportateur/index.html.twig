@@ -5,12 +5,18 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/exports_aproval.png') }}" alt="attribution">  {% trans %}Export/Import Authorization{% endtrans %}
-    </h2>
-    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
-            <a class="btn btn-inverse-danger p-2 mt-2" style="border: 0px; font-size: 16px;" href="{{ path('autorisationexpimp.edit') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>{% trans %}Add{% endtrans %}</a>
+    <div class="snv-hero snv-hero-blue">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-export"></i></span>
+            <div>
+                <h2 class="snv-hero-title">{% trans %}Export/Import Authorization{% endtrans %}</h2>
+                <p class="snv-hero-sub">Suivez les autorisations d'exportation et d'importation délivrées aux opérateurs.</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('autorisationexpimp.edit') }}">
+                <i class="mdi mdi-plus-circle-outline"></i>{% trans %}Add{% endtrans %}
+            </a>
         </div>
     </div>
 {% endblock %}
@@ -20,34 +26,65 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section">
-        <table class="table table-responsive-sm bg-white" id="autorisationexport">
-            <thead>
-            <tr style="background: #0e5e73; color: #f0fcf0;">
-                <th style="font-size: 18px;">{% trans %}Authorization No{% endtrans %}</th>
-                <th style="font-size: 18px;">{% trans %}Authorization Date{% endtrans %}</th>
-                <th style="font-size: 18px;">{% trans %}Exporter{% endtrans %}</th>
-                <th style="font-size: 18px;">{% trans %}Cantonment{% endtrans %}</th>
-                <th style="font-size: 18px;">{% trans %}Actions{% endtrans %}</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for autorisation in autorisationexports %}
-                {% if(autorisation.reprise) %}
-                    <tr class="alert-success">
-                {% else %}
-                    <tr class="alert-danger">
-                {% endif %}
-                <td class="text-dark fw-bold"><a class="text-dark fw-bold editBtn" style="font-size: 16px; font-weight: bold;" href="#" id="{{ autorisation.id }}">{{ autorisation.numeroAutorisation }}</a></td>
-                <td class="text-dark fw-bold text-center">{{ autorisation.dateAutorisation | date('d/m/Y') }}</td>
-                <td class="text-dark fw-bold"><span class="badge p-1 bg-dark text-white" style="font-size: 16px;border-radius: 10px;">{{ autorisation.codeAgreement.codeExportateur.raisonSocialeExportateur }} - [{{ autorisation.codeAgreement.codeExportateur.codeExportateur }}]</span></td>
-                <td class="text-dark fw-bold">{{ autorisation.codeAgreement.codeExportateur.codeCantonnement.nomCantonnement }}</a></td>
-                <td class="text-dark fw-bold"><a class="btn btn-sm text-danger"><i class="mdi mdi-cancel" style="font-size:  24px;" title="Retirer / Abandonner..."></i></a></td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+    {% set nb_total = autorisationexports|length %}
+    {% set nb_ok = 0 %}
+    {% for autorisation in autorisationexports %}
+        {% if autorisation.reprise %}{% set nb_ok = nb_ok + 1 %}{% endif %}
+    {% endfor %}
+    {% set nb_off = nb_total - nb_ok %}
+    <section class="section snv-page">
+        <div class="snv-stats snv-stats-3">
+            <div class="snv-stat">
+                <span class="snv-stat-ico blue"><i class="mdi mdi-format-list-numbered"></i></span>
+                <div><p class="snv-stat-label">Total autorisations</p><p class="snv-stat-value">{{ nb_total }}</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico green"><i class="mdi mdi-check-circle-outline"></i></span>
+                <div><p class="snv-stat-label">Actives</p><p class="snv-stat-value">{{ nb_ok }}</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico red"><i class="mdi mdi-close-circle-outline"></i></span>
+                <div><p class="snv-stat-label">Inactives</p><p class="snv-stat-value">{{ nb_off }}</p></div>
+            </div>
+        </div>
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <div class="snv-toolbar-left">
+                    <h3 class="snv-toolbar-title"><i class="mdi mdi-format-list-bulleted"></i> Liste des autorisations</h3>
+                    <span class="snv-count">{{ nb_total }} enregistrement(s)</span>
+                </div>
+            </div>
+            <div class="snv-table-wrap">
+                <table class="table snv-table" id="autorisationexport">
+                    <thead>
+                    <tr>
+                        <th>{% trans %}Authorization No{% endtrans %}</th>
+                        <th>{% trans %}Authorization Date{% endtrans %}</th>
+                        <th>{% trans %}Exporter{% endtrans %}</th>
+                        <th>{% trans %}Cantonment{% endtrans %}</th>
+                        <th>{% trans %}Actions{% endtrans %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for autorisation in autorisationexports %}
+                        {% if(autorisation.reprise) %}
+                            <tr>
+                        {% else %}
+                            <tr class="snv-row-off">
+                        {% endif %}
+                        <td><a class="snv-link editBtn" href="#" id="{{ autorisation.id }}">{{ autorisation.numeroAutorisation }}</a></td>
+                        <td class="text-center">{{ autorisation.dateAutorisation | date('d/m/Y') }}</td>
+                        <td><span class="snv-badge-foret">{{ autorisation.codeAgreement.codeExportateur.raisonSocialeExportateur }} - [{{ autorisation.codeAgreement.codeExportateur.codeExportateur }}]</span></td>
+                        <td>{{ autorisation.codeAgreement.codeExportateur.codeCantonnement.nomCantonnement }}</td>
+                        <td><a class="snv-btn snv-btn-danger" title="Retirer / Abandonner..."><i class="mdi mdi-cancel"></i></a></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </section>
 
     <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>

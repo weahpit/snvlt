@@ -26,7 +26,8 @@
 
 {% block page_content %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section">
+    {% include '_snvlt_theme.html.twig' %}
+    <section class="section snvlt-modern-page">
         <div class="card">
             <div class="card-body">
                 <table class="table table-responsive" id="drs">

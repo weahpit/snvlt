@@ -262,11 +262,11 @@ class RepriseController extends AbstractController
                         //}
 
                     }
-                    return new JsonResponse(json_encode($liste_docs));
+                    return new JsonResponse($liste_docs);
 
                 } else {
                     $response = false;
-                    return new JsonResponse(json_encode($response));
+                    return new JsonResponse($response);
                 }
 
             } else {
@@ -302,7 +302,7 @@ class RepriseController extends AbstractController
                     'libelle' => $doc->getLibelleDocument()
                 );
             }
-            return new JsonResponse(json_encode($liste_docs_reprise));
+            return new JsonResponse($liste_docs_reprise);
         }
     }
 
@@ -348,12 +348,55 @@ class RepriseController extends AbstractController
                         'CODE' => 'ERROR'
                     );
                 }
-                return new JsonResponse(json_encode($suspendre_reprise));
+                return new JsonResponse($suspendre_reprise);
             } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }
         }
     }
+    #[Route('snvlt/reprise/suspendre', name: 'suspendre_reprise_ajax', methods: ['POST'])]
+    public function suspendre_reprise_ajax(
+        ManagerRegistry $registry,
+        UserRepository $userRepository,
+        Request $request,
+    ): JsonResponse {
+        if (!$request->getSession()->has('user_session') || !$this->getUser()) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Session expirée.'], 401);
+        }
+        if (!$this->isGranted('ROLE_MINEF') && !$this->isGranted('ROLE_ADMIN')) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Accès refusé.'], 403);
+        }
+
+        $idReprise = (int) $request->request->get('id_reprise', 0);
+        $motif = trim((string) $request->request->get('motif', ''));
+        if ($idReprise <= 0 || $motif === '') {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Le motif de suspension est obligatoire.']);
+        }
+
+        $user = $userRepository->find($this->getUser());
+        $reprise = $registry->getRepository(Reprise::class)->find($idReprise);
+        if (!$reprise) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Reprise introuvable.']);
+        }
+
+        $reprise->setStatut(false);
+        $reprise->setMotif($motif);
+        $registry->getManager()->persist($reprise);
+        $registry->getManager()->flush();
+
+        $this->administrationService->save_action(
+            $user,
+            'REPRISE',
+            'SUSPENSION DE LA REPRISE',
+            new \DateTimeImmutable(),
+            'La reprise N° ' . $reprise->getNumeroAutorisation() . ' du ' .
+            ($reprise->getDateAutorisation() ? $reprise->getDateAutorisation()->format('d/m/Y') : '') .
+            ' a été suspendue avec succès par ' . $user . '. Motif : ' . $motif
+        );
+
+        return new JsonResponse(['CODE' => 'SUCCESS', 'message' => 'Reprise suspendue avec succès.']);
+    }
+
     #[Route('snvlt/reprise/restaure/{id_reprise}', name: 'restaure_reprise')]
     public function restaure_reprise(
         ManagerRegistry $registry,
@@ -395,7 +438,7 @@ class RepriseController extends AbstractController
                         'CODE' => 'ERROR'
                     );
                 }
-                return new JsonResponse(json_encode($restaure_reprise));
+                return new JsonResponse($restaure_reprise);
             } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }
@@ -431,48 +474,58 @@ class RepriseController extends AbstractController
                         'CODE' => 'ERROR'
                     );
                 }
-                return new JsonResponse(json_encode($infos));
+                return new JsonResponse($infos);
             } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }
         }
     }
- #[Route('snvlt/reprise/getAllReprises', name: 'getAllreprises')]
+    #[Route('snvlt/reprise/getAllReprises', name: 'getAllreprises')]
     public function getAllreprises(
         ManagerRegistry $registry,
         UserRepository $userRepository,
         User $user = null,
         Request $request,
         RepriseRepository $repriseRepository,
-    ){
-        if(!$request->getSession()->has('user_session') or !$this->getUser()){
-            return $this->redirectToRoute('app_login');
-        } else {
-            if ($this->isGranted('ROLE_MINEF') or  $this->isGranted('ROLE_ADMIN'))
-            {
-                $user = $userRepository->find($this->getUser());
-                $infos = array();
-                $exo = $request->getSession()->get("exercice");
-                $exercice = $registry->getRepository(Exercice::class)->find((int) $exo);
-                $reprises = $repriseRepository->findBy([
-                    'exercice'=>$exercice,
-                    'statut'=>true
-                ]);
-                foreach($reprises as $reprise){
-                    $infos[] = array(
-                        'id'=>$reprise->getId(),
-                        'autorisation'=> $reprise->getNumeroAutorisation() . " du ". $reprise->getDateAutorisation()->format("d/m/Y"),
-                        'date_reprise'=>$reprise->getDateAutorisation()->format("d/m/Y"),
-                        'foret'=>$reprise->getCodeAttribution()->getCodeForet()->getDenomination(),
-                        'attributaire'=>$reprise->getCodeAttribution()->getCodeExploitant()->getSigle() ? $reprise->getCodeAttribution()->getCodeExploitant()->getSigle() : $reprise->getCodeAttribution()->getCodeExploitant()->getRaisonSocialeExploitant(),
-                        'statut'=>$reprise->isStatut()
-                    );
-                }
-                return new JsonResponse(json_encode($infos));
-            } else {
-                return  $this->redirectToRoute('app_no_permission_user_active');
-            }
+    ): JsonResponse {
+        if (!$request->getSession()->has('user_session') || !$this->getUser()) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Session expirée.'], 401);
         }
+        if (!$this->isGranted('ROLE_MINEF') && !$this->isGranted('ROLE_ADMIN')) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Accès refusé.'], 403);
+        }
+
+        $exo = $request->getSession()->get('exercice');
+        $exercice = $registry->getRepository(Exercice::class)->find((int) $exo);
+        $reprises = $repriseRepository->findBy(['exercice' => $exercice], ['id' => 'DESC']);
+
+        $infos = [];
+        foreach ($reprises as $reprise) {
+            $attribution = $reprise->getCodeAttribution();
+            $foret = $attribution ? $attribution->getCodeForet() : null;
+            $exploitant = $attribution ? $attribution->getCodeExploitant() : null;
+            $date = $reprise->getDateAutorisation();
+
+            $attributaire = '-';
+            if ($exploitant) {
+                $attributaire = $exploitant->getSigle() ?: $exploitant->getRaisonSocialeExploitant();
+            }
+
+            $infos[] = [
+                'id' => $reprise->getId(),
+                'numero_autorisation' => $reprise->getNumeroAutorisation(),
+                'date_autorisation' => $date ? $date->format('Y-m-d') : '',
+                'autorisation' => $reprise->getNumeroAutorisation() . ' du ' . ($date ? $date->format('d/m/Y') : '-'),
+                'date_reprise' => $date ? $date->format('d/m/Y') : '-',
+                'foret' => $foret ? $foret->getDenomination() : '-',
+                'foret_id' => $attribution ? $attribution->getId() : 0,
+                'attributaire' => $attributaire,
+                'statut' => (bool) $reprise->isStatut(),
+                'motif' => $reprise->getMotif() ?? '',
+            ];
+        }
+
+        return new JsonResponse($infos);
     }
 
     #[Route('snvlt/reprise/editData/{data}', name: 'json_add_reprise')]
@@ -551,7 +604,7 @@ class RepriseController extends AbstractController
                         'code'=>"bad_data"
                     );
                 }
-                return new JsonResponse(json_encode($response));
+                return new JsonResponse($response);
             } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }

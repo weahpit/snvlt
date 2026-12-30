@@ -101,7 +101,7 @@ class Documentbcburb
         return $this->delivre_docbcburb;
     }
 
-    public function setDelivreDocbcburb(\DateTimeInterface $delivre_docbcburb): static
+    public function setDelivreDocbcburb(?\DateTimeInterface $delivre_docbcburb): static
     {
         $this->delivre_docbcburb = $delivre_docbcburb;
 
@@ -209,7 +209,7 @@ class Documentbcburb
         return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(?\DateTimeInterface $created_at): static
     {
         $this->created_at = $created_at;
 

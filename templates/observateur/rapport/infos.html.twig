@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/publish_report.png') }}" alt="rapport">  Soumission du rapport N° {{ rapport_oi.id }} - <span class="badge p-2 bg-danger text-white" style="font-size: 16px;" >{{ rapport_oi.codeOi.sigle }}</span>
     </h2>
 {% endblock %}
@@ -20,6 +20,8 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
 
     <section class="section">
@@ -64,4 +66,6 @@
         let table1 = document.querySelector('#oi');
         let dataTable = new simpleDatatables.DataTable(table1);
     </script>
+
+    </div>
 {% endblock %}

@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/stock_wood.png') }}" alt="{% trans %}stock{% endtrans %}">
 
          {% trans %}Forest Site Stock{% endtrans %}
@@ -27,12 +27,15 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
-    <section class="section">
+    <section class="section snv-page">
         <div class="alert-primary" style="height: 40px;">
             <select name="exploitants" id="exploitants" style="margin: 5px;background-color: #ffffff; ">
 
@@ -50,7 +53,7 @@
 
             <label id="lbl_infos"></label>
         </div>
-        <div class="card">
+        <div class="card snv-card">
 
             <div class="card-body">
                 <div class="mb-3">
@@ -62,9 +65,16 @@
                 <div class="p-2 div_resultats text-center"></div>
             </div>
         </div>
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="font-weight-bold text-dark mb-2"><i class="mdi mdi-map-marker-radius me-1"></i> Cartographie des arbres abattus (X / Y — zone hémisphérique)</h5>
+                <div id="chantier_map" class="snvlt-map"></div>
+            </div>
+        </div>
 
     </section>
 
+    {% include 'doc_stats/entetes/_carto_partial.html.twig' %}
     <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
 
@@ -130,6 +140,7 @@
             })
         }
         function liste_arbres(id_foret, critere){
+            var foretNumeroSelection = $('#forets option:selected').text().trim();
             var contenu = '';
             var nb_elts = 0;
             var volume = 0;
@@ -170,6 +181,7 @@
                             let lignes = JSON.parse(response);
                             if(lignes.length === 0){
                                 document.querySelector('.div_resultats').innerHTML = '<h3 class="text-danger font-weight-bold text-center mt-5">Aucune donnée disponible</h3>';
+                                if (window.snvltCarto) { snvltCarto.render('chantier_map', [], {iconType:'tree', pointLabel:'Arbre', pointColor:'#1f7a45', legendTitle:'Légende CC', forestNumber: $('#forets option:selected').text().trim(), forestName: 'Forêt ' + $('#forets option:selected').text().trim()}); }
                             } else{
                                 document.querySelector('.div_resultats').innerHTML = '<img class="spinload my-auto" src="{{ asset('assets/icons/spinner3.gif') }}" alt="spinner" height="250" style="margin-top: -8px;">';
                                 for(var i = 0; i < lignes.length ; i++){
@@ -280,6 +292,7 @@
                                 }
                                 contenu = contenu + '</tbody></table>';
                                 document.querySelector('.div_resultats').innerHTML = contenu;
+                                if (window.snvltCarto) { snvltCarto.render('chantier_map', lignes, {xKey:'x_arbre', yKey:'y_arbre', zoneKey:'zh_arbre', numKey:'numero_ligne', essenceKey:'essence', volKey:'cubage_arbre', iconType:'tree', pointLabel:'Arbre', pointColor:'#1f7a45', legendTitle:'Légende CC', forestNumber: foretNumeroSelection, forestName: 'Forêt ' + foretNumeroSelection}); }
                                 document.querySelector('.titre_resultat').innerHTML = 'Liste des arbres abattus [nb : <span class="text-danger">' + nb_elts.toLocaleString() + '</span>   volume :<span class="text-danger">' + Math.round(volume).toLocaleString() + ' m<sup>3</sup>]</span>';
 
                                 dataTableSnvlt("#data_cp", "Parc Chantier", 10)
@@ -352,6 +365,7 @@
                             contenu = contenu + '</tbody></table>';
 
                             document.querySelector('.div_resultats').innerHTML = contenu;
+                            if (window.snvltCarto) { snvltCarto.render('chantier_map', lignes, {xKey:'x_arbre', yKey:'y_arbre', zoneKey:'zh_arbre', numKey:'numero_ligne', essenceKey:'essence', volKey:'cubage_arbre', iconType:'tree', pointLabel:'Arbre', pointColor:'#1f7a45', legendTitle:'Légende CC', forestNumber: foretNumeroSelection, forestName: 'Forêt ' + foretNumeroSelection}); }
                             document.querySelector('.titre_resultat').innerHTML = titre + '[nb : <span class="text-danger">' + nb_elts.toLocaleString() + '   volume : <span class="text-danger">' + volume.toLocaleString() + ' m<sup>3</sup></span>]</span>';
 
                             dataTableSnvlt("#data_cp", titre, 10)
@@ -368,4 +382,6 @@
 
         }
     </script>
+
+    </div>
 {% endblock %}

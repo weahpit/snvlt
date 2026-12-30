@@ -2,6 +2,9 @@
     <a class="text-center" href="{{ url('app_portail') }}"><img height="64" style="width:256px;" src="{{ asset('assets/images/') }}boislegal_logo.png" alt="Logo Bois légal" class="logo_snvlt"></a>
 
     <div id="auth_error" class="alert alert-danger text-center" style="display:none;border-radius:12px;margin:12px 0;" role="alert"></div>
+    {% if app.request.query.get('session') == 'fermee' %}
+        <div class="alert alert-warning text-center" role="alert" style="border-radius:12px;margin:12px 0;">Votre session a été fermée car une nouvelle connexion a été effectuée sur ce compte.</div>
+    {% endif %}
 
     {% if mode_2fa %}
         <div class="form-bg-blue auth-2fa-panel" style="border-top: darkgreen solid 4px;">

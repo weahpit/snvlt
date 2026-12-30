@@ -1,20 +1,128 @@
-{% extends 'base.html.twig' %}
+{% extends 'template_base.html.twig' %}
 
-{% block title %}Hello DocumentationOperateurAdminController!{% endblock %}
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Aide SNVLT
+{% endblock %}
 
-{% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+{% block titre_page %}
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
+        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" height="64" alt="Aide SNVLT"> Aide SNVLT
+    </h2>
+{% endblock %}
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code><a href="{{ 'C:/test2/src/Controller/DocumentationOperateurAdminController.php'|file_link(0) }}">src/Controller/DocumentationOperateurAdminController.php</a></code></li>
-        <li>Your template at <code><a href="{{ 'C:/test2/templates/documentation_operateur_admin/index_old.html.twig'|file_link(0) }}">templates/documentation_operateur_admin/index.html.twig</a></code></li>
-    </ul>
-</div>
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
+        <div class="snv-hero snv-hero-green">
+            <div class="snv-hero-left">
+                <div class="snv-hero-icon"><i class="mdi mdi-help-circle-outline"></i></div>
+                <div>
+                    <h1 class="snv-hero-title">Centre d'aide SNVLT</h1>
+                    <p class="snv-hero-sub">Retrouvez les repères essentiels pour utiliser la plateforme et vos modules métier.</p>
+                </div>
+            </div>
+            <div class="snv-hero-actions">
+                <a href="{{ path('app_tdb_admin') }}" class="snv-btn snv-btn-light"><i class="mdi mdi-view-dashboard-outline"></i> Tableau de bord</a>
+            </div>
+        </div>
+
+        <div class="snv-stats">
+            <div class="snv-stat">
+                <div class="snv-stat-ico green"><i class="mdi mdi-login"></i></div>
+                <div><p class="snv-stat-label">Accès</p><p class="snv-stat-value" style="font-size:1rem;">Compte et 2FA</p></div>
+            </div>
+            <div class="snv-stat">
+                <div class="snv-stat-ico blue"><i class="mdi mdi-file-tree-outline"></i></div>
+                <div><p class="snv-stat-label">Métier</p><p class="snv-stat-value" style="font-size:1rem;">Traçabilité du bois</p></div>
+            </div>
+            <div class="snv-stat">
+                <div class="snv-stat-ico amber"><i class="mdi mdi-magnify"></i></div>
+                <div><p class="snv-stat-label">Analyse</p><p class="snv-stat-value" style="font-size:1rem;">Requêtes et extraction</p></div>
+            </div>
+            <div class="snv-stat">
+                <div class="snv-stat-ico purple"><i class="mdi mdi-shield-check-outline"></i></div>
+                <div><p class="snv-stat-label">Sécurité</p><p class="snv-stat-value" style="font-size:1rem;">Rôles et permissions</p></div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="snv-card h-100">
+                    <div class="snv-toolbar">
+                        <h2 class="snv-toolbar-title"><i class="mdi mdi-account-check-outline"></i> Premiers pas</h2>
+                    </div>
+                    <div class="p-3">
+                        <ol class="mb-0 ps-3" style="line-height:2;">
+                            <li>Connectez-vous avec votre identifiant et validez la vérification robot.</li>
+                            <li>Si la double authentification est active, saisissez le code à 6 chiffres ou un code de secours.</li>
+                            <li>Le menu de gauche s'adapte à votre structure et à vos permissions.</li>
+                            <li>Le tableau de bord présente les indicateurs de votre périmètre.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="snv-card h-100">
+                    <div class="snv-toolbar">
+                        <h2 class="snv-toolbar-title"><i class="mdi mdi-compass-outline"></i> Modules principaux</h2>
+                    </div>
+                    <div class="p-3">
+                        <div class="d-flex gap-3 mb-3">
+                            <span class="snv-stat-ico green"><i class="mdi mdi-file-document-outline"></i></span>
+                            <div><strong class="d-block">Documents réglementés</strong><span class="snv-muted">BRH, BTH, BREPF, CP, LJE, BTGU et carnets de chantier.</span></div>
+                        </div>
+                        <div class="d-flex gap-3 mb-3">
+                            <span class="snv-stat-ico blue"><i class="mdi mdi-factory"></i></span>
+                            <div><strong class="d-block">Transformation et production</strong><span class="snv-muted">Contrats, tronçonnage, colis, billons et stocks.</span></div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <span class="snv-stat-ico amber"><i class="mdi mdi-chart-box-outline"></i></span>
+                            <div><strong class="d-block">Requêtes et analyses</strong><span class="snv-muted">Traçabilité billes et colis, parcs, rebus, résidus, statistiques et Commission d'analyse CAROI.</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="snv-card mb-3">
+            <div class="snv-toolbar">
+                <h2 class="snv-toolbar-title"><i class="mdi mdi-lifebuoy"></i> Questions fréquentes</h2>
+            </div>
+            <div class="p-3 d-grid gap-2">
+                <details class="p-3" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:12px;" open>
+                    <summary class="fw-bold">Je ne vois pas un menu attendu</summary>
+                    <p class="snv-muted mb-0 mt-2">Les menus et actions dépendent du groupe, de la structure et des permissions qui vous sont attribués. Contactez votre responsable de structure pour vérifier vos droits.</p>
+                </details>
+                <details class="p-3" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:12px;">
+                    <summary class="fw-bold">Comment retrouver un document ou un chargement ?</summary>
+                    <p class="snv-muted mb-0 mt-2">Utilisez « Requêtes et Extraction de données » : les pages Traçabilité Billes, Traçabilité Colis, Suivi des saisies et Disponibilité des parcs permettent de rechercher par numéro, forêt, usine ou période.</p>
+                </details>
+                <details class="p-3" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:12px;">
+                    <summary class="fw-bold">Comment importer des données SODEFOR ?</summary>
+                    <p class="snv-muted mb-0 mt-2">Ouvrez « Importation SODEFOR », téléchargez le modèle e-bordereau, préparez le fichier CSV puis accédez à l'interface d'import pour le charger et contrôler le résultat.</p>
+                </details>
+                <details class="p-3" style="background:#f7fbf8;border:1px solid #e3ece6;border-radius:12px;">
+                    <summary class="fw-bold">Comment suivre une analyse CAROI ?</summary>
+                    <p class="snv-muted mb-0 mt-2">Le module Commission d'analyse CAROI liste les rapports à analyser. Cliquez sur le titre d'un rapport pour consulter ou compléter l'analyse et suivre son statut.</p>
+                </details>
+            </div>
+        </div>
+
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <h2 class="snv-toolbar-title"><i class="mdi mdi-account-tie-outline"></i> Besoin d'assistance ?</h2>
+            </div>
+            <div class="p-3">
+                <p class="mb-0">En cas de difficulté persistante, transmettez à votre administrateur : votre identifiant, le module concerné, l'action effectuée, le message affiché et une capture d'écran si possible.</p>
+            </div>
+        </div>
+    </div>
 {% endblock %}

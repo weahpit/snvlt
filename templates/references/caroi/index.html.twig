@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/meeting.png') }}" alt="caroi">   Comité d'Analyse de Rapport <span class="badge text-white font-weight-bold" style="font-size: 24px;background: green">OI</span> (CAROI)
     </h2>
 
@@ -22,10 +22,11 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section">
-        <div class="card">
+    <section class="section snv-page">
+        <div class="card snv-card">
 
             <div class="card-body">
                 <h3 class="text-dark alert-light p-2"><img class="me-2" src="{{ asset('assets/images/webapp/responsable.png') }}" height="32" alt="caroi"> Sélectionnez ci-dessous les membres du comité</h3>

@@ -1031,7 +1031,7 @@ class DocumentcpController extends AbstractController
 
 
                 }
-                return new JsonResponse(json_encode($mes_docs_cp));
+                return new JsonResponse($mes_docs_cp);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
             }
@@ -2563,6 +2563,8 @@ class DocumentcpController extends AbstractController
                                     }
 
                                 }
+                                $rs = $document_cp->getCodeReprise()->getCodeAttribution()->getCodeExploitant()->getSigle()
+                                    ?: $document_cp->getCodeReprise()->getCodeAttribution()->getCodeExploitant()->getRaisonSocialeExploitant();
                                 $mes_docs_cp[] = array(
                                     'id_document_cp'=>$document_cp->getId(),
                                     'numero_doccp'=>$document_cp->getNumeroDoccp(),
@@ -2571,6 +2573,8 @@ class DocumentcpController extends AbstractController
                                     'dr'=>$d,
                                     'date_delivrance'=>$document_cp->getDelivreDoccp()->format("d m Y"),
                                     'etat'=>$document_cp->isEtat(),
+                                    'exploitant'=>$rs,
+                                    'code_exploitant'=>$document_cp->getCodeReprise()->getCodeAttribution()->getCodeExploitant()->getNumeroExploitant(),
                                     'volume_arbre'=>round($this->getVolumeCp($document_cp), 3),
                                     'nb_arbres'=>$nb_arbres
                                 );
@@ -2582,7 +2586,7 @@ class DocumentcpController extends AbstractController
                 }
 
 
-                return new JsonResponse(json_encode($mes_docs_cp));
+                return new JsonResponse($mes_docs_cp);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
             }

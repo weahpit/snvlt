@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/tag.png') }}" alt="coupons">  {% trans %}Gestion des Coupons{% endtrans %}
     </h2>
 
@@ -42,6 +42,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
@@ -52,7 +53,7 @@
 
     <section class="section bg-white" style="border-top:2px solid darkgreen;border-bottom: 1px solid lightgrey;">
         <h3 class="p-1 text-center text-dark" style="background: linear-gradient(#d4e2f6,#b8d0f1)">Le coupon constitue un ensemble d'informations spécifiques fourni par l'industriel à son client</h3>
-        <div class="card">
+        <div class="card snv-card">
             <div class="card-body">
                     <div class="p-2 row div_contenu w-100" >
                         {% if (role_utilisateur == "MINEF")  %}

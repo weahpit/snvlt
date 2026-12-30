@@ -695,6 +695,7 @@ class DocumentbcbgfhController extends AbstractController
                     'zones'=>$registry->getRepository(ZoneHemispherique::class)->findBy([], ['zone'=>'ASC']),
                     'usines'=>$registry->getRepository(Usine::class)->findBy([], ['raison_sociale_usine'=>'ASC']),
                     'villes'=>$registry->getRepository(SousPrefecture::class)->findBy([], ['nom_sousprefecture'=>'ASC']),
+                    'foret_numero'=>$documentbcbgfh?->getCodeContrat()?->getCodeForet()?->getNumeroForet(),
                 ]);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');

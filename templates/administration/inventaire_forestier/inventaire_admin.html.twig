@@ -5,196 +5,345 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forest Prospection{% endtrans %}
-    </h2>
-    <div class="mb-2 mt-2">
-        <span id="lbl_exploitant" class="h5 text-danger font-weight-bold"></span>
-        <select name="exploitant" id="exploitant" data-placeholder="exploitant" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
-            <option value="0">Exploitants forestiers</option>
-            {% for exploitant in exploitants %}
-                {% if (exploitant.sigle) %}
-                    <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
-                {% else %}
-                    <option>{{ exploitant.raisonSocialeExploitant }}</option>
-                {% endif %}
-            {% endfor %}
-        </select>
-        <select name="foret" id="foret" data-placeholder="foret" style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">
-
-        </select>
-
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-file-tree-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Chargement de la LAAC</h2>
+                <p class="snv-hero-sub">Sélectionnez un exploitant et sa forêt, puis chargez le fichier d’inventaire (LAAC).</p>
+            </div>
+        </div>
     </div>
 {% endblock %}
 
- {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
 
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 
 {% block page_content %}
-
-    {#<link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">#}
-    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.dataTables.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.0.1/css/buttons.dataTables.css">
-
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
 
+    <style>
+        .laac-admin-page{background:transparent;border:0;padding:0;box-shadow:none}
+        .laac-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;border:1px solid #e5ebf2;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 6px 22px rgba(15,40,70,.06)}
+        .laac-toolbar label{display:block;font-size:12px;font-weight:800;color:#27425d;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+        .laac-toolbar select{width:100%;height:44px;border:1px solid #d5e0ec;border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:#1c2b3a;outline:none}
+        .laac-toolbar select:focus{border-color:#155e9b;box-shadow:0 0 0 3px rgba(21,94,155,.12)}
+        .laac-card{background:#fff;border:1px solid #e5ebf2;border-radius:16px;box-shadow:0 6px 22px rgba(15,40,70,.06);overflow:hidden;margin-bottom:16px}
+        .laac-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;background:#fbfcfe;border-bottom:1px solid #edf1f6;flex-wrap:wrap}
+        .laac-card-head h3{font-size:16px;font-weight:800;margin:0;color:#27425d}
+        .laac-card-body{padding:16px}
+        .laac-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+        .laac-table thead tr{background:#f3f6fa!important}
+        .laac-table thead th{color:#27425d!important;border-bottom:1px solid #dde7f1!important;padding:12px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;font-weight:800}
+        .laac-table tbody td{border-bottom:1px solid #eef2f7;padding:11px 10px;vertical-align:middle;color:#233649}
+        .laac-table tbody tr:hover{background:#f7fafd}
+        .laac-btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:14px}
+        .laac-btn-primary{background:#155e9b;color:#fff}
+        .laac-btn-success{background:#1f7a45;color:#fff}
+        .laac-btn-light{background:#f1f5f9;color:#0f2f57;border:1px solid #d5e0ec}
+        .laac-empty{text-align:center;padding:36px 16px;color:#6b7c8a}
+        .laac-empty i{font-size:40px;color:#9bb7cf;display:block;margin-bottom:8px}
+        .laac-flash{border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:600}
+        .laac-flash.success{background:#e7f6ec;color:#155d35;border:1px solid #b9e2c7}
+        .laac-flash.warning{background:#fff6e0;color:#7a5200;border:1px solid #f0d58f}
+        .laac-flash.danger{background:#fdeaea;color:#8b1e1e;border:1px solid #f0b6b6}
+        .laac-modal .modal-content{border:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(8,25,45,.25)}
+        .laac-modal .modal-header{background:linear-gradient(120deg,#0f2f57,#155e9b);color:#fff;border:0;padding:18px 22px}
+        .laac-modal .modal-title{color:#fff}
+        .laac-modal .modal-body{padding:20px}
+        .laac-modal .modal-footer{border-top:1px solid #e8eef5;padding:14px 20px;background:#fafcfe}
+        .laac-modal .form-control,.laac-modal .form-select{border:1px solid #d5e0ec;border-radius:10px}
+        .laac-modal .form-label,.laac-modal label{font-weight:700;color:#27425d}
+        .laac-file-name{display:inline-block;margin-top:8px;font-size:13px;color:#1f7a45;font-weight:700}
+        @media(max-width:820px){.laac-toolbar{grid-template-columns:1fr}.laac-card-body{padding:12px}}
+    </style>
 
-    <!-- Latest compiled and minified CSS -->
+    <section class="section laac-admin-page">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="laac-flash {{ label }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
 
-    <section class="section bg-white p-3">
-        <div class="div_contenu alert-light"><h1 class="text-center">Merci de Sélectionner la forêt</h1></div>
+        <div class="laac-toolbar">
+            <div>
+                <label for="exploitant">Exploitant forestier</label>
+                <select name="exploitant" id="exploitant">
+                    <option value="0">-- Sélectionnez un exploitant --</option>
+                    {% for exploitant in exploitants %}
+                        {% if exploitant.sigle %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
+                        {% else %}
+                            <option value="{{ exploitant.id }}">{{ exploitant.raisonSocialeExploitant }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="foret">Forêt / attribution</label>
+                <select name="foret" id="foret">
+                    <option value="0">-- Sélectionnez une forêt --</option>
+                </select>
+            </div>
+        </div>
 
+        <div class="div_contenu">
+            <div class="laac-card">
+                <div class="laac-empty">
+                    <i class="mdi mdi-forest"></i>
+                    Merci de sélectionner un exploitant puis une forêt pour afficher la LAAC.
+                </div>
+            </div>
+        </div>
 
-        <!-- Modal -->
-        <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <!-- Modal de chargement -->
+        <div class="modal fade laac-modal" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
-                    <div class="p-1 alert-success"><h3 class="modal-title" id="staticBackdropLabel"><img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest" height="32"> Charger votre inventaire</h3></div>
-                    <div class="modal-header" style="border-bottom: 3px solid gray">
-
-                        {#<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>#}
-                        {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-                        <div class="row bg-white m-1">
-                            <div class="col-md-3">
+                    <div class="modal-header">
+                        <h3 class="modal-title" id="staticBackdropLabel"><i class="mdi mdi-upload me-2"></i> Charger un inventaire LAAC</h3>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    {{ form_start(form, {'attr': {'id': 'form_laac_admin'}}) }}
+                    <div class="modal-body">
+                        {{ form_errors(form) }}
+                        {{ form_widget(form.code_attribution) }}
+                        <div class="row g-3">
+                            <div class="col-md-5">
                                 {{ form_row(form.date_inventaire) }}
                             </div>
-                            <div class="col-md-9">
+                            <div class="col-md-7">
                                 {{ form_row(form.fichier) }}
+                                <span class="laac-file-name fichiername"></span>
                             </div>
                         </div>
-                        {{ form_end(form) }}
-                    </div>
-                    <div class="modal-body alert-light">
-                        <div class="valeurs_chargees sticky-top"></div>
+                        <div class="alert alert-light border mt-3 mb-0" style="font-size:13px;">
+                            Le fichier doit respecter le modèle SNVLT. Les lignes en erreur sont signalées avant le chargement définitif.
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Annuler</button>
-                        <button type="button" class="btn btn-primary btn_verif">Charger</button>
+                        <button type="button" class="laac-btn laac-btn-success btn_verif"><i class="mdi mdi-database-import"></i> Charger la LAAC</button>
                     </div>
+                    {{ form_end(form) }}
                 </div>
             </div>
         </div>
     </section>
 
-
-    {#Liens Javascript#}
     <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
-    <script src="{{ asset('assets/assets/js/papaparse.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
     <script>
-        let file_content = '';
+        const selectedAttribution = {{ selected_attribution|default(0) }};
+        const selectedExploitant = {{ selected_exploitant|default(0) }};
 
-        $('#exploitant').on('change', function(){
-            charge_attributions(this.value)
-        })
-        $('#foret').on('change', function(){
-            let valeur = this.value;
-            if (valeur > 0){
-                charger_controles()
-            } else {
-                document.querySelector('.div_contenu').innerHTML  = '<h1 class="text-center">Merci de Sélectionner la forêt</h1>'
+        function escapeHtml(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function charge_attributions(id_exploitant, callback) {
+            let contenu = '<option value="0">-- Sélectionnez une forêt --</option>';
+            if (!id_exploitant || id_exploitant === '0') {
+                document.querySelector('#foret').innerHTML = contenu;
+                return;
             }
-        })
-        $('body').on('click', '.btn_charger', function(e){
-            e.preventDefault();
-            if ($('#foret').val() === "0"){
-                alert("Merci de sélectionner une forêt SVP !");
-                $('#staticBackdrop .btn-close').click();
-            } else {
-
-            }
-
-        })
-
-        function charge_attributions(id_exploitant){
-            let contenu = '';
             $.ajax({
-                url : '{{ path('app_portail') }}snvlt/search_att/exp/' + id_exploitant,
+                url: '{{ path('app_portail') }}snvlt/search_att/exp/' + id_exploitant,
                 type: 'POST',
-                success: function (response){
+                success: function (response) {
                     let reponse = JSON.parse(response);
-
-                    if (reponse.length > 0){
-                        contenu = '<option value="0">Sélectionnez une forêt</option>';
-                        for (var i = 0; i < reponse.length; i++){
-                            contenu = contenu + '<option value="' + reponse[i].id + '">'+ reponse[i].foret +'</option>'
+                    if (reponse.length > 0) {
+                        for (let i = 0; i < reponse.length; i++) {
+                            contenu += '<option value="' + reponse[i].id + '">' + escapeHtml(reponse[i].foret) + '</option>';
                         }
-
                         document.querySelector('#foret').innerHTML = contenu;
-                        //charger_controles();
-
                     } else {
-                        document.querySelector('#foret').innerHTML = '<option  class="bg-danger text-dark" value="0">Aucune forêt disponible</option>';
-                        document.querySelector('.div_contenu').innerHTML  = '<h1 class="text-center">Merci de Sélectionner la forêt</h1>'
+                        document.querySelector('#foret').innerHTML = '<option value="0">Aucune forêt disponible</option>';
                     }
+                    if (typeof callback === 'function') { callback(); }
+                },
+                error: function () {
+                    document.querySelector('#foret').innerHTML = '<option value="0">Erreur de chargement</option>';
                 }
-            })
+            });
         }
 
-        function charger_controles(){
-            let contenu_div = '<div class="text-center"><a class="btn btn-primary btn-sm btn_charger mb-2" data-bs-toggle="modal" data-bs-target="#staticBackdrop" href="#" style="font-size: 16px;">Chargez un inventaire</a></div>' +
-                '<table class="table" id="table_inventaire" style="border:1px solid lightgrey; height: 300px;overflow-y: scroll;">' +
-                '<thead class="text-white text-dark font-weight-bold" style="background: #d0cdcd;">' +
-                '<th class="text-center">Forêt</th>' +
-            '<th class="text-center">N° Fiche</th>' +
-            '<th>Exploitant</th>' +
-            '<th>Cantonnement</th>'+
-            '<th class="text-center">Date Chargement</th>' +
-            '<th class="text-center">Status</th>' +
-            '</thead>' +
-               '<tbody class = "body_inv">' +
-                '</tbody>' +
-            '</table>';
+        function charger_controles(id_attribution, callback) {
+            const zone = document.querySelector('.div_contenu');
+            zone.innerHTML = '<div class="laac-card"><div class="laac-card-body text-center"><img src="{{ asset('assets/icons/spinner3.gif') }}" alt="chargement" height="120"></div></div>';
 
-            document.querySelector('.div_contenu').innerHTML = contenu_div;
-        }
+            $.ajax({
+                url: '{{ path('app_portail') }}snvlt/admin/inventaire_list/' + id_attribution,
+                type: 'POST',
+                success: function (response) {
+                    let rows = JSON.parse(response);
+                    let html = '<div class="laac-card">' +
+                        '<div class="laac-card-head"><h3><i class="mdi mdi-table-eye me-1"></i> Inventaire existant</h3>' +
+                        '<a class="laac-btn laac-btn-primary btn_charger" data-bs-toggle="modal" data-bs-target="#staticBackdrop" href="#"><i class="mdi mdi-upload"></i> Chargez un inventaire</a></div>' +
+                        '<div class="laac-card-body">';
 
-        document.querySelector('.monfichier').addEventListener('change', function(event) {
-
-            const file = event.target.files[0];
-
-            Papa.parse(file, {
-                header: true,
-                complete: function(results) {
-                    // console.log(results.data);  // Afficher les données CSV traitées
-                    // document.getElementById('fileContent').textContent = JSON.stringify(results.data, null, 2);
-                    let contenu ='';
-                    document.querySelector('.valeurs_chargees').innerHTML = '<h2 class="text-danger text-center">Patientez SVP...</h2>'
-                    file_content = JSON.stringify(results.data, null, 2);
-                    contenu  = '<table class="table" id="table_inventaire" style="border:1px solid lightgrey">' +
-                        '<thead class="text-white text-dark font-weight-bold" style="background: #d0cdcd;">' +
-                        '<th class="text-center">Forêt</th>' +
-                        '<th class="text-center">N°</th>' +
-                        '<th>Code essence</th>' +
-                        '<th>X</th>'+
-                        '<th class="text-center">Y</th>' +
-                        '<th class="text-center">Lng</th>' +
-                        '<th class="text-center">Dm</th>' +
-                        '<th class="text-center">Vol</th>' +
-                        '</thead>' +
-                        '<tbody class = "check_inv">' ;
-                    let contentfile = JSON.parse(file_content)
-
-                    for (var i =0 ; i < contentfile.length - 1; i++){
-                        contenu = contenu + '<tr class="bg-white">' ;
-                        contenu = contenu + '<td>' + contentfile[i].foret + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].numero + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].code_essence + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].x + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].y + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].lng + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].dm + '</td>' ;
-                        contenu = contenu + '<td>' + contentfile[i].lac + '</td>' ;
-                        contenu = contenu + '</tr>';
+                    if (rows.length > 0) {
+                        html += '<div class="table-responsive"><table class="laac-table" id="tbl_inventaire_admin"><thead><tr>' +
+                            '<th>N°</th><th>Essence</th><th>Zone H.</th><th>X</th><th>Y</th><th>Lng</th><th>Dm</th><th>Volume</th><th>Date inventaire</th><th>Etat</th>' +
+                            '</tr></thead><tbody>';
+                        for (let i = 0; i < rows.length; i++) {
+                            html += '<tr>' +
+                                '<td>' + (i + 1) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].essence) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].zh) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].x) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].y) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].lng) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].dm) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].volume) + '</td>' +
+                                '<td>' + escapeHtml(rows[i].date_inv) + '</td>' +
+                                '<td>' + (rows[i].lac === true ? '<span class="badge bg-success">LAAC</span>' : '<span class="badge bg-secondary">Inventorié</span>') + '</td>' +
+                                '</tr>';
+                        }
+                        html += '</tbody></table></div>';
+                    } else {
+                        html += '<div class="laac-empty"><i class="mdi mdi-tree-outline"></i>Aucun arbre inventorié pour cette forêt.</div>';
                     }
-                    contenu = contenu + '</tbody></table>';
-                    document.querySelector('.valeurs_chargees').innerHTML = contenu;
+                    html += '</div></div>';
+                    zone.innerHTML = html;
+                    if (typeof callback === 'function') { callback(); }
+                },
+                error: function () {
+                    zone.innerHTML = '<div class="laac-card"><div class="laac-card-body text-center text-danger">Erreur lors du chargement de l’inventaire.</div></div>';
+                    if (typeof callback === 'function') { callback(); }
+                }
+            });
+        }
+
+        function charger_temps(id_attribution) {
+            $.ajax({
+                url: '{{ path('lac_temp') }}',
+                type: 'POST',
+                data: { id_attribution: id_attribution },
+                success: function (response) {
+                    let rows = JSON.parse(response);
+                    let exist = document.querySelector('#zone_temps');
+                    if (exist) { exist.remove(); }
+                    if (rows.length === 0) { return; }
+                    let nbErreurs = 0;
+                    let html = '<div class="laac-card" id="zone_temps"><div class="laac-card-head"><h3><i class="mdi mdi-alert-outline me-1"></i> Lignes en attente de validation</h3>' +
+                        '<button type="button" class="laac-btn laac-btn-success" id="btn_integrer"><i class="mdi mdi-database-check"></i> Charger les données</button></div>' +
+                        '<div class="laac-card-body"><div class="table-responsive"><table class="laac-table"><thead><tr>' +
+                        '<th>N°</th><th>Essence</th><th>Zone H.</th><th>X</th><th>Y</th><th>Lng</th><th>Dm</th><th>Volume</th><th>Statut</th><th>Motif</th>' +
+                        '</tr></thead><tbody>';
+                    for (let i = 0; i < rows.length; i++) {
+                        if (rows[i].erreur === true) { nbErreurs++; }
+                        html += '<tr' + (rows[i].erreur === true ? ' style="background:#fdeaea;"' : '') + '>' +
+                            '<td>' + (i + 1) + '</td><td>' + escapeHtml(rows[i].essence) + '</td><td>' + escapeHtml(rows[i].zh) + '</td>' +
+                            '<td>' + escapeHtml(rows[i].x) + '</td><td>' + escapeHtml(rows[i].y) + '</td><td>' + escapeHtml(rows[i].lng) + '</td>' +
+                            '<td>' + escapeHtml(rows[i].dm) + '</td><td>' + escapeHtml(rows[i].volume) + '</td><td>' + escapeHtml(rows[i].statut) + '</td>' +
+                            '<td>' + escapeHtml(rows[i].motif) + '</td></tr>';
+                    }
+                    html += '</tbody></table></div>';
+                    if (nbErreurs > 0) {
+                        html += '<div class="laac-flash warning mt-3 mb-0">' + nbErreurs + ' erreur(s) détectée(s). Corrigez le fichier avant de charger les données.</div>';
+                    }
+                    html += '</div></div>';
+                    document.querySelector('.div_contenu').insertAdjacentHTML('afterbegin', html);
+                }
+            });
+        }
+
+        function reinitialiser() {
+            document.querySelector('.div_contenu').innerHTML = '<div class="laac-card"><div class="laac-empty"><i class="mdi mdi-forest"></i>Merci de sélectionner un exploitant puis une forêt pour afficher la LAAC.</div></div>';
+        }
+
+        $('#exploitant').on('change', function () {
+            let id = this.value;
+            document.querySelector('#foret').innerHTML = '<option value="0">-- Sélectionnez une forêt --</option>';
+            reinitialiser();
+            charge_attributions(id);
+        });
+
+        $('#foret').on('change', function () {
+            let id = this.value;
+            let hidden = document.querySelector('#fiche_inv_code_attribution');
+            if (hidden) { hidden.value = id; }
+            if (id && id !== '0') {
+                charger_controles(id, function () { charger_temps(id); });
+            } else {
+                reinitialiser();
+            }
+        });
+
+        $('body').on('click', '#btn_integrer', function () {
+            let id = document.querySelector('#foret').value;
+            if (!id || id === '0') { return; }
+            $(this).prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin"></i> Chargement...');
+            $.ajax({
+                url: '{{ path('app_inventaire_add') }}',
+                type: 'POST',
+                data: { id_attribution: id },
+                success: function (response) {
+                    let result = JSON.parse(response);
+                    if (result.length > 0 && result[0].code === 'SUCCESS') {
+                        Swal.fire({ icon: 'success', title: 'LAAC chargée', text: 'Les données ont été intégrées avec succès.', timer: 1800, showConfirmButton: false });
+                        charger_controles(id);
+                        let zoneTemps = document.querySelector('#zone_temps');
+                        if (zoneTemps) { zoneTemps.remove(); }
+                    } else if (result.length > 0 && result[0].code === 'FILE_ERROR') {
+                        Swal.fire({ icon: 'error', title: 'Fichier en erreur', text: 'Corrigez les lignes en erreur avant de charger les données.' });
+                    } else {
+                        Swal.fire({ icon: 'warning', title: 'Aucune donnée', text: 'Aucune ligne en attente pour cette forêt.' });
+                    }
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Erreur', text: 'Le chargement a échoué.' });
+                },
+                complete: function () {
+                    $('#btn_integrer').prop('disabled', false).html('<i class="mdi mdi-database-check"></i> Charger les données');
                 }
             });
         });
+
+        $('body').on('click', '.btn_verif', function (e) {
+            e.preventDefault();
+            let id = document.querySelector('#foret').value;
+            let date = document.querySelector('#fiche_inv_date_inventaire').value;
+            let file = document.querySelector('#fiche_inv_fichier').files.length;
+            if (!id || id === '0') {
+                Swal.fire({ icon: 'warning', title: 'Forêt requise', text: 'Veuillez sélectionner une forêt.' });
+                return;
+            }
+            if (!date) {
+                Swal.fire({ icon: 'warning', title: 'Date requise', text: 'Veuillez renseigner la date d’inventaire.' });
+                return;
+            }
+            if (file === 0) {
+                Swal.fire({ icon: 'warning', title: 'Fichier requis', text: 'Veuillez sélectionner un fichier CSV.' });
+                return;
+            }
+            document.querySelector('#fiche_inv_code_attribution').value = id;
+            document.querySelector('#form_laac_admin').submit();
+        });
+
+        document.querySelector('.monfichier').addEventListener('change', function () {
+            let fn = this.value;
+            let filename = fn.match(/[^\\/]*$/);
+            document.querySelector('.fichiername').innerText = filename ? filename[0] : '';
+        });
+
+        if (selectedExploitant > 0) {
+            $('#exploitant').val(selectedExploitant);
+            charge_attributions(selectedExploitant, function () {
+                if (selectedAttribution > 0) {
+                    $('#foret').val(selectedAttribution).trigger('change');
+                }
+            });
+        }
     </script>
 {% endblock %}

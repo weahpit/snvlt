@@ -1,0 +1,103 @@
+<div class="snv-dash-grid">
+    <div class="snv-dash-col snv-dash-span-12">
+        <div class="snv-kpi-grid">
+            <div class="snv-kpi">
+                <i class="mdi mdi-office-building-cog-outline"></i>
+                <div><span class="snv-kpi-num">{{ operateurs|length }}</span><span class="snv-kpi-label">Types d'opérateurs</span></div>
+            </div>
+            <div class="snv-kpi">
+                <i class="mdi mdi-map-marker-radius-outline"></i>
+                <div><span class="snv-kpi-num">{{ drs|length }}</span><span class="snv-kpi-label">Directions régionales</span></div>
+            </div>
+            <div class="snv-kpi">
+                <i class="mdi mdi-account-group-outline"></i>
+                <div><span class="snv-kpi-num">{{ nb_total_utilisateurs|default(0) }}</span><span class="snv-kpi-label">Utilisateurs</span></div>
+            </div>
+            <div class="snv-kpi">
+                <i class="mdi mdi-file-document-multiple-outline"></i>
+                <div><span class="snv-kpi-num">{{ rapport_oi|length }}</span><span class="snv-kpi-label">Rapports OI</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="snv-dash-col snv-dash-span-8 snv-dash-stack">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-view-dashboard-outline"></i> Pilotage national</h3><span class="snv-head-sub">Accès rapide aux modules de contrôle</span></div>
+            <div class="snv-dash-card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_op_doccp') }}" class="btn btn-sm btn-primary"><i class="mdi mdi-notebook-outline"></i> Carnets de contrôle</a>
+                    <a href="{{ path('app_op_docbrh') }}" class="btn btn-sm btn-primary"><i class="mdi mdi-file-tree-outline"></i> BCBGFH-PEF</a>
+                    <a href="{{ path('app_stock_chantier') }}" class="btn btn-sm btn-outline-success"><i class="mdi mdi-warehouse"></i> Parc chantier</a>
+                    <a href="{{ path('app_tdb_admin') }}" class="btn btn-sm btn-outline-secondary"><i class="mdi mdi-refresh"></i> Actualiser</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-office-building-outline"></i> Opérateurs suivis</h3></div>
+            <div class="snv-dash-card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for operateur in operateurs %}
+                        <span class="badge bg-light text-dark border px-2 py-1">{{ operateur.libelleOperateur }}</span>
+                    {% else %}
+                        <span class="snv-dash-empty"><i class="mdi mdi-office-building-outline"></i>Aucun opérateur</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-alert-outline"></i> Derniers tickets / incidents</h3></div>
+            <div class="snv-dash-table-wrap" style="max-height:280px">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Sujet</th><th>Statut</th><th class="text-end">Émis le</th></tr></thead>
+                    <tbody>
+                    {% for ticket in tickets_oi %}
+                        <tr>
+                            <td><a class="text-dark fw-bold" href="{{ path('details_ticket', {'id_ticket': ticket.id}) }}">{{ ticket.sujet }}</a></td>
+                            <td><span class="badge {{ ticket.statut == 'CRITIQUE' ? 'bg-danger' : (ticket.statut == 'ALARMANT' ? 'bg-warning text-dark' : 'bg-secondary') }}">{{ ticket.statut }}</span></td>
+                            <td class="text-end">{{ ticket.createdAt|date('d/m/Y') }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="snv-dash-empty"><i class="mdi mdi-check-circle-outline"></i>Aucun ticket</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="snv-dash-col snv-dash-span-4 snv-dash-stack">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-map-marker-radius-outline"></i> Directions régionales</h3></div>
+            <div class="snv-dash-card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for dr in drs %}
+                        <span class="badge bg-light text-success border px-2 py-1">{{ dr.denomination }}</span>
+                    {% else %}
+                        <span class="snv-dash-empty"><i class="mdi mdi-map-outline"></i>Aucune direction régionale</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-file-document-multiple-outline"></i> Rapports OI</h3></div>
+            <div class="snv-dash-table-wrap" style="max-height:300px">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Rapport</th><th class="text-end">Statut</th></tr></thead>
+                    <tbody>
+                    {% for rapport in rapport_oi %}
+                        <tr>
+                            <td>{{ rapport.libelle }}</td>
+                            <td class="text-end"><span class="badge bg-secondary">{{ rapport.statut }}</span></td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="2" class="snv-dash-empty"><i class="mdi mdi-file-document-outline"></i>Aucun rapport</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

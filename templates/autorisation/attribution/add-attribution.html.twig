@@ -4,155 +4,312 @@
     {% trans %}SNVLT{% endtrans %} - {% trans %}Forest Allocation{% endtrans %}
 {% endblock %}
 
-
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="attribution">  {% trans %}Forest Allocation{% endtrans %} - {% trans %}[ADD]{% endtrans %}
-    </h2>
-{% endblock %}
-
-
- {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
-
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
-
-{% block page_content %}
-    {% set options = option_service.findAll %}
-    <link href="{{ asset('assets/dselect-main/dist/css/dselect.css') }}" rel="stylesheet" />
-    <section class="section">
-        <div class="p-2 w-100 banniere"></div>
-        <div class="card">
-            <div class="card-body">
-                <h3 class="w-100 alert-success">Enregistrez une nouvelle attribution</h3>
-                <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                    <span class="input-group-text h4 alert-light" style="min-width: 200px;">N° Décision</span>
-                    <input type="text" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="num_decision"  aria-label="N° de la décision" aria-describedby="N° de la décision">
-                </div>
-                <small class="text-danger ">Merci de reseigner la décision sans les caractères <span class="font-weight-bold">/</span> ou  <span class="font-weight-bold">\</span></small>
-                <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                    <span class="input-group-text h4 alert-light" style="min-width: 200px;">Date Décision</span>
-                    <input type="date" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="date_decision"  aria-label="Date de la décision" aria-describedby="Date de la décision">
-                </div>
-                <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                    <span class="input-group-text h4 alert-light" style="min-width: 200px;">Forêt</span>
-                    <select type="text" class="form-control h4 border-0 select_titre" required style="font-size: large" id="foret"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
-                        <option value="0">Sélectionnez la forêt</option>
-                        {% for foret in forets %}
-                            {% if (foret.codeTypeForet.id == 1) %}
-                                <option value="{{ foret.id }}">{{ foret.denomination }}</option>
-                            {% endif %}
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                    <span class="input-group-text h4 alert-light" style="min-width: 200px;">Exploitant</span>
-                    <select type="text" class="form-control h4 border-0 select_titre" required style="font-size: large" id="exploitant"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
-                        <option value="0">Sélectionnez l'exploitant</option>
-                        {% for exploitant in exploitants %}
-                            {% if (exploitant.sigle) %}
-                                <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
-                            {% else %}
-                                <option value="{{ exploitant.id }}">{{ exploitant.raisonSocialeExploitant }}</option>
-                            {% endif %}
-                        {% endfor %}
-                    </select>
-                </div>
-                <br>
-                <a href="{{ path('app_attribution') }}" class="btn btn-danger p-2"><i class="bi bi-back me-2"></i>Retourner à la liste</a>
-                <a href="#" class="btn btn-primary p-2" id="btn_add_att"><i class="bi bi-back me-2"></i>Ajouter</a>
+    <div class="snv-hero snv-hero-blue">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-file-plus-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Nouvelle attribution</h2>
+                <p class="snv-hero-sub">Enregistrez une attribution de forêt à un exploitant forestier.</p>
             </div>
         </div>
-
-
-        <!--Modification de l'attribution -->
-
-    </section>
-
-
-    {#<script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>#}
-    <script src="{{ asset('assets/dselect-main/dist/js/dselect.min.js') }}"></script>
-    <script src="{{ asset('assets/assets/js/jquery.min-3.5.1.js') }}"></script>
-
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="{{ asset('assets/select2/select2.min.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
-    <script>
-        restaure()
-        $('#btn_add_att').on('click', function(){
-            let date_decision = new Date($("#date_decision").val()).toISOString().split("T")[0]; // Format YYYY-MM-DD
-            if ( $("#num_decision").val() === "" ||
-                 $("#date_decision").val() === "" ||
-                 $("#foret").val() === "0" ||
-                 $("#exploitant").val() === "0"
-                ) {
-                render_toast_value("Merci de renseigner correctement toutes les informationbs requises", 2)
-            } else {
-                if (getNbJoursAtt(new Date(date_decision), new Date()) < 0) {
-                    render_toast_value("La date de signature ne peut postérieure à la date du jour ", 2)
-                } else {
-                    ajout_att();
-                }
-
-            }
-        })
-        // Functions
-        function ajout_att(){
-            var obj = {};
-            let decision = $("#num_decision").val()
-            obj.foret =  $("#foret").val();
-            obj.exploitant =  $("#exploitant").val();
-            obj.numero_decision =  decision.replaceAll('/', '-');
-            obj.date_decision =  $("#date_decision").val();
-
-            var data = JSON.stringify(obj);
-
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/att/addnew/' + data,
-                'type': 'POST',
-                success: function(response) {
-
-                    restaure()
-                    render_toast_value('Attribution enregistrée avec succès', 1)
-                }
-            })
-        }
-
-        function restaure(){
-            $("#foret").val("0");
-            $("#exploitant").val("0");
-            $("#num_decision").val("");
-            $("#date_decision").val("");
-            //reinitialise_foret();
-            $("#num_decision").focus();
-        }
-
-        function reinitialise_foret(){
-            let contenu_select = '';
-            $('#foret').removeData();
-
-            contenu_select = '<option value="0">Sélectionnez la forêt</option>';
-            {% for foret in forets %}
-                {% if (foret.codeTypeForet.id == 1) %}
-                    contenu_select = contenu_select + '<option value="{{ foret.id }}">{{ foret.denomination }}</option>';
-                {% endif %}
-            {% endfor %}
-            document.querySelector('#foret').innerHTML = contenu_select;
-        }
-
-        function getNbJoursAtt(date1, date2){
-            const differenceInMilliseconds = date2.getTime() - date1.getTime(); // Conversion en millisecondes
-            const differenceInDays = differenceInMilliseconds /  (1000 * 60 * 60 * 24); // Conversion en jours
-            return differenceInDays;
-        }
-
-
-    </script>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('app_attribution') }}">
+                <i class="mdi mdi-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
 {% endblock %}
 
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    <style>
+        .snv-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:18px;color:#fff;box-shadow:0 12px 28px rgba(15,40,70,.18);margin-bottom:18px;position:relative;overflow:hidden}
+        .snv-hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.10)}
+        .snv-hero-blue{background:linear-gradient(120deg,#0f2f57 0%,#155e9b 55%,#2f8bc9 100%)}
+        .snv-hero-left{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+        .snv-hero-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);font-size:30px;color:#fff;flex:none}
+        .snv-hero-title{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.2px;color:#fff}
+        .snv-hero-sub{margin:4px 0 0;font-size:.86rem;color:rgba(255,255,255,.82)}
+        .snv-hero-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+        .snv-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;text-decoration:none}
+        .snv-btn:hover{transform:translateY(-1px);text-decoration:none}
+        .snv-btn i{font-size:18px;line-height:1}
+        .snv-btn-light{background:#fff;color:#0f2f57;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+        .snv-btn-light:hover{color:#0a2240}
+        .snv-btn-primary{background:#155e9b;color:#fff}
+        .snv-btn-primary:hover{background:#114d80;color:#fff}
+        .snv-btn-ghost{background:#f1f5f9;color:#0f2f57;border:1px solid #d5e0ec}
+        .snv-btn-ghost:hover{background:#e7eef6;color:#0f2f57}
+        .snv-btn-danger{background:#c62828;color:#fff}
+        .snv-btn-danger:hover{background:#a91f1f;color:#fff}
+        .snv-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .snv-add-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:18px;align-items:start}
+        .snv-card{background:#fff;border:1px solid #e5ebf2;border-radius:16px;box-shadow:0 6px 22px rgba(15,40,70,.06);overflow:hidden}
+        .snv-card-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid #edf1f6;background:#fbfcfe}
+        .snv-card-head .snv-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:#e7f0fb;color:#155e9b}
+        .snv-card-head h3{margin:0;font-size:1rem;font-weight:700;color:#14263a}
+        .snv-card-head p{margin:2px 0 0;font-size:.78rem;color:#6b7c8a}
+        .snv-card-body{padding:22px}
+        .snv-field{margin-bottom:16px}
+        .snv-field label{display:block;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#4d5f72;margin-bottom:6px}
+        .snv-field label .req{color:#c62828}
+        .snv-input-wrap{position:relative}
+        .snv-input-wrap i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8a9aad;font-size:18px;pointer-events:none}
+        .snv-field .form-control,.snv-field .form-select{border:1px solid #d5e0ec;border-radius:10px;padding:11px 13px;font-size:.9rem;box-shadow:none;background:#fff;color:#233649}
+        .snv-field .snv-input-wrap .form-control,.snv-field .snv-input-wrap .form-select{padding-left:40px}
+        .snv-field .form-control:focus,.snv-field .form-select:focus{border-color:#155e9b;box-shadow:0 0 0 3px rgba(21,94,155,.12)}
+        .snv-field .form-control::placeholder{color:#a5b2c0}
+        .snv-form-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:6px;border-top:1px solid #eef2f7;margin-top:6px;padding-top:16px}
+        .snv-side{display:flex;flex-direction:column;gap:16px}
+        .snv-summary{background:#f8fbff;border:1px dashed #c9dcef;border-radius:14px;padding:16px;margin-bottom:16px}
+        .snv-summary h4{margin:0 0 10px;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:#155e9b;font-weight:800}
+        .snv-summary-row{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #dce8f4;font-size:.84rem}
+        .snv-summary-row:last-child{border-bottom:0}
+        .snv-summary-row span:first-child{color:#6b7c8a}
+        .snv-summary-row span:last-child{font-weight:700;color:#14263a;text-align:right}
+        .snv-tips{margin:0;padding:0;list-style:none}
+        .snv-tips li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef2f7;font-size:.84rem;color:#3b4d60}
+        .snv-tips li:last-child{border-bottom:0}
+        .snv-tips i{color:#155e9b;font-size:18px;flex:none;line-height:1.2}
+        .snv-last{display:none;background:#eef8f1;border:1px solid #c6e5d0;border-radius:12px;padding:12px 14px;font-size:.84rem;color:#1f5a35;margin-bottom:16px}
+        .snv-last strong{display:block;margin-bottom:2px}
+        @media(max-width:992px){.snv-add-grid{grid-template-columns:1fr}}
+        @media(max-width:576px){.snv-hero{padding:18px}.snv-hero-title{font-size:1.18rem}.snv-card-body{padding:18px}.snv-form-actions .snv-btn{flex:1;justify-content:center}}
+    </style>
+
+        {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include '_snvlt_add_form_theme.html.twig' %}
+
+<section class="snv-page snv-add-page">
+        <div class="snv-add-grid">
+            <div class="snv-card">
+                <div class="snv-card-head">
+                    <span class="snv-ico"><i class="mdi mdi-file-document-edit-outline"></i></span>
+                    <div>
+                        <h3>Informations de l'attribution</h3>
+                        <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+                    </div>
+                </div>
+                <div class="snv-card-body">
+                    <div class="snv-last" id="snv_last"></div>
+
+                    <div class="snv-field">
+                        <label for="num_decision">N° Décision <span class="req">*</span></label>
+                        <div class="snv-input-wrap">
+                            <i class="mdi mdi-pound"></i>
+                            <input type="text" class="form-control" id="num_decision" aria-label="N° de la décision" placeholder="Ex. 0123/SNVLT/2026" style="text-transform:uppercase;">
+                        </div>
+                    </div>
+
+                    <div class="snv-field">
+                        <label for="date_decision">Date Décision <span class="req">*</span></label>
+                        <div class="snv-input-wrap">
+                            <i class="mdi mdi-calendar-outline"></i>
+                            <input type="date" class="form-control" id="date_decision" aria-label="Date de la décision">
+                        </div>
+                    </div>
+
+                    <div class="snv-field">
+                        <label for="foret">Forêt <span class="req">*</span></label>
+                        <div class="snv-input-wrap">
+                            <i class="mdi mdi-forest-outline"></i>
+                            <select class="form-select select_titre" id="foret" aria-label="Forêt">
+                                <option value="0">Sélectionnez la forêt</option>
+                                {% for foret in forets %}
+                                    {% if (foret.codeTypeForet.id == 1) %}
+                                        <option value="{{ foret.id }}">{{ foret.denomination }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="snv-field">
+                        <label for="exploitant">Exploitant <span class="req">*</span></label>
+                        <div class="snv-input-wrap">
+                            <i class="mdi mdi-account-tie-outline"></i>
+                            <select class="form-select select_titre" id="exploitant" aria-label="Exploitant">
+                                <option value="0">Sélectionnez l'exploitant</option>
+                                {% for exploitant in exploitants %}
+                                    {% if (exploitant.sigle) %}
+                                        <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
+                                    {% else %}
+                                        <option value="{{ exploitant.id }}">{{ exploitant.raisonSocialeExploitant }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="snv-form-actions">
+                        <a href="{{ path('app_attribution') }}" class="snv-btn snv-btn-ghost"><i class="mdi mdi-close"></i> Annuler</a>
+                        <button type="button" class="snv-btn snv-btn-primary" id="btn_add_att"><i class="mdi mdi-content-save-outline"></i> Sauvegarder l'attribution</button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="snv-side">
+                <div class="snv-card">
+                    <div class="snv-card-head">
+                        <span class="snv-ico"><i class="mdi mdi-clipboard-check-outline"></i></span>
+                        <div>
+                            <h3>Résumé</h3>
+                            <p>Vérifiez les informations avant enregistrement.</p>
+                        </div>
+                    </div>
+                    <div class="snv-card-body">
+                        <div class="snv-summary">
+                            <h4>Attribution en cours</h4>
+                            <div class="snv-summary-row"><span>N° Décision</span><span id="sum_num">—</span></div>
+                            <div class="snv-summary-row"><span>Date</span><span id="sum_date">—</span></div>
+                            <div class="snv-summary-row"><span>Forêt</span><span id="sum_foret">—</span></div>
+                            <div class="snv-summary-row"><span>Exploitant</span><span id="sum_exploitant">—</span></div>
+                        </div>
+                        <ul class="snv-tips">
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>La forêt doit être libre de toute attribution en cours.</span></li>
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>La date de décision ne peut pas être postérieure à aujourd'hui.</span></li>
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>L'attribution sera immédiatement active après enregistrement.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var URL_ADD = '{{ path('app_portail') }}snvlt/att/addnew';
+
+            function parseJson(response) {
+                if (response === null || response === undefined) return null;
+                if (typeof response === 'object') return response;
+                try { return JSON.parse(response); } catch (e) { return null; }
+            }
+
+            function notify(message, type) {
+                if (typeof window.render_toast_value === 'function') {
+                    window.render_toast_value(message, type === 1 ? 1 : (type === 2 ? 2 : 0));
+                    return;
+                }
+                if (window.Swal) {
+                    window.Swal.fire({toast: true, position: 'top-end', showConfirmButton: false, timer: 2800, icon: type === 1 ? 'success' : (type === 2 ? 'warning' : 'error'), title: message});
+                    return;
+                }
+                if (type !== 1) alert(message);
+            }
+
+            function setBusy(button, busy, label) {
+                if (!button) return;
+                button.disabled = !!busy;
+                if (busy) {
+                    button.dataset.originalHtml = button.innerHTML;
+                    button.innerHTML = '<span class="mdi mdi-loading mdi-spin"></span> ' + (label || 'Enregistrement...');
+                } else if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                }
+            }
+
+            function selectedText(selectId) {
+                var el = document.getElementById(selectId);
+                if (!el || !el.value || el.value === '0') return '—';
+                var opt = el.options[el.selectedIndex];
+                return opt ? opt.text : '—';
+            }
+
+            function updateSummary() {
+                document.getElementById('sum_num').textContent = ($('#num_decision').val() || '').trim() || '—';
+                var dateVal = $('#date_decision').val();
+                document.getElementById('sum_date').textContent = dateVal ? dateVal.split('-').reverse().join('/') : '—';
+                document.getElementById('sum_foret').textContent = selectedText('foret');
+                document.getElementById('sum_exploitant').textContent = selectedText('exploitant');
+            }
+
+            function restaure() {
+                $('#foret').val('0');
+                $('#exploitant').val('0');
+                $('#num_decision').val('');
+                $('#date_decision').val('');
+                updateSummary();
+                $('#num_decision').focus();
+            }
+
+            function ajout_att() {
+                var fd = new FormData();
+                fd.append('foret', $('#foret').val());
+                fd.append('exploitant', $('#exploitant').val());
+                fd.append('numero_decision', $('#num_decision').val());
+                fd.append('date_decision', $('#date_decision').val());
+
+                var btn = document.getElementById('btn_add_att');
+                setBusy(btn, true, 'Enregistrement...');
+                $.ajax({
+                    url: URL_ADD,
+                    type: 'POST',
+                    data: fd,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'text',
+                    success: function (response) {
+                        var res = parseJson(response);
+                        var code = res ? String(res.code) : '';
+                        if (code === '1') {
+                            notify((res && res.msg) || 'Attribution enregistrée avec succès', 1);
+                            var last = document.getElementById('snv_last');
+                            if (last) {
+                                last.style.display = 'block';
+                                last.innerHTML = '<strong>Dernière attribution enregistrée</strong>' + ($('#num_decision').val() || '') + ' — ' + selectedText('foret');
+                            }
+                            restaure();
+                        } else {
+                            notify((res && (res.msg || res.message)) || "Erreur lors de l'enregistrement de l'attribution.", 0);
+                        }
+                    },
+                    error: function (xhr) {
+                        var res = parseJson(xhr.responseText);
+                        notify((res && (res.msg || res.message)) || "Erreur lors de l'enregistrement de l'attribution.", 0);
+                    },
+                    complete: function () { setBusy(btn, false); }
+                });
+            }
+
+            $(function () {
+                var today = new Date().toISOString().split('T')[0];
+                $('#date_decision').attr('max', today);
+                updateSummary();
+
+                $('#num_decision, #date_decision, #foret, #exploitant').on('input change', updateSummary);
+
+                $('#btn_add_att').on('click', function () {
+                    var num = ($('#num_decision').val() || '').trim();
+                    var dateVal = $('#date_decision').val();
+                    var foret = $('#foret').val();
+                    var exploitant = $('#exploitant').val();
+
+                    if (num === '' || dateVal === '' || !foret || foret === '0' || !exploitant || exploitant === '0') {
+                        notify('Merci de renseigner correctement toutes les informations requises.', 2);
+                        return;
+                    }
+                    if (new Date(dateVal + 'T00:00:00') > new Date()) {
+                        notify("La date de signature ne peut être postérieure à la date du jour.", 2);
+                        return;
+                    }
+                    ajout_att();
+                });
+            });
+        })();
+    </script>
+{% endblock %}

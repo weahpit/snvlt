@@ -5,22 +5,19 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="attribution">  {% trans %}Forests{% endtrans %}
-    </h2>
-
-    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-        <div class="alert-warning text-dark m-1" style="border: 1px orange solid; margin-right: 10px;">
-            {% trans %}The forest is owned but not in activity{% endtrans %}
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-forest-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">{% trans %}Forests{% endtrans %}</h2>
+                <p class="snv-hero-sub">Consultez, ajoutez et modifiez les forêts référencées du domaine forestier.</p>
+            </div>
         </div>
-        <div class="alert-success text-dark m-1" style="border: 1px green solid">
-            {% trans %}The forest is in activity{% endtrans %}
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('foret.add') }}" title="Ajouter une forêt">
+                <i class="mdi mdi-plus-circle-outline"></i> Ajouter une forêt
+            </a>
         </div>
-
-        <div class="btn-group p-1 rounded-5 m-1" role="group" aria-label="Basic example">
-            <a class="btn" style="font-size: 16px;" href="{{ path('foret.add') }}" title="Ajouter une forêt"> <i class="mdi mdi-plus-circle me-2" style="font-size: 32px;color: red"></i></a>
-        </div>
-
     </div>
 {% endblock %}
 
@@ -33,39 +30,65 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
-    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="font-weight-bold text-danger">Cliquez sur la foret pour la modifier</h5>
-                <table class="table table-responsive" id="forets" style="border: darkslategrey solid 1px;">
+    {% set nb_total = liste_forets|length %}
+    {% set nb_actives = 0 %}
+    {% for foret in liste_forets %}
+        {% if foret.id != 0 and foret.attribue %}
+            {% set nb_actives = nb_actives + 1 %}
+        {% endif %}
+    {% endfor %}
+    <section class="section snv-page">
+        <div class="snv-stats snv-stats-2">
+            <div class="snv-stat">
+                <span class="snv-stat-ico green"><i class="mdi mdi-forest-outline"></i></span>
+                <div><p class="snv-stat-label">Total forêts</p><p class="snv-stat-value">{{ nb_total }}</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico blue"><i class="mdi mdi-check-decagram-outline"></i></span>
+                <div><p class="snv-stat-label">Forêts attribuées</p><p class="snv-stat-value">{{ nb_actives }}</p></div>
+            </div>
+        </div>
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <div class="snv-toolbar-left">
+                    <h3 class="snv-toolbar-title"><i class="mdi mdi-format-list-bulleted"></i> Liste des forêts</h3>
+                    <span class="snv-count">{{ nb_total }} enregistrement(s)</span>
+                </div>
+                <div class="snv-toolbar-right">
+                    <span class="snv-badge snv-badge-ok">En activité</span>
+                    <span class="snv-badge snv-badge-retire">Propriété non active</span>
+                </div>
+            </div>
+            <div class="snv-table-wrap">
+                <p class="snv-muted" style="margin:8px 6px 10px;"><i class="mdi mdi-cursor-default-click-outline"></i> Cliquez sur le nom de la forêt pour la modifier.</p>
+                <table class="table snv-table" id="forets">
                     <thead>
-                    <tr style="background: #e5e5e5;color: #110f0f">
+                    <tr>
                         <th>{% trans %}Name{% endtrans %}</th>
                         <th>{% trans %}Area{% endtrans %}</th>
                         <th>{% trans %}Dernier N°{% endtrans %}</th>
-
                         <th>{% trans %}Forest Type{% endtrans %}</th>
                         <th>{% trans %}Cantonment{% endtrans %}</th>
                         <th>{% trans %}CG / UGF{% endtrans %}</th>
                         <th>{% trans %}Owner{% endtrans %}</th>
                         <th class="text-center">{% trans %}Status{% endtrans %}</th>
                     </tr>
-
                     </thead>
                     <tbody>
                     {% for foret in liste_forets %}
                         {% if not foret.id == 0 %}
                         {% if (foret.attribue) %}
-                            <tr class="alert-light-success">
-                        {% else %}
                             <tr>
+                        {% else %}
+                            <tr class="snv-row-off">
                         {% endif %}
 
                             {#<td>{{ foret.numeroForet }}</td>#}
-                            <td class="text-dark font-weight-bold"><a class="link editBtn badge text-white" style="font-weight: bold;font-size: 14px;background: #177d20;color: white;" href="{{ path('foret.edit', {'id_foret': foret.id })}}" id="{{ foret.id }}">{{ foret.denomination }}</a></td>
+                            <td><a class="snv-link editBtn" href="{{ path('foret.edit', {'id_foret': foret.id })}}" id="{{ foret.id }}">{{ foret.denomination }}</a></td>
 
 
                             {% if (foret.superficie) %}
@@ -104,7 +127,7 @@
 
                                   {% if(foret.attributions.count > 0) %}
                                         {% if(foret.attributions.get(0).reprises.count > 0) %}
-                                            <span class="badge alert-success text-dark" title="{{ foret.attributions.get(0).codeExploitant.raisonSocialeExploitant }} - {% trans %}This foresst is currently in activity{% endtrans %}" style="font-size: 14px; font-weight: lighter;">
+                                            <span class="snv-badge snv-badge-ok" title="{{ foret.attributions.get(0).codeExploitant.raisonSocialeExploitant }} - {% trans %}This foresst is currently in activity{% endtrans %}" style="font-size: 14px; font-weight: lighter;">
                                                 {% if(foret.attributions.get(0).codeExploitant.sigle) %}
                                                     {{ foret.attributions.get(0).codeExploitant.sigle }}
                                                 {% else %}
@@ -112,7 +135,7 @@
                                                 {% endif %}
                                             </span>
                                         {% else %}
-                                            <span class="badge alert-warning text-dark" title='{{ foret.attributions.get(0).codeExploitant.raisonSocialeExploitant }} - {% trans %}NOT IN ACTIVITY{% endtrans %}' style="font-size: 14px; font-weight: lighter;">
+                                            <span class="snv-badge snv-badge-retire" title='{{ foret.attributions.get(0).codeExploitant.raisonSocialeExploitant }} - {% trans %}NOT IN ACTIVITY{% endtrans %}' style="font-size: 14px; font-weight: lighter;">
                                                 {% if(foret.attributions.get(0).codeExploitant.sigle) %}
                                                     {{ foret.attributions.get(0).codeExploitant.sigle }}
                                                 {% else %}
@@ -123,7 +146,7 @@
                                       </td>
                                       {% elseif (foret.attributionPvs.count > 0)%}
                                           {% if(foret.attributionPvs.get(0).autorisationPvs.count > 0) %}
-                                              <span class="badge alert-success text-dark" title="{{ foret.attributionPvs.get(0).raisonSociale }} - {% trans %}This foresst is currently in activity{% endtrans %}" style="font-size: 14px; font-weight: lighter;">
+                                              <span class="snv-badge snv-badge-ok" title="{{ foret.attributionPvs.get(0).raisonSociale }} - {% trans %}This foresst is currently in activity{% endtrans %}" style="font-size: 14px; font-weight: lighter;">
                                                 {% if(foret.attributionPvs.get(0).autorisationPvs.get(0).codeExploitant.sigle) %}
                                                     {{ foret.attributionPvs.get(0).raisonSociale }} / <span class="font-weight-bold text-primary">{{ foret.attributionPvs.get(0).autorisationPvs.get(0).codeExploitant.sigle }}</span>
                                                 {% else %}
@@ -132,7 +155,7 @@
                                             </span>
                                           {% else %}
                                               {% if (foret.attributionPvs.get(0).autorisationPvs.get(0)) %}
-                                                  <span class="badge alert-warning text-dark" title='{{ foret.attributionPvs.get(0).autorisationPvs.get(0).codeExploitant.raisonSocialeExploitant }} - {% trans %}NOT IN ACTIVITY{% endtrans %}' style="font-size: 14px; font-weight: lighter;">
+                                                  <span class="snv-badge snv-badge-retire" title='{{ foret.attributionPvs.get(0).autorisationPvs.get(0).codeExploitant.raisonSocialeExploitant }} - {% trans %}NOT IN ACTIVITY{% endtrans %}' style="font-size: 14px; font-weight: lighter;">
                                                     {% if(foret.attributionPvs.get(0).autorisationPvs.get(0).codeExploitant.sigle) %}
                                                         {{ foret.attributionPvs.get(0).raisonSociale }} / <span class="font-weight-bold text-primary">{{ foret.attributionPvs.get(0).autorisationPvs.get(0).codeExploitant.sigle }}</span>
                                                     {% else %}
@@ -147,9 +170,9 @@
                             {% endif %}
                             <td class="text-center">
                             {% if (foret.reprise) %}
-                                    <i class="text-success mdi mdi-check-circle" style="font-weight: bold; font-size: 24px;"></i>
+                                    <span class="snv-badge snv-badge-ok">En activité</span>
                                 {% else %}
-                                    <i class="text-danger mdi mdi-cancel" style="font-weight: bold; font-size: 24px;"></i>
+                                    <span class="snv-badge snv-badge-off">Non active</span>
                               {% endif %}
                             </td>
                         </tr>

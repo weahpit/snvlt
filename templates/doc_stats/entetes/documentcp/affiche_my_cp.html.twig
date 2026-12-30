@@ -7,14 +7,14 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}cp{% endtrans %}">  Mes CC -
-        [
-        <span class="alert-success p-2" style="font-size: 16px;">{{ document_name.numeroDoccp }}</span>
-        - <span class="alert-info p-2 ms-2" style="font-size: 16px;">{{ document_name.codeReprise.codeAttribution.codeForet.denomination }}</span>
-        - <span class="alert-warning p-2 ms-2" style="font-size: 16px;">{{ document_name.codeReprise.codeAttribution.codeForet.codeCantonnement.nomCantonnement }}</span>
-        ]
-    </h2>
+    <div class="snv-cc-titlebar">
+        <h2 class="snv-cc-title">
+            <span class="snv-cc-title-ico"><i class="mdi mdi-notebook-edit-outline"></i></span>
+            <span>Mes CC <small>{{ document_name.numeroDoccp }}</small></span>
+        </h2>
+        <span class="snv-cc-title-pill"><i class="mdi mdi-tree-outline"></i> {{ document_name.codeReprise.codeAttribution.codeForet.denomination }}</span>
+        <span class="snv-cc-title-pill snv-cc-title-pill-amber"><i class="mdi mdi-map-marker-outline"></i> {{ document_name.codeReprise.codeAttribution.codeForet.codeCantonnement.nomCantonnement }}</span>
+    </div>
 {% endblock %}
 
 
@@ -27,6 +27,8 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
 
@@ -41,40 +43,135 @@
     <link rel="stylesheet" href="https://elrobis.github.io/L.Control.ZoomBar/src/L.Control.ZoomBar.css">
 
     <style>
-        .checked-it {
-            height: 24px;
-            width: 24px;
-            background-color: #f8b9b9;
-            color: white;
-        }
-        .checked-it input:checked{
-            height: 24px;
-            width: 24px;
-            background-color: #ff0000;
-            color: white;
-        }
+        .snv-cc-titlebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+        .snv-cc-title{display:flex;align-items:center;gap:12px;margin:0;color:#173a2a;font-weight:800;letter-spacing:-.2px}
+        .snv-cc-title small{display:inline-block;margin-left:8px;padding:5px 11px;border-radius:999px;background:#e8f3ec;border:1px solid #c6dfce;color:#1f5a3d;font-size:.82rem;font-weight:800;vertical-align:middle}
+        .snv-cc-title-ico{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#dff0e6,#c6e2d1);color:#1f6b45;font-size:26px;box-shadow:0 6px 16px rgba(31,107,69,.14)}
+        .snv-cc-title-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:#f2f8f4;border:1px solid #d3e5da;color:#28533c;font-size:.78rem;font-weight:700}
+        .snv-cc-title-pill i{font-size:17px;line-height:1}
+        .snv-cc-title-pill-amber{background:#fff8e8;border-color:#f0dfb8;color:#7a5818}
+
+        .snv-cc-page{--cc-ink:#20352a;--cc-muted:#688070;--cc-line:#dbe8df;--cc-green:#2f6b4b;--cc-green-d:#22523a;--cc-mint:#edf6ef;--cc-sand:#fbf5e6}
+        .snv-cc-page{background:#f7faf8;border:1px solid #d9e7de;border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(27,63,43,.07)}
+        .snv-cc-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;border-radius:16px;background:linear-gradient(120deg,#25543c 0%,#32705a 55%,#5a9075 100%);color:#fff;box-shadow:0 14px 34px rgba(24,66,44,.20);margin-bottom:14px;position:relative;overflow:hidden}
+        .snv-cc-hero:after{content:"";position:absolute;right:-40px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+        .snv-cc-hero-left{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+        .snv-cc-hero-icon{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);font-size:30px;flex:none}
+        .snv-cc-hero h1{font-size:1.25rem;font-weight:800;margin:0;color:#fff;line-height:1.2}
+        .snv-cc-hero p{margin:4px 0 0;color:rgba(255,255,255,.84);font-size:.83rem}
+        .snv-cc-hero-pills{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+        .snv-cc-hero-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.26);font-size:.78rem;font-weight:700;color:#fff}
+        .snv-cc-hero-pill i{font-size:17px}
+
+        .snv-cc-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+        .snv-cc-stat{display:flex;align-items:center;gap:12px;padding:13px 15px;background:#fff;border:1px solid var(--cc-line);border-radius:14px;box-shadow:0 5px 16px rgba(27,63,43,.05)}
+        .snv-cc-stat-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+        .snv-cc-stat-ico.green{background:#e6f4ea;color:#237247}
+        .snv-cc-stat-ico.blue{background:#e9f2fb;color:#1c5f9e}
+        .snv-cc-stat-ico.amber{background:#fff4dd;color:#996414}
+        .snv-cc-stat-ico.red{background:#fdeceb;color:#b44842}
+        .snv-cc-stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.55px;color:#6d8374;font-weight:800;margin:0}
+        .snv-cc-stat-value{font-size:1.3rem;font-weight:800;color:#173a2a;line-height:1.2;margin:2px 0 0}
+
+        .snv-cc-panel{background:#fff;border:1px solid var(--cc-line);border-radius:16px;box-shadow:0 8px 24px rgba(27,63,43,.06);overflow:hidden}
+        .snv-cc-toolbar{padding:16px;border-bottom:1px solid #e8f0ea;background:linear-gradient(180deg,#fbfdfb,#f4f9f6)}
+        .snv-cc-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+        .snv-cc-field label{display:block;margin:0 0 5px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#5d7565}
+        .snv-cc-field select,.snv-cc-field input{width:100%;height:38px;border:1px solid #c8dbcf;border-radius:10px;padding:7px 10px;background:#fff;color:#1f3a2b;font-size:.83rem;font-weight:600;box-shadow:none}
+        .snv-cc-field select:focus,.snv-cc-field input:focus{outline:0;border-color:#4f8a6c;box-shadow:0 0 0 3px rgba(79,138,108,.14)}
+        .snv-cc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;margin-top:12px}
+        .snv-cc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid transparent;font-size:.82rem;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+        .snv-cc-btn:hover{transform:translateY(-1px);text-decoration:none}
+        .snv-cc-btn i{font-size:18px;line-height:1}
+        .snv-cc-btn-primary{background:#2f6b4b;color:#fff;box-shadow:0 5px 14px rgba(47,107,75,.18)}
+        .snv-cc-btn-primary:hover{background:#22523a;color:#fff}
+        .snv-cc-btn-outline{background:#fff;border-color:#bcd4c4;color:#28533c}
+        .snv-cc-btn-outline:hover{background:#eef6f1;color:#1d4530}
+
+        .snv-cc-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0;background:#fff;border-bottom:1px solid #e5eee8}
+        .snv-cc-tabs .nav-link{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:10px 10px 0 0;padding:9px 14px;color:#526b5b;font-size:.82rem;font-weight:800;background:transparent}
+        .snv-cc-tabs .nav-link i{font-size:19px}
+        .snv-cc-tabs .nav-link:hover{background:#f1f8f3;color:#24553b}
+        .snv-cc-tabs .nav-link.active{background:#eaf5ed;border-color:#cfe3d5;border-bottom-color:#eaf5ed;color:#1d5a3a;position:relative;top:1px}
+        .snv-cc-tab-body{padding:14px 16px 16px}
+        .snv-cc-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:.75rem;color:#476050}
+        .snv-cc-legend-title{font-weight:800;text-transform:uppercase;letter-spacing:.45px;color:#31503f;margin-right:4px}
+        .snv-cc-legend span.snv-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-weight:700;border:1px solid transparent}
+        .snv-chip-danger{background:#fdecea;border-color:#f2c9c5;color:#943b36}
+        .snv-chip-success{background:#e9f7ee;border-color:#c8e5d2;color:#246443}
+        .snv-chip-neutral{background:#f5f8f6;border-color:#dbe8df;color:#456252}
+        .snv-cc-note{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:#fff8e9;border:1px solid #f0dfb8;color:#6e531c;font-size:.76rem;line-height:1.35}
+        .snv-cc-note i{font-size:18px;line-height:1.1;flex:none}
+        .snv-cc-table-scroll{max-height:480px;overflow:auto;border:1px solid #dce9e0;border-radius:12px;background:#fff}
+        #data_cp{width:100%;min-width:1600px;margin:0;border-collapse:separate;border-spacing:0;font-size:.76rem}
+        #data_cp thead th{position:sticky;top:0;z-index:3;background:#e9f3ec!important;color:#294e38!important;border-bottom:1px solid #cfe2d4!important;padding:9px 8px!important;font-size:.68rem!important;line-height:1.2;text-transform:uppercase;letter-spacing:.35px;white-space:nowrap}
+        #data_cp tbody td{padding:8px 7px!important;border-bottom:1px solid #edf4ef!important;vertical-align:middle;color:#213a2a}
+        #data_cp tbody tr:nth-child(even) td{background:#fbfdfb}
+        #data_cp tbody tr:hover td{background:#f2faf4}
+        #data_cp .badge{font-size:.7rem!important}
+
+        .snv-cc-map-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+        .snv-cc-map-head h5{margin:0;display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:800;color:#1d4230}
+        .snv-cc-map-head h5 i{font-size:21px;color:#2f6b4b}
+        .snv-cc-map-search{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:#f2f8f4;border:1px solid #d3e5da;color:#476050;font-size:.73rem;font-weight:700}
+        .snv-cc-map-search i{font-size:16px;color:#2f6b4b}
+        .snv-cc-map{height:560px;border-radius:14px}
+        .snv-cc-map-empty{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px;margin-bottom:10px;border-radius:10px;background:#f5f9f6;border:1px dashed #c9ddd0;color:#587061;font-size:.78rem;font-weight:700}
+
+        @media(max-width:1100px){.snv-cc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.snv-cc-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:640px){.snv-cc-page{padding:10px;border-radius:14px}.snv-cc-hero{padding:16px}.snv-cc-hero h1{font-size:1.05rem}.snv-cc-filters,.snv-cc-stat-grid{grid-template-columns:1fr}.snv-cc-actions{justify-content:stretch}.snv-cc-btn{flex:1}.snv-cc-map{height:420px}.snv-cc-tab-body{padding:11px}}
     </style>
 
     {% set options = option_service.findAll %}
 
     {% set valeur = options['prospection'] %}
-
     {% set numero_arbre_option = options['saisie_numero_cp'] %}
 
-    <section class="section p-3" style="background:radial-gradient(#e9eae6, #daf1e9); border: 1px #d1d2d1 solid">
-        <div class="" style="background: transparent">
-            <div class="row justify-content-start" style="border: rgba(211,211,211,0.31) 1px solid">
-                <div class="col-md-2 " style="width: 100%;">
-                    <div class="row mb-2">
-                        <span class="col-md-6">{{ 'Page No' | trans }}</span>
-                        <select class="col-md-6"  name="numero_page_select" id="numero_page_select" data-placeholder="Liste des pages" style="font-size: 16px;background-color: #fc640b; border: 1px solid lightgrey;color: white">
-                        </select>
-                    </div>
+    <section class="snv-cc-page">
+        <div class="snv-cc-hero">
+            <div class="snv-cc-hero-left">
+                <span class="snv-cc-hero-icon"><i class="mdi mdi-clipboard-text-search-outline"></i></span>
+                <div>
+                    <h1>Carnet de contrôle des arbres abattus</h1>
+                    <p>Vérifiez les tiges, les billes et leur positionnement sur une interface unique, claire et responsive.</p>
                 </div>
-                <div class="col-md-2 " style="width: 100%;">
-                    <div class="row mb-2">
-                        <span class="col-md-6">{{ 'Month' | trans }} </span>
-                        <select class="col-md-6"  id="mois"  style="font-size: 16px;background-color: #fc640b; border: 1px solid lightgrey;color: white">
+            </div>
+            <div class="snv-cc-hero-pills">
+                <span class="snv-cc-hero-pill"><i class="mdi mdi-card-text-outline"></i> CC {{ document_name.numeroDoccp }}</span>
+                <span class="snv-cc-hero-pill"><i class="mdi mdi-calendar-range"></i> Exercice {{ annee }}</span>
+                <span class="snv-cc-hero-pill"><i class="mdi mdi-file-tree-outline"></i> {{ document_name.codeReprise.codeAttribution.codeForet.denomination }}</span>
+            </div>
+        </div>
+
+        <div class="snv-cc-stat-grid">
+            <div class="snv-cc-stat">
+                <span class="snv-cc-stat-ico green"><i class="mdi mdi-tree-outline"></i></span>
+                <div><p class="snv-cc-stat-label">Arbres saisis</p><div class="snv-cc-stat-value" id="cc_stat_arbres">0</div></div>
+            </div>
+            <div class="snv-cc-stat">
+                <span class="snv-cc-stat-ico blue"><i class="mdi mdi-cube-outline"></i></span>
+                <div><p class="snv-cc-stat-label">Volume total</p><div class="snv-cc-stat-value" id="cc_stat_volume">0 m³</div></div>
+            </div>
+            <div class="snv-cc-stat">
+                <span class="snv-cc-stat-ico amber"><i class="mdi mdi-truck-check-outline"></i></span>
+                <div><p class="snv-cc-stat-label">Arbres chargés</p><div class="snv-cc-stat-value" id="cc_stat_chargees">0</div></div>
+            </div>
+            <div class="snv-cc-stat">
+                <span class="snv-cc-stat-ico red"><i class="mdi mdi-alert-circle-outline"></i></span>
+                <div><p class="snv-cc-stat-label">Fûts abandonnés</p><div class="snv-cc-stat-value" id="cc_stat_abandons">0</div></div>
+            </div>
+        </div>
+
+        <div class="snv-cc-panel">
+            <div class="snv-cc-toolbar">
+                <div class="snv-cc-filters">
+                    <div class="snv-cc-field">
+                        <label for="numero_page_select">{{ 'Page No' | trans }}</label>
+                        <select name="numero_page_select" id="numero_page_select" data-placeholder="Liste des pages"></select>
+                    </div>
+                    <div class="snv-cc-field">
+                        <label for="mois">{{ 'Month' | trans }}</label>
+                        <select id="mois">
                             <option value="0">-- {{ 'Select a month' | trans}} --</option>
                             <option value="1">{{ 'January' | trans}}</option>
                             <option value="2">{{ 'February' | trans}}</option>
@@ -90,90 +187,86 @@
                             <option value="12">{{ 'December' | trans}}</option>
                         </select>
                     </div>
-                </div>
-                <div class="col-md-2 " style="width: 100%;">
-                    <div class="row mb-2">
-                        <span class="col-md-6">{{ 'Year' | trans }}</span>
-                        <input class="col-md-6" type="number" id="annee" style="font-size: 16px;background-color: #fc640b; border: 1px solid lightgrey;color: white">
-
+                    <div class="snv-cc-field">
+                        <label for="annee">{{ 'Year' | trans }}</label>
+                        <input type="number" id="annee">
+                    </div>
+                    <div class="snv-cc-field">
+                        <label for="village">{{ 'Village' | trans }}</label>
+                        <input type="text" id="village" style="text-transform:uppercase">
                     </div>
                 </div>
-                <div class="col-md-3 " style="width: 100%;">
-                    <div class="row mb-2">
-                        <span class="col-md-6">{{ 'Village' | trans }}</span>
-                        <input class="col-md-6" type="text"  id="village" style="font-size: 16px;background-color: #fc640b; border: 1px solid lightgrey;color: white; text-transform: uppercase;">
-
-                    </div>
-                </div>
-
-                <div class="col-md-3 mb-2" style="width: 100%;">
-                        <a href="#" class="btn btn-sm  float-right text-white font-weight-light col-md-6" id="btn_save" style="background: #507f87; font-size: 16px;"><i class="mdi mdi-content-save text-white" style="font-size: 18px; margin-right: 5px;"></i>Enregistrer entête</a>
-                </div>
-
-            </div>
-        </div>
-        <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
-            <div style="background:radial-gradient(#f7fbeb, #e6f6f9)">
-                <a href="#" class="btn  btn-sm m-2" id="add_data"  data-bs-toggle="modal" data-bs-target="#saisiecp"   style="font-size: 18px;color: white;width: 200px;background: #456805"><i class="mdi mdi-plus-circle" style="font-size: 24px;color: white;margin-right: 5px;"></i><span>{{ 'Add Data' | trans }}</span></a>
-                <div class="d-inline-flex">
-                    <span class="p-2 font-weight-bold m-1">Légende</span>
-                    <span class="p-2 alert-danger m-1" style="border: 1px solid black;">fût ou bille abandonné(e)</span>
-                    <span class="p-2 alert-success m-1" style="border: 1px solid black;">bille déjà chargée</span>
-                    <span class="p-2 bg-white m-1" style="border: 1px solid black;">bille non chargée</span>
+                <div class="snv-cc-actions">
+                    <a href="#" class="snv-cc-btn snv-cc-btn-outline" id="btn_save"><i class="mdi mdi-content-save-outline"></i>Enregistrer entête</a>
+                    <a href="#" class="snv-cc-btn snv-cc-btn-primary" id="add_data" data-bs-toggle="modal" data-bs-target="#saisiecp"><i class="mdi mdi-plus-circle-outline"></i><span>{{ 'Add Data' | trans }}</span></a>
                 </div>
             </div>
-            <small class="text-danger p-1 m-1 alert-danger font-weight-bold text-center" style="font-size: 16px;">Une fois la bille chargée, vous ne pouvez modifier les valeurs du fût ou le déplacer !</small>
-            <div class="card-body p-2" style="background: #f4f2f2">
 
+            <div class="snv-cc-tabs">
+                <ul class="nav nav-tabs border-0 snv-cc-tabs-list" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="cc_controles_link" data-bs-toggle="tab" href="#cc_controles" role="tab" aria-controls="cc_controles" aria-selected="true"><i class="mdi mdi-table-large"></i> Contrôles des arbres</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="cc_carto_link" data-bs-toggle="tab" href="#carto_tab" role="tab" aria-controls="carto_tab" aria-selected="false"><i class="mdi mdi-map-marker-radius-outline"></i> Cartographie des arbres abattus</a>
+                    </li>
+                </ul>
+            </div>
 
-                <div class="tab-content tab-transparent-content">
-                    <div class="tab-pane fade show active" id="datacp" role="tabpanel" aria-labelledby="business-tab">
-                        <div class="row" style="background: #f4f2f2">
-                            <div class="col-md-12">
-                                <div class="overflow-y-scroll" style="height: 400px;">
-                                    <table class="table table-responsive" id="data_cp" style="height: 400px;">
-                                        <thead>
-                                        <tr class="alert-info sticky-top">
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Tree No' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'species' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Zone' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'X' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Y' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Day' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Tree Length' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Tree Diameter' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Tree Volume' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Lng Bille A' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Diameter Bille A' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Volume Bille A' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Lng Bille B' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Diameter Bille B' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Volume Bille B' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Lng Bille C' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Diameter Bille C' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Volume Bille C' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Lng Bille D' |trans}}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Diameter Bille D' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Volume Bille d' |trans }}</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">Date Enregistrement</th>
-                                            <th class="text-center font-weight-bold" style="font-size: 20px;">{{ 'Actions' |trans }}</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody id="body_contenu" class="bg-white">
-
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+            <div class="tab-content snv-cc-tab-body">
+                <div class="tab-pane fade show active" id="cc_controles" role="tabpanel" aria-labelledby="cc_controles_link">
+                    <div class="snv-cc-legend">
+                        <span class="snv-cc-legend-title">Légende</span>
+                        <span class="snv-chip snv-chip-danger">fût ou bille abandonné(e)</span>
+                        <span class="snv-chip snv-chip-success">bille déjà chargée</span>
+                        <span class="snv-chip snv-chip-neutral">bille non chargée</span>
                     </div>
-
+                    <div class="snv-cc-note">
+                        <i class="mdi mdi-information-outline"></i>
+                        <span>Une fois la bille chargée, vous ne pouvez plus modifier les valeurs du fût ou le déplacer.</span>
+                    </div>
+                    <div class="snv-cc-table-scroll">
+                        <table class="table table-hover" id="data_cp">
+                            <thead>
+                            <tr>
+                                <th class="text-center">{{ 'Tree No' |trans}}</th>
+                                <th class="text-center">{{ 'species' |trans }}</th>
+                                <th class="text-center">{{ 'Zone' |trans }}</th>
+                                <th class="text-center">{{ 'X' |trans}}</th>
+                                <th class="text-center">{{ 'Y' |trans}}</th>
+                                <th class="text-center">{{ 'Day' |trans}}</th>
+                                <th class="text-center">{{ 'Tree Length' |trans}}</th>
+                                <th class="text-center">{{ 'Tree Diameter' |trans}}</th>
+                                <th class="text-center">{{ 'Tree Volume' |trans}}</th>
+                                <th class="text-center">{{ 'Lng Bille A' |trans}}</th>
+                                <th class="text-center">{{ 'Diameter Bille A' |trans }}</th>
+                                <th class="text-center">{{ 'Volume Bille A' |trans }}</th>
+                                <th class="text-center">{{ 'Lng Bille B' |trans}}</th>
+                                <th class="text-center">{{ 'Diameter Bille B' |trans }}</th>
+                                <th class="text-center">{{ 'Volume Bille B' |trans }}</th>
+                                <th class="text-center">{{ 'Lng Bille C' |trans}}</th>
+                                <th class="text-center">{{ 'Diameter Bille C' |trans }}</th>
+                                <th class="text-center">{{ 'Volume Bille C' |trans }}</th>
+                                <th class="text-center">{{ 'Lng Bille D' |trans}}</th>
+                                <th class="text-center">{{ 'Diameter Bille D' |trans }}</th>
+                                <th class="text-center">{{ 'Volume Bille d' |trans }}</th>
+                                <th class="text-center">Date Enregistrement</th>
+                                <th class="text-center">{{ 'Actions' |trans }}</th>
+                            </tr>
+                            </thead>
+                            <tbody id="body_contenu" class="bg-white"></tbody>
+                        </table>
+                    </div>
                 </div>
 
-
-
-
-
+                <div class="tab-pane fade" id="carto_tab" role="tabpanel" aria-labelledby="cc_carto_link">
+                    <div class="snv-cc-map-head">
+                        <h5><i class="mdi mdi-map-marker-radius-outline"></i> Visualisation des arbres abattus</h5>
+                        <span class="snv-cc-map-search"><i class="mdi mdi-crosshairs-gps"></i> Coordonnées X / Y — zone hémisphérique</span>
+                    </div>
+                    <div class="snv-cc-map-empty" id="cc_map_empty" style="display:none"><i class="mdi mdi-map-search-outline"></i> Aucune coordonnée exploitable pour cette page.</div>
+                    <div id="cc_map" class="snvlt-map snv-cc-map"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -692,6 +785,8 @@
         </div>
     </div>
 
+    {% include 'doc_stats/entetes/_carto_partial.html.twig' %}
+
     <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
 
@@ -1200,6 +1295,42 @@
             })
         }
 
+        function updateCcStats(lignes){
+            var volume = 0, chargees = 0, abandons = 0;
+            (lignes || []).forEach(function (l) {
+                volume += parseFloat(l.cubage_arbre) || 0;
+                if (l.charge === true || l.charge === 'true') { chargees++; }
+                if (l.fut_abandon === true) { abandons++; }
+            });
+            var fmt = function (v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString('fr-FR'); };
+            var set = function (id, value) { var el = document.getElementById(id); if (el) { el.textContent = value; } };
+            set('cc_stat_arbres', fmt((lignes || []).length, 0));
+            set('cc_stat_volume', fmt(volume, 2) + ' m³');
+            set('cc_stat_chargees', fmt(chargees, 0));
+            set('cc_stat_abandons', fmt(abandons, 0));
+        }
+
+        function renderCcMap(lignes){
+            if (!window.snvltCarto) { return; }
+            var valid = (lignes || []).filter(function (l) {
+                return l && l.x_arbre !== null && l.x_arbre !== '' && l.y_arbre !== null && l.y_arbre !== '' && !isNaN(parseFloat(l.x_arbre)) && !isNaN(parseFloat(l.y_arbre));
+            });
+            var empty = document.getElementById('cc_map_empty');
+            if (empty) { empty.style.display = valid.length ? 'none' : 'flex'; }
+            window.snvltCarto.render('cc_map', valid, {
+                xKey: 'x_arbre', yKey: 'y_arbre', zoneKey: 'zh_arbre',
+                numKey: 'numero_ligne', essenceKey: 'essence', volKey: 'cubage_arbre',
+                lenKey: 'lng_arbre', diamKey: 'dm_arbre',
+                iconType: 'tree', pointLabel: 'Arbre', pointColor: '#2f6b4b',
+                legendTitle: 'Légende CC',
+                forestNumber: '{{ document_name.codeReprise.codeAttribution.codeForet.numeroForet|default('')|e('js') }}',
+                forestName: '{{ document_name.codeReprise.codeAttribution.codeForet.denomination|default('')|e('js') }}',
+                labels: valid.length <= 120,
+                popupFoot: 'Position géographique de la tige abattue'
+            });
+            window.snvltCarto.invalidate();
+        }
+
         function affiche_lignes_courante(id_page){
             $.ajax({
                 url: '{{ path('app_portail') }}snvlt/doccp/op/lignes_cp/data/' +id_page,
@@ -1208,6 +1339,8 @@
                 success: function(response) {
                     let lignes = JSON.parse(response);
                     var contenu = '';
+                    updateCcStats(lignes);
+                    renderCcMap(lignes);
 
                     if(lignes.length === 0){
                         document.querySelector('#body_contenu').innerHTML = '<tr class="bg-white"><td class="text-danger font-weight-bold text-center" style="font-size: 28px;">{{ 'No Data Available'|trans }}</td></tr>';

@@ -1074,13 +1074,27 @@ class TdbAdminController extends AbstractController
 
 
         sort($liste_quotas);
+
+        // Utilisateurs et operateurs charges en une seule requete groupee (evite les N+1).
+        $usersDashboard = $registry->getRepository(User::class)->createQueryBuilder('u')
+            ->leftJoin('u.code_groupe', 'g')->addSelect('g')
+            ->leftJoin('u.code_operateur', 'o')->addSelect('o')
+            ->orderBy('u.nom_utilisateur', 'ASC')
+            ->getQuery()->getResult();
+        $operateursCounts = array();
+        foreach ($usersDashboard as $u) {
+            if ($u->getCodeOperateur()) {
+                $opId = $u->getCodeOperateur()->getId();
+                $operateursCounts[$opId] = ($operateursCounts[$opId] ?? 0) + 1;
+            }
+        }
+
         //dd($registry->getRepository(PublicationRapport::class)->findByStatut());
         return $this->render('tdb_admin/index.html.twig',
             [
                 'rapport_oi'=>$registry->getRepository(PublicationRapport::class)->findByStatut(),
                 'tickets_oi'=>$registry->getRepository(Ticket::class)->findBy([],['id'=>'DESC'],5,0),
                 'operateurs'=>$registry->getRepository(TypeOperateur::class)->findAll(),
-                'type_rapports_oi'=>$registry->getRepository(PublicationRapport::class)->findAll(),
                 'chrs' => $page_brh,
                 //'documents'=>$liste_documents,
                 //'log_snvlt'=>$logsnvlt,
@@ -1100,18 +1114,18 @@ class TdbAdminController extends AbstractController
                 'nb_doc_cp_op'=>$nb_cp_op,
                 'point_ddef'=>$point_ddef,
                 'drs'=>$registry->getRepository(Dr::class)->findAll(),
-
-                'suivi_saisies'=>$registry->getRepository(PerformanceBrhJour::class)->findBy([],['created_at'=>'ASC']),
                 'arbres_abattus'=>$arbres_abattus,
                 'vol_brh'=>round($volume_brh,3),
                 'nb_utilisateurs'=>$nb_utilisateurs,
+                'nb_total_utilisateurs'=>count($usersDashboard),
                 'forets_cef'=>$volume_foret,
                 'chr_cef'=>$chargements_cef,
                 'essences_dispo'=>$essence_disponibles,
                 'billons_dispo'=>$billons_disponibles,
                 'parc_usine_stats'=>array_slice($liste_billes_industriel, 0, 10),
                 'exercice'=>$exercice,
-                'users'=>$registry->getRepository(User::class)->findAll(),
+                'users'=>$usersDashboard,
+                'operateurs_counts'=>$operateursCounts,
                 'volume_prod'=>json_encode($volumes_prod),
                 'prod_mois'=>$prod_mois
             ]);
@@ -1124,21 +1138,70 @@ class TdbAdminController extends AbstractController
     {
         if(!$request->getSession()->has('user_session') or !$this->getUser()){
             return $this->redirectToRoute('app_login');
-        } else {
-            $array_exploitation = array();
-            $total_exploitation = 0;
-            $exercice = $this->administrationService->getAnnee();
-            $total_volume = $registry->getRepository(Lignepagebrh::class)->findBy(['exercice'=>$exercice]);
-            foreach ($total_volume as $ligne){
-                $total_exploitation = $total_exploitation + $ligne->getCubageLignepagebrh();
-            }
-            $array_exploitation[] = array(
-                'nb'=>$total_exploitation
-            );
-            return new JsonResponse(json_encode($array_exploitation));
+        }
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute('app_no_permission_user_active');
         }
 
-    }
+        $exercice = $this->administrationService->getAnnee();
+        $essences = array();
+
+        // BCBGFH-PEF : une seule requête groupée
+        $lignesPef = $registry->getManager()->createQueryBuilder()
+            ->select('e.nom_vernaculaire AS essence, COALESCE(SUM(l.cubage_lignepagebrh), 0) AS volume')
+            ->from(Lignepagebrh::class, 'l')
+            ->join('l.nom_essencebrh', 'e')
+            ->where('l.exercice = :exercice')
+            ->setParameter('exercice', $exercice)
+            ->groupBy('e.id')
+            ->addGroupBy('e.nom_vernaculaire')
+            ->getQuery()
+            ->getArrayResult();
+
+        foreach ($lignesPef as $ligne) {
+            $nom = (string) $ligne['essence'];
+            if (!isset($essences[$nom])) {
+                $essences[$nom] = 0.0;
+            }
+            $essences[$nom] += (float) $ligne['volume'];
+        }
+
+        // BCBGFH-FC : une seule requête groupée
+        $lignesFc = $registry->getManager()->createQueryBuilder()
+            ->select('e.nom_vernaculaire AS essence, COALESCE(SUM(l.cubage_lignepagebcbgfh), 0) AS volume')
+            ->from(Lignepagebcbgfh::class, 'l')
+            ->join('l.nom_essencebcbgfh', 'e')
+            ->where('l.exercice = :exercice')
+            ->setParameter('exercice', $exercice)
+            ->groupBy('e.id')
+            ->addGroupBy('e.nom_vernaculaire')
+            ->getQuery()
+            ->getArrayResult();
+
+        foreach ($lignesFc as $ligne) {
+            $nom = (string) $ligne['essence'];
+            if (!isset($essences[$nom])) {
+                $essences[$nom] = 0.0;
+            }
+            $essences[$nom] += (float) $ligne['volume'];
+        }
+
+        $details = array();
+        foreach ($essences as $nom => $volume) {
+            if ($volume > 0) {
+                $details[] = array('essence' => $nom, 'volume' => round($volume, 3));
+            }
+        }
+        usort($details, fn($a, $b) => $b['volume'] <=> $a['volume']);
+
+        $array_exploitation = array(array(
+            'nb' => round(array_sum(array_column($details, 'volume')), 0),
+            'essences' => array_slice($details, 0, 30),
+        ));
+
+        return new JsonResponse(json_encode($array_exploitation));
+        }
+        
     #[Route('/snvlt/docbrh/brh_cubagetotal', name: 'brh_cubagetotal')]
     public function brh_cubagetotal(
         Request $request,
@@ -1602,6 +1665,17 @@ class TdbAdminController extends AbstractController
                     'nb_users'=>$nb_users,
                     'transfo'=>round($total_transformation, 0),
                     'cubage_exploitation'=>round($cubage, 0),
+                    'jauge'=>array(
+                        'labels'=>array('PEF', 'PS', 'PV', 'EXPORT'),
+                        'agrements'=>array($pef, $ps, $pv, $export),
+                        'autorisations'=>array($pef_auto, $ps_auto, $pv_auto, $export_auto),
+                    ),
+                    'details'=>array(
+                        array('label'=>'PEF', 'agrements'=>$pef, 'autorisations'=>$pef_auto),
+                        array('label'=>'PS', 'agrements'=>$ps, 'autorisations'=>$ps_auto),
+                        array('label'=>'PV', 'agrements'=>$pv, 'autorisations'=>$pv_auto),
+                        array('label'=>'EXPORT', 'agrements'=>$export, 'autorisations'=>$export_auto),
+                    ),
                 );
 
 
@@ -1615,6 +1689,49 @@ class TdbAdminController extends AbstractController
             }
 
         }
+    }
+
+    #[Route('/snvlt/admin/transformation_details', name: 'transformation_details')]
+    public function transformation_details(
+        Request $request,
+        ManagerRegistry $registry
+    ): Response
+    {
+        if(!$request->getSession()->has('user_session') or !$this->getUser()){
+            return $this->redirectToRoute('app_login');
+        }
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute('app_no_permission_user_active');
+        }
+
+        // Details des volumes transformes, groupes par type de transformation.
+        $lignes = $registry->getManager()->createQueryBuilder()
+            ->select('t.libelle AS type, COUNT(b.id) AS nb_billons, COALESCE(SUM(b.volume), 0) AS volume')
+            ->from(Billon::class, 'b')
+            ->leftJoin('b.type_transformation', 't')
+            ->groupBy('t.id')
+            ->addGroupBy('t.libelle')
+            ->orderBy('volume', 'DESC')
+            ->getQuery()
+            ->getArrayResult();
+
+        $types = array();
+        $total = 0.0;
+        foreach ($lignes as $ligne) {
+            $volume = (float) $ligne['volume'];
+            $total += $volume;
+            $types[] = array(
+                'type' => $ligne['type'] ?: 'Non défini',
+                'nb_billons' => (int) $ligne['nb_billons'],
+                'volume' => round($volume, 3),
+            );
+        }
+
+        $response = array(array(
+            'nb' => round($total, 0),
+            'types' => $types,
+        ));
+        return new JsonResponse(json_encode($response));
     }
 
     #[Route('/snvlt/admin/docstats', name: 'docstats')]

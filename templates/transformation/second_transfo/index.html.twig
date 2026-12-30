@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/palette.png') }}" height="92" alt="transformation_palette">  {% trans %}2nd/3rd Transformation{% endtrans %}
     </h2>
 {% endblock %}
@@ -20,9 +20,10 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section">
-        <div class="card">
+    <section class="section snv-page">
+        <div class="card snv-card">
             <div class="p-2 m-2" id="fiche" style="border: 1px solid lightgrey">
                 <div class="row mb-2">
                     <select class="col-2"  name="produits" id="produits"  style="font-size: 16px;background-color: #fcf378; border: 1px solid lightgrey;">

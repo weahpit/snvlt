@@ -57,7 +57,7 @@ class ApkVer
         return $this->date_deploiement;
     }
 
-    public function setDateDeploiement(\DateTimeInterface $date_deploiement): static
+    public function setDateDeploiement(?\DateTimeInterface $date_deploiement): static
     {
         $this->date_deploiement = $date_deploiement;
 

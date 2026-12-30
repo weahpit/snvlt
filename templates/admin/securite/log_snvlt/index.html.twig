@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/events.png') }}" alt="groupe" height="40">  journal Evènements
     </h2>
 {% endblock %}
@@ -21,6 +21,8 @@
 
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
@@ -78,7 +80,7 @@
     <h3 class="text-center text-danger lbl_enr"></h3>
 
     <section class="section sticky-top" style="border-top: solid 2px darkblue;overflow-y: scroll;">
-        <div class="card">
+        <div class="card snv-card">
             <div class="p-2 div_Log" style="height: 700px;overflow-y: scroll;font-size: 14px;">
                 <div class="w-100">
                         <div class="mt-2 mb-2 p-1 text-center alert-light">
@@ -306,4 +308,6 @@
         }
     </script>
 
+
+    </div>
 {% endblock %}

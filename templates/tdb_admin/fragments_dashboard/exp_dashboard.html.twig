@@ -1,102 +1,101 @@
-
-<div class="col-md-8 bg-white" style="border-right: 2px solid lightgrey;">
-    <div class="card m-2" style="border: 2px black solid;background: linear-gradient(#f5fbf5,#eeeeee);">
-{#        {{ dump(app.user.codeexploitant.exploitants.count) }}#}
-        {% if (app.user.codeexploitant) %}
-            {% if (app.user.codeexploitant.exploitants.count > 0) %}
-                <div class="card-title text-white p-2 m-1" style="background: linear-gradient(#438321, #226904)">
-                    Quotas d'exploitation
-                </div>
-                <div class="mb-2" id="donnees_quotas" style="min-height: 250px;font-size: 12px;"></div>
-            {% else %}
-                <div class="card-title text-white p-2" style="background: #f3031a">
-                    Essences les plus exploitées (<span style="text-transform: lowercase;">m<sup>3</sup></span>)
-                </div>
-                <div class="alert-secondary mb-2" id="donnees_essences" style="min-height: 250px;"></div>
-            {% endif %}
-        {% endif %}
-{#        <div class="alert-secondary mb-2" id="donnees_essences" style="min-height: 350px;"></div>#}
-
-    </div>
-
-    <div class="card m-2" style="border: 2px black solid;background: linear-gradient(#ffffff,#f4f4f4);">
-        <div class="card-title text-white p-2 m-1" style="background: linear-gradient(#2e5a17, #133b02)">
-            Chargements en cours <i class="fa fa-refresh text-white ms-4 refresh" style="font-size: 24px;cursor: pointer;"></i>
-        </div>
-        <table class="table table-responsive m-2" style="height: 300px;width: 98%;overflow-y: scroll;">
-                <thead>
-                <tr class="font-weight-bold h3 text-white" style="background: #105a66; font-size: 12px;font-weight: bold;">
-                    <th style="font-size: 12px;font-weight: bold">Etat</th>
-                    <th style="font-size: 12px;font-weight: bold">N° CNT</th>
-                    <th style="font-size: 12px;font-weight: bold">Doc</th>
-                    <th style="font-size: 12px;font-weight: bold">N° Doc</th>
-                    <th style="font-size: 12px;font-weight: bold">Forêt</th>
-                    <th style="font-size: 12px;font-weight: bold">Destination</th>
-                    <th style="font-size: 12px;font-weight: bold">Usine</th>
-                    <th style="font-size: 12px;font-weight: bold">Chargé le</th>
-                    <th style="font-size: 12px;font-weight: bold">Nb billes</th>
-                    <th style="font-size: 12px;font-weight: bold">Volume (m<sup>3</sup>))</th>
-                    <th style="font-size: 12px;font-weight: bold">Immatriculation</th>
-                    <th style="font-size: 12px;font-weight: bold">Chauffeur</th>
-                </tr>
-                </thead>
-                <tbody id="body_contenu">
-
-                </tbody>
-            </table>
-    </div>
-
-</div>
-
-<div class="card col-md-4 " style="border: 1px;">
-    {% if (app.user.codeexploitant.exploitants.count > 0) %}
-    <select class="mt-2 text-dark font-weight-bold border-0 p-2 select_op" style="background: linear-gradient(#81e6ff, #3b98ca) ;" name="select_societes" id="select_societes">
-        <option style="background: #a9e7f7;" value="{{ app.user.codeExploitant.id }}">{{ app.user.codeExploitant.sigle }}</option>
-        {% for exploit in  app.user.codeExploitant.exploitants %}
-            <option style="background: #73afbf;" value="{{ exploit.id }}">{{ exploit.sigle }}</option>
-        {% endfor %}
-    </select>
-    {% endif %}
-    <div class="bg-white">
-        <div class="card" style="border: 1px;">
-            <div class="card-title p-2 mt-2 text-white font-weight-light " style="background-color: #025e27">
-                chiffres clés{% if (app.user.codeexploitant.exploitants.count > 0) %} par structure {% endif %}
+<div class="snv-dash-grid">
+    <div class="snv-dash-col snv-dash-span-8 snv-dash-stack">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head">
+                <h3><i class="mdi mdi-chart-donut-variant"></i>
+                    {% if (app.user.codeexploitant and app.user.codeexploitant.exploitants.count > 0) %}
+                        Quotas d'exploitation
+                    {% else %}
+                        Essences les plus exploitées <span class="snv-head-sub">(m³)</span>
+                    {% endif %}
+                </h3>
+                <span class="snv-head-sub">Suivi de l'exercice</span>
             </div>
-            <div class="chiffres_cles">
-
+            <div class="snv-dash-card-body">
+                {% if (app.user.codeexploitant) %}
+                    {% if (app.user.codeexploitant.exploitants.count > 0) %}
+                        <div id="donnees_quotas" class="snv-chart"></div>
+                    {% else %}
+                        <div id="donnees_essences" class="snv-chart"></div>
+                    {% endif %}
+                {% endif %}
             </div>
         </div>
-        <div class="card" style="border: 1px;">
-            {% if (app.user.codeexploitant.exploitants.count > 0) %}
-                <div class="card-title text-white font-weight-light p-2" style="background-color: #025e27">Essences Exploitées pour le groupement</div>
-                        <div class="alert-secondary mb-2 w-100" id="donnees_essences" style="min-height: 250px;"></div>
-                </div>
-            {% else %}
-            <div class="card-title text-white font-weight-light p-2" style="background-color: #025e27">Quotas d'exploitation</div>
-            <div class="" style="height: 250px;overflow-y: scroll;">
-                <table class="table">
+
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head">
+                <h3><i class="mdi mdi-truck-fast-outline"></i> Chargements en cours</h3>
+                <button type="button" class="btn btn-sm btn-outline-success refresh" title="Actualiser"><i class="mdi mdi-refresh"></i></button>
+            </div>
+            <div class="snv-dash-table-wrap">
+                <table class="table table-sm table-hover mb-0" id="my_validations_loading">
                     <thead>
-                    <tr class="alert-success">
+                    <tr>
+                        <th>Etat</th>
+                        <th>N° CNT</th>
+                        <th>Doc</th>
+                        <th>N° Doc</th>
                         <th>Forêt</th>
-                        <th>Quota</th>
-                        <th>Volume exploité</th>
+                        <th>Destination</th>
+                        <th>Usine</th>
+                        <th>Chargé le</th>
+                        <th class="text-center">Nb billes</th>
+                        <th class="text-end">Volume (m³)</th>
+                        <th>Immatriculation</th>
+                        <th>Chauffeur</th>
                     </tr>
                     </thead>
-                    <tbody>
-                    {% for quota in quotas %}
-                        <tr>
-                            <td class="font-weight-bold"><span class="badge p-1 bg-dark text-white">{{ quota.foret }}</span></td>
-                            <td class="font-weight-bold text-danger">{{ quota.quota_val }}</td>
-                            <td class="font-weight-bold">{{ quota.cubage }} m<sup>3</sup></td>
-                        </tr>
-
-                    {% endfor %}
-                    </tbody>
+                    <tbody id="body_contenu"></tbody>
                 </table>
             </div>
         </div>
-            {% endif %}
+    </div>
 
+    <div class="snv-dash-col snv-dash-span-4 snv-dash-stack">
+        {% if (app.user.codeexploitant and app.user.codeexploitant.exploitants.count > 0) %}
+            <select class="form-select form-select-sm snv-select-op select_op" name="select_societes" id="select_societes">
+                <option value="{{ app.user.codeExploitant.id }}">{{ app.user.codeExploitant.sigle }}</option>
+                {% for exploit in app.user.codeExploitant.exploitants %}
+                    <option value="{{ exploit.id }}">{{ exploit.sigle }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head">
+                <h3><i class="mdi mdi-counter"></i> Chiffres clés{% if (app.user.codeexploitant and app.user.codeexploitant.exploitants.count > 0) %} par structure{% endif %}</h3>
+            </div>
+            <div class="snv-dash-card-body">
+                <div class="chiffres_cles"></div>
+            </div>
+        </div>
+
+        <div class="snv-dash-card">
+            {% if (app.user.codeexploitant and app.user.codeexploitant.exploitants.count > 0) %}
+                <div class="snv-dash-card-head"><h3><i class="mdi mdi-tree-outline"></i> Essences exploitées pour le groupement</h3></div>
+                <div class="snv-dash-card-body"><div class="alert-secondary mb-0 w-100" id="donnees_essences" style="min-height:220px"></div></div>
+            {% else %}
+                <div class="snv-dash-card-head"><h3><i class="mdi mdi-format-list-checks"></i> Quotas d'exploitation</h3></div>
+                <div class="snv-dash-card-body snv-dash-card-body-flush">
+                    <div class="snv-dash-table-wrap">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Forêt</th><th class="text-end">Quota</th><th class="text-end">Volume exploité</th></tr></thead>
+                            <tbody>
+                            {% for quota in quotas %}
+                                <tr>
+                                    <td><span class="badge bg-dark text-white">{{ quota.foret }}</span></td>
+                                    <td class="text-end text-danger fw-bold">{{ quota.quota_val }}</td>
+                                    <td class="text-end fw-bold">{{ quota.cubage }} m³</td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="3" class="snv-dash-empty"><i class="mdi mdi-database-off-outline"></i>Aucun quota disponible</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
     </div>
 </div>
 <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
@@ -124,13 +123,13 @@
             type: 'POST',
             success : function (response){
                 let reponse = JSON.parse(response);
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold nb_reprises" style="color: #6c6d6f"><span class="font-weight-bold text-danger">' + reponse.nb_reprises + '</span> reprise(s)</span><br>';
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold mt-3 nb_auto_pv" style="color: #6c6d6f"><span class="font-weight-bold text-danger">' + reponse.nb_auto_pvs + '</span> autorisation(s) BCBP</span><br>';
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/autorisation.png') }}" alt="autorisation">  <span class="font-weight-bold mt-3 nb_contrats" style="color: #6c6d6f"><span class="font-weight-bold text-danger">' + reponse.nb_contrats + '</span> contrat(s) BCBGFH-FC</span><br>';
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_cp_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_cp_op + '</span> CC</span><br>';
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_brh_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_brh_op + '</span> BCBGFH-PEF</span><br>';
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_bcbp_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_bcbp_op + '</span> BCBP</span><br>';
-                contenu = contenu + '<img class="img-fluid m-2" src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="autorisation" style="height: 24px;" ><span class="font-weight-bold mt-3 nb_doc_bcbgfh_op"><span class="font-weight-bold text-danger">' + reponse.nb_doc_bcbgfh_op + '</span> BCBGFH-FC</span>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-file-sign"></i><span>Reprises</span><strong class="text-danger nb_reprises">' + reponse.nb_reprises + '</strong></div>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-file-certificate-outline"></i><span>Autorisations BCBP</span><strong class="text-danger nb_auto_pv">' + reponse.nb_auto_pvs + '</strong></div>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-handshake-outline"></i><span>Contrats BCBGFH-FC</span><strong class="text-danger nb_contrats">' + reponse.nb_contrats + '</strong></div>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-notebook-outline"></i><span>CC</span><strong class="text-danger nb_doc_cp_op">' + reponse.nb_doc_cp_op + '</strong></div>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-file-tree-outline"></i><span>BCBGFH-PEF</span><strong class="text-danger nb_doc_brh_op">' + reponse.nb_doc_brh_op + '</strong></div>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-truck-outline"></i><span>BCBP</span><strong class="text-danger nb_doc_bcbp_op">' + reponse.nb_doc_bcbp_op + '</strong></div>';
+                contenu = contenu + '<div class="snv-keyline"><i class="mdi mdi-clipboard-check-outline"></i><span>BCBGFH-FC</span><strong class="text-danger nb_doc_bcbgfh_op">' + reponse.nb_doc_bcbgfh_op + '</strong></div>';
                 document.querySelector('.chiffres_cles').innerHTML = contenu
             }
         })

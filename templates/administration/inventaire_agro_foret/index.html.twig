@@ -5,11 +5,20 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forest Prospection{% endtrans %}
-    </h2>
-<a href="{{ asset('data/Template_Prospection.zip') }}" style="background: #b55802;color: #fbf8f8;font-size: 16px;border: #fbf8f8 solid 1px;" class="btn btn-warning"><i class="mdi mdi-download" style="margin-right: 5px;"></i>{% trans %}Download template{% endtrans %}</a>{#
-<h4 class="text-dark">{% trans %}This place is dedicated to logger's prospection{% endtrans %}</h4>#}
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-forest"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Inventaires Forêts Classées</h2>
+                <p class="snv-hero-sub">Chargez et contrôlez les fichiers d’inventaire des forêts classées (FC).</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ asset('data/Template_Prospection.zip') }}">
+                <i class="mdi mdi-download"></i>{% trans %}Download template{% endtrans %}
+            </a>
+        </div>
+    </div>
 {% endblock %}
 
  {% block notifs %}
@@ -21,6 +30,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <!-- Latest compiled and minified CSS -->
 
@@ -95,7 +105,34 @@
             background: #0d45a5;
         }
     </style>
+    <style>
+        .snv-fc-page section{background:transparent!important;border:0!important;padding:0!important}
+        .snv-fc-page .row{background:transparent!important;color:#233649!important}
+        .snv-fc-page h1{width:100%;margin:0 0 14px!important;padding:13px 18px!important;border-radius:14px!important;background:linear-gradient(120deg,#0f2f57,#155e9b)!important;color:#fff!important;font-size:18px!important;font-weight:800!important;letter-spacing:.02em}
+        .snv-fc-page .col-md-4,.snv-fc-page .col-md-8{background:#fff;border:1px solid #e5ebf2!important;border-radius:16px!important;padding:18px!important;box-shadow:0 6px 22px rgba(15,40,70,.06)}
+        .snv-fc-page h4{color:#27425d!important;font-weight:700!important;border-bottom:1px solid #e5ebf2!important;padding-bottom:8px}
+        .snv-fc-page h5,.snv-fc-page h6{color:#233649}
+        .snv-fc-page label{font-weight:700;color:#27425d}
+        .snv-fc-page select,.snv-fc-page input[type=text],.snv-fc-page input[type=date],.snv-fc-page .form-control{border:1px solid #d5e0ec!important;border-radius:10px!important;padding:9px 11px!important;box-shadow:none!important}
+        .snv-fc-page .drop-container{border:1.5px dashed #9fb8d0!important;background:#f7fbff;border-radius:12px!important;margin-left:0!important}
+        .snv-fc-page .drop-container:hover{background:#eef7fd!important;border-color:#155e9b!important}
+        .snv-fc-page .drop-container span{color:#27425d!important;font-weight:700}
+        .snv-fc-page #btn_temp{background:#155e9b!important;color:#fff!important;border:0!important;border-radius:10px!important;font-size:16px!important;font-weight:700;padding:10px 16px!important}
+        .snv-fc-page #btn_temp:hover{background:#114d80!important}
+        .snv-fc-page #charger_btn{background:#1f7a45!important;color:#fff!important;border-radius:10px!important;padding:10px 16px!important;font-weight:700}
+        .snv-fc-page .table{width:100%!important;border-collapse:separate;border-spacing:0;font-size:.86rem;margin-bottom:0}
+        .snv-fc-page table thead,.snv-fc-page table thead.bg-primary,.snv-fc-page table thead tr{background:#f3f6fa!important;color:#27425d!important}
+        .snv-fc-page table thead th{background:#f3f6fa!important;color:#27425d!important;border-bottom:1px solid #dde7f1!important;padding:11px 10px!important;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.04em;font-weight:800;white-space:nowrap}
+        .snv-fc-page table tbody td{padding:10px!important;border-bottom:1px solid #eef2f7!important;vertical-align:middle;color:#233649}
+        .snv-fc-page table tbody tr:hover{background:#f7fafd!important}
+        .snv-fc-page .bordered-box,.snv-fc-page [style*="dashed black"]{border:1px solid #e5ebf2!important;border-radius:12px;background:#fbfcfe}
+        .snv-fc-page .modal-content{border:0!important;border-radius:16px!important;overflow:hidden;box-shadow:0 24px 60px rgba(8,25,45,.25)}
+        .snv-fc-page .modal-body{border:0!important}
+        .snv-fc-page .modal-header{background:linear-gradient(120deg,#0f2f57,#155e9b);color:#fff}
+        .snv-fc-page .modal-title{color:#fff!important}
+    </style>
 
+    <div class="snv-page snv-fc-page">
     <section class="section bg-white p-1" style="border-top: 3px solid #071d03">
         <div class="row" style="background: #f3f9f1; color: #071d03;min-height: 700px;">
             <h1 class="font-weight-light bg-dark text-light text-center my-auto mx-auto p-1">
@@ -213,7 +250,6 @@
 
     <button id="btn_chargement" data-bs-target="#chargement_snvlt" data-bs-toggle="modal" style="display: none;">Ouvrir</button>
     <button id="btn_envoi" data-bs-target="#envoi_snvlt" data-bs-toggle="modal" style="display: none;">Ouvrir</button>
-    </section>
     {# Modal de chargement#}
     <div class="modal fade" id="chargement_snvlt"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -235,6 +271,8 @@
                 </div>
             </div>
         </div>
+    </div>
+
     </div>
 
     <script src="{{ asset('assets/assets_other/js/ui-modals.js') }}"></script>

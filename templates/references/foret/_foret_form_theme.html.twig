@@ -1,0 +1,30 @@
+<style>
+    .snv-foret-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr);gap:18px;align-items:start}
+    .snv-foret-card{background:#fff;border:1px solid #e3ece6;border-radius:16px;box-shadow:0 6px 22px rgba(34,63,48,.07);overflow:hidden}
+    .snv-foret-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #e8f1eb;background:#f8fbf9}
+    .snv-foret-head .snv-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#e8f2ec;color:#3f725a;flex:none}
+    .snv-foret-head h3{margin:0;font-size:1rem;font-weight:700;color:#244a38}
+    .snv-foret-head p{margin:2px 0 0;font-size:.78rem;color:#6e8174}
+    .snv-foret-body{padding:20px}
+    .snv-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+    .snv-form-field{min-width:0}
+    .snv-form-field .form-group{margin-bottom:0}
+    .snv-form-field label{display:block;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.45px;color:#4d6556;margin-bottom:6px}
+    .snv-form-field .form-control,.snv-form-field .form-select,.snv-form-field input,.snv-form-field select{width:100%;border:1px solid #c6d9cc!important;border-radius:10px!important;padding:10px 12px!important;font-size:.88rem!important;background:#fff!important;color:#20352a!important;box-shadow:none!important;min-height:42px}
+    .snv-form-field .form-control:focus,.snv-form-field .form-select:focus,.snv-form-field input:focus,.snv-form-field select:focus{border-color:#3f725a!important;box-shadow:0 0 0 3px rgba(63,114,90,.14)!important;outline:0}
+    .snv-form-field .invalid-feedback,.snv-form-field .form-error{display:block;color:#b42323;font-size:.78rem;margin-top:4px}
+    .snv-form-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:16px;margin-top:18px;border-top:1px solid #eef4f0}
+    .snv-foret-tips{list-style:none;margin:0;padding:0}
+    .snv-foret-tips li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eef4f0;font-size:.84rem;color:#3b5548}
+    .snv-foret-tips li:last-child{border-bottom:0}
+    .snv-foret-tips i{color:#3f725a;font-size:18px;flex:none;line-height:1.2}
+    .snv-foret-sum{background:#f8fbf9;border:1px dashed #c9dccf;border-radius:14px;padding:14px;margin-bottom:14px}
+    .snv-foret-sum h4{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:#3f725a;font-weight:800}
+    .snv-foret-sum-row{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #dce8df;font-size:.84rem}
+    .snv-foret-sum-row:last-child{border-bottom:0}
+    .snv-foret-sum-row span:first-child{color:#6e8174}
+    .snv-foret-sum-row span:last-child{font-weight:700;color:#20352a;text-align:right}
+    .snv-foret-side{position:sticky;top:86px}
+    @media(max-width:992px){.snv-foret-grid{grid-template-columns:1fr}.snv-foret-side{position:static}}
+    @media(max-width:576px){.snv-form-grid{grid-template-columns:1fr}.snv-foret-body{padding:16px}.snv-form-actions .snv-btn{flex:1;justify-content:center}}
+</style>

@@ -88,7 +88,7 @@ class AutorisationPv
         return $this->date_autorisation;
     }
 
-    public function setDateAutorisation(\DateTimeInterface $date_autorisation): static
+    public function setDateAutorisation(?\DateTimeInterface $date_autorisation): static
     {
         $this->date_autorisation = $date_autorisation;
 
@@ -100,7 +100,7 @@ class AutorisationPv
         return $this->debut_validite;
     }
 
-    public function setDebutValidite(\DateTimeInterface $debut_validite): static
+    public function setDebutValidite(?\DateTimeInterface $debut_validite): static
     {
         $this->debut_validite = $debut_validite;
 
@@ -112,7 +112,7 @@ class AutorisationPv
         return $this->fin_validite;
     }
 
-    public function setFinValidite(\DateTimeInterface $fin_validite): static
+    public function setFinValidite(?\DateTimeInterface $fin_validite): static
     {
         $this->fin_validite = $fin_validite;
 
@@ -160,7 +160,7 @@ class AutorisationPv
         return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(?\DateTimeInterface $created_at): static
     {
         $this->created_at = $created_at;
 

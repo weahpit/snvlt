@@ -5,53 +5,45 @@
 <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
 <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css" />
 
-<div class="col-md-12 row justify-content-center" style="border: 1px;min-height: 500px;border-top: 3px solid grey;">
-    <div class="col-md-4 m-1 alert-secondary mt-4" style="border-top: 3px solid darkgreen;">
-                <h3 class="card-title p-1 mb-1 mt-1 text-white font-weight-light w-100" style="background-color: #116507;width:100%;">
-                    {{ 'Données Opérateurs' }}
-                </h3>
-        <div class="p-2 w-100 bg-white"  style="height: 300px;" id="chart_cef_data"></div>
+<div class="snv-dash-grid">
+    <div class="snv-dash-col snv-dash-span-4">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-chart-donut"></i> {{ 'Données Opérateurs' }}</h3></div>
+            <div class="snv-dash-card-body"><div id="chart_cef_data" class="snv-chart" style="height:300px"></div></div>
+        </div>
     </div>
-    <div class="col-md-7 m-1 alert-secondary mt-4" style="border-top: 3px solid orangered;">
-                <h3 class="card-title p-1 mb-1 mt-1 text-white font-weight-light w-100" style="background-color: #f66501;width:100%;">
-                    Chargements en cours
-                </h3>
-                <div class="bg-white p-1" style="min-height: 300px;">
-                    <table class="table table-responsive tbl_chr">
-                    <thead>
-                        <tr class="alert-light">
-                            <th class="text-center">Date</th>
-                            <th class="text-center">N° Feuillet</th>
-                            <th class="text-center">Immat. Camion</th>
-                            <th class="text-center">NB Billes</th>
-                            <th class="text-center">Volume</th>
-                            <th>Exploitant</th>
-                            <th class="text-center">Foret</th>
-                            <th>Destination</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-
+    <div class="snv-dash-col snv-dash-span-8">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-truck-fast-outline"></i> Chargements en cours</h3><span class="snv-head-sub">Contrôle des flux</span></div>
+            <div class="snv-dash-card-body snv-dash-card-body-flush">
+                <div class="snv-dash-table-wrap" style="max-height:430px">
+                    <table class="table table-sm tbl_chr mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th><th>N° Feuillet</th><th>Immat. Camion</th><th class="text-center">NB Billes</th>
+                                <th class="text-end">Volume</th><th>Exploitant</th><th>Forêt</th><th>Destination</th>
+                            </tr>
+                        </thead>
+                        <tbody>
                         {% for chr in chr_cef %}
-                            {% if(chr.mon_cef == true) %}
-                                <tr class="alert-warning">
-                            {% else %}
-                                <tr class="bg-white">
-                            {% endif %}
-                                <td class="text-center">{{ chr.date_chargement }}</td>
-                                <td class="text-center">{{ chr.numero_page }}</td>
-                                <td class="text-center">{{ chr.immatriculation }}</td>
+                            <tr class="{{ chr.mon_cef == true ? 'alert-warning' : 'bg-white' }}">
+                                <td>{{ chr.date_chargement }}</td>
+                                <td>{{ chr.numero_page }}</td>
+                                <td>{{ chr.immatriculation }}</td>
                                 <td class="text-center">{{ chr.nb_billes }}</td>
-                                <td class="text-center">{{ chr.volume }}</td>
+                                <td class="text-end">{{ chr.volume }}</td>
                                 <td>{{ chr.expediteur }}</td>
-                                <td class="text-center">{{ chr.foret }}</td>
+                                <td>{{ chr.foret }}</td>
                                 <td>{{ chr.destinataire }}</td>
                             </tr>
+                        {% else %}
+                            <tr><td colspan="8" class="snv-dash-empty"><i class="mdi mdi-truck-off"></i>Aucun chargement en cours</td></tr>
                         {% endfor %}
-
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
                 </div>
+            </div>
+        </div>
     </div>
 </div>
 <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>

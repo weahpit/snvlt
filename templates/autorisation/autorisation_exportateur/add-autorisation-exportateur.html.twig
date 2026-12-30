@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="snv-page-title">
         <img src="{{ asset('assets/images/webapp/exports_aproval.png') }}" alt="attribution">  {% trans %}Export/Import Authorization{% endtrans %} - {% trans %}[ADD]{% endtrans %}
     </h2>
 {% endblock %}
@@ -26,7 +26,10 @@
     <link rel="stylesheet" href="{{ asset('assets/css/style_snvlt.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/Js/date-picher/css/date-picker.min.css') }}">
 
-    <section class="section">
+        {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include '_snvlt_add_form_theme.html.twig' %}
+
+<section class="section snv-page snv-add-page">
         <div class="p-2 w-100 banniere"></div>
         <div class="card">
             <div class="card-body">

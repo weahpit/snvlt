@@ -1,0 +1,155 @@
+{% extends 'template_base.html.twig' %}
+
+{% block Title %}
+    {% trans %}SNVLT{% endtrans %} - Recherche globale
+{% endblock %}
+
+{% block titre_page %}
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-magnify"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Recherche globale</h2>
+                <p class="snv-hero-sub">Résultats filtrés selon votre rôle et les menus autorisés de votre groupe.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <style>
+        .snv-gsearch-page{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #d8e6dc;border-radius:14px;padding:14px;margin-bottom:18px;box-shadow:0 6px 22px rgba(34,63,48,.06)}
+        .snv-gsearch-page .snv-gsearch-field{position:relative;flex:1;min-width:0}
+        .snv-gsearch-page .snv-gsearch-field > i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#6e8174;font-size:20px;z-index:2}
+        .snv-gsearch-suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border:1px solid #cfe0d5;border-radius:14px;box-shadow:0 18px 42px rgba(24,46,35,.20);z-index:2000;overflow:hidden}
+        .snv-gsearch-suggest-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(120deg,#244a38,#3f725a);color:#fff;font-size:.78rem;font-weight:800}
+        .snv-gsearch-suggest-head span:last-child{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 8px;font-size:.7rem}
+        .snv-gsearch-suggest-body{max-height:320px;overflow-y:auto;padding:8px}
+        .snv-gsearch-suggest-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;color:#20352a;text-decoration:none}
+        .snv-gsearch-suggest-item:hover{background:#f2f8f4;color:#20352a;text-decoration:none}
+        .snv-gsearch-suggest-item .ico{width:34px;height:34px;border-radius:9px;background:#eaf3ed;color:#3f725a;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+        .snv-gsearch-suggest-item .txt{min-width:0}
+        .snv-gsearch-suggest-item .type{display:block;color:#3f725a;font-size:.64rem;font-weight:800;text-transform:uppercase}
+        .snv-gsearch-suggest-item strong{display:block;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .snv-gsearch-suggest-item small{display:block;color:#6e8174;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .snv-gsearch-suggest-empty{padding:18px;text-align:center;color:#6e8174;font-size:.8rem}
+        .snv-gsearch-page input{width:100%;border:1px solid #c6d9cc;border-radius:10px;padding:11px 14px 11px 44px;font-size:.92rem;outline:none;color:#20352a}
+        .snv-gsearch-page input:focus{border-color:#3f725a;box-shadow:0 0 0 3px rgba(63,114,90,.14)}
+        .snv-gsearch-group{margin-bottom:16px}
+        .snv-gsearch-group-head{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#31513f;font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+        .snv-gsearch-result{display:flex;gap:12px;align-items:center;padding:12px 14px;background:#fff;border:1px solid #e3ece6;border-radius:12px;margin-bottom:8px;text-decoration:none;color:#20352a;transition:border .15s ease,box-shadow .15s ease,transform .15s ease}
+        .snv-gsearch-result:hover{text-decoration:none;color:#20352a;border-color:#a9c7b3;box-shadow:0 8px 20px rgba(34,63,48,.09);transform:translateY(-1px)}
+        .snv-gsearch-result .snv-gsearch-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#eaf3ed;color:#3f725a;font-size:20px;flex:none}
+        .snv-gsearch-result .snv-gsearch-txt{min-width:0;flex:1}
+        .snv-gsearch-result strong{display:block;font-size:.9rem;color:#20352a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .snv-gsearch-result small{display:block;color:#6e8174;font-size:.78rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .snv-gsearch-result .mdi-arrow-right{color:#7b9082;font-size:20px}
+        @media(max-width:576px){.snv-gsearch-page{flex-direction:column;align-items:stretch}.snv-gsearch-page .snv-btn{justify-content:center}}
+    </style>
+    <section class="section snv-page">
+        <form class="snv-gsearch-page" method="get" action="{{ path('app_global_search') }}" role="search">
+            <div class="snv-gsearch-field">
+                <i class="mdi mdi-magnify"></i>
+                <input type="search" id="snvGlobalQuery" name="q" value="{{ query }}" placeholder="Rechercher une forêt, un exploitant, un document, un utilisateur..." autocomplete="off" aria-label="Recherche globale" aria-expanded="false">
+                <div class="snv-gsearch-suggest" id="snvGlobalSuggest" hidden>
+                    <div class="snv-gsearch-suggest-head"><span>Résultats filtrés</span><span class="snv-gsearch-suggest-count"></span></div>
+                    <div class="snv-gsearch-suggest-body"></div>
+                </div>
+            </div>
+            <button type="submit" class="snv-btn snv-btn-primary"><i class="mdi mdi-magnify"></i> Rechercher</button>
+        </form>
+
+        {% if query|length < 2 %}
+            <div class="snv-card">
+                <div class="snv-empty">
+                    <i class="mdi mdi-magnify" style="font-size:42px;color:#9db9a7;"></i>
+                    <p style="margin:8px 0 0;">Saisissez au moins deux caractères pour lancer la recherche.</p>
+                </div>
+            </div>
+        {% elseif total == 0 %}
+            <div class="snv-card">
+                <div class="snv-empty">
+                    <i class="mdi mdi-file-search-outline" style="font-size:42px;color:#9db9a7;"></i>
+                    <p style="margin:8px 0 0;">Aucune occurrence trouvée pour « {{ query }} » dans les modules auxquels vous avez accès.</p>
+                </div>
+            </div>
+        {% else %}
+            <p class="snv-muted" style="margin:0 0 12px;"><i class="mdi mdi-information-outline"></i> {{ total }} occurrence(s) trouvée(s) pour « {{ query }} ».</p>
+            {% set seen = [] %}
+            {% for result in results %}
+                {% if result.module not in seen %}
+                    {% set seen = seen|merge([result.module]) %}
+                    <div class="snv-gsearch-group">
+                        <h3 class="snv-gsearch-group-head"><i class="mdi {{ result.icon }}"></i> {{ result.moduleLabel }}</h3>
+                        {% for item in results %}
+                            {% if item.module == result.module %}
+                            <a class="snv-gsearch-result" href="{{ item.url }}">
+                                <span class="snv-gsearch-ico"><i class="mdi {{ item.icon }}"></i></span>
+                                <span class="snv-gsearch-txt">
+                                    <strong>{{ item.title }}</strong>
+                                    {% if item.subtitle %}<small>{{ item.subtitle }}</small>{% endif %}
+                                </span>
+                                <i class="mdi mdi-arrow-right"></i>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </section>
+    <script>
+    (function () {
+        var pageUrl = {{ path('app_global_search')|json_encode|raw }};
+        var input = document.getElementById('snvGlobalQuery');
+        var panel = document.getElementById('snvGlobalSuggest');
+        if (!input || !panel) { return; }
+        var body = panel.querySelector('.snv-gsearch-suggest-body');
+        var count = panel.querySelector('.snv-gsearch-suggest-count');
+        var timer = null, ctrl = null;
+        function hide() { panel.hidden = true; input.setAttribute('aria-expanded','false'); }
+        function message(t) { body.innerHTML = ''; var d=document.createElement('div'); d.className='snv-gsearch-suggest-empty'; d.textContent=t; body.appendChild(d); }
+        function render(data) {
+            var items = (data && Array.isArray(data.items)) ? data.items : [];
+            var total = (data && typeof data.total === 'number') ? data.total : items.length;
+            count.textContent = total; body.innerHTML = '';
+            if (!items.length) { message('Aucune occurrence trouvée pour les modules autorisés.'); panel.hidden=false; return; }
+            items.slice(0, 12).forEach(function (item) {
+                var a=document.createElement('a'); a.className='snv-gsearch-suggest-item'; a.href=item.url || '#';
+                var ico=document.createElement('span'); ico.className='ico'; var i=document.createElement('i'); i.className='mdi '+(item.icon||'mdi-magnify'); ico.appendChild(i);
+                var txt=document.createElement('span'); txt.className='txt';
+                var ty=document.createElement('span'); ty.className='type'; ty.textContent=item.moduleLabel||'';
+                var st=document.createElement('strong'); st.textContent=item.title||'';
+                txt.appendChild(ty); txt.appendChild(st);
+                if (item.subtitle) { var sm=document.createElement('small'); sm.textContent=item.subtitle; txt.appendChild(sm); }
+                a.appendChild(ico); a.appendChild(txt); body.appendChild(a);
+            });
+            panel.hidden=false;
+        }
+        function run() {
+            var q=(input.value||'').trim();
+            if (q.length < 2) { hide(); body.innerHTML=''; count.textContent=''; return; }
+            message('Recherche en cours...'); panel.hidden=false;
+            if (ctrl) { ctrl.abort(); }
+            ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            fetch(pageUrl + '?q=' + encodeURIComponent(q) + '&format=json', {headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'},credentials:'same-origin',signal:ctrl?ctrl.signal:undefined})
+              .then(function(r){ if(!r.ok){throw new Error('HTTP '+r.status);} return r.json(); })
+              .then(function(data){ if((input.value||'').trim()!==q){return;} render(data); })
+              .catch(function(e){ if(e && e.name==='AbortError'){return;} message('La recherche est momentanément indisponible.'); panel.hidden=false; });
+        }
+        input.addEventListener('input', function(){ if(timer){clearTimeout(timer);} timer=setTimeout(run,250); });
+        input.addEventListener('focus', function(){ if((input.value||'').trim().length>=2){ run(); } });
+        document.addEventListener('click', function(e){ if(!panel.contains(e.target) && e.target!==input){ hide(); } });
+        input.addEventListener('keydown', function(e){ if(e.key==='Escape'){ hide(); input.blur(); } });
+    })();
+    </script>
+{% endblock %}

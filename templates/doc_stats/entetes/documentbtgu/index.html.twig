@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}Direction{% endtrans %}">
         {% if (app.user.codeindustriel) %}
             {% trans %}My BTGU{% endtrans %}
@@ -30,8 +30,10 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section">
+    <section class="section snv-page">
         {#
             <div class="alert-warning" style="height: 40px;"></div>
         #}

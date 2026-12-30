@@ -1,0 +1,18 @@
+<li class="nav-item snv-gsearch-item">
+    <div class="snv-gsearch" data-search-url="{{ path('app_global_search') }}">
+        <form class="snv-gsearch-form" method="get" action="{{ path('app_global_search') }}" role="search">
+            <i class="mdi mdi-magnify"></i>
+            <input type="search" name="q" class="snv-gsearch-input" placeholder="Rechercher dans SNVLT..." autocomplete="off" aria-label="Recherche globale" aria-expanded="false">
+        </form>
+        <div class="snv-gsearch-panel" hidden>
+            <div class="snv-gsearch-panel-head">
+                <span class="snv-gsearch-panel-title">Recherche globale</span>
+                <span class="snv-gsearch-panel-count"></span>
+            </div>
+            <div class="snv-gsearch-panel-body"></div>
+            <div class="snv-gsearch-panel-foot">
+                <a class="snv-gsearch-all" href="{{ path('app_global_search') }}">Voir tous les résultats <i class="mdi mdi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</li>

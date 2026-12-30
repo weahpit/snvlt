@@ -6,7 +6,7 @@
 
 {% block titre_page %}
 
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/poste_forestier.png') }}" height="64" alt="">  Postes Forestiers
     </h2>
 {% endblock %}
@@ -16,9 +16,10 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-    <section class="section bg-light">
+    <section class="section bg-light snv-page">
         <div class="card" style="border-top: solid 3px #024202">
 
             <div class="card-body">

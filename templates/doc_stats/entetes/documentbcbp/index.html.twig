@@ -9,14 +9,21 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}Direction{% endtrans %}">
-        {% if (app.user.codeexploitant) %}
-            {% trans %}My BCBP{% endtrans %}
-        {% else %}
-            {% trans %}DOCUMENTS BCBP{% endtrans %}
-        {% endif %}
-    </h2>
+    <div class="snv-hero snv-hero-blue">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-file-document-multiple-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">
+                    {% if (app.user.codeexploitant) %}
+                        {% trans %}My BCBP{% endtrans %}
+                    {% else %}
+                        {% trans %}DOCUMENTS BCBP{% endtrans %}
+                    {% endif %}
+                </h2>
+                <p class="snv-hero-sub">Consultez les bulletins de circulation de bois et de produits et suivez leurs volumes.</p>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 
@@ -29,34 +36,48 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
-    <section class="section">
-        <div class="alert-success" style="height: 40px;"></div>
-        <div class="card m-2 p-1" style="border: solid 1px lightgrey">
-            {% if( app.user.codeOperateur.id == 1) %}
-                <div class="p-1 alert-light">
-                    <select class="foret" name="foret" id="foret">
-                        <option value="">-- Selectionnez une parcelle --</option>
-                        <option value="0">Tous les ETAT B</option>
-                        {% for fore in liste_forets %}
-                            <option value="{{ fore.id }}">{{ fore.denomination }}</option>
-                        {% endfor %}
-                    </select>
+    <section class="section snv-page">
+        <div class="snv-stats snv-stats-2">
+            <div class="snv-stat">
+                <span class="snv-stat-ico blue"><i class="mdi mdi-file-document-outline"></i></span>
+                <div><p class="snv-stat-label">BCBP affichés</p><p class="snv-stat-value" id="bcbp_stat_total">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico green"><i class="mdi mdi-cube-outline"></i></span>
+                <div><p class="snv-stat-label">Volume total (m³)</p><p class="snv-stat-value" id="bcbp_stat_volume">0</p></div>
+            </div>
+        </div>
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <div class="snv-toolbar-left">
+                    <h3 class="snv-toolbar-title"><i class="mdi mdi-format-list-bulleted"></i> Documents BCBP</h3>
                 </div>
-            {% elseif( app.user.codeExploitant) %}
-                {% if( app.user.codeExploitant.exploitants) %}
-                    <div class="p-1 alert-light">
-                        <select class="filiale alert-secondary border-4 p-1 mb-1 text-dark font-weight-bold" style="border: 2px solid black;font-size: 20px;" name="filiale" id="filiale">
-                            <option value="0">Tous mes ETAT B</option>
-                            <option value="{{ app.user.codeExploitant.id }}">{{ app.user.codeExploitant.sigle }}</option>
-                            {% for exp in app.user.codeExploitant.exploitants %}
-                                <option value="{{ exp.id }}">{{ exp.sigle }}</option>
+                <div class="snv-toolbar-right">
+                    {% if( app.user.codeOperateur.id == 1) %}
+                        <select class="snv-select foret" name="foret" id="foret" aria-label="Sélectionner une parcelle">
+                            <option value="">-- Selectionnez une parcelle --</option>
+                            <option value="0">Tous les ETAT B</option>
+                            {% for fore in liste_forets %}
+                                <option value="{{ fore.id }}">{{ fore.denomination }}</option>
                             {% endfor %}
                         </select>
-                    </div>
-                {% endif %}
-            {% endif %}
-            <div class="card-body body_contenu m-2" style="border: solid 1px lightgrey">
+                    {% elseif( app.user.codeExploitant) %}
+                        {% if( app.user.codeExploitant.exploitants) %}
+                            <select class="snv-select filiale" name="filiale" id="filiale" aria-label="Sélectionner un exploitant">
+                                <option value="0">Tous mes ETAT B</option>
+                                <option value="{{ app.user.codeExploitant.id }}">{{ app.user.codeExploitant.sigle }}</option>
+                                {% for exp in app.user.codeExploitant.exploitants %}
+                                    <option value="{{ exp.id }}">{{ exp.sigle }}</option>
+                                {% endfor %}
+                            </select>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="body_contenu snv-table-wrap">
 
             </div>
         </div>
@@ -93,9 +114,10 @@
 
 
         $('#foret').on('change', function (){
-            document.querySelector('.div_contenu').innerHTML = "";
+            document.querySelector('.body_contenu').innerHTML = "";
             if (this.value === ""){
-                document.querySelector('.div_contenu').innerHTML = '<h1 class="text-secondary font-weight-light text-center mt-5">Sélectionnez une forêt pour afficher ses BCBGFH-FC</h1>'
+                majStatsBcbp([]);
+                document.querySelector('.body_contenu').innerHTML = '<div class="snv-empty"><i class="mdi mdi-file-tree-outline" style="font-size:34px;display:block;margin-bottom:6px;"></i>Sélectionnez une forêt pour afficher ses BCBP.</div>';
             } else {
                 mes_bcbp(this.value);
             }
@@ -115,6 +137,18 @@
             exportJsonToExcel(my_json, "Données BCBGFH");
         });
 
+        function majStatsBcbp(liste){
+            let total = document.getElementById('bcbp_stat_total');
+            let volume = document.getElementById('bcbp_stat_volume');
+            let somme = 0;
+            (liste || []).forEach(function (item) {
+                let v = parseFloat(item && item.volume_bcbp ? item.volume_bcbp : 0);
+                if (!isNaN(v)) { somme += v; }
+            });
+            if (total) { total.textContent = (liste || []).length; }
+            if (volume) { volume.textContent = Math.round(somme * 100) / 100; }
+        }
+
         function mes_bcbp(id_foret){
             document.querySelector('.body_contenu').innerHTML = '<h2 class="text-danger">Chargement BCBP ...</h2>';
             $.ajax({
@@ -126,10 +160,10 @@
                     my_json = docbcbp_liste
                     let contenu = "";
                     if (docbcbp_liste.length > 0 ){
-                        contenu = '<div class="p-1" style="border: 2px solid black;"><div class="text-dark info_donnees text-center p-2" style="border: 2px solid black"><button id="btn-export" class="btn btn-primary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>';
-                        contenu = contenu + '<table class="table" id="my_bcbps" style="width: 100%;">';
+                        contenu = '<div class="snv-doc-wrap"><div class="snv-doc-head"><div class="snv-info"><button id="btn-export" class="snv-btn snv-btn-primary"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button></div></div>';
+                        contenu = contenu + '<table class="table snv-table" id="my_bcbps">';
                         contenu = contenu + '<thead>';
-                        contenu = contenu + '<tr style="background: #4d7304;color: #fffefe; font-weight: bold;">';
+                        contenu = contenu + '<tr>';
                         contenu = contenu + '<th>{% trans %}BCBP No{% endtrans %}</th>';
                         contenu = contenu + '<th>{% trans %}Log{% endtrans %}</th>';
                         contenu = contenu + '<th>Société</th>';
@@ -149,16 +183,16 @@
 
                         for(var i = 0; i < docbcbp_liste.length ; i++){
                             if(docbcbp_liste[i].etat === false){
-                                contenu = contenu +'<tr class="alert-danger">';
+                                contenu = contenu +'<tr class="snv-row-off">';
                             } else if(docbcbp_liste[i].volume_bcbp > 0) {
-                                contenu = contenu +'<tr class="text-dark" style="background: #f0f054">';
+                                contenu = contenu +'<tr class="snv-row-warn">';
                             }else  {
                                 contenu = contenu +'<tr>';
                             }
 
-                            contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{path('app_portail')}}snvlt/docbcbp/op/pages/' + docbcbp_liste[i].id_document_bcbp + '" id="' + docbcbp_liste[i].id_document_bcbp + '">' + docbcbp_liste[i].numero_docbcbp + '</a></td>' +
-                                '<td><span class="badge p-1 bg-info text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + docbcbp_liste[i].parcelle  + '</span></td>'+
-                                '<td><span class="badge badge-danger text-white font-weight-bold" style="font-size:16px;border-radius:4px;">' + docbcbp_liste[i].exploitant  + '</span></td>'+
+                            contenu = contenu + '<td><a class="snv-link" href="{{path('app_portail')}}snvlt/docbcbp/op/pages/' + docbcbp_liste[i].id_document_bcbp + '" id="' + docbcbp_liste[i].id_document_bcbp + '">' + docbcbp_liste[i].numero_docbcbp + '</a></td>' +
+                                '<td><span class="snv-badge-foret">' + docbcbp_liste[i].parcelle  + '</span></td>'+
+                                '<td><span class="snv-badge-foret">' + docbcbp_liste[i].exploitant  + '</span></td>'+
                                 '<td><span>' + docbcbp_liste[i].attributaire  + '</span></td>'+
                                 '<td><span>' + docbcbp_liste[i].cantonnement  + '</span></td>'+
                                 '<td><span>' + docbcbp_liste[i].dr  + '</span></td>'+
@@ -173,11 +207,10 @@
                         contenu = contenu + '</tbody>';
                         contenu = contenu + '</table></div>';
                     } else {
-                        contenu = '<h1 class="text-danger font-weight-light text-center p-1">Aucun BCBP retrouvé !</h1>'
+                        contenu = '<div class="snv-empty"><i class="mdi mdi-database-off-outline" style="font-size:34px;display:block;margin-bottom:6px;"></i>Aucun BCBP retrouvé !</div>';
                     }
-
-
                     document.querySelector('.body_contenu').innerHTML = contenu;
+                    majStatsBcbp(docbcbp_liste);
 
                     // Simple Datatable
                     // let table = document.querySelector("#my_bcbps");
@@ -200,10 +233,10 @@
                     my_json = docbcbp_liste
                     let contenu = "";
                     if (docbcbp_liste.length > 0 ){
-                    contenu = '<div class="p-1" style="border: 2px solid black;"><div class="text-dark info_donnees text-center p-2" style="border: 2px solid black"><button id="btn-export" class="btn btn-primary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>';
-                    contenu = contenu + '<table class="table" id="my_bcbps" style="width: 100%;">';
+                    contenu = '<div class="snv-doc-wrap"><div class="snv-doc-head"><div class="snv-info"><button id="btn-export" class="snv-btn snv-btn-primary"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button></div></div>';
+                    contenu = contenu + '<table class="table snv-table" id="my_bcbps">';
                     contenu = contenu + '<thead>';
-                    contenu = contenu + '<tr style="background: #4d7304;color: #fffefe; font-weight: bold;">';
+                    contenu = contenu + '<tr>';
                     contenu = contenu + '<th>{% trans %}BCBP No{% endtrans %}</th>';
                     contenu = contenu + '<th>{% trans %}Log{% endtrans %}</th>';
                     contenu = contenu + '<th>{% trans %}Owner{% endtrans %}</th>';
@@ -221,15 +254,15 @@
 
                     for(var i = 0; i < docbcbp_liste.length ; i++){
                         if(docbcbp_liste[i].etat === false){
-                            contenu = contenu +'<tr class="alert-danger">';
+                            contenu = contenu +'<tr class="snv-row-off">';
                         } else if(docbcbp_liste[i].volume_bcbp > 0) {
-                            contenu = contenu +'<tr class="text-dark" style="background: #f0f054">';
+                            contenu = contenu +'<tr class="snv-row-warn">';
                         }else  {
                             contenu = contenu +'<tr>';
                         }
 
-                        contenu = contenu + '<td><a class="text-dark font-weight-bold" style="font-size: 14px;" href="{{path('app_portail')}}snvlt/docbcbp/op/pages/' + docbcbp_liste[i].id_document_bcbp + '" id="' + docbcbp_liste[i].id_document_bcbp + '">' + docbcbp_liste[i].numero_docbcbp + '</a></td>' +
-                            '<td><span class="badge p-1 bg-info text-white font-weight-bold text-center" style="font-size: 16px;text-align: center;"> ' + docbcbp_liste[i].parcelle  + '</span></td>'+
+                        contenu = contenu + '<td><a class="snv-link" href="{{path('app_portail')}}snvlt/docbcbp/op/pages/' + docbcbp_liste[i].id_document_bcbp + '" id="' + docbcbp_liste[i].id_document_bcbp + '">' + docbcbp_liste[i].numero_docbcbp + '</a></td>' +
+                            '<td><span class="snv-badge-foret">' + docbcbp_liste[i].parcelle  + '</span></td>'+
                             '<td><span>' + docbcbp_liste[i].attributaire  + '</span></td>'+
                             '<td><span>' + docbcbp_liste[i].cantonnement  + '</span></td>'+
                             '<td><span>' + docbcbp_liste[i].dr  + '</span></td>'+
@@ -245,9 +278,10 @@
                     contenu = contenu + '</table></div>';
 
                     } else {
-                        contenu = '<h1 class="text-danger font-weight-light text-center p-1">Aucun BCBP retrouvé !</h1>'
+                        contenu = '<div class="snv-empty"><i class="mdi mdi-database-off-outline" style="font-size:34px;display:block;margin-bottom:6px;"></i>Aucun BCBP retrouvé !</div>';
                     }
                     document.querySelector('.body_contenu').innerHTML = contenu;
+                    majStatsBcbp(docbcbp_liste);
 
                     // Simple Datatable
                     dataTableSnvltNoButton("#my_bcbps", 20)

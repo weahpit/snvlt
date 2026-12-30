@@ -211,6 +211,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?int $two_factor_last_step = null;
 
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $current_session_token = null;
+
     public function __construct()
     {
         $this->notifications = new ArrayCollection();
@@ -1126,6 +1129,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setTwoFactorLastStep(?int $two_factor_last_step): static
     {
         $this->two_factor_last_step = $two_factor_last_step;
+        return $this;
+    }
+
+    public function getCurrentSessionToken(): ?string
+    {
+        return $this->current_session_token;
+    }
+
+    public function setCurrentSessionToken(?string $current_session_token): static
+    {
+        $this->current_session_token = $current_session_token;
         return $this;
     }
 }

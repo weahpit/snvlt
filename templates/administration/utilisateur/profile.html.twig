@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/user_profile.png') }}" alt="profile"> {% trans %}My profile{% endtrans %}
     </h2>
 {% endblock %}
@@ -19,6 +19,7 @@
 {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     .profile-shell{max-width:1120px;margin:0 auto;color:#1f2d23}
@@ -58,7 +59,7 @@
     @media(max-width:620px){.profile-grid{grid-template-columns:1fr}.profile-form-body,.profile-info-head{padding-left:18px;padding-right:18px}.profile-identity{padding-left:18px;padding-right:18px}}
 </style>
 
-<section class="section">
+<section class="section snv-page">
     {{ form_start(form, {'attr': {novalidate: 'novalidate', 'class': 'profile-form'}}) }}
     <div class="profile-shell">
         <div class="profile-layout">

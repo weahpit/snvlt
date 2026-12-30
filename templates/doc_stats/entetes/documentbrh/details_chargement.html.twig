@@ -46,7 +46,8 @@
         {% set volumeTotal = volumeTotal +  ligne.cubageLignepagebrh %}
     {% endfor %}
     {% set volumeTotal = (volumeTotal) %}
-    <section class="section p-2" style="background:radial-gradient(#f3fbda, #e4fafe); border: 1px lightgrey solid">
+        {% include 'doc_stats/entetes/documentbrh/_brh_theme.html.twig' %}
+<section class="section p-2 brh-page" style="background:radial-gradient(#f3fbda, #e4fafe); border: 1px lightgrey solid">
 
         <div class="card " style="border: lightgrey solid 1px;background: #e0ebf7;">
 

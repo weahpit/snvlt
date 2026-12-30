@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/key.png') }}"  alt="{% trans %}users{% endtrans %}">  Modifier le mot de passe
     </h2>
 {% endblock %}
@@ -19,6 +19,7 @@
 
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
 
     <link
@@ -34,7 +35,7 @@
             z-index: 10000;
         }
     </style>
-    <section class="section">
+    <section class="section snv-page">
         <div class="card" style="background: linear-gradient(#457551,#2f4d52);">
 
             <div class="container sticky-top" style="background: linear-gradient(#d2fcdd,#f0fbfd);border: 1px solid #0C9A9A">

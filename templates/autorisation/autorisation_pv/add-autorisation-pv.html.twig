@@ -1,79 +1,167 @@
 {% extends 'template_base.html.twig' %}
 
 {% block Title %}
-    {% trans %}SNVLT{% endtrans%} - {% trans %}Villages Forest Autorizations{% endtrans %}
+    {% trans %}SNVLT{% endtrans %} - Autorisation bois de plantation
 {% endblock %}
-
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="attribution">  {% trans %}Villages Forest Autorizations{% endtrans %} - {% trans %}[ADD]{% endtrans %}
-    </h2>
-{% endblock %}
-
-
- {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
-
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
-
-{% block page_content %}
-    {% set options = option_service.findAll %}
-    <link href="{{ asset('assets/dselect-main/dist/css/dselect.css') }}" rel="stylesheet" />
-    <section class="section">
-        <div class="p-2 w-100 banniere"></div>
-        <div class="card">
-            <div class="card-body">
-                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-                <div class="row p-3 bg-white m-1">
-                    <div class="col-md-4">
-
-                        <div class="">{{ form_row(form.numero_autorisation) }}</div>
-                        <div class="">{{ form_row(form.date_autorisation)}}</div>
-                        <div class="row">
-                            <div class="col-md-6">{{ form_row(form.debutValidite)}}</div>
-                            <div class="col-md-6">{{ form_row(form.finValidite)}}</div>
-                        </div>
-                        <div class="">{{ form_row(form.code_exploitant) }}</div>
-                        <div class="">{{ form_row(form.code_attribution_pv) }}</div>
-
-
-                        {% set valeur = options['autorisations_validation'] %}
-
-                        <hr>
-                        <a href="{{ path('ref_directions') }}" class="btn btn-sm bg-danger p-2 me-2 ms-5 text-white" style="font-weight: lighter"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>
-                        <button type="submit"  class="btn btn-sm bg-primary text-white p-2" style="margin-left: 10px;font-weight: lighter">
-                            <i class="mdi mdi-database-edit" style="font-size: 18px;margin-right: 10px"></i>{% trans %}Add Autorisation{% endtrans %}
-                        </button>
-                    </div>
-                </div>
-
-                {{ form_end(form) }}
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-file-tree-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Autorisation bois de plantation</h2>
+                <p class="snv-hero-sub">Enregistrez une nouvelle autorisation rattachée à une attribution de plantation.</p>
             </div>
         </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('app_autorisation_pv') }}">
+                <i class="mdi mdi-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+{% endblock %}
 
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
 
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 
-        <!--Modification de l'attribution -->
-
+{% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include '_snvlt_add_form_theme.html.twig' %}
+    <style>
+        .snv-autpv-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr);gap:18px;align-items:start}
+        .snv-autpv-card{background:#fff;border:1px solid #e3ece6;border-radius:16px;box-shadow:0 6px 22px rgba(34,63,48,.07);overflow:hidden}
+        .snv-autpv-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #e8f1eb;background:#f8fbf9}
+        .snv-autpv-head .snv-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#e8f2ec;color:#3f725a;flex:none}
+        .snv-autpv-head h3{margin:0;font-size:1rem;font-weight:700;color:#244a38}
+        .snv-autpv-head p{margin:2px 0 0;font-size:.78rem;color:#6e8174}
+        .snv-autpv-body{padding:20px}
+        .snv-autpv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+        .snv-autpv-fields .snv-full{grid-column:1/-1}
+        .snv-autpv-fields .form-group{margin-bottom:0}
+        .snv-autpv-fields label{display:block;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.45px;color:#4d6556;margin-bottom:6px}
+        .snv-autpv-fields .form-control,.snv-autpv-fields .form-select,.snv-autpv-fields input,.snv-autpv-fields select{width:100%;border:1px solid #c6d9cc!important;border-radius:10px!important;padding:10px 12px!important;font-size:.88rem!important;background:#fff!important;color:#20352a!important;box-shadow:none!important;min-height:42px}
+        .snv-autpv-fields .form-control:focus,.snv-autpv-fields .form-select:focus,.snv-autpv-fields input:focus,.snv-autpv-fields select:focus{border-color:#3f725a!important;box-shadow:0 0 0 3px rgba(63,114,90,.14)!important;outline:0}
+        .snv-autpv-fields .invalid-feedback,.snv-autpv-fields .form-error{display:block;color:#b42323;font-size:.78rem;margin-top:4px}
+        .snv-autpv-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:16px;margin-top:18px;border-top:1px solid #eef4f0}
+        .snv-autpv-side{position:sticky;top:86px}
+        .snv-autpv-sum{background:#f8fbf9;border:1px dashed #c9dccf;border-radius:14px;padding:14px;margin-bottom:14px}
+        .snv-autpv-sum h4{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:#3f725a;font-weight:800}
+        .snv-autpv-sum-row{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #dce8df;font-size:.84rem}
+        .snv-autpv-sum-row:last-child{border-bottom:0}
+        .snv-autpv-sum-row span:first-child{color:#6e8174}
+        .snv-autpv-sum-row span:last-child{font-weight:700;color:#20352a;text-align:right}
+        .snv-autpv-tips{list-style:none;margin:0;padding:0}
+        .snv-autpv-tips li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eef4f0;font-size:.84rem;color:#3b5548}
+        .snv-autpv-tips li:last-child{border-bottom:0}
+        .snv-autpv-tips i{color:#3f725a;font-size:18px;flex:none;line-height:1.2}
+        @media(max-width:992px){.snv-autpv-grid{grid-template-columns:1fr}.snv-autpv-side{position:static}}
+        @media(max-width:576px){.snv-autpv-fields{grid-template-columns:1fr}.snv-autpv-body{padding:16px}.snv-autpv-actions .snv-btn{flex:1;justify-content:center}}
+    </style>
+    <section class="section snv-page snv-add-page">
+        {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+        <div class="snv-autpv-grid">
+            <div class="snv-autpv-card">
+                <div class="snv-autpv-head">
+                    <span class="snv-ico"><i class="mdi mdi-file-document-edit-outline"></i></span>
+                    <div>
+                        <h3>Informations de l'autorisation</h3>
+                        <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+                    </div>
+                </div>
+                <div class="snv-autpv-body">
+                    {{ form_errors(form) }}
+                    <div class="snv-autpv-fields">
+                        <div class="snv-full">{{ form_row(form.numero_autorisation, {'attr': {'class': 'form-control', 'placeholder': 'Ex. 0123/SNVLT/2026'}}) }}</div>
+                        <div>{{ form_row(form.date_autorisation, {'attr': {'class': 'form-control'}}) }}</div>
+                        <div>{{ form_row(form.debutValidite, {'attr': {'class': 'form-control'}}) }}</div>
+                        <div>{{ form_row(form.finValidite, {'attr': {'class': 'form-control'}}) }}</div>
+                        <div>{{ form_row(form.code_exploitant, {'attr': {'class': 'form-select'}}) }}</div>
+                        <div class="snv-full">{{ form_row(form.code_attribution_pv, {'attr': {'class': 'form-select'}}) }}</div>
+                    </div>
+                    <div class="snv-autpv-actions">
+                        <a href="{{ path('app_autorisation_pv') }}" class="snv-btn snv-btn-ghost"><i class="mdi mdi-close"></i> Annuler</a>
+                        <button type="submit" class="snv-btn snv-btn-primary"><i class="mdi mdi-content-save-outline"></i> {% trans %}Add Autorisation{% endtrans %}</button>
+                    </div>
+                </div>
+            </div>
+            <aside class="snv-autpv-side">
+                <div class="snv-autpv-card">
+                    <div class="snv-autpv-head">
+                        <span class="snv-ico"><i class="mdi mdi-clipboard-check-outline"></i></span>
+                        <div><h3>Résumé</h3><p>Vérifiez les informations avant enregistrement.</p></div>
+                    </div>
+                    <div class="snv-autpv-body">
+                        <div class="snv-autpv-sum">
+                            <h4>Autorisation en cours</h4>
+                            <div class="snv-autpv-sum-row"><span>N° autorisation</span><span id="sum_numero">—</span></div>
+                            <div class="snv-autpv-sum-row"><span>Date</span><span id="sum_date">—</span></div>
+                            <div class="snv-autpv-sum-row"><span>Validité</span><span id="sum_validite">—</span></div>
+                            <div class="snv-autpv-sum-row"><span>Propriétaire</span><span id="sum_attribution">—</span></div>
+                            <div class="snv-autpv-sum-row"><span>Exploitant</span><span id="sum_exploitant">—</span></div>
+                        </div>
+                        <ul class="snv-autpv-tips">
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>L'attribution de plantation doit être active.</span></li>
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>La période de validité doit être renseignée correctement.</span></li>
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>L'attribution utilisée sera marquée comme reprise après enregistrement.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+        {{ form_end(form) }}
     </section>
-
-    <script src="{{ asset('assets/dselect-main/dist/js/dselect.min.js') }}"></script>
-    <script src="{{ asset('assets/assets/js/jquery.min-3.5.1.js') }}"></script>
-    <script src="{{ asset('assets/select2/select2.min.js') }}"></script>
-
     <script>
-
-       /* $(document).ready(function() {
-
-        });*/
-
+        (function () {
+            'use strict';
+            function field(id) { return document.getElementById(id); }
+            function value(id) {
+                var el = field(id);
+                if (!el) { return '—'; }
+                if (el.tagName === 'SELECT') {
+                    if (!el.value) { return '—'; }
+                    var opt = el.options[el.selectedIndex];
+                    return opt ? opt.text : '—';
+                }
+                if (el.type === 'date' && el.value) {
+                    return el.value.split('-').reverse().join('/');
+                }
+                return (el.value || '').trim() || '—';
+            }
+            function update() {
+                var num = field('{{ form.numero_autorisation.vars.id }}');
+                var date = field('{{ form.date_autorisation.vars.id }}');
+                var debut = field('{{ (form.debutValidite).vars.id }}');
+                var fin = field('{{ (form.finValidite).vars.id }}');
+                var numEl = document.getElementById('sum_numero');
+                if (numEl) { numEl.textContent = num ? ((num.value || '').trim() || '—') : '—'; }
+                var dateEl = document.getElementById('sum_date');
+                if (dateEl) { dateEl.textContent = date ? ((date.value || '').split('-').reverse().join('/') || '—') : '—'; }
+                var validiteEl = document.getElementById('sum_validite');
+                if (validiteEl) {
+                    var d = debut && debut.value ? debut.value.split('-').reverse().join('/') : '—';
+                    var f = fin && fin.value ? fin.value.split('-').reverse().join('/') : '—';
+                    validiteEl.textContent = d + ' → ' + f;
+                }
+                var att = document.getElementById('sum_attribution');
+                if (att) { att.textContent = value('{{ form.code_attribution_pv.vars.id }}'); }
+                var exp = document.getElementById('sum_exploitant');
+                if (exp) { exp.textContent = value('{{ form.code_exploitant.vars.id }}'); }
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                update();
+                ['{{ form.numero_autorisation.vars.id }}', '{{ form.date_autorisation.vars.id }}',
+                 '{{ (form.debutValidite).vars.id }}',
+                 '{{ (form.finValidite).vars.id }}',
+                 '{{ form.code_attribution_pv.vars.id }}', '{{ form.code_exploitant.vars.id }}'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.addEventListener('input', update); el.addEventListener('change', update); }
+                });
+            });
+        })();
     </script>
-
-
-
-
 {% endblock %}

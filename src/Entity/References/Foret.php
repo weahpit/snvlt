@@ -38,8 +38,8 @@ class Foret
     #[ORM\Column(nullable: true)]
     private ?float $superficie = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $date_premiere_attribution = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $date_premiere_attribution = null;
 
     #[ORM\ManyToOne(inversedBy: 'forets')]
     private ?TypeForet $code_type_foret = null;
@@ -51,7 +51,7 @@ class Foret
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $created_at = null;

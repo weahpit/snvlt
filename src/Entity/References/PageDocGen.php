@@ -47,7 +47,7 @@ class PageDocGen
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\ManyToOne(inversedBy: 'pageDocGens')]
     private ?DocStatsGen $code_doc_gen = null;

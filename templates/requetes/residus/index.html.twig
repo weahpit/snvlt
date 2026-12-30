@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h1 class="text-dark font-weight-bold mb-2">
+    <h1 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/sciure.png') }}" height="96" alt="rebus" style="border-radius: 10px;">  Résidus issus de la production
     </h1>
 {% endblock %}
@@ -20,6 +20,8 @@
 {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <!-- Core CSS -->
@@ -111,4 +113,6 @@
 
 
 
+
+    </div>
 {% endblock %}

@@ -22,9 +22,8 @@ use App\Repository\UserRepository;
  */
 class TypeDocumentController extends AbstractController
 {
-    /**
-     * @Route("/", name="app_type_document_index")
-     */
+
+    #[Route("/", name: "app_type_document_index")]
     public function index(MenuRepository $menus, NotificationRepository $notification, MenuPermissionRepository $permissions, UserRepository $userRepository): Response
     {
         $user = $userRepository->find($this->getUser());
@@ -63,9 +62,7 @@ class TypeDocumentController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/data", name="app_type_document_data", methods={"GET"})
-     */
+    #[Route("/data", name: "app_type_document_data", methods: 'GET')]
     public function getData(EntityManagerInterface $em): JsonResponse
     {
         try {
@@ -87,9 +84,7 @@ class TypeDocumentController extends AbstractController
         }
     }
 
-    /**
-     * @Route("/form", name="app_type_document_form")
-     */
+    #[Route("/form", name: "app_type_document_form")]
     public function form(Request $request, EntityManagerInterface $em): Response
     {
         $id = $request->query->get('id');
@@ -105,10 +100,8 @@ class TypeDocumentController extends AbstractController
             'type_document' => $type_document,
         ]);
     }
-
-    /**
-     * @Route("/save", name="app_type_document_save", methods={"POST"})
-     */
+    
+    #[Route("/save", name: "app_type_document_save", methods: 'POST')]
     public function save(Request $request, EntityManagerInterface $em): JsonResponse
     {
         try {

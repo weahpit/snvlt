@@ -77,7 +77,7 @@ class Utils
 
         $notification = new Notification();
 
-        $created_at = new \DateTime();
+        $created_at = new \DateTimeImmutable();
         $notification->setCreatedAt($created_at);
         $notification->setCreatedBy($from_user);
         $notification->setLu(false);
@@ -101,7 +101,7 @@ class Utils
         $exploitant->setEmailPersonneRessource($email_responsable);
         $exploitant->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $exploitant->setUpdatedAt($dateMAJ);
         $exploitant->setUpdatedBy($updated_by);
@@ -116,7 +116,7 @@ class Utils
         $industriel->setEmailPersonneRessource($email_responsable);
         $industriel->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $industriel->setUpdatedAt($dateMAJ);
         $industriel->setUpdatedBy($updated_by);
@@ -131,7 +131,7 @@ class Utils
         $exportateur->setEmailPersonneRessource($email_responsable);
         $exportateur->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $exportateur->setUpdatedAt($dateMAJ);
         $exportateur->setUpdatedBy($updated_by);
@@ -146,7 +146,7 @@ class Utils
         $servMinef->setEmailPersonneRessource($email_responsable);
         $servMinef->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $servMinef->setUpdatedAt($dateMAJ);
         $servMinef->setUpdatedBy($updated_by);
@@ -162,7 +162,7 @@ class Utils
         $dirMinef->setEmailPersonneRessource($email_responsable);
         $dirMinef->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $dirMinef->setUpdatedAt($dateMAJ);
         $dirMinef->setUpdatedBy($updated_by);
@@ -178,7 +178,7 @@ class Utils
         $dr->setEmailPersonneRessource($email_responsable);
         $dr->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $dr->setUpdatedAt($dateMAJ);
         $dr->setUpdatedBy($updated_by);
@@ -194,7 +194,7 @@ class Utils
         $cef->setEmailPersonneRessource($email_responsable);
         $cef->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $cef->setUpdatedAt($dateMAJ);
         $cef->setUpdatedBy($updated_by);
@@ -209,7 +209,7 @@ class Utils
         $ddef->setEmailPersonneRessource($email_responsable);
         $ddef->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $ddef->setUpdatedAt($dateMAJ);
         $ddef->setUpdatedBy($updated_by);
@@ -225,7 +225,7 @@ class Utils
         $pf->setEmailPersonneRessource($email_responsable);
         $pf->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $pf->setUpdatedAt($dateMAJ);
         $pf->setUpdatedBy($updated_by);
@@ -241,7 +241,7 @@ class Utils
         $oi->setEmailPersonneRessource($email_responsable);
         $oi->setMobilePersonneRessource($contact_responsable);
 
-        $dateMAJ = new \DateTime();
+        $dateMAJ = new \DateTimeImmutable();
 
         $oi->setUpdatedAt($dateMAJ);
         $oi->setUpdatedBy($updated_by);

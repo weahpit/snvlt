@@ -11,6 +11,7 @@
 
 
         <link rel="stylesheet" href="{{ asset('assets/assets/vendors/mdi/css/materialdesignicons.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="{{ asset('assets/assets/vendors/flag-icon-css/css/flag-icon.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets/vendors/css/vendor.bundle.base.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css') }}">
@@ -31,6 +32,8 @@
         .select-menu{
             width: 200px;
             margin: 5px auto;
+            position: relative;
+            z-index: 6000;
         }
         .select-menu .select-btn{
             background: linear-gradient(90deg, #c5d7cd 60%, #cbefde 100%);
@@ -54,7 +57,13 @@
             transform: rotate(-180deg);
         }
         .select-menu .options{
-            position: relative;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 4px);
+            z-index: 9000;
+            max-height: 320px;
+            overflow-y: auto;
             padding: 4px;
             margin-top: 4px;
             border-radius: 8px;
@@ -65,6 +74,8 @@
         .select-menu.active .options{
             display: block;
         }
+        .snv-exo-select{width:200px;min-height:38px;margin:5px 0;border:1px solid #093e09;border-radius:25px;padding:7px 30px 7px 16px;background:linear-gradient(90deg,#c5d7cd 60%,#cbefde 100%);color:#044f21;font-size:1rem;font-weight:600;cursor:pointer;box-shadow:0 1px 8px rgba(130,147,139,.10)}
+        .snv-exo-select:focus{outline:none;box-shadow:0 0 0 3px rgba(9,62,9,.16)}
         .options .option{
             display: flex;
             height: 40px;
@@ -86,7 +97,79 @@
             color: #333;
             text-align: center;
         }
+        .snv-exo-splash{position:fixed;inset:0;z-index:30000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(47,107,75,.96),rgba(8,32,20,.95));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease;backdrop-filter:blur(5px)}
+        .snv-exo-splash.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+        body.snv-exo-loading{overflow:hidden}
+        .snv-exo-splash-card{width:min(420px,92vw);padding:30px 26px;border-radius:20px;text-align:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);box-shadow:0 22px 60px rgba(0,0,0,.35);color:#fff}
+        .snv-exo-splash-ring{width:58px;height:58px;margin:0 auto 18px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#9ce8b8;animation:snvExoSpin .85s linear infinite}
+        .snv-exo-splash-txt{font-size:1rem;font-weight:800;line-height:1.35}
+        .snv-exo-splash-sub{margin-top:6px;font-size:.78rem;color:rgba(255,255,255,.72)}
+        @keyframes snvExoSpin{to{transform:rotate(360deg)}}
     </style>
+    <style id="snvlt-global-theme">
+        /* Harmonisation globale SNVLT : lisibilité, cartes, tableaux et formulaires */
+        :root{--snv-ink:#20352a;--snv-muted:#637a6b;--snv-primary:#3f725a;--snv-primary-dark:#2f5a45;--snv-green:#3f7a5d;--snv-border:#d9e5dc;--snv-bg:#f4f8f4;--snv-mint:#edf5ef;--snv-soft:#6d927c;}
+        body{background:radial-gradient(circle at 12% 0%,#eef6f0 0,#f6faf6 42%,#f1f7f2 100%) fixed;color:var(--snv-ink);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;}
+        .content-wrapper{background:transparent !important;padding:18px 22px 28px !important;}
+        .content-wrapper .card{border:1px solid var(--snv-border);border-radius:16px;box-shadow:0 8px 24px rgba(34,63,48,.07);background:#fff;}
+        .content-wrapper .card-header{background:#f7fbf8;border-bottom:1px solid var(--snv-border);color:var(--snv-ink);font-weight:700;}
+        .content-wrapper h1,.content-wrapper h2,.content-wrapper h3,.content-wrapper h4,.content-wrapper h5,.content-wrapper h6{color:var(--snv-ink);letter-spacing:-.01em;}
+        .content-wrapper h2.text-dark,.content-wrapper h2.font-weight-bold{color:var(--snv-ink) !important;font-weight:700 !important;}
+        .content-wrapper .text-muted,.content-wrapper small.text-muted{color:var(--snv-muted) !important;}
+        .content-wrapper .btn{border-radius:10px;font-weight:600;}
+        .content-wrapper .btn-primary{background:var(--snv-primary);border-color:var(--snv-primary);color:#fff;}
+        .content-wrapper .btn-primary:hover{background:var(--snv-primary-dark);border-color:var(--snv-primary-dark);color:#fff;}
+        .content-wrapper .btn-success{background:var(--snv-green);border-color:var(--snv-green);color:#fff;}
+        .content-wrapper .btn-success:hover{background:#33664f;border-color:#33664f;color:#fff;}
+        .content-wrapper .btn-danger{background:#b54a45;border-color:#b54a45;color:#fff;}
+        .content-wrapper .btn-warning{background:#d9b46a;border-color:#d9b46a;color:#3d2f10;}
+        .content-wrapper .table{color:var(--snv-ink);}
+        .content-wrapper .table thead th{background:var(--snv-mint);color:#2d4a3a;border-bottom:1px solid var(--snv-border);font-weight:700;}
+        .content-wrapper .table td,.content-wrapper .table th{border-color:#e4efe7;}
+        .content-wrapper .table-hover tbody tr:hover{background:#f3f9f5;}
+        .content-wrapper .form-control,.content-wrapper .form-select{border:1px solid #c6d9cc;border-radius:10px;color:var(--snv-ink);background:#fff;}
+        .content-wrapper .form-control:focus,.content-wrapper .form-select:focus{border-color:#5c8a70;box-shadow:0 0 0 3px rgba(63,114,90,.14);}
+        .content-wrapper .alert{border-radius:12px;border-width:1px;}
+        .content-wrapper .badge{border-radius:999px;font-weight:700;}
+        .content-wrapper .nav-tabs .nav-link{color:#365746;font-weight:600;border-radius:10px 10px 0 0;}
+        .content-wrapper .nav-tabs .nav-link.active{color:var(--snv-primary-dark);border-color:#c6d9cc #c6d9cc #fff;background:#fff;}
+        .content-wrapper .nav-pills .nav-link.active{background:var(--snv-primary);color:#fff;}
+        .modal-content{border-radius:16px;border:1px solid var(--snv-border);}
+        .modal-header{background:#f7fbf8;border-bottom:1px solid var(--snv-border);}
+        .modal-title{color:var(--snv-ink);font-weight:700;}
+        .dropdown-menu{border:1px solid var(--snv-border);border-radius:12px;box-shadow:0 10px 28px rgba(34,63,48,.12);}
+        .content-wrapper .snv-page-title{display:flex;align-items:center;gap:12px;background:#fff;color:var(--snv-ink)!important;padding:12px 16px;border:1px solid var(--snv-border);border-radius:14px;box-shadow:none;margin:0 0 16px;font-weight:700;line-height:1.25}
+        .content-wrapper .snv-page-title img{filter:none;max-height:34px;width:34px;height:34px;object-fit:contain;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+        .content-wrapper .snv-page-title *{color:inherit!important}
+
+        /* Recherche globale SNVLT */
+        .snv-gsearch-item{display:flex;align-items:center;margin:0 8px 0 0}
+        .snv-gsearch{position:relative;display:flex;align-items:center;width:270px;max-width:34vw}
+        .snv-gsearch-form{position:relative;display:flex;align-items:center;width:100%;margin:0}
+        .snv-gsearch-form i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:19px;color:#4f6b5b;pointer-events:none}
+        .snv-gsearch-input{width:100%;height:38px;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px 6px 38px;font-size:.82rem;background:rgba(255,255,255,.94);color:#20352a;box-shadow:0 2px 8px rgba(15,40,25,.08);outline:none}
+        .snv-gsearch-input::placeholder{color:#738679}
+        .snv-gsearch-input:focus{border-color:#3f725a;box-shadow:0 0 0 3px rgba(63,114,90,.18);background:#fff}
+        .snv-gsearch-panel{position:fixed;width:min(430px,calc(100vw - 16px));background:#fff;border:1px solid #d8e6dc;border-radius:14px;box-shadow:0 18px 45px rgba(24,46,35,.22);z-index:30000;overflow:hidden}
+        .snv-gsearch-panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:linear-gradient(120deg,#244a38,#3f725a);color:#fff}
+        .snv-gsearch-panel-title{font-size:.8rem;font-weight:800;letter-spacing:.3px}
+        .snv-gsearch-panel-count{font-size:.72rem;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px}
+        .snv-gsearch-panel-body{max-height:360px;overflow-y:auto;padding:8px}
+        .snv-gsearch-panel-foot{border-top:1px solid #e8f1eb;background:#f8fbf9;padding:9px 14px;text-align:right}
+        .snv-gsearch-all{font-size:.76rem;font-weight:700;color:#3f725a;text-decoration:none}
+        .snv-gsearch-all:hover{color:#244a38;text-decoration:none}
+        .snv-gsearch-res{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;text-decoration:none;color:#20352a}
+        .snv-gsearch-res:hover{background:#f2f8f4;text-decoration:none;color:#20352a}
+        .snv-gsearch-res .snv-gsearch-res-ico{width:34px;height:34px;border-radius:9px;background:#eaf3ed;color:#3f725a;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+        .snv-gsearch-res .snv-gsearch-res-txt{min-width:0;flex:1}
+        .snv-gsearch-res strong{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .snv-gsearch-res small{display:block;font-size:.7rem;color:#6e8174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+        .snv-gsearch-res .snv-gsearch-res-type{display:block;font-size:.64rem;color:#3f725a;font-weight:800;text-transform:uppercase;letter-spacing:.35px;margin-bottom:1px}
+        .snv-gsearch-state{padding:16px 10px;text-align:center;color:#6e8174;font-size:.8rem}
+        @media(max-width:1100px){.snv-gsearch{width:190px}}
+        @media(max-width:768px){.snv-gsearch-item{display:none}}
+    </style>
+    <script>let URL_APP = window.location.origin + '/'</script>
 </head>
 <body>
 
@@ -103,48 +186,48 @@
                 <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#f7f9f7, #f1fbed);color: black;">
 
     {% elseif (app.user.codeDirection) %}
-                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeService) %}
-                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeexploitant) %}
-                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeindustriel) %}
-                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
    {% elseif (app.user.codeExportateur) %}
-                <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                    <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                    <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeCommercant) %}
-                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeDr) %}
-                            <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                                <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                            <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                                <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeDdef) %}
-                                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeCantonnement) %}
-                                            <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                                                <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                                            <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                                                <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codePosteControle) %}
-                                                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                                                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                                                    <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                                                        <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% elseif (app.user.codeOi) %}
-                                                            <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(#044c04, #074107);">
-                                                                <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(#044c04, #074107);">
+                                                            <nav class="navbar default-layout-navbar bg-success col-lg-12 col-12 p-0 fixed-top d-flex flex-row" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
+                                                                <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center" style="background-image:linear-gradient(120deg,#294d3c,#37634d);">
 
     {% endif %}
     {% if(app.user.codeGroupe.id == 1) %}
@@ -158,23 +241,15 @@
 
             {% if (app.user.codeGroupe.id == 1 or roleuser in app.user.roles) %}
 
-                <div class="select-menu mt-3">
-                    <div class="select-btn">
-                        <span class="sBtn-text">{{ 'Exercise'|trans }}  {{ exo }} <i class="fa-solid fa-caret-down"></i></span>
-
-                    </div>
-                    <ul class="options">
-                        {% for exercice in exercices %}
-                            <li class="option">
-                                <i class="fas fa-calendar-alt me-2"></i>
-                                <span class="option-text">{{ exercice }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </div>
+                <select class="snv-exo-select mt-3" id="snvExerciceSelect" aria-label="{{ 'Exercise'|trans }}">
+                    {% for exercice in exercices %}
+                        <option value="{{ exercice }}" {% if exercice == exo %}selected{% endif %}>{{ 'Exercise'|trans }} {{ exercice }}</option>
+                    {% endfor %}
+                </select>
             {% endif %}
 
             <ul class="navbar-nav navbar-nav-right  text-light">
+                {% include 'base/_global_search.html.twig' %}
 
 
                 <li class="nav-item nav-profile dropdown">
@@ -210,7 +285,7 @@
                                 </p>
                             </div>
                         </a>
-                        
+
                         <div class="p-2">
 
                             <a class="dropdown-item py-1 d-flex align-items-center justify-content-between" href="{{ path('my_profile', {'id_utilisateur': app.user.id}) }}">
@@ -262,29 +337,16 @@
                         <span class="mdi mdi-menu text-white " style="height: 32px; font-size: 32px;"></span>
                     </button>
 
-                    <div class="select-menu mt-3">
-                        <div class="select-btn">
-                            <span class="sBtn-text"> {{ 'Exercise'|trans }}  {{ exo }} <i class="fa-solid fa-caret-down"></i></span>
-                          </div>
-
-
-                        <ul class="options">
-                                    {% if(rallonge['is_rallonge'] ) %}
-                                        <li class="option">
-                                            <i class="fas fa-calendar-alt me-2"></i>
-                                            <span class="option-text">{{ rallonge['annee'] }}</span>
-                                        </li>
-                                    {% endif %}
-
-                                    <li class="option">
-                                        <i class="fas fa-calendar-alt me-2"></i>
-                                        <span class="option-text">{{ exercices[0] }}</span>
-                                    </li>
-                        </ul>
-                    </div>
+                    <select class="snv-exo-select mt-3" id="snvExerciceSelect" aria-label="{{ 'Exercise'|trans }}">
+                        {% if(rallonge['is_rallonge']) %}
+                            <option value="{{ rallonge['annee'] }}" {% if rallonge['annee'] == exo %}selected{% endif %}>{{ 'Exercise'|trans }} {{ rallonge['annee'] }}</option>
+                        {% endif %}
+                        <option value="{{ exercices[0] }}" {% if exercices[0] == exo %}selected{% endif %}>{{ 'Exercise'|trans }} {{ exercices[0] }}</option>
+                    </select>
 
 
                     <ul class="navbar-nav navbar-nav-right  text-light">
+                {% include 'base/_global_search.html.twig' %}
 
 
                         <li class="nav-item nav-profile dropdown">
@@ -514,6 +576,14 @@
     </div>
 </div>
 
+<div id="snvExoSplash" class="snv-exo-splash" aria-hidden="true" role="status" aria-live="polite">
+    <div class="snv-exo-splash-card">
+        <div class="snv-exo-splash-ring"></div>
+        <div class="snv-exo-splash-txt" id="snvExoSplashText">Chargement de l'exercice en cours...</div>
+        <div class="snv-exo-splash-sub">Mise à jour de votre espace de travail</div>
+    </div>
+</div>
+
 
 
 <script src="{{ asset('assets/node_modules/jquery/dist/jquery.min.js') }}"></script>
@@ -559,87 +629,275 @@
                 </script>#}
 
 <script>
-    let langue = document.querySelector('#langue').value;
-    let  optionMenu = document.querySelector(".select-menu");
-    let  selectBtn = optionMenu.querySelector(".select-btn");
-    let  optionsBtn = optionMenu.querySelectorAll(".option");
-    let  sBtn_text = optionMenu.querySelector(".sBtn-text");
+(function () {
+    'use strict';
+    var currentExo = "{{ exo|e('js') }}";
+    var splash = document.getElementById('snvExoSplash');
+    var splashText = document.getElementById('snvExoSplashText');
+    var baseUrl = "{{ path('app_portail') }}snvlt/ck_lg/";
 
-    $('.language-selector').on("click",function () {
-        var langue = $(this).attr("id");
-        $.ajax({
-            type: 'POST',
-            url: '{{ path('changeLocale') }}',
-            data: {langue: langue},
-            success: function (data) {location.reload();}
+    function toast(message, type) {
+        if (typeof window.render_toast_value === 'function') { window.render_toast_value(message, type); return; }
+        if (window.Swal && typeof window.Swal.fire === 'function') {
+            window.Swal.fire({ icon: type === 0 ? 'error' : 'info', text: message, confirmButtonText: 'OK' });
+            return;
+        }
+        window.alert(message);
+    }
+    function showSplash(value) {
+        if (!splash) { return; }
+        if (splashText) { splashText.textContent = "Chargement de l'exercice " + value + " en cours..."; }
+        splash.classList.add('is-visible');
+        splash.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('snv-exo-loading');
+    }
+    function hideSplash() {
+        if (splash) { splash.classList.remove('is-visible'); splash.setAttribute('aria-hidden', 'true'); }
+        document.body.classList.remove('snv-exo-loading');
+    }
+    function setSelectDisabled(disabled) {
+        document.querySelectorAll('.snv-exo-select').forEach(function (sel) {
+            sel.disabled = disabled;
+            sel.setAttribute('aria-busy', disabled ? 'true' : 'false');
         });
-    })
-            $('body').on('click', '.notif_id', function (){
-                $.ajax({
-                    type: 'POST',
-                    url: '{{path('app_portail')}}snvlt/admin/validation/notif_lu/' + this.id,
-                    data: {id_notification: this.id},
-                    success: function () {
-                        console.log(response);
-                        let reponse = JSON.parse(response);
-                    }
-                });
-            })
-
-            $(document).ready(function () {
-                {% if not (app.user.actif) %}
-                document.location.href = "{{ path('user_not_active') }}"
-                {% else %}
-                $("#flash").delay(4000).fadeOut("slow");
-                {% endif %}
-                getInfosNotifFromServer()
+    }
+    function exposeFunctions(code) {
+        var names = [];
+        var re = /(?:^|\n)\s{0,4}(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
+        var m;
+        while ((m = re.exec(code))) { if (names.indexOf(m[1]) === -1) { names.push(m[1]); } }
+        return names.map(function (name) {
+            return 'try{window["' + name + '"]=typeof ' + name + '==="function"?' + name + ':window["' + name + '"];}catch(e){}';
+        }).join('\n');
+    }
+    function runScripts(scripts) {
+        (scripts || []).forEach(function (old) {
+            if (old.src) { return; }
+            var code = old.textContent || '';
+            if (!code.trim()) { return; }
+            var wrapped = '(function(){\n' + code + '\n' + exposeFunctions(code) + '\n})();';
+            var node = document.createElement('script');
+            node.textContent = wrapped;
+            document.body.appendChild(node);
+        });
+    }
+    function softRefresh() {
+        return fetch(window.location.href, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (response) {
+            if (!response.ok) { throw new Error('HTTP ' + response.status); }
+            return response.text();
+        }).then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var next = doc.querySelector('.content-wrapper');
+            var cur = document.querySelector('.content-wrapper');
+            if (!next || !cur) { throw new Error('Contenu introuvable'); }
+            var scripts = Array.prototype.slice.call(next.querySelectorAll('script'));
+            scripts.forEach(function (s) { if (s.parentNode) { s.parentNode.removeChild(s); } });
+            cur.replaceWith(next);
+            runScripts(scripts);
+            window.dispatchEvent(new CustomEvent('snvlt:exercice-changed', { detail: { exercice: currentExo } }));
+        });
+    }
+    function changeExercice(valeur) {
+        setSelectDisabled(true);
+        showSplash(valeur);
+        fetch(baseUrl + encodeURIComponent(valeur), {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (response) {
+            return response.text();
+        }).then(function (text) {
+            var rep = null;
+            try {
+                rep = JSON.parse(text);
+                if (typeof rep === 'string') { rep = JSON.parse(rep); }
+            } catch (e) { rep = null; }
+            if (!rep || !rep[0] || rep[0].code !== 'SUCCESS') { throw new Error('exercice'); }
+            return softRefresh().catch(function () {
+                window.dispatchEvent(new CustomEvent('snvlt:exercice-changed', { detail: { exercice: valeur } }));
+                toast("L'exercice a été changé. La page n'a pas pu être actualisée automatiquement.", 2);
             });
+        }).then(function () {
+            currentExo = String(valeur);
+            setTimeout(hideSplash, 220);
+            setSelectDisabled(false);
+        }).catch(function () {
+            hideSplash();
+            setSelectDisabled(false);
+            toast("L'exercice " + valeur + " ne peut être chargé !", 0);
+            document.querySelectorAll('.snv-exo-select').forEach(function (sel) { sel.value = currentExo; });
+        });
+    }
 
-
-
-    selectBtn.addEventListener("click", () => optionMenu.classList.toggle("active"));
-    optionsBtn.forEach(option =>{
-        option.addEventListener("click", ()=>{
-            let selectedOption = option.querySelector(".option-text").innerText;
-            sBtn_text.innerHTML = "{{ 'Exercise'|trans }} " + selectedOption + '<i class="fa-solid fa-caret-down"></i>';
-            optionMenu.classList.remove("active");
-            if (selectedOption === "{{ exo }}"){
-                render_toast_value("Merci de sélectionner un exercice différent", 2)
-            } else {
-                $('#modal_exercice').modal('show')
-                $(".lbl_txt").html("Chargement de l'exercice " + selectedOption + " en cours ..." + '<img class="ms-2" height="32" style="background: transparent" src="{{ asset("assets/images/loading.gif") }}" alt="loading">')
-                changeExercice(selectedOption)
+    document.querySelectorAll('.snv-exo-select').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+            var selectedOption = this.value;
+            if (String(selectedOption) === String(currentExo)) {
+                toast("Merci de sélectionner un exercice différent", 2);
+                return;
             }
-
+            changeExercice(selectedOption);
         });
     });
 
-function changeExercice(valeur){
-    $.ajax({
-        url : '{{ path('app_portail') }}snvlt/ck_lg/' + parseInt(valeur),
-        type : 'POST',
-        success: function (response){
-            let reponse = JSON.parse(response);
-            if (reponse[0].code === "ERROR"){
-            render_toast_value("L'exercice " + valeur + " ne peut être chargé !", 0 )
-                $("#modal_exercice  .btn-close").click()
-            } else {
-                document.location.href = "{{ path('app_tdb_admin') }}"
-            }
-        }
-    })
-}
-
     function getInfosNotifFromServer(){
         {% for message in app.session.flashBag.get('info') %}
-            render_toast_value("{{ message }}", 3)
+            toast("{{ message|e('js') }}", 3);
         {% endfor %}
         {% for message in app.session.flashBag.get('success') %}
-            render_toast_value("{{ message }}", 1)
+            toast("{{ message|e('js') }}", 1);
         {% endfor %}
         {% for message in app.session.flashBag.get('error') %}
-            render_toast_value("{{ message }}", 0)
+            toast("{{ message|e('js') }}", 0);
         {% endfor %}
     }
+    window.changeExercice = changeExercice;
+    window.getInfosNotifFromServer = getInfosNotifFromServer;
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+    function initGlobalSearch(root) {
+        var input = root.querySelector('.snv-gsearch-input');
+        var panel = root.querySelector('.snv-gsearch-panel');
+        var body = root.querySelector('.snv-gsearch-panel-body');
+        var count = root.querySelector('.snv-gsearch-panel-count');
+        var all = root.querySelector('.snv-gsearch-all');
+        var url = root.getAttribute('data-search-url');
+        var timer = null;
+        var controller = null;
+        var lastQuery = '';
+        if (!input || !panel || !body || !url) { return; }
+        if (panel.parentNode !== document.body) { document.body.appendChild(panel); }
+
+        function positionPanel() {
+            var r = root.getBoundingClientRect();
+            var w = Math.min(430, window.innerWidth - 16);
+            panel.style.position = 'fixed';
+            panel.style.width = w + 'px';
+            panel.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+            panel.style.top = (r.bottom + 9) + 'px';
+            panel.style.right = 'auto';
+        }
+
+        function close() {
+            panel.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+        }
+        function open() {
+            positionPanel();
+            panel.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+        function state(text) {
+            body.innerHTML = '';
+            var div = document.createElement('div');
+            div.className = 'snv-gsearch-state';
+            div.textContent = text;
+            body.appendChild(div);
+        }
+        function render(data) {
+            var items = (data && Array.isArray(data.items)) ? data.items : [];
+            var total = (data && typeof data.total === 'number') ? data.total : items.length;
+            body.innerHTML = '';
+            count.textContent = total + ' résultat' + (total > 1 ? 's' : '');
+            if (all) {
+                all.href = url + '?q=' + encodeURIComponent(lastQuery);
+            }
+            if (!items.length) {
+                state('Aucune occurrence trouvée pour les modules autorisés.');
+                open();
+                return;
+            }
+            items.forEach(function (item) {
+                var link = document.createElement('a');
+                link.className = 'snv-gsearch-res';
+                link.href = item.url || '#';
+                var ico = document.createElement('span');
+                ico.className = 'snv-gsearch-res-ico';
+                var i = document.createElement('i');
+                i.className = 'mdi ' + (item.icon || 'mdi-magnify');
+                ico.appendChild(i);
+                var txt = document.createElement('span');
+                txt.className = 'snv-gsearch-res-txt';
+                var type = document.createElement('span');
+                type.className = 'snv-gsearch-res-type';
+                type.textContent = item.moduleLabel || '';
+                var strong = document.createElement('strong');
+                strong.textContent = item.title || '';
+                var small = document.createElement('small');
+                small.textContent = item.subtitle || '';
+                txt.appendChild(type);
+                txt.appendChild(strong);
+                if (item.subtitle) { txt.appendChild(small); }
+                link.appendChild(ico);
+                link.appendChild(txt);
+                body.appendChild(link);
+            });
+            open();
+        }
+        function run() {
+            var q = (input.value || '').trim();
+            lastQuery = q;
+            if (q.length < 2) {
+                close();
+                body.innerHTML = '';
+                count.textContent = '';
+                return;
+            }
+            state('Recherche en cours...');
+            open();
+            if (controller) { controller.abort(); }
+            controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var target = url + '?q=' + encodeURIComponent(q) + '&format=json';
+            fetch(target, {
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+                credentials: 'same-origin',
+                signal: controller ? controller.signal : undefined
+            }).then(function (response) {
+                if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                return response.json();
+            }).then(function (data) {
+                if ((input.value || '').trim() !== q) { return; }
+                render(data);
+            }).catch(function (error) {
+                if (error && error.name === 'AbortError') { return; }
+                state('La recherche est momentanément indisponible.');
+                open();
+            });
+        }
+        input.addEventListener('input', function () {
+            if (timer) { clearTimeout(timer); }
+            timer = setTimeout(run, 280);
+        });
+        input.addEventListener('focus', function () {
+            if ((input.value || '').trim().length >= 2 && body.childElementCount) { open(); }
+        });
+        document.addEventListener('click', function (event) {
+            if (!root.contains(event.target) && !panel.contains(event.target)) { close(); }
+        });
+        window.addEventListener('resize', function () { if (!panel.hidden) { positionPanel(); } });
+        window.addEventListener('scroll', function () { if (!panel.hidden) { positionPanel(); } }, true);
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') { close(); input.blur(); }
+        });
+        root.querySelector('.snv-gsearch-form').addEventListener('submit', function (event) {
+            var q = (input.value || '').trim();
+            if (q.length < 2) { event.preventDefault(); return; }
+            close();
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.snv-gsearch').forEach(initGlobalSearch);
+    });
+})();
+</script>
+
 </body>
 </html>

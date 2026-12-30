@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/diffusion.png') }}" height="64" alt="{% trans %}Direction{% endtrans %}">  Espace Diffusion Infos.
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -25,6 +25,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
@@ -37,7 +38,7 @@
     </style>
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
     <section class="section sticky-top" style="border-top: solid 2px darkblue;">
-        <div class="card">
+        <div class="card snv-card">
             <div class="card-body">
                 <table class="table table-striped" id="diffusions">
                     <thead>

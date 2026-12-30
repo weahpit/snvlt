@@ -47,7 +47,7 @@ class Direction
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $personne_ressource = null;

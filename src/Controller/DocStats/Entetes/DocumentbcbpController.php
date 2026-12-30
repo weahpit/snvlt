@@ -130,7 +130,8 @@ class DocumentbcbpController extends AbstractController
                     'essences'=>$registry->getRepository(Essence::class)->findBy([], ['nom_vernaculaire'=>'ASC']),
                     'zones'=>$registry->getRepository(ZoneHemispherique::class)->findBy([], ['zone'=>'ASC']),
                     'usines'=>$registry->getRepository(Usine::class)->findBy([], ['raison_sociale_usine'=>'ASC']),
-                    'villes'=>$registry->getRepository(SousPrefecture::class)->findBy([], ['nom_sousprefecture'=>'ASC'])
+                    'villes'=>$registry->getRepository(SousPrefecture::class)->findBy([], ['nom_sousprefecture'=>'ASC']),
+                    'foret_numero'=>$documentbcbp?->getCodeAutorisationPv()?->getCodeAttributionPv()?->getCodeParcelle()?->getNumeroForet()
                 ]);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
@@ -574,6 +575,7 @@ class DocumentbcbpController extends AbstractController
                     'zones'=>$registry->getRepository(ZoneHemispherique::class)->findBy([], ['zone'=>'ASC']),
                     'usines'=>$registry->getRepository(Usine::class)->findBy([], ['raison_sociale_usine'=>'ASC']),
                     'villes'=>$registry->getRepository(SousPrefecture::class)->findBy([], ['nom_sousprefecture'=>'ASC']),
+                    'foret_numero'=>$documentbcbp?->getCodeAutorisationPv()?->getCodeAttributionPv()?->getCodeParcelle()?->getNumeroForet()
                 ]);
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');

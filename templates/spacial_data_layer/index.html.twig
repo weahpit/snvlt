@@ -128,6 +128,7 @@
         }
         .element1 { background: #005e56; } /* Foret */
         .element2 { background: #b58d39; } /* Bille */
+        .element3 { background: #7c3aed; } /* LAAC */
 
 
         /* Conteneur général */
@@ -227,14 +228,87 @@
         }
 
 
-    </style>
+    
+        /* --- V10 : etiquettes, legende et popups modernes --- */
+        .legend{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:10px 16px;background:rgba(255,255,255,.96);padding:10px 14px;border:1px solid #dbe5ee;border-radius:12px;box-shadow:0 8px 22px rgba(8,25,45,.12);backdrop-filter:blur(6px)}
+        .legend .legend-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#27425d;margin-right:2px}
+        .legend .legend-item{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;font-weight:600;color:#233649}
+        .legend .legend-item span.legend-pin{width:13px;height:13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:inline-block;box-shadow:0 2px 4px rgba(0,0,0,.2);border:2px solid #fff}
+        .legend .legend-item .legend-pef{background:#1f7a45}
+        .legend .legend-item .legend-bille{background:#a06a00}
+        .legend .legend-item .legend-laac{background:#6b21a8}
+        .legend .legend-item .legend-label-chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:16px;padding:0 5px;border-radius:6px;background:#0f2f57;color:#fff;font-size:9px;font-weight:800;transform:none;border:0}
+        .snv-map-pin{background:transparent;border:0;filter:drop-shadow(0 5px 6px rgba(8,25,45,.35));transition:transform .15s ease}
+        .snv-map-pin:hover{transform:translateY(-3px) scale(1.06)}
+        .snv-map-pin svg{display:block;width:100%;height:100%}
+        .snv-map-tooltip{background:#0f2f57!important;color:#fff!important;border:0!important;border-radius:8px!important;box-shadow:0 4px 10px rgba(8,25,45,.22)!important;font-size:11px!important;font-weight:700!important;padding:3px 7px!important;white-space:nowrap!important}
+        .snv-map-tooltip:before{display:none!important}
+        .snv-map-tooltip.snv-tooltip-green{background:#1f7a45!important}
+        .snv-map-tooltip.snv-tooltip-amber{background:#a06a00!important}
+        .snv-map-tooltip.snv-tooltip-purple{background:#6b21a8!important}
+        .snv-perimeter-label{background:rgba(255,255,255,.94)!important;color:#0f2f57!important;border:1px solid #bfd4e6!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(8,25,45,.16)!important;font-size:12px!important;font-weight:800!important;padding:4px 10px!important}
+        .snv-perimeter-label:before{display:none!important}
+        .snv-hide-pef-labels .snv-perimeter-label{display:none!important}
+        .leaflet-popup-content{margin:0!important}
+        .leaflet-popup-content-wrapper{border-radius:14px!important;padding:0!important;overflow:hidden;box-shadow:0 16px 40px rgba(8,25,45,.24)!important;border:1px solid #e2eaf2!important}
+        .leaflet-popup-tip{box-shadow:3px 3px 8px rgba(8,25,45,.14)!important}
+        .leaflet-popup-close-button{top:8px!important;right:8px!important;width:24px!important;height:24px!important;color:#fff!important;background:rgba(255,255,255,.18)!important;border-radius:50%!important;font:20px/22px Arial,sans-serif!important;text-align:center!important;z-index:5}
+        .leaflet-popup-close-button:hover{background:rgba(255,255,255,.32)!important}
+        .snv-popup-card{width:270px;max-width:78vw;font-family:inherit;color:#233649}
+        .snv-popup-head{display:flex;align-items:center;gap:11px;padding:12px 14px;color:#fff;background:linear-gradient(120deg,#0f2f57,#155e9b 60%,#2f8bc9)}
+        .snv-popup-head.snv-head-green{background:linear-gradient(120deg,#14532d,#1f7a45 60%,#3fa56b)}
+        .snv-popup-head.snv-head-amber{background:linear-gradient(120deg,#7a4d00,#a06a00 60%,#d39b24)}
+        .snv-popup-head.snv-head-purple{background:linear-gradient(120deg,#4c1d95,#6b21a8 60%,#9b63d6)}
+        .snv-popup-ico{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+        .snv-popup-ico svg{width:22px;height:22px;display:block}
+        .snv-popup-head h4{margin:0;font-size:15px;font-weight:800;color:#fff;line-height:1.25}
+        .snv-popup-head .snv-popup-sub{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:2px;display:block}
+        .snv-popup-body{padding:11px 14px 13px;background:#fff}
+        .snv-popup-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+        .snv-popup-field{background:#f5f8fb;border:1px solid #e7eef5;border-radius:9px;padding:7px 9px;min-width:0}
+        .snv-popup-field.snv-field-wide{grid-column:1/-1}
+        .snv-popup-field .snv-field-label{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:#6b7c8a;font-weight:800}
+        .snv-popup-field .snv-field-value{display:block;font-size:12.5px;font-weight:700;color:#14263a;word-break:break-word;margin-top:1px}
+        .snv-popup-foot{margin-top:9px;display:flex;align-items:center;gap:7px;font-size:10.5px;color:#6b7c8a;border-top:1px dashed #e2eaf2;padding-top:8px}
+        .snv-popup-foot .snv-dot{width:8px;height:8px;border-radius:50%;background:#1f7a45;flex:none}
+
+        /* --- V12 : outils d'analyse spatiale, geocodage, impression et plein ecran --- */
+        .map-shell{position:relative}
+        #map.snv-analysis-cursor{cursor:crosshair}
+        .snv-map-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0 20px 14px}
+        .snv-map-toolbar .controle_btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:14px;line-height:1.2;border:1px solid #d8e6dc;border-radius:9px;background:#f4faf6;color:#244a38;cursor:pointer;font-weight:700;transition:.2s}
+        .snv-map-toolbar .controle_btn:hover{background:#e6f2ea;border-color:#b9d3c2}
+        .snv-map-toolbar .controle_btn.active{background:#3f725a;border-color:#3f725a;color:#fff}
+        .snv-geocode{display:inline-flex;align-items:center;gap:6px}
+        .snv-geocode input{padding:8px 10px;border:1px solid #d8e6dc;border-radius:9px;font-size:14px;min-width:210px;outline:none;background:#fff;color:#20352a}
+        .snv-geocode input:focus{border-color:#3f725a;box-shadow:0 0 0 3px rgba(63,114,90,.14)}
+        .snv-exit-fullscreen{display:none;position:absolute;top:12px;right:12px;z-index:1000;padding:8px 12px;border:1px solid #d8e6dc;border-radius:9px;background:#fff;color:#244a38;font-weight:700;box-shadow:0 4px 12px rgba(8,25,45,.18);cursor:pointer}
+        .map-shell:fullscreen{width:100vw;height:100vh;background:#fff}
+        .map-shell:fullscreen #map{height:100vh!important;border-radius:0!important}
+        .map-shell:fullscreen .snv-exit-fullscreen{display:block}
+        .snv-analysis-panel{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:12px 14px;border:1px solid #d8e6dc;border-radius:12px;background:#f8fbf9;color:#20352a;font-size:14px;line-height:1.45}
+        .snv-analysis-panel .snv-analysis-content{flex:1 1 320px;min-width:0}
+        .snv-analysis-panel .snv-analysis-actions{display:flex;gap:8px;flex:none}
+        .snv-analysis-panel .controle_btn{padding:7px 11px;border:1px solid #d8e6dc;border-radius:8px;background:#fff;color:#244a38;cursor:pointer;font-weight:700}
+        .snv-analysis-panel .controle_btn:hover{background:#eef5ef}
+        @media(max-width:768px){.snv-map-toolbar{justify-content:flex-start}.snv-geocode input{min-width:0;flex:1 1 150px}.snv-geocode{flex:1 1 100%}.snv-map-toolbar .controle_btn{flex:1 1 auto}}
+        @media print{
+            .main-sidebar,.main-header,.main-footer,.navbar,.controls,.snv-map-toolbar,.snv-analysis-panel,.snv-exit-fullscreen,.leaflet-control-layers,.leaflet-control-zoom,#lbl_pef{display:none!important}
+            body,.wrapper,.content-wrapper,.content,.container{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;background:#fff!important;box-shadow:none!important;border:0!important}
+            #map,#map-shell{height:95vh!important;width:100%!important;border-radius:0!important}
+            .leaflet-control-attribution{font-size:9px!important}
+        }
+</style>
 
 
-    <div id="root">
+    <div id="root" class="snvlt-modern-page">
         <div class="controls">
             <div class="legend">
-                <div class="legend-item" title="Périmetre d'exploitation"><span class="element1"></span> PEF</div>
-                <div class="legend-item" title="Bille dans le périmetre"><span class="element2"></span> Bille</div>
+                <span class="legend-title">Légende</span>
+                <div class="legend-item" title="Périmètre d'exploitation forestière"><span class="legend-pin legend-pef"></span> Périmètre PEF</div>
+                <div class="legend-item" title="Bille localisée dans le périmètre"><span class="legend-pin legend-bille"></span> Bille</div>
+                <div class="legend-item" title="Arbres LAAC"><span class="legend-pin legend-laac"></span> Arbre LAAC</div>
+                <div class="legend-item" title="Étiquettes des points"><span class="legend-label-chip">N°</span> Étiquettes</div>
             </div>
 
             <div id="control-main">
@@ -261,16 +335,48 @@
 
             </div>
 
+            <div id="laac-treed" class="chargement-treed">
+                <select id="laacForetList">
+                    <option value="" disabled selected>Choisir une forêt (LAAC)</option>
+                    {%for value in data%}
+                        <option value="{{value.id_foret }}">{{value.numero_foret }}</option>
+                    {%endfor%}
+                </select>
+            </div>
+
            
 
         </div>
+
+        <div id="snvMapToolbar" class="snv-map-toolbar">
+            <button type="button" class="controle_btn snv-analysis-tool" data-tool="distance" title="Mesurer une distance sur la carte">Distance</button>
+            <button type="button" class="controle_btn snv-analysis-tool" data-tool="area" title="Mesurer une surface sur la carte">Surface</button>
+            <button type="button" id="snvBufferBtn" class="controle_btn" title="Définir une zone tampon et compter les billes et arbres LAAC">Zone tampon</button>
+            <span class="snv-geocode">
+                <input type="text" id="snvGeocodeInput" placeholder="Ville, lieu ou adresse..." aria-label="Rechercher un lieu à géocoder">
+                <button type="button" id="snvGeocodeBtn" class="controle_btn" title="Géocoder le lieu saisi">Géocoder</button>
+            </span>
+            <button type="button" id="snvPrintBtn" class="controle_btn" title="Imprimer la carte">Imprimer</button>
+            <button type="button" id="snvFullscreenBtn" class="controle_btn" title="Afficher la carte en plein écran">Plein écran</button>
+        </div>
+
         <div class="container">
 
 
 
 
-            <div id="map"></div>
+            <div id="map-shell" class="map-shell">
+                <div id="map"></div>
+                <button type="button" id="snvExitFullscreen" class="snv-exit-fullscreen" title="Quitter le plein écran">Quitter le plein écran</button>
+            </div>
 
+            <div id="snvAnalysisPanel" class="snv-analysis-panel" style="display:none;">
+                <div id="snvAnalysisContent" class="snv-analysis-content"></div>
+                <div class="snv-analysis-actions">
+                    <button type="button" id="snvFinishAnalysis" class="controle_btn">Terminer</button>
+                    <button type="button" id="snvClearAnalysis" class="controle_btn">Effacer</button>
+                </div>
+            </div>
 
             <label for="" class="text-danger font-weight-bold" style="margin-left: 5px;" id="lbl_pef"></label>
         </div>
@@ -288,16 +394,14 @@
  {% endblock %}
 {% block page_content %}
 
+    {% include '_snvlt_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.css" />
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/terraformer@1.0.8/terraformer.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/terraformer-wkt-parser@1.1.2/terraformer-wkt-parser.min.js"></script>
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 
-    <div id="map"></div>
-    
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
     <script>
 
         var ForetCode = 0;
@@ -312,17 +416,88 @@
         
         //const bille_treed = document.getElementById("bille-treed")
         const chargement_treed = document.getElementById("chargement-treed")
+        const laac_treed = document.getElementById("laac-treed")
+        const laacForetList = document.getElementById("laacForetList")
 
         // Initialize the map
         const maptilerApiKey = 'WydFNLpS6gHVVGqhkpYB';
         const coteDivoire = [6.246855, -5.5471]; // Latitude, Longitude
         const map = L.map('map').setView(coteDivoire, 7.5); // Zoom sur la basilique
+        function snvUpdatePefLabelVisibility() {
+            const container = map.getContainer ? map.getContainer() : document.getElementById('map');
+            if (!container) { return; }
+            if (map.getZoom() < 12) {
+                container.classList.add('snv-hide-pef-labels');
+            } else {
+                container.classList.remove('snv-hide-pef-labels');
+            }
+        }
+        map.on('zoomend', snvUpdatePefLabelVisibility);
+        snvUpdatePefLabelVisibility();
 
         //osm layer
         var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         });
         osm.addTo(map);
+
+        // --- V10 : icones, etiquettes et popups modernes ---
+        function snvEsc(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function snvPinSvg(color, icon) {
+            color = color || '#1f7a45';
+            var glyph = '';
+            if (icon === 'log') {
+                glyph = '<rect x="12" y="14.2" width="12" height="7" rx="3.5" fill="' + color + '"/>' +
+                    '<ellipse cx="21" cy="17.7" rx="2.2" ry="3.5" fill="#fff"/>' +
+                    '<ellipse cx="21" cy="17.7" rx="1.15" ry="1.9" fill="' + color + '"/>';
+            } else {
+                glyph = '<path d="M18 8.6l-5.3 7.2h2.5l-3.8 5.3h4.3v4.6h4.6v-4.6h4.3l-3.8-5.3h2.5z" fill="' + color + '"/>';
+            }
+            return '<svg viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<path d="M18 1C9.4 1 2.5 7.9 2.5 16.5c0 11 15.5 28 15.5 28s15.5-17 15.5-28C33.5 7.9 26.6 1 18 1z" fill="' + color + '" stroke="#fff" stroke-width="2"/>' +
+                '<circle cx="18" cy="17" r="9.4" fill="#fff"/>' + glyph + '</svg>';
+        }
+        function snvGlyphSvg(color, icon) {
+            color = color || '#ffffff';
+            if (icon === 'log') {
+                return '<svg viewBox="0 0 36 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="10" width="20" height="12" rx="6" fill="' + color + '"/><ellipse cx="24" cy="16" rx="3.6" ry="6" fill="rgba(0,0,0,.18)"/><path d="M11 13.5h9M11 18.5h9" stroke="rgba(0,0,0,.2)" stroke-width="1.2" stroke-linecap="round"/></svg>';
+            }
+            return '<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 4l-8 11h4l-6 8h6.5v8h7v-8H28l-6-8h4z" fill="' + color + '"/></svg>';
+        }
+        function snvPinIcon(color, icon) {
+            return L.divIcon({
+                className: 'snv-map-pin',
+                html: snvPinSvg(color, icon),
+                iconSize: [34, 44],
+                iconAnchor: [17, 42],
+                popupAnchor: [0, -40],
+                tooltipAnchor: [14, -22]
+            });
+        }
+        function snvField(label, value, wide) {
+            if (value === null || value === undefined || value === '') { return ''; }
+            return '<div class="snv-popup-field' + (wide ? ' snv-field-wide' : '') + '"><span class="snv-field-label">' + snvEsc(label) + '</span><span class="snv-field-value">' + snvEsc(value) + '</span></div>';
+        }
+        function snvPopupCard(opts) {
+            opts = opts || {};
+            var theme = opts.theme || 'green';
+            var fields = (opts.fields || []).map(function (f) {
+                return snvField(f[0], f[1], f[2]);
+            }).join('');
+            return '<div class="snv-popup-card"><div class="snv-popup-head snv-head-' + theme + '">' +
+                '<span class="snv-popup-ico">' + snvGlyphSvg('#ffffff', opts.icon || 'tree') + '</span>' +
+                '<div><h4>' + snvEsc(opts.title || '') + '</h4>' + (opts.sub ? '<span class="snv-popup-sub">' + snvEsc(opts.sub) + '</span>' : '') + '</div></div>' +
+                '<div class="snv-popup-body"><div class="snv-popup-grid">' + fields + '</div>' +
+                (opts.foot ? '<div class="snv-popup-foot"><span class="snv-dot"></span>' + snvEsc(opts.foot) + '</div>' : '') +
+                '</div></div>';
+        }
+        function snvTooltipClass(theme) {
+            return 'snv-map-tooltip snv-tooltip-' + (theme === 'amber' ? 'amber' : theme === 'purple' ? 'purple' : 'green');
+        }
         // map.addLayer(osm)
 
         // water color
@@ -389,18 +564,18 @@
             }).addTo(map);
 
             // Préparer le contenu HTML de la popup
-            const popupHtml = `
-                <div class="pef-popup">
-                  <header class="pef-popup-header">
-                    <i data-phosphor-icon="tree" class="icon"></i>
-                    <h3>PEF ${value.numero_pef}</h3>
-                  </header>
-                  <div class="pef-popup-body">
-                    <p><strong>Numéro PEF :</strong> ${value.numero_pef}</p>
-                    <p><strong>Zone :</strong> ${value.zone}</p>
-                  </div>
-                </div>
-            `;
+            const popupHtml = snvPopupCard({
+                title: 'PEF ' + value.numero_pef,
+                sub: 'Périmètre forestier',
+                theme: 'green',
+                icon: 'tree',
+                fields: [
+                    ['Numéro PEF', value.numero_pef],
+                    ['Zone', value.zone],
+                    ['Type', 'Périmètre d\'exploitation forestière', true]
+                ],
+                foot: 'Cliquez sur le périmètre pour afficher la forêt'
+            });
             const popupOptions = {
                 maxWidth: 300,
                 className: 'custom-pef-popup', // pour styliser via CSS
@@ -409,6 +584,7 @@
             };
             // Attacher la popup mais ne pas l’ouvrir tout de suite
             polygon.bindPopup(popupHtml, popupOptions);
+            polygon.bindTooltip('PEF ' + value.numero_pef, { permanent: true, direction: 'center', className: 'snv-perimeter-label' });
 
             // Si on veut forcer l’ouverture au clic sur le polygone :
             polygon.on('click', function(e) {
@@ -421,6 +597,7 @@
         document.getElementById('pefList').addEventListener('change', async (event) => {
             const ForetId = event.target.value;
             console.log('ForetId:'+ ForetId)
+            if (typeof lacGroup !== 'undefined') { lacGroup.clearLayers(); }
             liste_tous_chargements(ForetId)
 
             const selectedOption = event.target.options[event.target.selectedIndex];
@@ -448,6 +625,7 @@
 
         // Créer un groupe de couches pour les marqueurs
         var markerGroup = L.layerGroup().addTo(map);
+        var lacGroup = L.layerGroup().addTo(map);
 
         // Fonction anonyme pour gérer le changement de la liste déroulante
         document.getElementById('liste_chargements').addEventListener('change', async (event) => {
@@ -489,32 +667,28 @@
 
                             L.geoJSON(geoJSON, {
                                 pointToLayer: function (feature, latlng) {
-                                    let marker = L.marker(latlng);
+                                    let marker = L.marker(latlng, { icon: snvPinIcon('#a06a00', 'log'), riseOnHover: true });
 
-                                    marker.bindPopup(`
-                                <h3>${data.data[i]['nom_vernaculaire']} - <span style="background:#60b4b4;">${data.data[i]['numero_lignepagebrh']}${data.data[i]['lettre_lignepagebrh']}</span></h3>
-
-                                <p>
-                                    <span><b>Long:</b> ${data.data[i]['longeur_lignepagebrh']}</span> |
-                                    <span><b>Diam:</b> ${data.data[i]['diametre_lignepagebrh']}</span> |
-                                    <span><b>Cub:</b> ${data.data[i]['cubage_lignepagebrh']}</span>
-                                </p>
-
-                                <p>
-                                    <span><b>Zone H:</b> ${ZoneH}</span> |
-                                    <span><b>X:</b> ${data.data[i]['x_lignepagebrh']}</span>
-                                    <span><b>Y:</b> ${data.data[i]['y_lignepagebrh']}</span>
-                                </p>
-
-                                <p>
-                                    <span><b>Doc:</b> ${data['docBrh']}</span> |
-                                    <span><b>N.Feuillet:</b> ${data['feuillet']}</span>
-                                </p>
-
-                                <p><b>Forêt:</b> ${ForetCode}</p>
-
-                                <img src="https://i.postimg.cc/3wZ1VVDC/14453098-b-che-de-bois-que-le-bois-du-feu-devant-un-fond-blanc.png" alt="${data.data[i]['nom_vernaculaire']}" style="width:100%; height:auto;">
-                            `);
+                                    marker.bindPopup(snvPopupCard({
+                                        title: 'Bille ' + bille,
+                                        sub: data.data[i]['nom_vernaculaire'] || '',
+                                        theme: 'amber',
+                                        icon: 'log',
+                                        fields: [
+                                            ['Essence', data.data[i]['nom_vernaculaire'], true],
+                                            ['Longueur', data.data[i]['longeur_lignepagebrh']],
+                                            ['Diamètre', data.data[i]['diametre_lignepagebrh']],
+                                            ['Volume', data.data[i]['cubage_lignepagebrh']],
+                                            ['Zone H', ZoneH],
+                                            ['X', data.data[i]['x_lignepagebrh']],
+                                            ['Y', data.data[i]['y_lignepagebrh']],
+                                            ['Document', data['docBrh']],
+                                            ['N° Feuillet', data['feuillet']],
+                                            ['Forêt', (data.data[i]['foret_denomination'] || data.data[i]['foret_numero'] || data.data[i]['document_num_foret'] || ForetCode), true]
+                                        ],
+                                        foot: 'Position géographique de la bille'
+                                    }), { maxWidth: 310, className: 'snv-popup-leaflet', closeButton: true, autoPan: true });
+                                    marker.bindTooltip('Bille ' + bille, { permanent: true, direction: 'right', offset: [14, -16], className: snvTooltipClass('amber'), opacity: 1 });
 
                                     // Ajouter les coordonnées du marqueur au tableau des limites
                                     bounds.push(latlng);
@@ -540,6 +714,61 @@
         });
 
         
+
+        // Chargement des arbres LAAC d'une forêt
+        laacForetList.addEventListener('change', async (event) => {
+            const idForet = event.target.value;
+            if (!idForet) { return; }
+            markerGroup.clearLayers();
+            try {
+                const response = await fetch(`{{ path('app_portail') }}api/spacial-data-layer/lac?id_foret=${idForet}`);
+                const payload = await response.json();
+                lacGroup.clearLayers();
+                if (!payload.success) {
+                    Swal.fire('Information', payload.message || 'Aucune donnée LAAC disponible.', 'info');
+                    return;
+                }
+                const items = payload.data || [];
+                const bounds = [];
+                items.forEach(function (item) {
+                    const zone = item.zone || '30N';
+                    const zoneNum = parseInt(String(zone).replace(/[^0-9]/g, ''), 10) || 30;
+                    const north = !/P/i.test(String(zone));
+                    const ll = utmToLatLng(zoneNum, Number(item.x), Number(item.y), north);
+                    if (!isFinite(ll.latitude) || !isFinite(ll.longitude)) { return; }
+                    const latlng = [ll.latitude, ll.longitude];
+                    bounds.push(latlng);
+                    const arbreLabel = item.numero_arbre || 'Arbre';
+                    const lacMarker = L.marker(latlng, { icon: snvPinIcon('#6b21a8', 'tree'), riseOnHover: true });
+                    lacMarker.bindPopup(snvPopupCard({
+                        title: 'Arbre LAAC ' + arbreLabel,
+                        sub: item.essence || '',
+                        theme: 'purple',
+                        icon: 'tree',
+                        fields: [
+                            ['Essence', item.essence],
+                            ['X', item.x],
+                            ['Y', item.y],
+                            ['Zone', zone],
+                            [(item.volume !== null && item.volume !== undefined) ? 'Volume' : '', (item.volume !== null && item.volume !== undefined) ? item.volume + ' m³' : ''],
+                            ['Forêt', (payload.foret && payload.foret.numero_foret) ? payload.foret.numero_foret : '', true]
+                        ],
+                        foot: 'Arbre inventorié LAAC'
+                    }), { maxWidth: 310, className: 'snv-popup-leaflet', closeButton: true, autoPan: true });
+                    lacMarker.bindTooltip('Arbre ' + arbreLabel, { permanent: true, direction: 'right', offset: [14, -16], className: snvTooltipClass('purple'), opacity: 1 });
+                    lacMarker.addTo(lacGroup);
+                });
+                if (bounds.length > 0) {
+                    map.fitBounds(L.latLngBounds(bounds).pad(0.15));
+                    document.getElementById('lbl_pef').textContent = 'LAAC : ' + items.length + ' arbre(s) — Forêt ' + (payload.foret ? payload.foret.numero_foret : '');
+                } else {
+                    document.getElementById('lbl_pef').textContent = 'Aucune coordonnée LAAC disponible pour cette forêt.';
+                }
+            } catch (error) {
+                console.error(error);
+                Swal.fire('Erreur', 'Impossible de charger les données LAAC.', 'error');
+            }
+        });
 
         function liste_tous_chargements(id_pef){
             let contenu = '<option>{{ 'Select loading' | trans}}</option>';
@@ -599,7 +828,7 @@
   <div class="popup-card">
     <header class="popup-header">
       <i data-phosphor-icon="tree" class="icon"></i>
-      <h3>${data.data.RaisonSocial || ''}</h3>
+      <h3>${d.numero_pef ? 'PEF ' + d.numero_pef : 'Périmètre forestier'}</h3>
     </header>
     <div class="popup-body">
       <div class="field">
@@ -645,6 +874,7 @@
                 closeOnClick: false
             };
             pefPolygone.bindPopup(popupHtml, popupOptions);
+            pefPolygone.bindTooltip((d && d.numero_pef) ? ('PEF ' + d.numero_pef) : 'Périmètre forestier', { permanent: true, direction: 'center', className: 'snv-perimeter-label' });
 
             pefPolygone.on('click', function(e) {
                 // Ouvrir popup au clic et centrer/zoomer doucement
@@ -657,15 +887,408 @@
             map.fitBounds(pefPolygone.getBounds().pad(0.1));
         }
 
+        // --- V12 : analyse spatiale, geocodage, impression et plein ecran ---
+        var snvAnalysisLayer = L.layerGroup().addTo(map);
+        var snvGeocodeLayer = L.layerGroup().addTo(map);
+        var snvAnalysisState = { tool: null, points: [], line: null, polygon: null, circle: null, bufferRadius: null };
+        var snvAnalysisPanel = document.getElementById('snvAnalysisPanel');
+        var snvAnalysisContent = document.getElementById('snvAnalysisContent');
+        var snvMapShell = document.getElementById('map-shell');
+        var snvFullscreenBtn = document.getElementById('snvFullscreenBtn');
+        var snvExitFullscreenBtn = document.getElementById('snvExitFullscreen');
+
+        function snvCollectLatLngs(group) {
+            var result = [];
+            function walk(layer) {
+                if (!layer) { return; }
+                if (typeof layer.getLatLng === 'function') {
+                    var ll = layer.getLatLng();
+                    if (ll && isFinite(ll.lat) && isFinite(ll.lng)) { result.push(ll); }
+                }
+                if (typeof layer.eachLayer === 'function') {
+                    layer.eachLayer(walk);
+                }
+            }
+            if (group && typeof group.eachLayer === 'function') { group.eachLayer(walk); }
+            return result;
+        }
+
+        function snvPointInPolygon(latlng, points) {
+            var x = latlng.lng;
+            var y = latlng.lat;
+            var inside = false;
+            for (var i = 0, j = points.length - 1; i < points.length; j = i++) {
+                var xi = points[i].lng, yi = points[i].lat;
+                var xj = points[j].lng, yj = points[j].lat;
+                var intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+                if (intersect) { inside = !inside; }
+            }
+            return inside;
+        }
+
+        function snvGeodesicArea(points) {
+            if (!points || points.length < 3) { return 0; }
+            var area = 0;
+            var d2r = Math.PI / 180;
+            var radius = 6378137;
+            for (var i = 0; i < points.length; i++) {
+                var p1 = points[i];
+                var p2 = points[(i + 1) % points.length];
+                area += ((p2.lng - p1.lng) * d2r) * (2 + Math.sin(p1.lat * d2r) + Math.sin(p2.lat * d2r));
+            }
+            return Math.abs(area * radius * radius / 2);
+        }
+
+        function snvFormatDistance(meters) {
+            if (!isFinite(meters)) { return '0 m'; }
+            if (meters >= 1000) { return (meters / 1000).toFixed(2).replace('.', ',') + ' km'; }
+            return Math.round(meters) + ' m';
+        }
+
+        function snvFormatArea(m2) {
+            if (!isFinite(m2)) { return '0 m²'; }
+            if (m2 >= 10000) { return (m2 / 10000).toFixed(2).replace('.', ',') + ' ha'; }
+            return Math.round(m2) + ' m²';
+        }
+
+        function snvCountPointsInCircle(center, radius) {
+            var billes = snvCollectLatLngs(markerGroup);
+            var laac = snvCollectLatLngs(lacGroup);
+            var billesCount = 0, laacCount = 0;
+            billes.forEach(function (ll) { if (map.distance(ll, center) <= radius) { billesCount++; } });
+            laac.forEach(function (ll) { if (map.distance(ll, center) <= radius) { laacCount++; } });
+            return { billes: billesCount, laac: laacCount };
+        }
+
+        function snvCountPointsInPolygon(points) {
+            var billes = snvCollectLatLngs(markerGroup);
+            var laac = snvCollectLatLngs(lacGroup);
+            var billesCount = 0, laacCount = 0;
+            billes.forEach(function (ll) { if (snvPointInPolygon(ll, points)) { billesCount++; } });
+            laac.forEach(function (ll) { if (snvPointInPolygon(ll, points)) { laacCount++; } });
+            return { billes: billesCount, laac: laacCount };
+        }
+
+        function snvShowAnalysis(html) {
+            if (!snvAnalysisPanel || !snvAnalysisContent) { return; }
+            snvAnalysisContent.innerHTML = html;
+            snvAnalysisPanel.style.display = 'flex';
+        }
+
+        function snvSetActiveTool(tool) {
+            snvAnalysisState.tool = tool;
+            document.querySelectorAll('.snv-analysis-tool').forEach(function (btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-tool') === tool);
+            });
+            var container = map.getContainer ? map.getContainer() : document.getElementById('map');
+            if (container) { container.classList.toggle('snv-analysis-cursor', !!tool); }
+            if (tool) {
+                map.doubleClickZoom.disable();
+            } else {
+                map.doubleClickZoom.enable();
+            }
+        }
+
+        function snvClearAnalysis() {
+            snvAnalysisLayer.clearLayers();
+            snvAnalysisState.points = [];
+            snvAnalysisState.line = null;
+            snvAnalysisState.polygon = null;
+            snvAnalysisState.circle = null;
+            snvAnalysisState.bufferRadius = null;
+            snvSetActiveTool(null);
+            if (snvAnalysisPanel) { snvAnalysisPanel.style.display = 'none'; }
+            if (snvAnalysisContent) { snvAnalysisContent.innerHTML = ''; }
+        }
+
+        function snvStartTool(tool, force) {
+            if (!force && snvAnalysisState.tool === tool) {
+                snvSetActiveTool(null);
+                return;
+            }
+            snvAnalysisLayer.clearLayers();
+            snvAnalysisState.points = [];
+            snvAnalysisState.line = null;
+            snvAnalysisState.polygon = null;
+            snvAnalysisState.circle = null;
+            snvAnalysisState.bufferRadius = null;
+            map.closePopup();
+            snvSetActiveTool(tool);
+            var labels = {
+                distance: 'Distance : cliquez sur la carte pour ajouter des points de mesure.',
+                area: 'Surface : cliquez sur la carte pour dessiner le contour d’une parcelle.',
+                buffer: 'Zone tampon : cliquez sur la carte pour définir le centre de la zone.'
+            };
+            snvShowAnalysis('<strong>' + (labels[tool] || '') + '</strong>');
+        }
+
+        function snvRefreshDistance() {
+            if (snvAnalysisState.line) {
+                snvAnalysisLayer.removeLayer(snvAnalysisState.line);
+                snvAnalysisState.line = null;
+            }
+            var pts = snvAnalysisState.points;
+            if (pts.length >= 2) {
+                snvAnalysisState.line = L.polyline(pts, { color: '#0f2f57', weight: 3, dashArray: '7,6' }).addTo(snvAnalysisLayer);
+            }
+            var total = 0;
+            for (var i = 1; i < pts.length; i++) { total += map.distance(pts[i - 1], pts[i]); }
+            snvShowAnalysis('<strong>Distance mesurée :</strong> ' + snvFormatDistance(total) + ' <span style="color:#6b7c8a">(' + pts.length + ' point(s))</span>');
+        }
+
+        function snvRefreshArea() {
+            if (snvAnalysisState.line) {
+                snvAnalysisLayer.removeLayer(snvAnalysisState.line);
+                snvAnalysisState.line = null;
+            }
+            if (snvAnalysisState.polygon) {
+                snvAnalysisLayer.removeLayer(snvAnalysisState.polygon);
+                snvAnalysisState.polygon = null;
+            }
+            var pts = snvAnalysisState.points;
+            if (pts.length >= 3) {
+                snvAnalysisState.polygon = L.polygon(pts, {
+                    color: '#3f725a', weight: 2, fillColor: '#7ba38d', fillOpacity: 0.24
+                }).addTo(snvAnalysisLayer);
+                var area = snvGeodesicArea(pts);
+                var counts = snvCountPointsInPolygon(pts);
+                snvShowAnalysis('<strong>Surface mesurée :</strong> ' + snvFormatArea(area) + ' — <strong>' + counts.billes + '</strong> bille(s) et <strong>' + counts.laac + '</strong> arbre(s) LAAC dans la parcelle.');
+            } else {
+                if (pts.length >= 2) {
+                    snvAnalysisState.line = L.polyline(pts, { color: '#3f725a', weight: 2, dashArray: '5,5' }).addTo(snvAnalysisLayer);
+                }
+                snvShowAnalysis('<strong>Surface :</strong> ' + pts.length + ' point(s) placé(s). Ajoutez au moins 3 points pour calculer la surface.');
+            }
+        }
+
+        map.on('click', function (e) {
+            if (!snvAnalysisState.tool) { return; }
+            map.closePopup();
+            var tool = snvAnalysisState.tool;
+            if (tool === 'distance') {
+                snvAnalysisState.points.push(e.latlng);
+                L.circleMarker(e.latlng, { radius: 4, color: '#fff', weight: 2, fillColor: '#0f2f57', fillOpacity: 1 }).addTo(snvAnalysisLayer);
+                snvRefreshDistance();
+            } else if (tool === 'area') {
+                snvAnalysisState.points.push(e.latlng);
+                L.circleMarker(e.latlng, { radius: 4, color: '#fff', weight: 2, fillColor: '#3f725a', fillOpacity: 1 }).addTo(snvAnalysisLayer);
+                snvRefreshArea();
+            } else if (tool === 'buffer') {
+                var radius = snvAnalysisState.bufferRadius || 500;
+                snvAnalysisState.circle = L.circle(e.latlng, {
+                    radius: radius, color: '#3f725a', weight: 2, fillColor: '#7ba38d', fillOpacity: 0.18
+                }).addTo(snvAnalysisLayer);
+                var counts = snvCountPointsInCircle(e.latlng, radius);
+                snvShowAnalysis('<strong>Zone tampon :</strong> ' + snvFormatDistance(radius) + ' — <strong>' + counts.billes + '</strong> bille(s) et <strong>' + counts.laac + '</strong> arbre(s) LAAC dans la zone.');
+                snvSetActiveTool(null);
+            }
+        });
+
+        function snvAskBuffer() {
+            var openDialog = function () {
+                Swal.fire({
+                    title: 'Zone tampon',
+                    input: 'number',
+                    inputLabel: 'Rayon de la zone (mètres)',
+                    inputValue: 500,
+                    inputAttributes: { min: 1, step: 10 },
+                    showCancelButton: true,
+                    confirmButtonText: 'Dessiner',
+                    cancelButtonText: 'Annuler',
+                    inputValidator: function (value) {
+                        if (!value || Number(value) <= 0) { return 'Saisissez un rayon positif en mètres.'; }
+                        return null;
+                    }
+                }).then(function (result) {
+                    if (!result.isConfirmed) { return; }
+                    var radius = Number(result.value);
+                    snvStartTool('buffer', true);
+                    snvAnalysisState.bufferRadius = radius;
+                    snvShowAnalysis('<strong>Zone tampon de ' + snvFormatDistance(radius) + ' :</strong> cliquez sur la carte pour choisir le centre.');
+                });
+            };
+            if (typeof Swal === 'undefined') {
+                var value = window.prompt('Rayon de la zone tampon (mètres)', '500');
+                if (value === null) { return; }
+                var radius = Number(value);
+                if (!isFinite(radius) || radius <= 0) { return; }
+                snvStartTool('buffer', true);
+                snvAnalysisState.bufferRadius = radius;
+                snvShowAnalysis('<strong>Zone tampon de ' + snvFormatDistance(radius) + ' :</strong> cliquez sur la carte pour choisir le centre.');
+                return;
+            }
+            openDialog();
+        }
+
+        document.querySelectorAll('.snv-analysis-tool').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                snvStartTool(btn.getAttribute('data-tool'));
+            });
+        });
+        var snvBufferBtn = document.getElementById('snvBufferBtn');
+        if (snvBufferBtn) { snvBufferBtn.addEventListener('click', snvAskBuffer); }
+        var snvFinishBtn = document.getElementById('snvFinishAnalysis');
+        if (snvFinishBtn) { snvFinishBtn.addEventListener('click', function () { snvSetActiveTool(null); }); }
+        var snvClearBtn = document.getElementById('snvClearAnalysis');
+        if (snvClearBtn) { snvClearBtn.addEventListener('click', snvClearAnalysis); }
+
+        function snvShowGeocodeResult(item) {
+            var lat = parseFloat(item.lat);
+            var lon = parseFloat(item.lon);
+            if (!isFinite(lat) || !isFinite(lon)) { return; }
+            snvGeocodeLayer.clearLayers();
+            var marker = L.marker([lat, lon], { icon: snvPinIcon('#0f2f57', 'tree'), riseOnHover: true }).addTo(snvGeocodeLayer);
+            map.setView([lat, lon], 15);
+            marker.bindPopup(snvPopupCard({
+                title: 'Lieu géocodé',
+                sub: item.display_name || '',
+                theme: 'green',
+                icon: 'tree',
+                fields: [
+                    ['Latitude', lat.toFixed(6)],
+                    ['Longitude', lon.toFixed(6)],
+                    ['Type', item.type || 'Lieu']
+                ],
+                foot: 'Résultat du géocodage Nominatim'
+            }), { maxWidth: 320, className: 'snv-popup-leaflet', closeButton: true, autoPan: true }).openPopup();
+        }
+
+        function snvGeocodeSearch() {
+            var input = document.getElementById('snvGeocodeInput');
+            var query = input ? String(input.value || '').trim() : '';
+            if (!query) {
+                if (typeof Swal !== 'undefined') { Swal.fire('Géocodage', 'Saisissez une ville, un lieu ou une adresse.', 'info'); }
+                return;
+            }
+            var btn = document.getElementById('snvGeocodeBtn');
+            if (btn) { btn.disabled = true; }
+            fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&limit=5&accept-language=fr&q=' + encodeURIComponent(query), {
+                headers: { 'Accept': 'application/json' }
+            }).then(function (response) {
+                if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                return response.json();
+            }).then(function (results) {
+                if (!Array.isArray(results) || results.length === 0) {
+                    if (typeof Swal !== 'undefined') { Swal.fire('Géocodage', 'Aucun résultat trouvé pour « ' + query + ' ».', 'info'); }
+                    return;
+                }
+                if (results.length === 1) { snvShowGeocodeResult(results[0]); return; }
+                if (typeof Swal === 'undefined') { snvShowGeocodeResult(results[0]); return; }
+                var options = {};
+                results.forEach(function (item, index) { options[index] = item.display_name || ('Résultat ' + (index + 1)); });
+                return Swal.fire({
+                    title: 'Résultats du géocodage',
+                    input: 'select',
+                    inputOptions: options,
+                    inputPlaceholder: 'Choisir un lieu',
+                    showCancelButton: true,
+                    confirmButtonText: 'Afficher',
+                    cancelButtonText: 'Annuler'
+                }).then(function (result) {
+                    if (result.isConfirmed && results[Number(result.value)]) { snvShowGeocodeResult(results[Number(result.value)]); }
+                });
+            }).catch(function () {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire('Géocodage', 'Le service de géocodage est momentanément indisponible. Vérifiez la connexion Internet puis réessayez.', 'error');
+                }
+            }).then(function () {
+                if (btn) { btn.disabled = false; }
+            });
+        }
+        var snvGeocodeBtn = document.getElementById('snvGeocodeBtn');
+        if (snvGeocodeBtn) { snvGeocodeBtn.addEventListener('click', snvGeocodeSearch); }
+        var snvGeocodeInput = document.getElementById('snvGeocodeInput');
+        if (snvGeocodeInput) {
+            snvGeocodeInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') { event.preventDefault(); snvGeocodeSearch(); }
+            });
+        }
+
+        var snvPrintBtn = document.getElementById('snvPrintBtn');
+        if (snvPrintBtn) { snvPrintBtn.addEventListener('click', function () { map.invalidateSize(); window.print(); }); }
+        window.addEventListener('beforeprint', function () { if (map) { map.invalidateSize(); } });
+        window.addEventListener('afterprint', function () { setTimeout(function () { if (map) { map.invalidateSize(); } }, 120); });
+
+        function snvUpdateFullscreenUi() {
+            var full = document.fullscreenElement || document.webkitFullscreenElement || null;
+            var isFull = full === snvMapShell;
+            if (snvFullscreenBtn) { snvFullscreenBtn.textContent = isFull ? 'Quitter le plein écran' : 'Plein écran'; }
+            setTimeout(function () { if (map) { map.invalidateSize(); } }, 180);
+        }
+        function snvToggleFullscreen() {
+            if (!snvMapShell) { return; }
+            var full = document.fullscreenElement || document.webkitFullscreenElement || null;
+            if (full) {
+                var exit = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exit) { exit.call(document); }
+                return;
+            }
+            var request = snvMapShell.requestFullscreen || snvMapShell.webkitRequestFullscreen;
+            if (!request) {
+                if (typeof Swal !== 'undefined') { Swal.fire('Plein écran', 'Votre navigateur ne prend pas en charge le plein écran.', 'info'); }
+                return;
+            }
+            var result = request.call(snvMapShell);
+            if (result && typeof result.catch === 'function') {
+                result.catch(function () {
+                    if (typeof Swal !== 'undefined') { Swal.fire('Plein écran', 'Le plein écran a été refusé par le navigateur.', 'error'); }
+                });
+            }
+        }
+        if (snvFullscreenBtn) { snvFullscreenBtn.addEventListener('click', snvToggleFullscreen); }
+        if (snvExitFullscreenBtn) { snvExitFullscreenBtn.addEventListener('click', snvToggleFullscreen); }
+        document.addEventListener('fullscreenchange', snvUpdateFullscreenUi);
+        document.addEventListener('webkitfullscreenchange', snvUpdateFullscreenUi);
 
 
         pef.onclick = function(argument) {
             chargement_treed.style.display = 'block'
+            laac_treed.style.display = 'none'
         }
 
 
         laac.onclick = function(argument) {
             chargement_treed.style.display = 'none'
+            laac_treed.style.display = 'block'
+        }
+
+        function utmToLatLng(zone, easting, northing, northernHemisphere){
+            if (!northernHemisphere){
+                northing = 10000000 - northing;
+            }
+            var a = 6378137;
+            var e = 0.081819191;
+            var e1sq = 0.006739497;
+            var k0 = 0.9996;
+            var arc = northing / k0;
+            var mu = arc / (a * (1 - Math.pow(e, 2) / 4.0 - 3 * Math.pow(e, 4) / 64.0 - 5 * Math.pow(e, 6) / 256.0));
+            var ei = (1 - Math.pow((1 - e * e), (1 / 2.0))) / (1 + Math.pow((1 - e * e), (1 / 2.0)));
+            var ca = 3 * ei / 2 - 27 * Math.pow(ei, 3) / 32.0;
+            var cb = 21 * Math.pow(ei, 2) / 16 - 55 * Math.pow(ei, 4) / 32;
+            var cc = 151 * Math.pow(ei, 3) / 96;
+            var cd = 1097 * Math.pow(ei, 4) / 512;
+            var phi1 = mu + ca * Math.sin(2 * mu) + cb * Math.sin(4 * mu) + cc * Math.sin(6 * mu) + cd * Math.sin(8 * mu);
+            var n0 = a / Math.pow((1 - Math.pow((e * Math.sin(phi1)), 2)), (1 / 2.0));
+            var r0 = a * (1 - e * e) / Math.pow((1 - Math.pow((e * Math.sin(phi1)), 2)), (3 / 2.0));
+            var fact1 = n0 * Math.tan(phi1) / r0;
+            var _a1 = 500000 - easting;
+            var dd0 = _a1 / (n0 * k0);
+            var fact2 = dd0 * dd0 / 2;
+            var t0 = Math.pow(Math.tan(phi1), 2);
+            var Q0 = e1sq * Math.pow(Math.cos(phi1), 2);
+            var fact3 = (5 + 3 * t0 + 10 * Q0 - 4 * Q0 * Q0 - 9 * e1sq) * Math.pow(dd0, 4) / 24;
+            var fact4 = (61 + 90 * t0 + 298 * Q0 + 45 * t0 * t0 - 252 * e1sq - 3 * Q0 * Q0) * Math.pow(dd0, 6) / 720;
+            var lof1 = _a1 / (n0 * k0);
+            var lof2 = (1 + 2 * t0 + Q0) * Math.pow(dd0, 3) / 6.0;
+            var lof3 = (5 - 2 * Q0 + 28 * t0 - 3 * Math.pow(Q0, 2) + 8 * e1sq + 24 * Math.pow(t0, 2)) * Math.pow(dd0, 5) / 120;
+            var _a2 = (lof1 - lof2 + lof3) / Math.cos(phi1);
+            var _a3 = _a2 * 180 / Math.PI;
+            var latitude = 180 * (phi1 - fact1 * (fact2 + fact3 + fact4)) / Math.PI;
+            if (!northernHemisphere){
+                latitude = -latitude;
+            }
+            var longitude = ((zone > 0) && (6 * zone - 183.0) || 3.0) - _a3;
+            return { latitude: latitude, longitude: longitude };
         }
 
     </script>
@@ -780,33 +1403,27 @@
                                     // Création du marqueur
                                     const billeLayer = L.geoJSON(geoJSON, {
                                         pointToLayer: function(feature, latlng) {
-                                            const marker = L.marker(latlng);
-                                            
-                                            // Construction du contenu du popup
-                                            const popupContent = `
-                                                <h3>${billeData.data.essence || 'Non spécifié'} - 
-                                                    <span style="background:#60b4b4;">${billeData.data.numeroBille}${billeData.data.lettre}</span>
-                                                </h3>
-                                                <p>
-                                                    <span><b>Long:</b> ${billeData.data.long || 'N/A'} mm</span> |
-                                                    <span><b>Diam:</b> ${billeData.data.diam || 'N/A'} mm</span> |
-                                                    <span><b>Cub:</b> ${billeData.data.cub || 'N/A'} m³</span>
-                                                </p>
-                                                <p>
-                                                    <span><b>Zone H:</b> ${billeData.data.zoneH || 'N/A'}</span> |
-                                                    <span><b>Coords:</b> ${geoJSON.coordinates[0].toFixed(6)}, ${geoJSON.coordinates[1].toFixed(6)}</span>
-                                                </p>
-                                                <p>
-                                                    <span><b>Doc:</b> ${billeData.data.docBrh || 'N/A'}</span> |
-                                                    <span><b>Feuillet:</b> ${billeData.data.feuiillet || 'N/A'}</span>
-                                                </p>
-                                                <p><b>Forêt:</b> ${billeData.data.numeroForet || 'N/A'}</p>
-                                                <img src="https://i.postimg.cc/3wZ1VVDC/14453098-b-che-de-bois-que-le-bois-du-feu-devant-un-fond-blanc.png" 
-                                                     alt="${billeData.data.essence || 'Bille'}" 
-                                                     style="width:100%; height:auto;">
-                                            `;
-                                            
-                                            marker.bindPopup(popupContent);
+                                            const marker = L.marker(latlng, { icon: snvPinIcon('#a06a00', 'log'), riseOnHover: true });
+                                            const numBille = (billeData.data.numeroBille || '') + (billeData.data.lettre || '');
+                                            marker.bindPopup(snvPopupCard({
+                                                title: 'Bille ' + numBille,
+                                                sub: billeData.data.essence || 'Non spécifié',
+                                                theme: 'amber',
+                                                icon: 'log',
+                                                fields: [
+                                                    ['Essence', billeData.data.essence || 'Non spécifié', true],
+                                                    ['Longueur', (billeData.data.long || 'N/A') + ' mm'],
+                                                    ['Diamètre', (billeData.data.diam || 'N/A') + ' mm'],
+                                                    ['Volume', (billeData.data.cub || 'N/A') + ' m³'],
+                                                    ['Zone H', billeData.data.zoneH || 'N/A'],
+                                                    ['Coordonnées', geoJSON.coordinates[0].toFixed(6) + ', ' + geoJSON.coordinates[1].toFixed(6), true],
+                                                    ['Document', billeData.data.docBrh || 'N/A'],
+                                                    ['N° Feuillet', billeData.data.feuiillet || 'N/A'],
+                                                    ['Forêt', billeData.data.numeroForet || 'N/A', true]
+                                                ],
+                                                foot: 'Position géographique de la bille'
+                                            }), { maxWidth: 310, className: 'snv-popup-leaflet', closeButton: true, autoPan: true });
+                                            marker.bindTooltip('Bille ' + numBille, { permanent: true, direction: 'right', offset: [14, -16], className: snvTooltipClass('amber'), opacity: 1 });
                                             return marker;
                                         }
                                     }).addTo(markerGroup);

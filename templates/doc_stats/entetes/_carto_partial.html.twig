@@ -1,0 +1,419 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+    .snvlt-map{height:460px;width:100%;border:1px solid #d7e3ee;border-radius:14px;background:#f7fbff;overflow:hidden;box-shadow:0 8px 24px rgba(15,40,70,.08)}
+    .snvlt-map .leaflet-popup-content{margin:0;font-size:13px;line-height:1.45}
+    .snvlt-map .leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden;box-shadow:0 16px 40px rgba(8,25,45,.24);border:1px solid #e2eaf2}
+    .snvlt-map .leaflet-popup-tip{box-shadow:3px 3px 8px rgba(8,25,45,.14)}
+    .snvlt-map .leaflet-popup-close-button{top:8px!important;right:8px!important;width:24px!important;height:24px!important;color:#fff!important;background:rgba(255,255,255,.18)!important;border-radius:50%!important;font:20px/22px Arial,sans-serif!important;text-align:center!important;z-index:5}
+    .snvlt-map .leaflet-popup-close-button:hover{background:rgba(255,255,255,.32)!important}
+    .snvlt-carto-pane{padding:14px;background:#fff;border-radius:12px}
+    .snvlt-carto-empty{text-align:center;padding:30px;color:#5a6b7b;font-weight:600}
+    /* Epingles cartographiques */
+    .snv-map-pin{background:transparent;border:0;filter:drop-shadow(0 5px 6px rgba(8,25,45,.35));transition:transform .15s ease}
+    .snv-map-pin:hover{transform:translateY(-3px) scale(1.06)}
+    .snv-map-pin svg{display:block;width:100%;height:100%}
+    .snv-map-pin .snv-pin-pulse{transform-origin:18px 18px;animation:snvPinPulse 1.8s ease-out infinite}
+    @keyframes snvPinPulse{0%{opacity:.45;transform:scale(.85)}70%{opacity:0;transform:scale(1.35)}100%{opacity:0;transform:scale(1.35)}}
+    /* Etiquettes permanentes sur les points */
+    .snv-map-tooltip{background:#0f2f57!important;color:#fff!important;border:0!important;border-radius:8px!important;box-shadow:0 4px 10px rgba(8,25,45,.22)!important;font-size:11px!important;font-weight:700!important;padding:3px 7px!important;white-space:nowrap!important}
+    .snv-map-tooltip:before{display:none!important}
+    .snv-map-tooltip.snv-tooltip-green{background:#1f7a45!important}
+    .snv-map-tooltip.snv-tooltip-amber{background:#a06a00!important}
+    .snv-map-tooltip.snv-tooltip-purple{background:#6b21a8!important}
+    /* Etiquette du perimetre */
+    .snv-perimeter-label{background:rgba(255,255,255,.92)!important;color:#0f2f57!important;border:1px solid #bfd4e6!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(8,25,45,.16)!important;font-size:12px!important;font-weight:800!important;padding:4px 10px!important}
+    .snv-perimeter-label:before{display:none!important}
+    .snv-hide-pef-labels .snv-perimeter-label{display:none!important}
+    /* Legende */
+    .snv-map-legend{background:rgba(255,255,255,.96);border:1px solid #dbe5ee;border-radius:12px;box-shadow:0 10px 26px rgba(8,25,45,.16);padding:12px 14px;min-width:170px;font-size:12px;color:#233649}
+    .snv-map-legend h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#27425d;font-weight:800}
+    .snv-map-legend .snv-legend-row{display:flex;align-items:center;gap:9px;margin:5px 0}
+    .snv-map-legend .snv-legend-swatch{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center}
+    .snv-map-legend .snv-legend-swatch svg{width:100%;height:100%;display:block}
+    .snv-map-legend .snv-legend-polygon{width:20px;height:14px;border-radius:4px;border:2px solid #1f7a45;background:rgba(31,122,69,.18)}
+    .snv-map-legend .snv-legend-line{width:22px;height:0;border-top:2px dashed #6b7c8a}
+    /* Popup moderne */
+    .snv-popup-card{width:270px;max-width:78vw;font-family:inherit;color:#233649}
+    .snv-popup-head{display:flex;align-items:center;gap:11px;padding:13px 14px;color:#fff;background:linear-gradient(120deg,#0f2f57,#155e9b 60%,#2f8bc9)}
+    .snv-popup-head.snv-head-green{background:linear-gradient(120deg,#14532d,#1f7a45 60%,#3fa56b)}
+    .snv-popup-head.snv-head-amber{background:linear-gradient(120deg,#7a4d00,#a06a00 60%,#d39b24)}
+    .snv-popup-head.snv-head-purple{background:linear-gradient(120deg,#4c1d95,#6b21a8 60%,#9b63d6)}
+    .snv-popup-head.snv-head-blue{background:linear-gradient(120deg,#0f2f57,#155e9b 60%,#2f8bc9)}
+    .snv-popup-ico{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+    .snv-popup-ico svg{width:22px;height:22px;display:block}
+    .snv-popup-head h4{margin:0;font-size:15px;font-weight:800;color:#fff;line-height:1.25}
+    .snv-popup-head .snv-popup-sub{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:2px;display:block}
+    .snv-popup-body{padding:11px 14px 13px;background:#fff}
+    .snv-popup-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .snv-popup-field{background:#f5f8fb;border:1px solid #e7eef5;border-radius:9px;padding:7px 9px;min-width:0}
+    .snv-popup-field.snv-field-wide{grid-column:1/-1}
+    .snv-popup-field .snv-field-label{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:#6b7c8a;font-weight:800}
+    .snv-popup-field .snv-field-value{display:block;font-size:12.5px;font-weight:700;color:#14263a;word-break:break-word;margin-top:1px}
+    .snv-popup-field .snv-field-value.snv-value-green{color:#1f7a45}
+    .snv-popup-field .snv-field-value.snv-value-amber{color:#a06a00}
+    .snv-popup-foot{margin-top:9px;display:flex;align-items:center;gap:7px;font-size:10.5px;color:#6b7c8a;border-top:1px dashed #e2eaf2;padding-top:8px}
+    .snv-popup-foot .snv-dot{width:8px;height:8px;border-radius:50%;background:#1f7a45;flex:none}
+</style>
+<script>
+window.snvltCarto = window.snvltCarto || { maps: {}, layers: {}, bounds: {}, perimeters: {}, perimeterBounds: {}, observers: {}, legendOptions: {}, perimeterKeys: {} };
+window.snvltCarto.defaultCenter = [6.246855, -5.5471];
+
+window.snvltCarto.esc = function (value) {
+    return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+};
+
+window.snvltCarto.pinSvg = function (color, icon, withPulse) {
+    color = color || '#1f7a45';
+    var glyph = '';
+    if (icon === 'log') {
+        glyph = '<rect x="12" y="14.2" width="12" height="7" rx="3.5" fill="' + color + '"/>' +
+            '<ellipse cx="21" cy="17.7" rx="2.2" ry="3.5" fill="#fff"/>' +
+            '<ellipse cx="21" cy="17.7" rx="1.15" ry="1.9" fill="' + color + '"/>' +
+            '<path d="M13.5 16.2h5.5M13.5 19.2h5.5" stroke="rgba(255,255,255,.55)" stroke-width=".9" stroke-linecap="round"/>';
+    } else if (icon === 'tree') {
+        glyph = '<path d="M18 8.6l-5.3 7.2h2.5l-3.8 5.3h4.3v4.6h4.6v-4.6h4.3l-3.8-5.3h2.5z" fill="' + color + '"/>';
+    } else {
+        glyph = '<circle cx="18" cy="17.5" r="4.5" fill="' + color + '"/>';
+    }
+    return '<svg viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        (withPulse ? '<circle class="snv-pin-pulse" cx="18" cy="17.5" r="12" fill="' + color + '" opacity=".3"/>' : '') +
+        '<path d="M18 1C9.4 1 2.5 7.9 2.5 16.5c0 11 15.5 28 15.5 28s15.5-17 15.5-28C33.5 7.9 26.6 1 18 1z" fill="' + color + '" stroke="#fff" stroke-width="2"/>' +
+        '<circle cx="18" cy="17" r="9.4" fill="#fff"/>' + glyph + '</svg>';
+};
+
+window.snvltCarto.pinIcon = function (color, icon) {
+    return L.divIcon({
+        className: 'snv-map-pin',
+        html: window.snvltCarto.pinSvg(color, icon || 'tree', false),
+        iconSize: [34, 44],
+        iconAnchor: [17, 42],
+        popupAnchor: [0, -40],
+        tooltipAnchor: [14, -22]
+    });
+};
+
+
+window.snvltCarto.glyphSvg = function (color, icon) {
+    color = color || '#ffffff';
+    if (icon === 'log') {
+        return '<svg viewBox="0 0 36 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<rect x="8" y="10" width="20" height="12" rx="6" fill="' + color + '"/>' +
+            '<ellipse cx="24" cy="16" rx="3.6" ry="6" fill="rgba(0,0,0,.18)"/>' +
+            '<path d="M11 13.5h9M11 18.5h9" stroke="rgba(0,0,0,.2)" stroke-width="1.2" stroke-linecap="round"/></svg>';
+    }
+    return '<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<path d="M18 4l-8 11h4l-6 8h6.5v8h7v-8H28l-6-8h4z" fill="' + color + '"/></svg>';
+};
+
+window.snvltCarto.field = function (label, value, cls, wide) {
+    if (value === null || value === undefined || value === '') { return ''; }
+    return '<div class="snv-popup-field' + (wide ? ' snv-field-wide' : '') + '">' +
+        '<span class="snv-field-label">' + window.snvltCarto.esc(label) + '</span>' +
+        '<span class="snv-field-value ' + (cls || '') + '">' + window.snvltCarto.esc(value) + '</span></div>';
+};
+
+window.snvltCarto.addLegend = function (mapId) {
+    if (!window.L) { return; }
+    var map = window.snvltCarto.maps[mapId];
+    if (!map) { return; }
+    if (window.snvltCarto.legendControl && window.snvltCarto.legendControl[mapId]) {
+        map.removeControl(window.snvltCarto.legendControl[mapId]);
+    }
+    var opts = window.snvltCarto.legendOptions[mapId] || {};
+    var items = [];
+    if (window.snvltCarto.perimeters[mapId]) {
+        items.push({ type: 'polygon', color: '#1f7a45', label: opts.perimeterLabel || 'Périmètre forestier' });
+    }
+    items.push({ type: 'pin', color: opts.pointColor || '#1f7a45', icon: opts.iconType || 'tree', label: opts.pointLabel || 'Arbre / bille' });
+    if (opts.extraLegend && opts.extraLegend.length) {
+        opts.extraLegend.forEach(function (it) { items.push(it); });
+    }
+    var legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function () {
+        var div = L.DomUtil.create('div', 'snv-map-legend');
+        var html = '<h4>' + window.snvltCarto.esc(opts.legendTitle || 'Légende') + '</h4>';
+        items.forEach(function (it) {
+            if (it.type === 'polygon') {
+                html += '<div class="snv-legend-row"><span class="snv-legend-swatch"><span class="snv-legend-polygon" style="border-color:' + it.color + ';background:' + it.color + '22"></span></span><span>' + window.snvltCarto.esc(it.label) + '</span></div>';
+            } else if (it.type === 'line') {
+                html += '<div class="snv-legend-row"><span class="snv-legend-swatch"><span class="snv-legend-line"></span></span><span>' + window.snvltCarto.esc(it.label) + '</span></div>';
+            } else {
+                html += '<div class="snv-legend-row"><span class="snv-legend-swatch">' + window.snvltCarto.pinSvg(it.color, it.icon || 'tree', false) + '</span><span>' + window.snvltCarto.esc(it.label) + '</span></div>';
+            }
+        });
+        div.innerHTML = html;
+        L.DomEvent.disableClickPropagation(div);
+        return div;
+    };
+    legend.addTo(map);
+    window.snvltCarto.legendControl = window.snvltCarto.legendControl || {};
+    window.snvltCarto.legendControl[mapId] = legend;
+};
+
+window.snvltCarto.parseZone = function (zoneValue) {
+    var s = String(zoneValue || '').trim().toUpperCase();
+    var m = s.match(/(\d{1,2})\s*([A-Z])?/);
+    var zone = m ? parseInt(m[1], 10) : 30;
+    var hemi = (m && m[2]) ? m[2] : 'N';
+    return { zone: zone, north: hemi !== 'S' };
+};
+
+window.snvltCarto.utmToLatLng = function (zoneValue, easting, northing) {
+    var parsed = window.snvltCarto.parseZone(zoneValue);
+    var zone = parsed.zone;
+    easting = parseFloat(easting);
+    northing = parseFloat(northing);
+    if (!isFinite(easting) || !isFinite(northing)) {
+        return { latitude: NaN, longitude: NaN };
+    }
+    if (!parsed.north) {
+        northing = 10000000 - northing;
+    }
+    var a = 6378137;
+    var e = 0.081819191;
+    var e1sq = 0.006739497;
+    var k0 = 0.9996;
+    var arc = northing / k0;
+    var mu = arc / (a * (1 - Math.pow(e, 2) / 4.0 - 3 * Math.pow(e, 4) / 64.0 - 5 * Math.pow(e, 6) / 256.0));
+    var ei = (1 - Math.pow((1 - e * e), (1 / 2.0))) / (1 + Math.pow((1 - e * e), (1 / 2.0)));
+    var ca = 3 * ei / 2 - 27 * Math.pow(ei, 3) / 32.0;
+    var cb = 21 * Math.pow(ei, 2) / 16 - 55 * Math.pow(ei, 4) / 32;
+    var cc = 151 * Math.pow(ei, 3) / 96;
+    var cd = 1097 * Math.pow(ei, 4) / 512;
+    var phi1 = mu + ca * Math.sin(2 * mu) + cb * Math.sin(4 * mu) + cc * Math.sin(6 * mu) + cd * Math.sin(8 * mu);
+    var n0 = a / Math.pow((1 - Math.pow((e * Math.sin(phi1)), 2)), (1 / 2.0));
+    var r0 = a * (1 - e * e) / Math.pow((1 - Math.pow((e * Math.sin(phi1)), 2)), (3 / 2.0));
+    var fact1 = n0 * Math.tan(phi1) / r0;
+    var _a1 = 500000 - easting;
+    var dd0 = _a1 / (n0 * k0);
+    var fact2 = dd0 * dd0 / 2;
+    var t0 = Math.pow(Math.tan(phi1), 2);
+    var Q0 = e1sq * Math.pow(Math.cos(phi1), 2);
+    var fact3 = (5 + 3 * t0 + 10 * Q0 - 4 * Q0 * Q0 - 9 * e1sq) * Math.pow(dd0, 4) / 24;
+    var fact4 = (61 + 90 * t0 + 298 * Q0 + 45 * t0 * t0 - 252 * e1sq - 3 * Q0 * Q0) * Math.pow(dd0, 6) / 720;
+    var lof1 = _a1 / (n0 * k0);
+    var lof2 = (1 + 2 * t0 + Q0) * Math.pow(dd0, 3) / 6.0;
+    var lof3 = (5 - 2 * Q0 + 28 * t0 - 3 * Math.pow(Q0, 2) + 8 * e1sq + 24 * Math.pow(t0, 2)) * Math.pow(dd0, 5) / 120;
+    var _a2 = (lof1 - lof2 + lof3) / Math.cos(phi1);
+    var _a3 = _a2 * 180 / Math.PI;
+    var latitude = 180 * (phi1 - fact1 * (fact2 + fact3 + fact4)) / Math.PI;
+    if (!parsed.north) {
+        latitude = -latitude;
+    }
+    var longitude = ((zone > 0) && (6 * zone - 183.0) || 3.0) - _a3;
+    return { latitude: latitude, longitude: longitude };
+};
+
+window.snvltCarto.setPerimeter = function (mapId, geojson, options) {
+    if (!window.L || !geojson) { return; }
+    var map = window.snvltCarto.maps[mapId];
+    if (!map) { return; }
+    options = options || {};
+    if (typeof options === 'string') { options = { name: options }; }
+    if (window.snvltCarto.perimeters[mapId]) {
+        map.removeLayer(window.snvltCarto.perimeters[mapId]);
+    }
+    var perimeterName = options.name || '';
+    var perimeterColor = options.color || '#1f7a45';
+    var perimeterInfo = options.info || [];
+    var esc = window.snvltCarto.esc;
+    var popupHtml = '<div class="snv-popup-card"><div class="snv-popup-head snv-head-green">' +
+        '<span class="snv-popup-ico">' + window.snvltCarto.glyphSvg('#ffffff', 'tree') + '</span>' +
+        '<div><h4>' + esc(perimeterName || 'Périmètre forestier') + '</h4>' +
+        (options.subtitle ? '<span class="snv-popup-sub">' + esc(options.subtitle) + '</span>' : '') + '</div></div>' +
+        '<div class="snv-popup-body"><div class="snv-popup-grid">' +
+        (perimeterName ? window.snvltCarto.field('Forêt / PEF', perimeterName, 'snv-value-green', true) : '') +
+        perimeterInfo.map(function (row) {
+            if (Array.isArray(row)) { return window.snvltCarto.field(row[0], row[1], row[2] || '', row[3]); }
+            return '';
+        }).join('') +
+        '</div><div class="snv-popup-foot"><span class="snv-dot"></span> Zone délimitée du périmètre forestier</div></div></div>';
+
+    var layer = L.geoJSON(geojson, {
+        style: function () {
+            return { color: perimeterColor, weight: 2.5, fillColor: perimeterColor, fillOpacity: 0.14, dashArray: null };
+        },
+        onEachFeature: function (feature, lyr) {
+            if (lyr.bindPopup) { lyr.bindPopup(popupHtml, { maxWidth: 310, className: 'snv-popup-leaflet', closeButton: true, autoPan: true }); }
+            if (lyr.bindTooltip && perimeterName) {
+                lyr.bindTooltip(perimeterName, { permanent: true, direction: 'center', className: 'snv-perimeter-label' });
+            }
+            if (lyr.on) {
+                lyr.on('mouseover', function () { lyr.setStyle({ fillOpacity: 0.25, weight: 3.5 }); });
+                lyr.on('mouseout', function () { lyr.setStyle({ fillOpacity: 0.14, weight: 2.5 }); });
+                lyr.on('click', function (e) { lyr.openPopup(e.latlng); });
+            }
+        }
+    }).addTo(map);
+    window.snvltCarto.perimeters[mapId] = layer;
+    if (layer.getBounds) {
+        var b = layer.getBounds();
+        if (b.isValid()) {
+            window.snvltCarto.perimeterBounds[mapId] = b;
+            if (!window.snvltCarto.bounds[mapId]) {
+                map.fitBounds(b.pad(0.1));
+            }
+        }
+    }
+    if (layer.bringToBack) { layer.bringToBack(); }
+    window.snvltCarto.addLegend(mapId);
+    window.snvltCarto.syncPerimeterLabels(mapId);
+    setTimeout(function () { map.invalidateSize(); }, 150);
+};
+
+window.snvltCarto.syncPerimeterLabels = function (mapId) {
+    var map = window.snvltCarto.maps[mapId];
+    if (!map) { return; }
+    var el = map.getContainer ? map.getContainer() : document.getElementById(mapId);
+    if (!el) { return; }
+    if (map.getZoom() < 12) {
+        el.classList.add('snv-hide-pef-labels');
+    } else {
+        el.classList.remove('snv-hide-pef-labels');
+    }
+};
+
+window.snvltCarto.loadPerimeter = function (mapId, foretNumber, label, options) {
+    if (!foretNumber) { return; }
+    var num = String(foretNumber).trim();
+    if (!/^\d+$/.test(num)) { return; }
+    if (window.snvltCarto.perimeterKeys[mapId] === num) { return; }
+    window.snvltCarto.perimeterKeys[mapId] = num;
+    var url = '{{ path('app_portail') }}api/spacial-data-layer/polygon/numero?id_foret=' + encodeURIComponent(num);
+    fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.success && data.data && data.data.length && data.data[0].geom) {
+            var geojson = JSON.parse(data.data[0].geom);
+            var opts = options || {};
+            opts.name = label || ('Forêt ' + num);
+            opts.subtitle = opts.subtitle || ('Périmètre PEF ' + (data.data[0].numero_pef || num));
+            opts.info = opts.info || [
+                ['Numéro PEF', data.data[0].numero_pef || num],
+                ['Zone', data.data[0].zone_h || data.data[0].zone || 'N/A']
+            ];
+            window.snvltCarto.setPerimeter(mapId, geojson, opts);
+        }
+    }).catch(function () { window.snvltCarto.perimeterKeys[mapId] = null; });
+};
+
+window.snvltCarto.render = function (mapId, points, options) {
+    if (!window.L) { return; }
+    options = options || {};
+    var el = document.getElementById(mapId);
+    if (!el) { return; }
+    if (!window.snvltCarto.maps[mapId]) {
+        var map = L.map(mapId, { minZoom: 5, maxZoom: 19 });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        map.setView(window.snvltCarto.defaultCenter, 7);
+        window.snvltCarto.maps[mapId] = map;
+        map.on('zoomend', function () { window.snvltCarto.syncPerimeterLabels(mapId); });
+        if (window.ResizeObserver) {
+            var observer = new ResizeObserver(function () {
+                setTimeout(function () { window.snvltCarto.invalidate(); }, 60);
+            });
+            observer.observe(el);
+            window.snvltCarto.observers[mapId] = observer;
+        }
+    }
+    var map = window.snvltCarto.maps[mapId];
+    window.snvltCarto.syncPerimeterLabels(mapId);
+    if (window.snvltCarto.layers[mapId]) { map.removeLayer(window.snvltCarto.layers[mapId]); }
+    var group = L.layerGroup().addTo(map);
+    window.snvltCarto.layers[mapId] = group;
+    var pointColor = options.pointColor || (options.iconType === 'log' ? '#a06a00' : '#1f7a45');
+    var iconType = options.iconType || 'tree';
+    var pointLabel = options.pointLabel || (iconType === 'log' ? 'Bille' : 'Arbre');
+    var tooltipClass = 'snv-map-tooltip' + (iconType === 'log' ? ' snv-tooltip-amber' : ' snv-tooltip-green');
+    window.snvltCarto.legendOptions[mapId] = options;
+    var latlngs = [];
+    var zoneKey = options.zoneKey || 'zh';
+    (points || []).forEach(function (p) {
+        var x = parseFloat(p[options.xKey || 'x']);
+        var y = parseFloat(p[options.yKey || 'y']);
+        if (isNaN(x) || isNaN(y)) { return; }
+        var zoneValue = p[zoneKey] || options.defaultZone || '30N';
+        var ll = window.snvltCarto.utmToLatLng(zoneValue, x, y);
+        if (!isFinite(ll.latitude) || !isFinite(ll.longitude)) { return; }
+        var latlng = [ll.latitude, ll.longitude];
+        latlngs.push(latlng);
+        var num = p[options.numKey || 'numero_ligne'] || '';
+        var essence = p[options.essenceKey || 'essence'] || '';
+        var vol = p[options.volKey || 'volume'];
+        var lenKey = options.lenKey || options.longKey || 'longueur';
+        var diamKey = options.diamKey || 'diametre';
+        var len = p[lenKey];
+        var diam = p[diamKey];
+        if (len === undefined || len === null || len === '') { len = p['long'] !== undefined ? p['long'] : p['lng']; }
+        if (diam === undefined || diam === null || diam === '') { diam = p['diam'] !== undefined ? p['diam'] : p['dm']; }
+        var title = (pointLabel || 'Point') + (num ? ' N° ' + num : '');
+        var forestName = options.forestName || '';
+        var popupHtml = '<div class="snv-popup-card"><div class="snv-popup-head ' + (iconType === 'log' ? 'snv-head-amber' : 'snv-head-green') + '">' +
+            '<span class="snv-popup-ico">' + window.snvltCarto.glyphSvg('#ffffff', iconType) + '</span>' +
+            '<div><h4>' + window.snvltCarto.esc(title) + '</h4>' +
+            (essence ? '<span class="snv-popup-sub">' + window.snvltCarto.esc(essence) + '</span>' : '') + '</div></div>' +
+            '<div class="snv-popup-body"><div class="snv-popup-grid">' +
+            (essence ? window.snvltCarto.field('Essence', essence, '', true) : '') +
+            window.snvltCarto.field('Coordonnée X', x, '', false) +
+            window.snvltCarto.field('Coordonnée Y', y, '', false) +
+            window.snvltCarto.field('Zone hémisphérique', zoneValue, '', false) +
+            (len !== undefined && len !== null && len !== '' ? window.snvltCarto.field('Longueur', len, '', false) : '') +
+            (diam !== undefined && diam !== null && diam !== '' ? window.snvltCarto.field('Diamètre', diam, '', false) : '') +
+            (vol !== undefined && vol !== null && vol !== '' ? window.snvltCarto.field('Volume', vol + ' m³', iconType === 'log' ? 'snv-value-amber' : 'snv-value-green', false) : '') +
+            (forestName ? window.snvltCarto.field('Forêt', forestName, 'snv-value-green', true) : '') +
+            '</div><div class="snv-popup-foot"><span class="snv-dot"' + (iconType === 'log' ? ' style="background:#a06a00"' : '') + '></span> ' + window.snvltCarto.esc(options.popupFoot || 'Position géographique de la ' + (iconType === 'log' ? 'bille' : 'tige')) + '</div></div></div>';
+        var marker = L.marker(latlng, { icon: window.snvltCarto.pinIcon(pointColor, iconType), riseOnHover: true, keyboard: true });
+        marker.bindPopup(popupHtml, { maxWidth: 310, className: 'snv-popup-leaflet', closeButton: true, autoPan: true });
+        if (options.labels !== false) {
+            marker.bindTooltip(num ? (pointLabel + ' ' + num) : pointLabel, {
+                permanent: true, direction: 'right', offset: [15, -16], className: tooltipClass, opacity: 1
+            });
+        }
+        marker.addTo(group);
+    });
+    if (latlngs.length) {
+        var bounds = L.latLngBounds(latlngs);
+        window.snvltCarto.bounds[mapId] = bounds;
+        map.fitBounds(bounds.pad(0.15), { maxZoom: 17 });
+    } else {
+        window.snvltCarto.bounds[mapId] = null;
+        var perimeterBounds = window.snvltCarto.perimeterBounds[mapId];
+        if (perimeterBounds && perimeterBounds.isValid()) {
+            map.fitBounds(perimeterBounds.pad(0.1));
+        } else {
+            map.setView(window.snvltCarto.defaultCenter, 7);
+        }
+    }
+    window.snvltCarto.addLegend(mapId);
+    if (options.forestNumber) {
+        window.snvltCarto.loadPerimeter(mapId, options.forestNumber, options.forestLabel || ('Forêt ' + options.forestNumber), options.perimeterOptions || {});
+    }
+    setTimeout(function () { map.invalidateSize(); }, 250);
+};
+window.snvltCarto.invalidate = function () {
+    Object.keys(window.snvltCarto.maps || {}).forEach(function (id) {
+        try {
+            var map = window.snvltCarto.maps[id];
+            map.invalidateSize();
+            if (window.snvltCarto.bounds[id]) {
+                map.fitBounds(window.snvltCarto.bounds[id].pad(0.15), { maxZoom: 17 });
+            } else if (window.snvltCarto.perimeterBounds[id]) {
+                map.fitBounds(window.snvltCarto.perimeterBounds[id].pad(0.1));
+            }
+        } catch (e) {}
+    });
+};
+document.addEventListener('shown.bs.tab', function () { window.snvltCarto.invalidate(); });
+document.addEventListener('shown.bs.collapse', function () { window.snvltCarto.invalidate(); });
+document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) { return; }
+    if (target.closest('a[href="#carto_tab"], a[data-target="#carto_tab"], a[data-bs-target="#carto_tab"], [data-bs-toggle="tab"][href="#carto_tab"]')) {
+        setTimeout(function () { window.snvltCarto.invalidate(); }, 180);
+    }
+}, true);
+</script>

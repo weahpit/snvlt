@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/android.png') }}" alt="attribution">  Ajouter / Editer une version APK
     </h2>
 
@@ -16,7 +16,8 @@
  {% endblock %}
 
 {% block page_content %}
-    <section class="section">
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <section class="section snv-page">
         <div class="">
                 {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
                 <div class="row p-3 bg-white m-1">

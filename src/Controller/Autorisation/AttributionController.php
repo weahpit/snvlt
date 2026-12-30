@@ -63,8 +63,10 @@ class AttributionController extends AbstractController
                 $attributions = $attributionRepository->findBy([
                     'exercice'=>$exercice
                 ]);
+                $attributionsData = $this->buildAttributionRows($attributions);
             return $this->render('autorisation/attribution/index.html.twig', [
                 'attributions' => $attributions,
+                'attributions_data' => $attributionsData,
                 'liste_menus'=>$menus->findOnlyParent(),
                 "all_menus"=>$menus->findAll(),
                 'mes_notifs'=>$notification->findBy(['to_user'=>$user, 'lu'=>false],[],5,0),
@@ -80,62 +82,81 @@ class AttributionController extends AbstractController
             }
         }
     }
-    #[Route('snvlt/att/addnew/{data}', name: 'json_add_att')]
+    #[Route('snvlt/att/addnew', name: 'json_add_att')]
         public function json_add_att(
               ManagerRegistry $registry,
               Request $request,
-              UserRepository $userRepository,
-              User $user = null,
-              string $data
+              UserRepository $userRepository
         ): Response
         {
             if(!$request->getSession()->has('user_session') or !$this->getUser()){
                 return $this->redirectToRoute('app_login');
             } else {
+
                 if ($this->isGranted('ROLE_MINEF') or  $this->isGranted('ROLE_ADMIN'))
                 {
-                $user = $userRepository->find($this->getUser());
-                $code_groupe = $user->getCodeGroupe()->getId();
+                    try{
+                        $response = array();
+                        $user = $userRepository->find($this->getUser());
 
-                if ($data){
-                    $arraydata = json_decode($data);
-                    $response = array();
+                        $foret = $request->request->get('foret');
+                        $exploitant = $request->request->get('exploitant');
+                        $numero_decision = $request->request->get('numero_decision');
+                        $date_decision = $request->request->get('date_decision');
 
-                    $exo = $registry->getRepository(Exercice::class)->findOneBy(['cloture'=>false],['annee'=>'DESC']);
+                        $Foret = $registry->getRepository(Foret::class)->find($foret);
+                        $Exploitant = $registry->getRepository(Exploitant::class)->find($exploitant);
 
-                    $date_creation = new \DateTimeImmutable();
 
-                    $attribution = new Attribution();
+                        if ($Foret && $Exploitant){
 
-                    $attribution->setExercice($exo);
-                    $attribution->setStatut(true);
-                    $attribution->setCreatedBy($user);
-                    $attribution->setCreatedAt($date_creation);
-                    $foret = $registry->getRepository(Foret::class)->find((int) $arraydata->foret);
-                    $exploitant = $registry->getRepository(Exploitant::class)->find((int) $arraydata->exploitant);
+                            $exo = $this->administrationService->getAnnee();
 
-                    $attribution->setCodeForet($foret);
-                    $attribution->setCodeExploitant($exploitant);
-                    $decision = $arraydata->numero_decision;
-                    $attribution->setNumeroDecision(str_replace("-", "/", $decision) );
-                    $attribution->setDateDecision(\DateTime::createFromFormat('Y-m-d', $arraydata->date_decision));
+                            $date_creation = new \DateTimeImmutable();
 
-                    $attribution->setReprise(false);
-                    $attribution->setRetire(false);
+                            $attribution = new Attribution();
 
-                    $registry->getManager()->persist($attribution);
+                            $attribution->setExercice($exo);
+                            $attribution->setStatut(true);
+                            $attribution->setCreatedBy($user);
+                            $attribution->setCreatedAt($date_creation);
 
-                    // Mise à jour de la forêt
-                    $attribution->getCodeForet()->setAttribue(true);
+                            $attribution->setCodeForet($Foret);
+                            $attribution->setCodeExploitant($Exploitant);
 
-                    //Enregistrement des transactions
-                    $registry->getManager()->flush();
+                            $attribution->setNumeroDecision($numero_decision);
+                            $attribution->setDateDecision(\DateTimeImmutable::createFromFormat('!Y-m-d', $date_decision));
 
-                    $response[] = array(
-                        'code'=>'SUCCESS'
-                    );
-                    return new JsonResponse(json_encode($response));
-                }
+                            $attribution->setReprise(false);
+                            $attribution->setRetire(false);
+
+                            $registry->getManager()->persist($attribution);
+
+                            // Mise à jour de la forêt
+                            $attribution->getCodeForet()->setAttribue(true);
+
+                            //Enregistrement des transactions
+                            $registry->getManager()->flush();
+
+                            $response = array(
+                                'code'=>1,
+                                'msg'=>'Attribution enregistrée avec succès'
+                            );
+
+                        } else {
+                            $response = array(
+                                'code'=>2,
+                                'msg'=>'Merci de sélectionner une forêt et un exploitant'
+                            );
+                        }
+
+                    } catch (\Throwable $throwable){
+                        $response = array(
+                            'code'=>0,
+                            'msg'=>'Erreur ! ' . $throwable->getMessage()
+                        );
+                    }
+                    return new JsonResponse($response);
             } else {
                     return  $this->redirectToRoute('app_no_permission_user_active');
                 }
@@ -179,71 +200,110 @@ class AttributionController extends AbstractController
         }
 
     }
-    #[Route('snvlt/attribution/d/edit/{id_att?0}/{data}', name: 'json_edit_contrat_bcbgfh')]
-    public function json_edit_contrat_bcbgfh(
+    #[Route('snvlt/att/edit/{id_att}/{data}', name: 'json_edit_attribution', methods: ['POST'])]
+    public function json_edit_attribution(
         ManagerRegistry $registry,
         Request $request,
         UserRepository $userRepository,
         int $id_att,
         string $data
-    ): Response
-    {
-        if(!$request->getSession()->has('user_session') or !$this->getUser()){
-            return $this->redirectToRoute('app_login');
-        } else {
-            if ($this->isGranted('ROLE_MINEF') or  $this->isGranted('ROLE_ADMIN'))
-            {
-                $user = $userRepository->find($this->getUser());
-                $code_groupe = $user->getCodeGroupe()->getId();
-
-                $attribution = $registry->getRepository(Attribution::class)->find((int) id_att);
-                if ($attribution and $data){
-                    $arraydata = json_decode($data);
-                    $response = array();
-
-
-                    $date_creation = new \DateTimeImmutable();
-
-
-                    $attribution->setStatut(true);
-                    $attribution->setUpdatedBy($user);
-                    $attribution->setUpdatedAt($date_creation);
-                    $foret = $registry->getRepository(Foret::class)->find((int) $arraydata->foret);
-                    $exploitant = $registry->getRepository(Exploitant::class)->find((int) $arraydata->exploitant);
-
-                    $attribution->setCodeForet($foret);
-                    $attribution->setCodeExploitant($exploitant);
-                    $numero_att = $arraydata->numero_contrat;
-                    $attribution->setNumeroDecision(str_replace("-", "/", $numero_att) );
-                    $attribution->setDateDecision(\DateTime::createFromFormat('Y-m-d', $arraydata->date_decision));
-
-                    $registry->getManager()->persist($attribution);
-
-
-                    //Enregistrement des transactions
-                    $registry->getManager()->flush();
-
-                    $this->administrationService->save_action(
-                        $user,
-                        "CONTRAT_BCBGFH",
-                        "MISE A JOUR Contrat BCBGFH",
-                        new \DateTimeImmutable(),
-                        "L'attribution' N% ". $attribution->getNumeroContrat() . " a été mis à jour par " . $user
-                    );
-                    $response[] = array(
-                        'code'=>'SUCCESS'
-                    );
-
-                } else {
-                    $response[] = array(
-                        'code'=>'ERROR'
-                    );
-                }
-                return new JsonResponse(json_encode($response));
-            } else {
-                return  $this->redirectToRoute('app_no_permission_user_active');
-            }
+    ): JsonResponse {
+        if (!$request->getSession()->has('user_session') || !$this->getUser()) {
+            return new JsonResponse(['code' => 'ERROR', 'message' => 'Session expirée.'], 401);
         }
+        if (!$this->isGranted('ROLE_MINEF') && !$this->isGranted('ROLE_ADMIN')) {
+            return new JsonResponse(['code' => 'ERROR', 'message' => 'Accès refusé.'], 403);
+        }
+
+        $user = $userRepository->find($this->getUser());
+        $attribution = $registry->getRepository(Attribution::class)->find($id_att);
+        $arraydata = json_decode($data);
+        if (!$attribution || !is_object($arraydata)) {
+            return new JsonResponse(['code' => 'ERROR', 'message' => 'Attribution introuvable ou données invalides.']);
+        }
+
+        $foret = $registry->getRepository(Foret::class)->find((int) ($arraydata->foret ?? 0));
+        $exploitant = $registry->getRepository(Exploitant::class)->find((int) ($arraydata->exploitant ?? 0));
+        if (!$foret || !$exploitant) {
+            return new JsonResponse(['code' => 'ERROR', 'message' => 'Merci de sélectionner une forêt et un exploitant.']);
+        }
+
+        $numero = $arraydata->numero_decision ?? $arraydata->numero_contrat ?? '';
+        $dateValue = $arraydata->date_decision ?? '';
+        $dateDecision = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $dateValue);
+        if ($numero === '' || !$dateDecision) {
+            return new JsonResponse(['code' => 'ERROR', 'message' => 'Numéro ou date de décision invalide.']);
+        }
+
+        $attribution->setStatut(true);
+        $attribution->setRetire(false);
+        $attribution->setAbandonne(false);
+        $attribution->setDateRetrait(null);
+        $attribution->setDateAbandon(null);
+        $attribution->setMotif('');
+        $attribution->setCodeForet($foret);
+        $attribution->setCodeExploitant($exploitant);
+        $attribution->setNumeroDecision(str_replace('-', '/', (string) $numero));
+        $attribution->setDateDecision($dateDecision);
+        $foret->setAttribue(true);
+        $registry->getManager()->persist($foret);
+        $registry->getManager()->persist($attribution);
+        $registry->getManager()->flush();
+
+        $this->administrationService->save_action(
+            $user,
+            'ATTRIBUTION',
+            'MISE A JOUR ATTRIBUTION',
+            new \DateTimeImmutable(),
+            "L'attribution N° " . $attribution->getNumeroDecision() . ' a été mise à jour par ' . $user
+        );
+
+        return new JsonResponse(['code' => 'SUCCESS', 'message' => 'Attribution enregistrée avec succès.']);
+    }
+
+    #[Route('snvlt/att/getAll', name: 'get_all_attributions', methods: ['POST'])]
+    public function getAllAttributions(
+        ManagerRegistry $registry,
+        Request $request
+    ): JsonResponse {
+        if (!$request->getSession()->has('user_session') || !$this->getUser()) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Session expirée.'], 401);
+        }
+        if (!$this->isGranted('ROLE_MINEF') && !$this->isGranted('ROLE_ADMIN')) {
+            return new JsonResponse(['CODE' => 'ERROR', 'message' => 'Accès refusé.'], 403);
+        }
+
+        $exo = $request->getSession()->get('exercice');
+        $exercice = $registry->getRepository(Exercice::class)->find((int) $exo);
+        $attributions = $registry->getRepository(Attribution::class)->findBy(['exercice' => $exercice], ['id' => 'DESC']);
+
+        return new JsonResponse($this->buildAttributionRows($attributions));
+    }
+
+    private function buildAttributionRows(array $attributions): array
+    {
+        $data = [];
+        foreach ($attributions as $attribution) {
+            $foret = $attribution->getCodeForet();
+            $exploitant = $attribution->getCodeExploitant();
+            $date = $attribution->getDateDecision();
+            $data[] = [
+                'id' => $attribution->getId(),
+                'numero_decision' => $attribution->getNumeroDecision(),
+                'date_decision' => $date ? $date->format('Y-m-d') : '',
+                'decision' => $attribution->getNumeroDecision() . ' du ' . ($date ? $date->format('d/m/Y') : '-'),
+                'foret' => $foret ? $foret->getDenomination() : '-',
+                'foret_id' => $foret ? $foret->getId() : 0,
+                'exploitant' => $exploitant ? ($exploitant->getSigle() ?: $exploitant->getRaisonSocialeExploitant()) : '-',
+                'exploitant_id' => $exploitant ? $exploitant->getId() : 0,
+                'statut' => (bool) $attribution->isStatut(),
+                'retire' => (bool) $attribution->isRetire(),
+                'abandonne' => (bool) $attribution->isAbandonne(),
+                'motif' => $attribution->getMotif() ?? '',
+            ];
+        }
+
+        return $data;
     }
 
     #[Route('snvlt/contrat/attr/search/{id_attr}', name: 'search_attr')]
@@ -268,7 +328,7 @@ class AttributionController extends AbstractController
                         'exploitant'=>$attribution->getCodeExploitant()->getId(),
                     );
                 }
-                return new JsonResponse(json_encode($reponse));
+                return new JsonResponse($reponse);
             } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }
@@ -442,7 +502,7 @@ class AttributionController extends AbstractController
                         'CODE' => 'ERROR'
                     );
                 }
-            return new JsonResponse(json_encode($remove_attribution));
+            return new JsonResponse($remove_attribution);
         } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }
@@ -499,7 +559,7 @@ class AttributionController extends AbstractController
                         'CODE' => 'ERROR'
                     );
                 }
-            return new JsonResponse(json_encode($remove_attribution));
+            return new JsonResponse($remove_attribution);
         } else {
                 return  $this->redirectToRoute('app_no_permission_user_active');
             }

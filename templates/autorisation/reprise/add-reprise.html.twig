@@ -1,198 +1,301 @@
 {% extends 'template_base.html.twig' %}
 
 {% block Title %}
-    {% trans %}SNVLT{% endtrans%} - Reprises annuelles d'activités
+    {% trans %}SNVLT{% endtrans %} - Reprises annuelles d'activités
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="reprise">  Reprises annuelles d'activités - [Ajout]
-    </h2>
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-refresh"></i></span>
+            <div>
+                <h2 class="snv-hero-title">{% if reprise is not empty %}Modifier la reprise{% else %}Nouvelle reprise annuelle{% endif %}</h2>
+                <p class="snv-hero-sub">Renseignez les informations de la reprise et vérifiez la légalité des documents de l'exploitant.</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('app_reprises') }}">
+                <i class="mdi mdi-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
 {% endblock %}
 
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 
 {% block page_content %}
     {% set options = option_service.findAll %}
-    <link href="{{ asset('assets/dselect-main/dist/css/dselect.css') }}" rel="stylesheet" />
-    <section class="section">
-        <div class="p-2 w-100 banniere"></div>
-        <div class="card">
-            <div class="card-body">
-                {% if not (reprise == "") %}
-                    <h2>PEF : <span class="text-danger font-weight-bold underline">{{ reprise }}</span></h2>
-                    <p class="text-secondary font-weight-bold" style="text-decoration: underline">Modifier la reprise</p>
-                    <hr>
-                {% endif %}
-                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-                <div class="row p-3 bg-white m-1">
-                    <div class="col-md-4">
-                        <div class="">{{ form_row(form.numeroAutorisation) }}</div>
-                        <div class="">{{ form_row(form.dateAutorisation)}}</div>
-                        <div class="">{{ form_row(form.codeAttribution) }}</div>
-                        <div class="sigle_exploitant"></div>
+    {% set valeur = options['autorisations_validation'] %}
 
-                        {% set valeur = options['autorisations_validation'] %}
+    <style>
+        .snv-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:18px;color:#fff;box-shadow:0 12px 28px rgba(15,60,35,.18);margin-bottom:18px;position:relative;overflow:hidden}
+        .snv-hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.10)}
+        .snv-hero-green{background:linear-gradient(120deg,#14532d 0%,#1f7a45 55%,#3fa56b 100%)}
+        .snv-hero-left{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+        .snv-hero-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);font-size:30px;color:#fff;flex:none}
+        .snv-hero-title{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.2px;color:#fff}
+        .snv-hero-sub{margin:4px 0 0;font-size:.86rem;color:rgba(255,255,255,.82)}
+        .snv-hero-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+        .snv-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;text-decoration:none}
+        .snv-btn:hover{transform:translateY(-1px);text-decoration:none}
+        .snv-btn i{font-size:18px;line-height:1}
+        .snv-btn-light{background:#fff;color:#14532d;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+        .snv-btn-light:hover{color:#0b3b20}
+        .snv-btn-primary{background:#1f7a45;color:#fff}
+        .snv-btn-primary:hover{background:#176338;color:#fff}
+        .snv-btn-ghost{background:#f1f5f2;color:#14532d;border:1px solid #d7e4da}
+        .snv-btn-ghost:hover{background:#e7f0e9;color:#14532d}
+        .snv-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .snv-edit-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:18px;align-items:start}
+        .snv-card{background:#fff;border:1px solid #e6ede8;border-radius:16px;box-shadow:0 6px 22px rgba(20,60,35,.06);overflow:hidden}
+        .snv-card-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid #edf2ee;background:#fbfdfb}
+        .snv-card-head .snv-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:#e7f6ec;color:#1f7a45}
+        .snv-card-head h3{margin:0;font-size:1rem;font-weight:700;color:#14291d}
+        .snv-card-head p{margin:2px 0 0;font-size:.78rem;color:#6b7c72}
+        .snv-card-body{padding:22px}
+        .snv-pef{display:flex;gap:10px;align-items:center;background:#f3f7f4;border:1px solid #dfe9e2;border-radius:12px;padding:12px 14px;margin-bottom:16px;color:#274234;font-size:.86rem}
+        .snv-pef i{color:#1f7a45;font-size:20px}
+        .snv-field{margin-bottom:16px}
+        .snv-field label,.snv-form label{display:block;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#4d6457;margin-bottom:6px}
+        .snv-field .form-control,.snv-field .form-select,.snv-form .form-control,.snv-form .form-select{border:1px solid #d9e4dc;border-radius:10px;padding:11px 13px;font-size:.9rem;box-shadow:none;background:#fff!important;color:#23372b}
+        .snv-field .form-control:focus,.snv-field .form-select:focus,.snv-form .form-control:focus,.snv-form .form-select:focus{border-color:#1f7a45;box-shadow:0 0 0 3px rgba(31,122,69,.12)}
+        .snv-form .invalid-feedback{display:block;font-size:.78rem}
+        .snv-form-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:16px;border-top:1px solid #eef3ef;margin-top:6px}
+        .snv-banner{padding:12px 14px;border-radius:12px;font-size:.84rem;font-weight:600;margin-bottom:16px;border:1px solid #e2e8e4;background:#f7faf8;color:#274234}
+        .snv-banner.alert-success{background:#eef8f1;border-color:#c6e5d0;color:#1f5a35}
+        .snv-banner.alert-danger{background:#fff5f5;border-color:#f0c7c7;color:#8e1b1b}
+        .snv-banner.alert-secondary{background:#f7f9fb;border-color:#dde6ee;color:#3b4d60}
+        .snv-docs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+        .snv-docs-head h4{margin:0;font-size:.9rem;font-weight:700;color:#274234}
+        .snv-docs-table{width:100%;border-collapse:separate;border-spacing:0;margin:0}
+        .snv-docs-table thead th{background:#f3f7f4;color:#274234;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;border-bottom:1px solid #dfe9e2}
+        .snv-docs-table tbody td{padding:10px 12px;border-bottom:1px solid #eef3ef;font-size:.84rem;vertical-align:middle;color:#23372b}
+        .snv-docs-table tbody tr.snv-doc-ok{background:#f7fcf9}
+        .snv-docs-table tbody tr.snv-doc-ko{background:#fff8f8}
+        .snv-doc-status{font-weight:700;font-size:.78rem}
+        .snv-doc-status.ok{color:#1f7a45}
+        .snv-doc-status.ko{color:#b71c1c}
+        .snv-doc-empty{padding:22px 12px;text-align:center;color:#6b7c72;font-size:.84rem}
+        .snv-operator-badge{display:inline-flex;align-items:center;gap:8px;background:#f3f7f4;border:1px solid #dfe9e2;border-radius:999px;padding:7px 12px;color:#14532d;font-weight:700;font-size:.82rem}
+        @media(max-width:992px){.snv-edit-grid{grid-template-columns:1fr}}
+        @media(max-width:576px){.snv-hero{padding:18px}.snv-hero-title{font-size:1.18rem}.snv-card-body{padding:18px}.snv-form-actions .snv-btn{flex:1;justify-content:center}}
+    </style>
 
-                        {% if (valeur == '0') %}
+        {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include '_snvlt_add_form_theme.html.twig' %}
 
-                        <button type="submit" class="btn-sm btn-success btn_valider ml-1 w-100 fs-5">
-
-                            {% else %}
-                            <button type="submit" class="btn-sm ml-1 w-100 btn_valider fs-5" disabled="true">
-                                {% endif %}
-
-                                {% if (titre is same as "Add an authorization") %}
-                                    <i class="bi bi-plus-circle-fill fw-bold fs-4 ms-2"></i> Ajouter une reprise
-                                {% else %}
-                                    <i class="bi bi-pencil"></i>Modifier la reprise
-                                {% endif %}
-                            </button>
-                            <input type="hidden" class="input_hidden" value="{{ valeur }}">
-                    </div>
-
-                    <div class="col-md-8">
-                        {#<h6 class="text-dark" style="font-weight: bold">{% trans %}Data for this forest{% endtrans %}</h6>
-
-                        <h6 class="text-dark" style="font-weight: bold">{% trans %}Data for this forest{% endtrans %}</h6>#}
-
-
-                        <!-- Accordion -->
-                        <h4 class="text-primary">Vérificateurs</h4>
-                        {% if (valeur == '0') %}
-                            <h5 class="alert-danger p-2 text-center">L'option de vérification d'attribution de périmètres d'exploitation forestière a été désactivée par votre administrateur système</h5>
-                        {% else %}
-                            <h5 class="alert-secondary p-2 text-center">Espace de vérification de la légalité avant enregistrement de la reprise d'activités</h5>
-                        {% endif %}
-                        <div class="liste_doc container">
-
-                        </div>
-
+<section class="snv-page snv-add-page">
+        <div class="snv-edit-grid">
+            <div class="snv-card">
+                <div class="snv-card-head">
+                    <span class="snv-ico"><i class="mdi mdi-file-document-edit-outline"></i></span>
+                    <div>
+                        <h3>Informations de la reprise</h3>
+                        <p>Les champs marqués d'un astérisque sont obligatoires.</p>
                     </div>
                 </div>
+                <div class="snv-card-body">
+                    {% if reprise is not empty %}
+                        <div class="snv-pef">
+                            <i class="mdi mdi-forest-outline"></i>
+                            <span>PEF : <strong>{{ reprise }}</strong></span>
+                        </div>
+                    {% endif %}
 
-                {{ form_end(form) }}
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'snv-form'}}) }}
+
+                    <div class="snv-field">
+                        {{ form_label(form.numeroAutorisation) }}
+                        {{ form_widget(form.numeroAutorisation, {'attr': {'class': 'form-control snv-input', 'placeholder': 'Ex. 0123/SNVLT/2026'}}) }}
+                        {{ form_errors(form.numeroAutorisation) }}
+                    </div>
+
+                    <div class="snv-field">
+                        {{ form_label(form.dateAutorisation) }}
+                        {{ form_widget(form.dateAutorisation, {'attr': {'class': 'form-control snv-input'}}) }}
+                        {{ form_errors(form.dateAutorisation) }}
+                    </div>
+
+                    <div class="snv-field">
+                        {{ form_label(form.codeAttribution) }}
+                        {{ form_widget(form.codeAttribution, {'attr': {'class': 'form-select snv-input code_attribution'}}) }}
+                        {{ form_errors(form.codeAttribution) }}
+                    </div>
+
+                    {{ form_rest(form) }}
+
+                    <div class="snv-form-actions">
+                        <a href="{{ path('app_reprises') }}" class="snv-btn snv-btn-ghost"><i class="mdi mdi-close"></i> Annuler</a>
+                        <button type="submit" class="snv-btn snv-btn-primary btn_valider"{% if valeur != '0' %} disabled="disabled"{% endif %}>
+                            <i class="mdi mdi-content-save-outline"></i>
+                            {% if reprise is not empty %}Enregistrer les modifications{% else %}Ajouter la reprise{% endif %}
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+
+            <div class="snv-card">
+                <div class="snv-card-head">
+                    <span class="snv-ico"><i class="mdi mdi-shield-check-outline"></i></span>
+                    <div>
+                        <h3>Vérification de la légalité</h3>
+                        <p>Contrôlez les documents de l'exploitant avant validation.</p>
+                    </div>
+                </div>
+                <div class="snv-card-body">
+                    <div class="banniere snv-banner {% if valeur == '0' %}alert-secondary{% else %}alert-secondary{% endif %}">
+                        {% if valeur == '0' %}
+                            L'option de vérification d'attribution de périmètres d'exploitation forestière a été désactivée par votre administrateur système.
+                        {% else %}
+                            Espace de vérification de la légalité avant enregistrement de la reprise d'activités.
+                        {% endif %}
+                    </div>
+                    <div class="snv-docs-head">
+                        <h4>Documents de l'exploitant</h4>
+                        <div class="sigle_exploitant"></div>
+                    </div>
+                    <div class="liste_doc"></div>
+                    <input type="hidden" class="input_hidden" value="{{ valeur }}">
+                </div>
             </div>
         </div>
-
-
-        <!--Modification de l'attribution -->
-
     </section>
 
-
-    {#<script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>#}
-    <script src="{{ asset('assets/dselect-main/dist/js/dselect.min.js') }}"></script>
-    <script src="{{ asset('assets/assets/js/jquery.min-3.5.1.js') }}"></script>
-
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="{{ asset('assets/select2/select2.min.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+    <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
 
     <script>
+        (function () {
+            'use strict';
 
-        $(document).ready(function() {
+            var URL_DOCS = '{{ path('app_portail') }}snvlt/docs_op/reprises/';
 
-            let code_attribution = document.querySelector('.code_attribution');
-            affiche_docs_validation(code_attribution.value);
-            /* dselect(code_exploitant,{
-                 search : true
-             });*/
-
-            //Affiche les documents de l'opérateur sélectionné
-
-            $('body').on('change', '.code_attribution', function() {
-                let valeur = this.value;
-                affiche_docs_validation(valeur)
-            })
-            function verifie_valeur(){
-                let i = 0;
-                let j = 0;
-                let value = "";
-                let banniere  = document.querySelector('.banniere');
-                $('#docs_table tbody > tr').each(function() {
-                    value =  $(this).find('td.statut input.statut_input').val();
-
-                    if (value === "APPROUVE") {
-                        i++
-                    }
-                    j++
-                })
-                if ($('.input_hidden').val() === "1"){
-                    if (i === j){
-
-                        $('.banniere').attr('class', 'bg-success banniere text-white p-2');
-                        banniere.innerHTML = "<h4>{% trans %}This logger can apply for this forest allocation{% endtrans %}</h4>"
-
-                        $('.btn_valider').attr('disabled', false);
-                        $('.btn_valider').attr('class', 'btn-sm btn-success btn_valider ml-1 w-100 fs-5');
-                    } else {
-
-                        $('.banniere').attr('class', 'bg-danger banniere text-white p-2');
-                        banniere.innerHTML = '<h4>{% trans %}This logger cannot  apply for this forest allocation{% endtrans %}</h4>'
-
-                        $('.btn_valider').attr('disabled', true);
-                    }
-                } else {
-                    $('.banniere').attr('class', 'bg-success banniere text-white p-2');
-                    banniere.innerHTML = '<h4>{% trans %}This logger can apply for this forest allocation{% endtrans %}</h4>'
-
-                    $('.btn_valider').attr('disabled', false);
-                    $('.btn_valider').attr('class', 'btn-sm btn-success btn_valider ml-1 w-100 fs-5');                    }
+            function esc(value) {
+                if (value === null || value === undefined) return '';
+                return String(value).replace(/[&<>"']/g, function (c) {
+                    return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c];
+                });
             }
-            function  affiche_docs_validation(valeur){
-                let exploitant ="";
+
+            function parseJson(response) {
+                if (response === null || response === undefined) return null;
+                if (typeof response === 'object') return response;
+                try {
+                    var first = JSON.parse(response);
+                    if (typeof first === 'string') {
+                        try { return JSON.parse(first); } catch (e) { return first; }
+                    }
+                    return first;
+                } catch (e) { return null; }
+            }
+
+            function notify(message, type) {
+                if (typeof window.render_toast_value === 'function') {
+                    window.render_toast_value(message, type === 1 ? 1 : (type === 2 ? 2 : 0));
+                    return;
+                }
+                if (window.Swal) {
+                    window.Swal.fire({toast: true, position: 'top-end', showConfirmButton: false, timer: 2800, icon: type === 1 ? 'success' : (type === 2 ? 'warning' : 'error'), title: message});
+                    return;
+                }
+                if (type !== 1) alert(message);
+            }
+
+            function affiche_docs_validation(valeur) {
+                if (!valeur || valeur === '0') {
+                    document.querySelector('.liste_doc').innerHTML = '<div class="snv-doc-empty">Sélectionnez une forêt pour afficher les documents de l\'exploitant.</div>';
+                    document.querySelector('.sigle_exploitant').innerHTML = '';
+                    return;
+                }
+                document.querySelector('.liste_doc').innerHTML = '<div class="snv-doc-empty"><span class="mdi mdi-loading mdi-spin"></span> Chargement des documents...</div>';
                 $.ajax({
-                    url:'{{ path('app_login')}}snvlt/docs_op/reprises/' + valeur,
-                    type : 'POST',
-                    data : {id_attribution: valeur,
-                    },
-                    success: function(response){
-                        console.log(response);
-                        let reponse = JSON.parse(response);
+                    url: URL_DOCS + valeur,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var reponse = parseJson(response);
+                        if (!Array.isArray(reponse)) reponse = [];
+                        var contenu = '<table class="snv-docs-table" id="docs_table">' +
+                            '<thead><tr>' +
+                            '<th>Fichier</th>' +
+                            '<th>Document</th>' +
+                            '<th>Statut</th>' +
+                            '</tr></thead><tbody>';
 
-                        var contenu =  '<table class="table table-responsive" id="docs_table">' +
-                            '<thead>' +
-                            '<tr class="alert-light-info text-dark">' +
-                            '<th>{% trans %}File{% endtrans %}</th>' +
-                            '<th>{% trans %}Document{% endtrans %}</th>' +
-                            '<th>{% trans %}Status{% endtrans %}</th>' +
-                            '</tr>' +
-                            '</thead>' +
-                            '<tbody>';
-
-                        for(var i = 0; i < reponse.length; i++){
-                            if(reponse[i].statut === "APPROUVE"){
-                                contenu = contenu + '<tr class="alert-success">'+
-                                    '<td><a style="cursor: pointer;" target="popup" href="{{path('app_portail')}}snvlt/{{ asset('images/doc_operateurs/') }}'+ reponse[i].fichier +'"><img src="{{ asset('assets/icons/16x16/pdf.png') }}" alt="fichier"></a></td>';
-                            } else {
-                                contenu = contenu + '<tr class="alert-danger">'+
-
-                                    '<td class="text-center">-</td>';
-                            }
-                            contenu = contenu + '<td><h4 class="p-1" style="font-weight:bold;font-size:18px;" >' + reponse[i].libelle + '</h4></td>' +
-                                '<td class="statut"><input type="text" readonly class="statut_input " style="font-size: 16px; font-weight: bold; border: 0px;background: transparent;" value="'+ reponse[i].statut + '"></td>' +
-                                '</tr>';
-                            exploitant = reponse[i].exploitant;
+                        var exploitant = '';
+                        if (reponse.length === 0) {
+                            contenu += '<tr><td colspan="3" class="snv-doc-empty">Aucun document de vérification disponible.</td></tr>';
                         }
-                        contenu = contenu + '</tbody>' +
-                            '</table>';
-                        let liste_doc = document.querySelector('.liste_doc');
-                        let sigle_exploitant = document.querySelector('.sigle_exploitant');
-                        let doc = document.querySelector('#doc');
-                        sigle_exploitant.innerHTML ='<h3 class="badge bg-danger text-white p-2 m-2" style="font-size: 18px;font-weight: bold;">' + exploitant + '</h3>';
-                        liste_doc.innerHTML =contenu;
-                        setTimeout(1000);
+                        for (var i = 0; i < reponse.length; i++) {
+                            var statut = String(reponse[i].statut || '');
+                            var ok = statut === 'APPROUVE';
+                            contenu += '<tr class="' + (ok ? 'snv-doc-ok' : 'snv-doc-ko') + '">';
+                            if (ok && reponse[i].fichier && reponse[i].fichier !== '-') {
+                                contenu += '<td><a style="cursor:pointer;" target="popup" href="{{ path('app_portail') }}snvlt/{{ asset('images/doc_operateurs/') }}' + encodeURIComponent(reponse[i].fichier) + '"><img src="{{ asset('assets/icons/16x16/pdf.png') }}" alt="fichier"></a></td>';
+                            } else {
+                                contenu += '<td class="text-center">—</td>';
+                            }
+                            contenu += '<td><strong>' + esc(reponse[i].libelle) + '</strong></td>' +
+                                '<td class="statut"><input type="text" readonly class="statut_input snv-doc-status ' + (ok ? 'ok' : 'ko') + '" style="font-size:.78rem;font-weight:700;border:0;background:transparent;width:100%;" value="' + esc(statut) + '"></td>' +
+                                '</tr>';
+                            exploitant = reponse[i].exploitant || exploitant;
+                        }
+                        contenu += '</tbody></table>';
+                        document.querySelector('.liste_doc').innerHTML = contenu;
+                        document.querySelector('.sigle_exploitant').innerHTML = exploitant ? '<span class="snv-operator-badge"><i class="mdi mdi-account-tie-outline"></i>' + esc(exploitant) + '</span>' : '';
                         verifie_valeur();
+                    },
+                    error: function () {
+                        document.querySelector('.liste_doc').innerHTML = '<div class="snv-doc-empty">Impossible de charger les documents de l\'exploitant.</div>';
                     }
-                })
+                });
             }
-        %});
 
+            function verifie_valeur() {
+                var i = 0;
+                var j = 0;
+                $('#docs_table tbody > tr').each(function () {
+                    var value = $(this).find('td.statut input.statut_input').val();
+                    if (value === 'APPROUVE') i++;
+                    j++;
+                });
+
+                var valeur = $('.input_hidden').val();
+                var banniere = document.querySelector('.banniere');
+                if (valeur === '0') {
+                    banniere.className = 'banniere snv-banner alert-success';
+                    banniere.innerHTML = '<i class="mdi mdi-check-circle-outline me-2"></i>Le contrôle de légalité est désactivé : la reprise peut être enregistrée.';
+                    $('.btn_valider').prop('disabled', false);
+                    return;
+                }
+                if (i === j) {
+                    banniere.className = 'banniere snv-banner alert-success';
+                    banniere.innerHTML = '<i class="mdi mdi-check-circle-outline me-2"></i>Tous les documents requis sont approuvés : la reprise peut être enregistrée.';
+                    $('.btn_valider').prop('disabled', false);
+                } else {
+                    banniere.className = 'banniere snv-banner alert-danger';
+                    banniere.innerHTML = '<i class="mdi mdi-alert-outline me-2"></i>Certains documents requis ne sont pas approuvés : la reprise ne peut pas être enregistrée.';
+                    $('.btn_valider').prop('disabled', true);
+                }
+            }
+
+            $(function () {
+                var select = document.querySelector('.code_attribution');
+                if (select) {
+                    affiche_docs_validation(select.value);
+                    $('body').on('change', '.code_attribution', function () {
+                        affiche_docs_validation(this.value);
+                    });
+                }
+                if ($('.input_hidden').val() === '0') {
+                    verifie_valeur();
+                }
+            });
+        })();
     </script>
-
-
 {% endblock %}

@@ -40,6 +40,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/loading.css') }}" />
@@ -47,7 +48,7 @@
     <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
 
     <section class="section" style="border: 1px solid lightgrey; border-top: 4px solid darkgreen">
-        <div class="card">
+        <div class="card snv-card">
             <div class="p-2 text-center h1 mb-2" id="div_etat"></div>
             <div class="card-body p-3" id="liste_colis">
                 <div class="p-2 mb-2" style="border: 1px solid lightgrey">

@@ -38,6 +38,10 @@
         .attraction {
             margin-bottom: 5px;
         }
+        .snv-bille-popup{min-width:230px;font-size:13px;line-height:1.5;border-radius:10px}
+        .snv-bille-popup h5{font-size:15px;font-weight:800;color:#244a38;margin:0}
+        .snv-bille-popup div{margin-bottom:2px}
+        .snv-bille-popup b{color:#31513f;font-weight:700}
 
         /* The Modal (background) */
         .modal {
@@ -460,7 +464,7 @@
             const selectedValue = event.target.value;
             if (selectedValue) {
                 try {
-                    let response = await fetch(`{{ path('app_portail') }}api/spacial-data-layer/getPointBrh?code=${selectedValue}`);
+                    let response = await fetch(`{{ path('app_portail') }}api/spacial-data-layer/getPointBrh?id_chargement=${selectedValue}`);
                     let data = await response.json();
                     if (data.success===true) {
                         //alert(data.data.length);
@@ -469,10 +473,20 @@
 
                             let geoJSON = JSON.parse(data.data[i].geom)
                             let bille = data.data[i].numero_lignepagebrh.toString().concat(data.data[i].lettre_lignepagebrh.toString());
-                            let contenu = '<div class="p-2 alert-success"><h1>' + bille + '</h1><hr>';
-                            contenu = contenu + '<h4><span>L :</span><span class="text-danger">' + data.data[i].longeur_lignepagebrh.toString() + 'm</span><h4>';
-                            contenu = contenu + '<h4><span>D :</span><span class="text-danger">' + data.data[i].diametre_lignepagebrh.toString() + 'm</span><h4>';
-                            contenu = contenu + '<h4><span>V :</span><span class="text-danger">' + data.data[i].cubage_lignepagebrh.toString() + 'm<sup>3</sup></span><h4></div>';
+                            let row = data.data[i];
+                            let essence = row.nom_vernaculaire || '';
+                            let foret = row.foret_denomination || row.foret_numero || row.document_num_foret || '';
+                            let lat = (geoJSON && geoJSON.coordinates && geoJSON.coordinates.length > 1) ? Number(geoJSON.coordinates[1]).toFixed(6) : '';
+                            let lon = (geoJSON && geoJSON.coordinates && geoJSON.coordinates.length > 0) ? Number(geoJSON.coordinates[0]).toFixed(6) : '';
+                            let esc = function (v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+                            let contenu = '<div class="p-2 alert-success snv-bille-popup"><h5 class="mb-2">Bille ' + esc(bille) + '</h5><hr class="my-2">';
+                            contenu += '<div><b>Essence :</b> <span class="text-danger">' + esc(essence) + '</span></div>';
+                            contenu += '<div><b>Forêt :</b> <span class="text-danger">' + esc(foret) + '</span></div>';
+                            contenu += '<div><b>Coordonnées :</b> <span class="text-danger">X ' + esc(row.x_lignepagebrh) + ' / Y ' + esc(row.y_lignepagebrh) + '</span></div>';
+                            if (lat !== '' && lon !== '') { contenu += '<div><b>Lat / Lon :</b> <span class="text-danger">' + esc(lat) + ' / ' + esc(lon) + '</span></div>'; }
+                            contenu += '<div><b>Longueur :</b> <span class="text-danger">' + esc(row.longeur_lignepagebrh) + ' m</span></div>';
+                            contenu += '<div><b>Diamètre :</b> <span class="text-danger">' + esc(row.diametre_lignepagebrh) + ' m</span></div>';
+                            contenu += '<div><b>Volume :</b> <span class="text-danger">' + esc(row.cubage_lignepagebrh) + ' m<sup>3</sup></span></div></div>';
                             point = L.geoJSON(geoJSON, {
                                 color: '#d39106',
                                 fillColor: '#ffffff',

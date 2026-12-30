@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/coche.png') }}" alt="correctiion">  Corrections
     </h2>
 {% endblock %}
@@ -20,6 +20,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/select_btn/css/hierarchy-select.min.css') }}">
@@ -45,6 +46,16 @@
             href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css"
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+    <div class="snv-corrections-hero">
+        <div class="snv-corrections-hero-icon"><i class="mdi mdi-tools"></i></div>
+        <div class="snv-corrections-hero-text">
+            <span class="snv-corrections-kicker">Administration</span>
+            <h3>Centre de corrections</h3>
+            <p>Recherchez et corrigez les documents d'exploitation, puis gérez les utilisateurs SNVLT.</p>
+        </div>
+        <span class="snv-corrections-badge"><i class="mdi mdi-shield-check"></i> Accès administrateur</span>
+    </div>
+
     <style>
         .txt-title {
             font-size: 20px;
@@ -68,8 +79,84 @@
             font-size: 14px;
             color: black;
         }
+
+        .snv-corrections-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 24px;border-radius:18px;background:linear-gradient(120deg,#244a38 0%,#3f725a 55%,#7ba38d 100%);color:#fff;margin-bottom:18px;box-shadow:0 12px 28px rgba(34,63,48,.16);position:relative;overflow:hidden}
+        .snv-corrections-hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.10)}
+        .snv-corrections-hero-icon{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;position:relative;z-index:1}
+        .snv-corrections-hero-text{position:relative;z-index:1;flex:1;min-width:220px}
+        .snv-corrections-kicker{font-size:.7rem;letter-spacing:.9px;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.78)}
+        .snv-corrections-hero h3{margin:2px 0 0;font-size:1.35rem;font-weight:800;color:#fff}
+        .snv-corrections-hero p{margin:3px 0 0;font-size:.84rem;color:rgba(255,255,255,.84)}
+        .snv-corrections-badge{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 13px;font-size:.76rem;font-weight:700;white-space:nowrap}
+        .snv-corrections-page{padding:16px;border-radius:16px;background:linear-gradient(180deg,#f5faf7 0,#fff 180px)}
+        .snv-corrections-page .nav-tabs{border-bottom:0;gap:8px;margin-bottom:14px}
+        .snv-corrections-page .nav-tabs .nav-link{border:1px solid #d8e6dc!important;background:#fff!important;color:#31513f!important;border-radius:999px!important;padding:8px 18px!important;font-size:.9rem!important;box-shadow:none!important;margin:0!important}
+        .snv-corrections-page .nav-tabs .nav-link.active{background:linear-gradient(120deg,#2f5a45,#4b7b62)!important;color:#fff!important;border-color:#2f5a45!important}
+        .snv-corrections-page #myTabContent{background:#fff!important;border:1px solid #e3ece6!important;border-top:1px solid #e3ece6!important;border-radius:0 0 16px 16px!important;padding:16px!important}
+        .snv-corrections-page h4{font-size:1rem!important;color:#244a38!important;margin-bottom:0}
+        .snv-corrections-page .txt-title{font-size:.9rem!important;color:#31513f!important}
+        .snv-corrections-page .txt-input{font-size:.82rem!important;color:#20352a!important}
+        .snv-corrections-page .form-control,.snv-corrections-page .form-select,.snv-corrections-page select,.snv-corrections-page input[type="text"],.snv-corrections-page input[type="date"],.snv-corrections-page input[type="number"],.snv-corrections-page textarea{font-size:.82rem!important;padding:.35rem .6rem!important;min-height:32px!important;line-height:1.35!important;border-radius:8px!important;border:1px solid #c6d9cc!important;background:#fff!important;color:#20352a!important;box-shadow:none!important}
+        .snv-corrections-page .form-control:focus,.snv-corrections-page .form-select:focus,.snv-corrections-page select:focus,.snv-corrections-page input:focus{border-color:#3f725a!important;box-shadow:0 0 0 3px rgba(63,114,90,.14)!important}
+        .snv-corrections-page .input-group{border:1px solid #d8e6dc!important;border-radius:10px;overflow:hidden;background:#fff;padding:4px;gap:6px}
+        .snv-corrections-page .input-group .form-control,.snv-corrections-page .input-group .form-select{border:0!important;box-shadow:none!important}
+        .snv-corrections-page .btn{font-size:.8rem!important;padding:.35rem .75rem!important;border-radius:8px!important;font-weight:700}
+        .snv-corrections-page .btn-primary{background:#3f725a!important;border-color:#3f725a!important;color:#fff!important}
+        .snv-corrections-page .btn-primary:hover{background:#2f5a45!important}
+        .snv-corrections-page .btn-secondary{background:#eef4ef!important;border-color:#d8e6dc!important;color:#244a38!important}
+        .snv-corrections-page .btn-danger{background:#c62828!important;border-color:#c62828!important}
+        .snv-corrections-page .alert-success,.snv-corrections-page .alert-primary,.snv-corrections-page .alert-danger,.snv-corrections-page .alert-secondary{border-radius:12px!important;border:1px solid #e3ece6!important;background:#f7fbf8!important;color:#244a38!important;padding:10px 14px!important}
+        .snv-corrections-page .row.bg-white{background:transparent!important}
+        .snv-corrections-page .modal-content{border:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(24,46,35,.22)}
+        .snv-corrections-page .modal-header{background:linear-gradient(120deg,#244a38,#3f725a);color:#fff;border-bottom:1px solid #e6f0e9}
+        .snv-corrections-page .modal-header .modal-title,.snv-corrections-page .modal-header h5,.snv-corrections-page .modal-header h4{color:#fff!important}
+        .snv-corrections-page .modal-header .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-admin-modal .modal-content{border:0!important;border-radius:16px!important;overflow:hidden;box-shadow:0 24px 60px rgba(24,46,35,.22)}
+        .snv-admin-modal .modal-header{background:linear-gradient(120deg,#244a38,#3f725a)!important;color:#fff!important;padding:12px 18px!important;border-bottom:0!important}
+        .snv-admin-modal .modal-header .modal-title{color:#fff!important;font-size:1rem!important;font-weight:800;display:flex;align-items:center;gap:8px;margin:0}
+        .snv-admin-modal .modal-header .modal-title img{height:24px!important;margin-right:2px!important}
+        .snv-admin-modal .modal-header .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-admin-modal .modal-body{background:#f7fbf8!important;padding:14px 16px!important}
+        .snv-admin-modal .snv-user-scroll{max-height:52vh;overflow-y:auto;padding-right:4px}
+        .snv-admin-modal .input-group{border:1px solid #d8e6dc!important;border-radius:9px!important;background:#fff!important;margin-bottom:7px!important;padding:0!important;overflow:visible!important;gap:0!important;flex-wrap:nowrap;position:relative}
+        .snv-admin-modal .input-group-text{min-width:150px!important;width:150px;flex:0 0 150px;border:0!important;border-right:1px solid #e3ece6!important;border-radius:0!important;background:#eef4ef!important;color:#31513f!important;font-size:.78rem!important;font-weight:700!important;padding:7px 10px!important;white-space:normal;line-height:1.2}
+        .snv-admin-modal .form-control,.snv-admin-modal .form-select,.snv-admin-modal select,.snv-admin-modal input[type=text],.snv-admin-modal input[type=email]{font-size:.82rem!important;padding:.38rem .65rem!important;min-height:32px!important;border-radius:0!important;border:0!important;background:#fff!important;color:#20352a!important;box-shadow:none!important}
+        .snv-admin-modal .input-group > .snv-dd{flex:1;min-width:0;width:auto!important;max-width:none!important}
+        .snv-admin-modal .input-group .snv-dd-toggle{border:0!important;border-radius:0!important;min-height:32px!important;padding:.38rem .65rem!important;font-size:.82rem!important;background:#fff!important}
+        .snv-admin-modal .snv-user-scroll > .input-group > select.snv-dd-native{position:absolute!important}
+        .snv-admin-modal #select_roles{min-height:180px!important;height:180px;border:1px solid #d8e6dc!important;border-radius:9px!important;padding:6px!important;font-size:.8rem!important;width:100%;background:#fff!important}
+        .snv-admin-modal .input-group > .choices{flex:1;min-width:0;background:#fff}.snv-admin-modal .choices{position:relative;z-index:20}
+        .snv-admin-modal .choices__inner{min-height:36px!important;border:0!important;border-radius:0!important;background:#fff!important;padding:4px 8px!important;font-size:.82rem!important}
+        .snv-admin-modal .choices[data-type*=select-multiple] .choices__inner{padding-bottom:4px!important}
+        .snv-admin-modal .choices__list--multiple .choices__item{background:#3f725a!important;border-color:#3f725a!important;color:#fff!important;border-radius:6px!important;font-size:.74rem!important;font-weight:600;margin:2px 4px 2px 0;padding:3px 7px!important}
+        .snv-admin-modal .choices__list--multiple .choices__item .choices__button{border-left:1px solid rgba(255,255,255,.45)!important;padding-left:10px!important}
+        .snv-admin-modal .choices__list--dropdown,.snv-admin-modal .choices__list[aria-expanded]{z-index:1200!important;border:1px solid #cfe0d5!important;border-radius:9px!important;box-shadow:0 12px 28px rgba(24,46,35,.18)!important;font-size:.8rem!important}
+        .snv-admin-modal .choices__list--dropdown .choices__item{border-radius:6px;margin:2px 5px;padding:6px 8px!important}
+        .snv-admin-modal .choices__list--dropdown .choices__item--selectable.is-highlighted{background:#eaf3ed!important;color:#244a38!important}
+        .snv-admin-modal .choices__input{background:#f7fbf8!important;border-bottom:1px solid #e3ece6!important;color:#20352a!important;font-size:.8rem!important;padding:7px 9px!important}
+        .snv-role-picker{position:relative;flex:1;min-width:0;background:#fff}
+        .snv-role-picker-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;border:0;background:#fff;padding:6px 9px;font-size:.82rem;color:#20352a;cursor:pointer;text-align:left}
+        .snv-role-picker-btn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .snv-role-picker-btn .cnt{flex:none;background:#eaf3ed;color:#3f725a;border-radius:999px;padding:2px 7px;font-size:.7rem;font-weight:800}
+        .snv-role-picker-panel{background:#fff;border:1px solid #cfe0d5;border-radius:10px;box-shadow:0 16px 38px rgba(24,46,35,.22);overflow:hidden;z-index:30000}
+        .snv-role-picker-search{width:100%;border:0;border-bottom:1px solid #e3ece6;padding:9px 11px;font-size:.8rem;outline:none;background:#f7fbf8}
+        .snv-role-picker-list{max-height:220px;overflow-y:auto;padding:6px}
+        .snv-role-option{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:.8rem;color:#20352a;cursor:pointer}
+        .snv-role-option:hover{background:#f2f8f4}
+        .snv-role-option input{accent-color:#3f725a}
+        .snv-role-empty{padding:14px;text-align:center;color:#6e8174;font-size:.78rem}
+        .snv-admin-modal .form-check-input:checked{background-color:#3f725a!important;border-color:#3f725a!important}
+        .snv-admin-modal .form-check-label{font-size:.8rem!important;color:#31513f}
+        .snv-admin-modal .alert-danger{font-size:.76rem!important;border-radius:8px!important;padding:7px 10px!important;background:#fdeeee!important;color:#a62222!important;border:1px solid #f3c9c9!important}
+        .snv-admin-modal .btn{border-radius:8px!important;font-weight:700!important;font-size:.82rem!important;padding:.42rem .85rem!important}
+        .snv-admin-modal .btn-success{background:#3f725a!important;border-color:#3f725a!important;color:#fff!important}
+        .snv-admin-modal .btn-success:hover{background:#2f5a45!important}
+        .snv-admin-modal .btn-info{background:#eef4ef!important;border-color:#d8e6dc!important;color:#244a38!important}
+        .snv-admin-modal .btn-danger{background:#c62828!important;border-color:#c62828!important}
+        .snv-admin-modal .snv-user-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+        @media(max-width:768px){.snv-corrections-page{padding:10px}.snv-corrections-hero{padding:16px}.snv-corrections-hero h3{font-size:1.1rem}.snv-corrections-badge{white-space:normal}.snv-admin-modal .input-group-text{min-width:120px!important;width:120px;flex-basis:120px}}
     </style>
-    <section class="section" style="border-top : 4px solid darkgreen;border-top-left-radius: 10px;border-top-right-radius: 10px;">
+    <section class="section snv-page snv-corrections-page">
         <div class="card" style="background: linear-gradient(rgba(229,236,247,0.48), white)";>
             <div class="card-body">
                 <ul class="nav nav-tabs" id="myTab" role="tablist">
@@ -84,7 +171,7 @@
                     <div class="tab-pane fade show active p-2" id="exploitation" role="tabpanel" aria-labelledby="exploitation-tab">
                         <h4 class="text-dark font-weight-bold">Opérations sur Documents d'exploitation et statistiques</h4>
                         <div class="input-group input-group-sm mb-3">
-                            <select class="form-control custom-select-sm txt-input" name="type_doc" id="type_doc" style="max-width: 250px;font-size: 20px;" >
+                            <select class="form-select form-select-sm snv-control-sm" name="type_doc" id="type_doc" style="max-width: 250px;font-size: 20px;" >
                                 <option value="0">Documents Type</option>
                                 {% for typed in liste_docs %}
                                     {% if ( typed.id == 2) %}
@@ -92,8 +179,8 @@
                                     {% endif %}
                                 {% endfor %}
                             </select>
-                            <input type="text" class="form-control input-sm txt-input" style="font-size: large;" id="txt_recherche" placeholder="Rechercher le document" aria-label="Rechercher document" aria-describedby="btn_recherche">
-                            <button class="btn btn-primary txt-input" style="font-size: large;" type="button" id="btn_recherche">Rechercher</button>
+                            <input type="text" class="form-control form-control-sm snv-control-sm" style="font-size: large;" id="txt_recherche" placeholder="Rechercher le document" aria-label="Rechercher document" aria-describedby="btn_recherche">
+                            <button class="btn btn-primary btn-sm" style="font-size: large;" type="button" id="btn_recherche">Rechercher</button>
                         </div>
                         <div class="p-2 infos_doc"></div>
                     </div>
@@ -107,10 +194,10 @@
                     <div class="tab-pane fade" id="administration" role="tabpanel" aria-labelledby="contact-tab" style="max-height: 500px;overflow-y: scroll;">
                         <div class="w-100 p-3 mb-3 row">
                             <div class="col-md-4 alert-success font-weight-bold text-success p-2 mb-3"><h4 class="mt-2">Ajouter un utilisateur</h4></div>
-                            <div class="col-md-8 text-center pb-3 font-weight-bold text-danger p-2 mb-3 d-inline-flex" style="border:1px solid lightblue;"><a href="{{ path('secure_asu_user') }}" class="btn btn-sm btn-secondary" style="font-size: 20px;">Ajouter</a></div>
+                            <div class="col-md-8 text-center pb-3 font-weight-bold text-danger p-2 mb-3 d-inline-flex" style="border:1px solid lightblue;"><a href="#" class="btn btn-sm btn-secondary" style="font-size: 20px;" data-bs-toggle="modal" data-bs-target="#user_add_modal" id="add_user">Ajouter</a></div>
                             <div class="col-md-4 alert-primary font-weight-bold text-primary p-2"><h4 class="mt-2">Modifier un utilisateur</h4></div>
                             <div class="col-md-8 text-center pb-3 font-weight-bold text-danger p-2 d-inline-flex" style="border:1px solid lightblue;">
-                                <select class="mx-auto w-100" name="modif_utilisateurs" id="modif_utilisateurs" style="background: linear-gradient(#d6dadc, #9bd1e0);min-width: 400px;">
+                                <select class="form-select form-select-sm mx-auto w-100" name="modif_utilisateurs" id="modif_utilisateurs" style="background: linear-gradient(#d6dadc, #9bd1e0);min-width: 400px;">
                                     <option value="0">Utilisateurs </option>
                                     {% for usr in users %}
                                         <option value="{{ usr.id }}">{{ usr.email }} - [{{ usr}}] </option>
@@ -123,7 +210,7 @@
                         <div class="w-100 p-3 mb-3 row">
                             <div class="col-md-4 alert-danger font-weight-bold text-danger p-2"><h4 class="mt-2">Supprimer un utilisateur</h4></div>
                             <div class="col-md-8 text-center pb-3 font-weight-bold text-danger p-2 d-inline-flex" style="border:1px solid lightblue;">
-                                <select class="mx-auto w-100" name="utilisateurs" id="utilisateurs" style="background: linear-gradient(#f6eded, #f1b1b1);min-width: 400px;">
+                                <select class="form-select form-select-sm mx-auto w-100" name="utilisateurs" id="utilisateurs" style="background: linear-gradient(#f6eded, #f1b1b1);min-width: 400px;">
                                 </select>
                                 <a href="#" class="btn btn-danger btn-sm mx-auto" data-bs-toggle="modal" data-bs-target="#user_delete_modal" style="min-width: 150px;">Supprimer</a>
                             </div>
@@ -321,7 +408,7 @@
             </div>
         </div>
 
-        <div class="modal fade" id="user_delete_modal" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal fade snv-admin-modal" id="user_delete_modal" data-bs-backdrop="static" tabindex="-1">
             <div class="modal-dialog">
                 <form class="modal-content">
                     <div class="modal-header alert-success">
@@ -604,7 +691,7 @@
         </div>
 
         {#  Modifier Utilisateur #}
-        <div class="modal fade" id="user_modif_modal" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal fade snv-admin-modal" id="user_modif_modal" data-bs-backdrop="static" tabindex="-1">
             <div class="modal-dialog modal-lg">
                 <form class="modal-content">
                     <div class="modal-header alert-success">
@@ -622,7 +709,7 @@
 
                             <div class="w-100">
                                 <div class=""><a class="m-2 btn btn-danger mx-auto btn_mdp">Réinitialiser le mot de passe</a><p class="alert-danger p-1">En cliquant sur ce bouton vous régénérez un nouveau mot de passe utilisateur</p> </div>
-                                <div  class="w-100" style="max-height: 500px;overflow-y: scroll;width:100%;">
+                                <div  class="w-100 snv-user-scroll" style="width:100%;">
 
                                     <div class="input-group mb-2 mt-2" style="border: 1px solid lightgrey">
                                         <span class="input-group-text h4 alert-light" style="min-width: 200px;font-size:20px;">Nom Utilisateur</span>
@@ -695,7 +782,7 @@
                                     </div>
                                     <div class="input-group mb-2" style="border: 1px solid lightgrey">
                                         <span class="input-group-text h4 alert-light"  style="min-width: 200px;font-size:20px;">Vos rôles</span>
-                                        <select class="" aria-expanded="false"  multiple id="select_roles" style="min-height:400px;">
+                                        <select class="" aria-expanded="false"  multiple id="select_roles" style="min-height:180px;">
 
                                         </select>
                                     </div>
@@ -738,12 +825,12 @@
                             </div>
                         </div>
 
-                        <div class="text-center mt-3">
-                            <a type="button" class="btn btn-info revenir font-weight-light " data-bs-dismiss="modal" id="btn-revenir"  style="font-size: 16px;">
-                                <i class="mdi mdi-check-circle text-white ms-4" style="font-size: 20px;margin-right: 5px;"></i>FERMER
+                        <div class="snv-user-actions">
+                            <a type="button" class="btn btn-info revenir font-weight-light " data-bs-dismiss="modal" id="btn-revenir">
+                                <i class="mdi mdi-check-circle me-1"></i>FERMER
                             </a>
-                            <a type="button" class="btn btn-success text-white font-weight-light btn_save_edit"  style="font-size: 16px;margin-left: 15px;">
-                                <i class="mdi mdi-cancel text-white me-2 " style="font-size: 20px;margin-right: 5px;"></i> MODIFIER
+                            <a type="button" class="btn btn-success text-white font-weight-light btn_save_edit">
+                                <i class="mdi mdi-check me-1"></i> MODIFIER
                             </a>
                         </div>
                     </div>
@@ -751,6 +838,96 @@
             </div>
         </div>
 
+
+        {#  Ajouter Utilisateur #}
+        <div class="modal fade snv-admin-modal" id="user_add_modal" data-bs-backdrop="static" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <form class="modal-content" onsubmit="return false;">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><img src="{{ asset('assets/images/webapp/user.png') }}" alt="user"> Ajouter un utilisateur</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="w-100 snv-user-scroll">
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Titre</span>
+                                <select class="form-control h4 border-0" required id="add_select_titre">
+                                    <option value="0">Sélectionnez le titre de l'utilisateur</option>
+                                    {% for titre in titres %}
+                                        <option value="{{ titre.id }}">{{ titre.libelle }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Nom Utilisateur</span>
+                                <input type="text" class="form-control" required style="text-transform:uppercase" id="add_txt_nom" placeholder="Nom de l'utilisateur">
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Prénom(s)</span>
+                                <input type="text" class="form-control" required style="text-transform:uppercase" id="add_txt_prenom" placeholder="Prénom(s)">
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Email</span>
+                                <input type="email" class="form-control" required id="add_txt_email" placeholder="adresse@domaine.ci">
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Mobile</span>
+                                <input type="text" class="form-control" required id="add_txt_mobile" placeholder="+225">
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Fonction</span>
+                                <input type="text" class="form-control" style="text-transform:uppercase" id="add_txt_fonction" placeholder="Fonction">
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Langue</span>
+                                <select class="form-control" required id="add_select_langue">
+                                    <option value="0">Sélectionnez la langue</option>
+                                    <option value="fr">Français</option>
+                                    <option value="en">Anglais</option>
+                                </select>
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Vous êtes</span>
+                                <select class="form-control" required id="add_select_op">
+                                    <option value="0">Sélectionnez le type Opérateur</option>
+                                    {% for op in type_op %}
+                                        <option value="{{ op.id }}">{{ op.libelleOperateur }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <select class="form-control add_select_rattachement" id="add_select_rattachement" style="background:#ccde96;display:none">
+                                <option value="0">Sélectionnez votre rattachement</option>
+                                <option value="1">DIRECTION</option>
+                                <option value="2">SERVICE</option>
+                            </select>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Votre structure</span>
+                                <select class="form-control" id="add_select_entite">
+                                    <option value="0">Sélectionnez la structure</option>
+                                </select>
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">Votre groupe</span>
+                                <select class="form-control" required id="add_select_groupe">
+                                    <option value="0">Sélectionnez le groupe</option>
+                                    {% for groupe in groupes %}
+                                        <option value="{{ groupe.id }}">{{ groupe.nomGroupe }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="snv-user-actions">
+                            <a type="button" class="btn btn-info font-weight-light" data-bs-dismiss="modal">
+                                <i class="mdi mdi-check-circle me-1"></i>FERMER
+                            </a>
+                            <a type="button" class="btn btn-success text-white font-weight-light btn_save_add_user">
+                                <i class="mdi mdi-check me-1"></i> CREER
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         {# Modification Entete #}
         <div class="modal fade" id="modif_entete" data-bs-backdrop="static" tabindex="-1">
@@ -1849,339 +2026,551 @@
 
 
         //Administration
-        // Modifier USER
-        $('#modif_user').on('click', function (){
-            id_user = $('#modif_utilisateurs').val();
-            let contenu_roles = "";
-            initialise();
+        const SNV_ADMIN_URLS = {
+            searchUser: '{{ path('app_portail') }}snvlt/auth/search-single-user/admin/',
+            editUser: '{{ path('app_portail') }}snvlt/users/edit-single-user/',
+            createUser: '{{ path('app_portail') }}snvlt/users/create-responsable/',
+            resetPwd: '{{ path('app_portail') }}snvlt/users/edit-user/cgmdp/',
+            jsonExploitants: "{{ path('json_exploitants') }}",
+            jsonUsines: "{{ path('json_usines_all') }}",
+            jsonExportateurs: "{{ path('json_exportateurs') }}",
+            jsonDr: "{{ path('json_dr') }}",
+            jsonDdef: "{{ path('json_ddef_all') }}",
+            jsonCantonnement: "{{ path('json_cantonnement') }}",
+            jsonCommercants: "{{ path('json_commercants') }}",
+            jsonOi: "{{ path('json_ois') }}",
+            jsonPf: "{{ path('json_pf') }}",
+            jsonSodefor: "{{ path('json_sodefor') }}",
+            jsonDirections: "{{ path('json_directions_minef') }}",
+            jsonServices: "{{ path('json_services_minef') }}"
+        };
+        let snvAdminProgrammatic = false;
 
-            document.querySelector("#select_roles").innerHTML = '<option value="0" class="text-primary">Chargement des Rôles</option>';
-            document.querySelector('.select_rattachement').style = "display:none;";
-
-            $.ajax({
-                url : '{{path('app_portail')}}snvlt/auth/search-single-user/admin/' + id_user,
-                type: 'POST',
-                success: function(response){
-                    let infos = JSON.parse(response)
-                    if (infos.length > 0){
-                        getRoles(infos[0].isSuper)
-                        $('#txt_nom').val(infos[0].nom);
-                        $('#txt_prenom').val(infos[0].prenom);
-                        $('#txt_email').val(infos[0].email);
-                        $('#txt_fonction').val(infos[0].fonction);
-                        $('#txt_mobile').val(infos[0].mobile);
-                        $('#select_groupe').val(infos[0].groupe);
-                        $('#select_op').val(infos[0].code_op);
-                        $('#select_langue').val(infos[0].locale);
-                        $('#select_titre').val(infos[0].titre);
-                        $('#select_roles').val(infos[0].roles);
-                        if (infos[0].responsable){
-                            document.querySelector('#isResponsable').checked  = true;
-                        }
-                        if (infos[0].superviseur){
-                            document.querySelector('#isSuperviseur').checked  = true;
-                        }
-                        if (infos[0].actif){
-                            document.querySelector('#isActif').checked  = true;
-                        }
-                        if (infos[0].verified){
-                            document.querySelector('#isVerified').checked  = true;
-                        }
-                        if (infos[0].nouveau){
-                            document.querySelector('#isNouveau').checked  = true;
-                        }
-                        if (infos[0].sodefor){
-                            document.querySelector('#isSodef').checked  = true;
-                        }
-                        if (infos[0].statut){
-                            document.querySelector('#Statut').checked  = true;
-                        }
-
-                        getStructure($('#select_op').val(), infos[0].entite);
-
-                        if (infos[0].code_direction !== 0){
-                            if (infos[0].code_service !== 0){
-                                $('.select_rattachement').val("2");
-                                fct_service_rattachement("2", infos[0].code_service);
-                            } else {
-                                $('.select_rattachement').val("1");
-                                fct_service_rattachement("1", infos[0].code_direction);
-                            }
-
-                        } else {
-
-                        }
-                        for (var j=0; infos[0].roles.length > j; j++){
-                            contenu_roles =  '<option value="'+ infos[0].roles[j] + '">' +   infos[0].roles[j] + '</option>';
-                        }
-
-                        document.querySelector('#select_roles').innerHTLM = contenu_roles;
-                    }
-                }
-            })
-        });
-
-        function getRoles(isSuper){
-            /*infos[0].isSuper*/
-            let value = ''
-            if(isSuper === "OUI") {
-                value += '<option value="ROLE_SUPER_ADMIN">ROLE_SUPER_ADMIN</option>'
-            }
-                value += '<option value="ROLE_ADMIN">ROLE_ADMIN</option>'
-                value += '<option value="ROLE_USER">ROLE_USER</option>'
-                value += '<option value="ROLE_MINEF">ROLE_MINEF</option>'
-                value += '<option value="ROLE_DPIF">ROLE_DPIF</option>'
-                value += '<option value="ROLE_DPIF_SAISIE">ROLE_DPIF_SAISIE</option>'
-                value += '<option value="ROLE_EXPLOITANT">ROLE_EXPLOITANT</option>'
-                value += '<option value="ROLE_EXPORTATEUR">ROLE_EXPORTATEUR</option>'
-                value += '<option value="ROLE_INDUSTRIEL">ROLE_INDUSTRIEL</option>'
-                value += '<option value="ROLE_OI">ROLE_OI</option>'
-                value += '<option value="ROLE_COMMERCANT">ROLE_COMMERCANT</option>'
-                value += '<option value="ROLE_DR">ROLE_DR</option>'
-                value += '<option value="ROLE_DDEF">ROLE_DDEF</option>'
-                value += '<option value="ROLE_CEF">ROLE_CEF</option>'
-                value += '<option value="ROLE_PF">ROLE_PF</option>'
-                value += '<option value="ROLE_GESTIONNAIRE">ROLE_GESTIONNAIRE</option>'
-            document.querySelector("#select_roles").innerHTML = value;
-            document.querySelector("#select_roles").classList.add('choices');
-            document.querySelector("#select_roles").classList.add('form-select');
-            document.querySelector("#select_roles").classList.add('multiple-remove');
-            document.querySelector("#select_roles").classList.add('m-2');
+        function snvAdminParse(response) {
+            if (typeof response === 'string') { return JSON.parse(response); }
+            return response;
         }
-        function getStructure(code_op, valeur_entite){
-
-            let url = '';
-            let valeur = code_op;
-            let contenu = '<option value="0">Sélectionnez l\'entité</option>';
-
-
-            document.querySelector('.select_rattachement').style = "display:none;";
-            if (valeur === "1"){
-                $('.select_rattachement').addClass("input-group mb-2");
-                document.querySelector('.select_rattachement').style = "font-size: large;background: #ccde96;";
-
-            } else if (valeur === "2"){
-                url = "{{ path('json_exploitants') }}"
-            } else if (valeur === "3"){
-                url = "{{ path('json_usines_all') }}"
-            } else if (valeur === "4"){
-                url = "{{ path('json_exportateurs') }}"
-            } else if (valeur === "5"){
-                url = "{{ path('json_dr') }}"
-            } else if (valeur === "6"){
-                url = "{{ path('json_ddef_all') }}"
-            } else if (valeur === "7"){
-                url = "{{ path('json_cantonnement') }}"
-
-            } else if (valeur === "9"){
-                url = "{{ path('json_ois') }}"
-            } else if (valeur === "10"){
-                url = "{{ path('json_pf') }}"
-            } else if (valeur === "11"){
-                url = "{{ path('json_sodefor') }}"
-            }
-
-            $.ajax({
-                url: url,
-                type: 'POST',
-                success: function (response){
-                    let reponse = JSON.parse(response);
-                    for(var i=0; i < reponse.length; i++){
-                        contenu = contenu + '<option value="' + reponse[i].id + '">' + reponse[i].rs + '</option>'
-                    }
-                    document.querySelector('.select_entite').innerHTML = contenu
-                    document.querySelector('.select_entite').value = valeur_entite;
-                }
-            })
-
-
-
+        function snvAdminEscape(value) {
+            return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+            });
         }
-        $('.select_rattachement').on('change', function (){ fct_service_rattachement(this.value)});
-        $('.select_op').on('change', function (){ getStructure(this.value, "0")});
-
-        function fct_service_rattachement(type_service, valeur){
-
+        function snvAdminAlert(title, icon) {
+            if (window.Swal) {
+                Swal.fire({title: title, icon: icon || 'error'});
+            } else {
+                alert(title);
+            }
+        }
+        function snvAdminCloseModal(id) {
+            const el = document.getElementById(id);
+            if (!el) { return; }
+            if (window.bootstrap && bootstrap.Modal) {
+                const m = bootstrap.Modal.getInstance(el) || bootstrap.Modal.getOrCreateInstance(el);
+                m.hide();
+            } else if (window.jQuery) {
+                jQuery('#' + id).modal('hide');
+            }
+        }
+        function snvAdminSetSelect(selector, value) {
+            const el = document.querySelector(selector);
+            if (!el) { return; }
+            snvAdminProgrammatic = true;
+            el.value = (value === null || value === undefined) ? '' : String(value);
+            el.dispatchEvent(new Event('change', {bubbles: true}));
+            snvAdminProgrammatic = false;
+        }
+        function snvAdminSelects(scope) {
+            if (scope === 'add') {
+                return {
+                    op: '#add_select_op',
+                    entite: '#add_select_entite',
+                    rattachement: '#add_select_rattachement'
+                };
+            }
+            return {
+                op: '#select_op',
+                entite: '#select_entite',
+                rattachement: '#select_rattachement'
+            };
+        }
+        function snvAdminResetEntite(scope) {
+            const sels = snvAdminSelects(scope);
+            const entite = document.querySelector(sels.entite);
+            if (entite) {
+                entite.innerHTML = '<option value="0">Sélectionnez la structure</option>';
+                entite.value = '0';
+                entite.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+        }
+        function snvAdminGetStructure(scope, codeOp, valeurEntite) {
+            const sels = snvAdminSelects(scope);
+            const ratta = document.querySelector(sels.rattachement);
+            const entite = document.querySelector(sels.entite);
+            const valeur = String(codeOp || '0');
             let url = '';
-            let contenu  = '<option value="0">Sélectionnez la structure</option>';
-            if (type_service === "1"){
-                url = "{{ path('json_directions_minef') }}"
-            } else if (type_service === "2"){
-                url = "{{ path('json_services_minef') }}"
+            if (ratta) {
+                ratta.style.display = (valeur === '1') ? 'block' : 'none';
+                if (valeur === '1') { ratta.style.background = '#ccde96'; }
+            }
+            if (valeur === '1') {
+                snvAdminResetEntite(scope);
+                return;
+            } else if (valeur === '2') {
+                url = SNV_ADMIN_URLS.jsonExploitants;
+            } else if (valeur === '3') {
+                url = SNV_ADMIN_URLS.jsonUsines;
+            } else if (valeur === '4') {
+                url = SNV_ADMIN_URLS.jsonExportateurs;
+            } else if (valeur === '5') {
+                url = SNV_ADMIN_URLS.jsonDr;
+            } else if (valeur === '6') {
+                url = SNV_ADMIN_URLS.jsonDdef;
+            } else if (valeur === '7') {
+                url = SNV_ADMIN_URLS.jsonCantonnement;
+            } else if (valeur === '8') {
+                url = SNV_ADMIN_URLS.jsonCommercants;
+            } else if (valeur === '9') {
+                url = SNV_ADMIN_URLS.jsonOi;
+            } else if (valeur === '10') {
+                url = SNV_ADMIN_URLS.jsonPf;
+            } else if (valeur === '11') {
+                url = SNV_ADMIN_URLS.jsonSodefor;
+            }
+            if (!url) {
+                snvAdminResetEntite(scope);
+                return;
             }
             $.ajax({
                 url: url,
                 type: 'POST',
-                success: function (response){
-                    let value = JSON.parse(response);
-                    for(var i=0; i < value.length; i++){
-                        contenu = contenu + '<option value="' + value[i].id + '">' + value[i].rs + '</option>'
+                success: function (response) {
+                    const opEl = document.querySelector(sels.op);
+                    if (!opEl || String(opEl.value) !== valeur) { return; }
+                    let reponse = [];
+                    try { reponse = snvAdminParse(response); } catch (e) { reponse = []; }
+                    let contenu = '<option value="0">Sélectionnez l\'entité</option>';
+                    for (let i = 0; i < reponse.length; i++) {
+                        contenu += '<option value="' + snvAdminEscape(reponse[i].id) + '">' + snvAdminEscape(reponse[i].rs) + '</option>';
                     }
-                    document.querySelector('.select_entite').innerHTML = contenu
-
-                    document.querySelector('.select_entite').value = valeur;
+                    if (entite) {
+                        entite.innerHTML = contenu;
+                        entite.value = (valeurEntite === null || valeurEntite === undefined) ? '0' : String(valeurEntite);
+                        entite.dispatchEvent(new Event('change', {bubbles: true}));
+                    }
                 }
-            })
-
+            });
         }
-
-        $('.btn_mdp').on('click', function (){
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/users/edit-user/cgmdp/'+ id_user ,
-                'type': 'POST',
-                success: function(response) {
-                    let Reponse = JSON.parse(response);
-                    if (Reponse[0].json_code === true){
-                        Swal.fire("NOVEAU CODE UTILISATEUR : " + (Reponse[0].code.toUpperCase()));
-                    } else {
-                        affiche_popup('DESOLE! LE MOT DE PASSE NE PEUT ETRE CHANGE.');
-                    }
-                }
-            })
-        });
-        $('.btn_save_edit').on('click', function (){
-            if ($('#txt_nom').val() === ''){
-                affiche_popup("Le nom est obligatoire")
-            } else if ($('#txt_prenom').val() === ''){
-                affiche_popup("Le prénom est obligatoire")
-            } else if ($('#txt_contact').val() === ''){
-                affiche_popup("Le contact est obligatoire")
-            } else if ($('#txt_mobile').val() === '' || $('#txt_mobile').val().length < 8){
-                affiche_popup("Le contact est obligatoire")
-            } else if ($('#select_titre').val() === '0'){
-                affiche_popup("Le titre est obligatoire")
-            } else if ($('#select_op').val() === '0'){
-                affiche_popup("Le Type Opérateur est obligatoire")
-            } else if ($('#select_entite').val() === '0'){
-                affiche_popup("La structure est obligatoire")
-            } else if ($('#select_groupe').val() === null){
-                affiche_popup("Le groupe est obligatoire")
-            } else if ($('#select_langue').val() === '0'){
-                affiche_popup("La langue est obligatoire")
-            }  else {
-                var obj = {};
-                obj.nom =  $("#txt_nom").val();
-                obj.prenoms =  $("#txt_prenom").val();
-                obj.email =  $("#txt_email").val();
-                obj.mobile =  $("#txt_mobile").val();
-                obj.titre =  $("#select_titre").val();
-                obj.groupe =  $("#select_groupe").val();
-                obj.langue =  $("#select_langue").val();
-                obj.op =  $("#select_op").val();
-                obj.entite =  $("#select_entite").val();
-                obj.fonction =  $("#txt_fonction").val();
-                obj.rattachement =  $(".select_rattachement").val();
-                obj.roles =  $("#select_roles").val();
-
-                if (document.querySelector('#isSodef').checked === true){
-                    obj.sodef =  1;
-                } else {
-                    obj.sodef =  0;
-                }
-                if (document.querySelector('#isNouveau').checked === true){
-                    obj.nouveau =  1;
-                } else {
-                    obj.nouveau =  0;
-                }
-                if (document.querySelector('#isActif').checked === true){
-                    obj.actif = 1;
-                } else {
-                    obj.actif =  0;
-                }
-                if (document.querySelector('#isVerified').checked === true){
-                    obj.verified =  1;
-                } else {
-                    obj.verified =  0;
-                }
-                if (document.querySelector('#isResponsable').checked === true){
-                    obj.responsable =  1;
-                } else {
-                    obj.responsable =  0;
-                }
-                if (document.querySelector('#isSuperviseur').checked === true){
-                    obj.superviseur =  1;
-                } else {
-                    obj.superviseur =  0;
-                }
-                if (document.querySelector('#Statut').checked === true){
-                    obj.statut =  1;
-                } else {
-                    obj.statut =  0;
-                }
-
-
-                var data = JSON.stringify(obj);
-
-                $.ajax({
-                    'url': '{{ path('app_portail') }}snvlt/users/edit-single-user/'+ id_user +'/' + data,
-                    'type': 'POST',
-                    success: function(response) {
-                        let Reponse = JSON.parse(response);
-                        if (Reponse[0].code ==="SUCCESS"){
-                            Swal.fire({
-                                toast: true,
-                                position: "top-end",
-                                background: '#dffbdd',
-                                timer : 3000,
-                                icon: "success",
-                                title: 'Utilisateur modifié avec succes',
-                                showConfirmButton: false
-                            });
-                            initialise();
-                            $("#user_modif_modal .btn-close").click();
-                        } else {
-                            affiche_popup('DESOLE! L\'ENTITE NE PEUT ÊTRE MODIFIEE.');
-                        }
-                    }
-                })
+        function snvAdminFctRattachement(scope, typeService, valeur) {
+            const sels = snvAdminSelects(scope);
+            const entite = document.querySelector(sels.entite);
+            let url = '';
+            if (String(typeService) === '1') {
+                url = SNV_ADMIN_URLS.jsonDirections;
+            } else if (String(typeService) === '2') {
+                url = SNV_ADMIN_URLS.jsonServices;
             }
-
-            function affiche_popup(texte){
-                Swal.fire({
-                    title: texte,
-                    background: '#f8b8c0',
-                    showClass: {
-                        popup: `
-                      animate__animated
-                      animate__fadeInUp
-                      animate__faster
-                    `
-                    },
-                    hideClass: {
-                        popup: `
-                      animate__animated
-                      animate__fadeOutDown
-                      animate__faster
-                    `
+            if (!url) {
+                snvAdminResetEntite(scope);
+                return;
+            }
+            $.ajax({
+                url: url,
+                type: 'POST',
+                success: function (response) {
+                    const rattaEl = document.querySelector(sels.rattachement);
+                    if (!rattaEl || String(rattaEl.value) !== String(typeService)) { return; }
+                    let value = [];
+                    try { value = snvAdminParse(response); } catch (e) { value = []; }
+                    let contenu = '<option value="0">Sélectionnez la structure</option>';
+                    for (let i = 0; i < value.length; i++) {
+                        contenu += '<option value="' + snvAdminEscape(value[i].id) + '">' + snvAdminEscape(value[i].rs) + '</option>';
                     }
+                    if (entite) {
+                        entite.innerHTML = contenu;
+                        entite.value = (valeur === null || valeur === undefined) ? '0' : String(valeur);
+                        entite.dispatchEvent(new Event('change', {bubbles: true}));
+                    }
+                }
+            });
+        }
+        let snvRolePicker = null;
+        function snvRolesRefresh() {
+            const select = document.querySelector('#select_roles');
+            if (!select) { return; }
+            if (snvRolePicker && snvRolePicker.cleanup) { snvRolePicker.cleanup(); }
+            const holder = select.parentNode;
+            const previous = holder.querySelector('.snv-role-picker');
+            if (previous) { previous.remove(); }
+            const panelExisting = document.querySelector('.snv-role-picker-panel');
+            if (panelExisting) { panelExisting.remove(); }
+            select.style.display = 'none';
+            const picker = document.createElement('div');
+            picker.className = 'snv-role-picker';
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'snv-role-picker-btn';
+            const lbl = document.createElement('span'); lbl.className = 'lbl';
+            const cnt = document.createElement('span'); cnt.className = 'cnt';
+            btn.appendChild(lbl); btn.appendChild(cnt);
+            picker.appendChild(btn);
+            const panel = document.createElement('div');
+            panel.className = 'snv-role-picker-panel'; panel.hidden = true;
+            const search = document.createElement('input');
+            search.type = 'text'; search.className = 'snv-role-picker-search'; search.placeholder = 'Rechercher un rôle...';
+            const list = document.createElement('div'); list.className = 'snv-role-picker-list';
+            panel.appendChild(search); panel.appendChild(list);
+            function options() { return Array.from(select.options).filter(function (o) { return o.value && o.value !== '0'; }); }
+            function updateBtn() {
+                const chosen = options().filter(function (o) { return o.selected; });
+                lbl.textContent = chosen.length ? chosen.map(function (o) { return o.textContent; }).join(', ') : 'Sélectionnez un ou plusieurs rôles';
+                cnt.textContent = chosen.length ? String(chosen.length) : '';
+            }
+            function render() {
+                const q = (search.value || '').toLowerCase().trim();
+                list.innerHTML = '';
+                const opts = options().filter(function (o) { return !q || o.textContent.toLowerCase().indexOf(q) !== -1; });
+                if (!opts.length) { const e = document.createElement('div'); e.className = 'snv-role-empty'; e.textContent = 'Aucun rôle trouvé'; list.appendChild(e); return; }
+                opts.forEach(function (opt) {
+                    const row = document.createElement('label'); row.className = 'snv-role-option';
+                    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = opt.selected; cb.value = opt.value;
+                    cb.addEventListener('change', function () { opt.selected = cb.checked; updateBtn(); });
+                    const txt = document.createElement('span'); txt.textContent = opt.textContent;
+                    row.appendChild(cb); row.appendChild(txt); list.appendChild(row);
                 });
             }
+            function closePanel() { panel.hidden = true; if (panel.parentNode !== picker) { picker.appendChild(panel); } }
+            function openPanel() {
+                const r = btn.getBoundingClientRect();
+                document.body.appendChild(panel);
+                panel.style.position = 'fixed'; panel.style.top = (r.bottom + 4) + 'px'; panel.style.left = r.left + 'px'; panel.style.width = Math.max(260, r.width) + 'px';
+                panel.hidden = false; render(); search.focus();
+            }
+            btn.addEventListener('click', function (ev) {
+                ev.stopPropagation(); ev.preventDefault();
+                if (panel.hidden) { openPanel(); } else { closePanel(); }
+            });
+            search.addEventListener('input', render);
+            search.addEventListener('click', function (ev) { ev.stopPropagation(); });
+            list.addEventListener('click', function (ev) { ev.stopPropagation(); });
+            const docClick = function (ev) { if (!panel.hidden && !panel.contains(ev.target) && !btn.contains(ev.target)) { closePanel(); } };
+            document.addEventListener('click', docClick);
+            holder.appendChild(picker);
+            updateBtn();
+            snvRolePicker = { refresh: function () { updateBtn(); render(); }, cleanup: function () { document.removeEventListener('click', docClick); if (panel.parentNode === document.body) { panel.remove(); } } };
+        }
+        function snvRolesSetValue(roles) {
+            const select = document.querySelector('#select_roles');
+            if (!select) { return; }
+            let values = Array.isArray(roles) ? roles.map(String) : (roles ? [String(roles)] : []);
+            Array.from(select.options).forEach(function (o) { o.selected = values.indexOf(String(o.value)) !== -1; });
+            if (snvRolePicker && snvRolePicker.refresh) { snvRolePicker.refresh(); }
+        }
+        function snvAdminFillRoles(isSuper) {
+            const select = document.querySelector('#select_roles');
+            if (!select) { return; }
+            let value = '';
+            if (isSuper === 'OUI' || isSuper === true) {
+                value += '<option value="ROLE_SUPER_ADMIN">ROLE_SUPER_ADMIN</option>';
+            }
+            value += '<option value="ROLE_ADMIN">ROLE_ADMIN</option>';
+            value += '<option value="ROLE_USER">ROLE_USER</option>';
+            value += '<option value="ROLE_MINEF">ROLE_MINEF</option>';
+            value += '<option value="ROLE_DPIF">ROLE_DPIF</option>';
+            value += '<option value="ROLE_DPIF_SAISIE">ROLE_DPIF_SAISIE</option>';
+            value += '<option value="ROLE_EXPLOITANT">ROLE_EXPLOITANT</option>';
+            value += '<option value="ROLE_EXPORTATEUR">ROLE_EXPORTATEUR</option>';
+            value += '<option value="ROLE_INDUSTRIEL">ROLE_INDUSTRIEL</option>';
+            value += '<option value="ROLE_OI">ROLE_OI</option>';
+            value += '<option value="ROLE_COMMERCANT">ROLE_COMMERCANT</option>';
+            value += '<option value="ROLE_DR">ROLE_DR</option>';
+            value += '<option value="ROLE_DDEF">ROLE_DDEF</option>';
+            value += '<option value="ROLE_CEF">ROLE_CEF</option>';
+            value += '<option value="ROLE_PF">ROLE_PF</option>';
+            value += '<option value="ROLE_GESTIONNAIRE">ROLE_GESTIONNAIRE</option>';
+            select.innerHTML = value;
+            select.classList.add('form-select');
+            snvRolesRefresh();
+        }
 
-        })
-
-        // Initialise les valeurs à VIDE
-        function initialise(){
+        // Initialise les valeurs de modification à VIDE
+        function initialise() {
             $('#txt_nom').val('');
             $('#txt_prenom').val('');
             $('#txt_email').val('');
             $('#txt_mobile').val('+225');
             $('#txt_fonction').val('');
-            $('#select_titre').val('0');
-            $('#select_langue').val('0');
-            $('#select_op').val('0');
-            $('#select_entite').val('0');
-            $('#select_groupe').val('0');
-            $('.select_rattachement').val('0');
-            $('.select_d').val('0');
-            document.querySelector("#select_roles").innerHTML = ''
+            snvAdminSetSelect('#select_titre', '0');
+            snvAdminSetSelect('#select_langue', '0');
+            snvAdminSetSelect('#select_op', '0');
+            snvAdminResetEntite('modif');
+            snvAdminSetSelect('#select_groupe', '0');
+            snvAdminSetSelect('#select_rattachement', '0');
+            const ratta = document.querySelector('#select_rattachement');
+            if (ratta) { ratta.style.display = 'none'; }
+            const roles = document.querySelector('#select_roles');
+            if (roles) { roles.innerHTML = ''; }
+            snvRolesRefresh();
+            ['isVerified', 'isActif', 'isResponsable', 'isSuperviseur', 'isNouveau', 'isSodef', 'Statut'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) { el.checked = false; }
+            });
             $('#txt_nom').focus();
-            document.querySelector('#isVerified').checked = false;
-            document.querySelector('#isActif').checked = false;
-            document.querySelector('#isResponsable').checked = false;
-            document.querySelector('#isSuperviseur').checked = false;
-            document.querySelector('#isNouveau').checked = false;
-            document.querySelector('#isSodef').checked = false;
-            document.querySelector('#Statut').checked = false;
         }
+
+        function initialiseAdd() {
+            $('#add_txt_nom').val('');
+            $('#add_txt_prenom').val('');
+            $('#add_txt_email').val('');
+            $('#add_txt_mobile').val('+225');
+            $('#add_txt_fonction').val('');
+            snvAdminSetSelect('#add_select_titre', '0');
+            snvAdminSetSelect('#add_select_langue', '0');
+            snvAdminSetSelect('#add_select_op', '0');
+            snvAdminResetEntite('add');
+            snvAdminSetSelect('#add_select_groupe', '0');
+            snvAdminSetSelect('#add_select_rattachement', '0');
+            const ratta = document.querySelector('#add_select_rattachement');
+            if (ratta) { ratta.style.display = 'none'; }
+            $('#add_txt_nom').focus();
+        }
+
+        // Modifier USER
+        $('#modif_user').on('click', function (ev) {
+            const selectedId = $('#modif_utilisateurs').val();
+            if (!selectedId || selectedId === '0') {
+                ev.preventDefault();
+                ev.stopPropagation();
+                render_toast_value('Veuillez sélectionner un utilisateur', 0);
+                return;
+            }
+            id_user = selectedId;
+            initialise();
+            document.querySelector('#select_roles').innerHTML = '<option value="0" class="text-primary">Chargement des Rôles</option>';
+            snvRolesRefresh();
+            $.ajax({
+                url: SNV_ADMIN_URLS.searchUser + id_user,
+                type: 'POST',
+                success: function (response) {
+                    let infos = [];
+                    try { infos = snvAdminParse(response); } catch (e) { infos = []; }
+                    if (!infos || infos.length === 0) {
+                        render_toast_value('Utilisateur introuvable', 0);
+                        return;
+                    }
+                    const info = infos[0];
+                    snvAdminFillRoles(info.isSuper);
+                    $('#txt_nom').val(info.nom || '');
+                    $('#txt_prenom').val(info.prenom || '');
+                    $('#txt_email').val(info.email || '');
+                    $('#txt_fonction').val(info.fonction || '');
+                    $('#txt_mobile').val(info.mobile || '');
+                    snvAdminSetSelect('#select_groupe', info.groupe || '0');
+                    snvAdminSetSelect('#select_op', info.code_op || '0');
+                    snvAdminSetSelect('#select_langue', info.locale || '0');
+                    snvAdminSetSelect('#select_titre', info.titre || '0');
+                    let roles = info.roles || [];
+                    if (!Array.isArray(roles)) { roles = roles ? [roles] : []; }
+                    snvRolesSetValue(roles);
+                    document.querySelector('#isResponsable').checked = !!info.responsable;
+                    document.querySelector('#isSuperviseur').checked = !!info.superviseur;
+                    document.querySelector('#isActif').checked = !!info.actif;
+                    document.querySelector('#isVerified').checked = !!info.verified;
+                    document.querySelector('#isNouveau').checked = !!info.nouveau;
+                    document.querySelector('#isSodef').checked = !!info.sodef;
+                    document.querySelector('#Statut').checked = !!info.statut;
+                    snvAdminGetStructure('modif', $('#select_op').val(), info.entite || '0');
+                    if (info.code_direction && String(info.code_direction) !== '0') {
+                        if (info.code_service && String(info.code_service) !== '0') {
+                            snvAdminSetSelect('#select_rattachement', '2');
+                            snvAdminFctRattachement('modif', '2', info.code_service);
+                        } else {
+                            snvAdminSetSelect('#select_rattachement', '1');
+                            snvAdminFctRattachement('modif', '1', info.code_direction);
+                        }
+                    }
+                }
+            });
+        });
+
+        $('#select_rattachement').on('change', function () {
+            if (snvAdminProgrammatic) { return; }
+            snvAdminFctRattachement('modif', this.value, '0');
+        });
+        $('#select_op').on('change', function () {
+            if (snvAdminProgrammatic) { return; }
+            snvAdminGetStructure('modif', this.value, '0');
+        });
+        $('#add_select_rattachement').on('change', function () {
+            if (snvAdminProgrammatic) { return; }
+            snvAdminFctRattachement('add', this.value, '0');
+        });
+        $('#add_select_op').on('change', function () {
+            if (snvAdminProgrammatic) { return; }
+            snvAdminGetStructure('add', this.value, '0');
+        });
+
+        $('.btn_mdp').on('click', function () {
+            if (!id_user || id_user === '0') {
+                render_toast_value('Veuillez sélectionner un utilisateur', 0);
+                return;
+            }
+            $.ajax({
+                url: SNV_ADMIN_URLS.resetPwd + id_user,
+                type: 'POST',
+                success: function (response) {
+                    let Reponse = [];
+                    try { Reponse = snvAdminParse(response); } catch (e) { Reponse = []; }
+                    if (Reponse[0] && Reponse[0].json_code === true) {
+                        Swal.fire("NOUVEAU CODE UTILISATEUR : " + String(Reponse[0].code).toUpperCase());
+                    } else {
+                        snvAdminAlert('DESOLE! LE MOT DE PASSE NE PEUT ETRE CHANGE.');
+                    }
+                }
+            });
+        });
+
+        $('.btn_save_edit').on('click', function () {
+            if ($('#txt_nom').val().trim() === '') {
+                render_toast_value('Le nom est obligatoire', 0);
+            } else if ($('#txt_prenom').val().trim() === '') {
+                render_toast_value('Le prénom est obligatoire', 0);
+            } else if ($('#txt_email').val().trim() === '') {
+                render_toast_value("L'email est obligatoire", 0);
+            } else if ($('#txt_mobile').val().trim() === '' || $('#txt_mobile').val().trim().length < 8) {
+                render_toast_value('Le téléphone est obligatoire', 0);
+            } else if ($('#select_titre').val() === '0') {
+                render_toast_value('Le titre est obligatoire', 0);
+            } else if ($('#select_op').val() === '0') {
+                render_toast_value('Le Type Opérateur est obligatoire', 0);
+            } else if ($('#select_entite').val() === '0') {
+                render_toast_value('La structure est obligatoire', 0);
+            } else if (!$('#select_groupe').val() || $('#select_groupe').val() === '0') {
+                render_toast_value('Le groupe est obligatoire', 0);
+            } else if ($('#select_langue').val() === '0') {
+                render_toast_value('La langue est obligatoire', 0);
+            } else {
+                const obj = {};
+                obj.nom = $('#txt_nom').val();
+                obj.prenoms = $('#txt_prenom').val();
+                obj.email = $('#txt_email').val();
+                obj.mobile = $('#txt_mobile').val();
+                obj.titre = $('#select_titre').val();
+                obj.groupe = $('#select_groupe').val();
+                obj.langue = $('#select_langue').val();
+                obj.op = $('#select_op').val();
+                obj.entite = $('#select_entite').val();
+                obj.fonction = $('#txt_fonction').val();
+                obj.rattachement = $('#select_rattachement').val();
+                let roles = $('#select_roles').val();
+                obj.roles = Array.isArray(roles) ? roles : (roles ? [roles] : []);
+                obj.sodef = document.querySelector('#isSodef').checked ? 1 : 0;
+                obj.nouveau = document.querySelector('#isNouveau').checked ? 1 : 0;
+                obj.actif = document.querySelector('#isActif').checked ? 1 : 0;
+                obj.verified = document.querySelector('#isVerified').checked ? 1 : 0;
+                obj.responsable = document.querySelector('#isResponsable').checked ? 1 : 0;
+                obj.superviseur = document.querySelector('#isSuperviseur').checked ? 1 : 0;
+                obj.statut = document.querySelector('#Statut').checked ? 1 : 0;
+                const data = JSON.stringify(obj);
+                const btn = this;
+                btn.style.pointerEvents = 'none';
+                $.ajax({
+                    url: SNV_ADMIN_URLS.editUser + id_user + '/' + data,
+                    type: 'POST',
+                    success: function (response) {
+                        btn.style.pointerEvents = '';
+                        let Reponse = null;
+                        try { Reponse = snvAdminParse(response); } catch (e) { Reponse = response; }
+                        const result = Array.isArray(Reponse) ? Reponse[0] : Reponse;
+                        if (result && result.code === 'SUCCESS') {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                background: '#dffbdd',
+                                timer: 3000,
+                                icon: 'success',
+                                title: 'Utilisateur modifié avec succès',
+                                showConfirmButton: false
+                            });
+                            initialise();
+                            snvAdminCloseModal('user_modif_modal');
+                        } else {
+                            snvAdminAlert(typeof Reponse === 'string' ? Reponse : "DESOLE! L'ENTITE NE PEUT ÊTRE MODIFIEE.");
+                        }
+                    },
+                    error: function () {
+                        btn.style.pointerEvents = '';
+                        snvAdminAlert('Erreur lors de la modification de l\'utilisateur.');
+                    }
+                });
+            }
+        });
+
+        $('.btn_save_add_user').on('click', function () {
+            if ($('#add_txt_nom').val().trim() === '') {
+                render_toast_value('Le nom est obligatoire', 0);
+            } else if ($('#add_txt_prenom').val().trim() === '') {
+                render_toast_value('Le prénom est obligatoire', 0);
+            } else if ($('#add_txt_email').val().trim() === '') {
+                render_toast_value("L'email est obligatoire", 0);
+            } else if ($('#add_txt_mobile').val().trim() === '' || $('#add_txt_mobile').val().trim().length < 8) {
+                render_toast_value('Le téléphone est obligatoire', 0);
+            } else if ($('#add_select_titre').val() === '0') {
+                render_toast_value('Le titre est obligatoire', 0);
+            } else if ($('#add_select_op').val() === '0') {
+                render_toast_value('Le Type Opérateur est obligatoire', 0);
+            } else if ($('#add_select_entite').val() === '0') {
+                render_toast_value('La structure est obligatoire', 0);
+            } else if (!$('#add_select_groupe').val() || $('#add_select_groupe').val() === '0') {
+                render_toast_value('Le groupe est obligatoire', 0);
+            } else if ($('#add_select_langue').val() === '0') {
+                render_toast_value('La langue est obligatoire', 0);
+            } else {
+                const obj = {};
+                obj.nom = $('#add_txt_nom').val();
+                obj.prenoms = $('#add_txt_prenom').val();
+                obj.email = $('#add_txt_email').val();
+                obj.mobile = $('#add_txt_mobile').val();
+                obj.titre = $('#add_select_titre').val();
+                obj.groupe = $('#add_select_groupe').val();
+                obj.langue = $('#add_select_langue').val();
+                obj.op = $('#add_select_op').val();
+                obj.entite = $('#add_select_entite').val();
+                obj.fonction = $('#add_txt_fonction').val();
+                obj.rattachement = $('#add_select_rattachement').val();
+                const data = JSON.stringify(obj);
+                const btn = this;
+                btn.style.pointerEvents = 'none';
+                $.ajax({
+                    url: SNV_ADMIN_URLS.createUser + data,
+                    type: 'POST',
+                    success: function (response) {
+                        btn.style.pointerEvents = '';
+                        let Reponse = null;
+                        try { Reponse = snvAdminParse(response); } catch (e) { Reponse = null; }
+                        if (Array.isArray(Reponse)) { Reponse = Reponse[0]; }
+                        if (Reponse && (Reponse.code === 1 || Reponse.code === 3)) {
+                            const pwd = snvAdminEscape(Reponse.result || '');
+                            Swal.fire({
+                                title: Reponse.code === 1 ? 'Utilisateur créé avec succès' : 'Compte créé, email non envoyé',
+                                icon: Reponse.code === 1 ? 'success' : 'info',
+                                html: '<p>Mot de passe provisoire</p><h3 class="text-danger">' + pwd + '</h3><p class="small">' + snvAdminEscape(Reponse.msg || '') + '</p>'
+                            });
+                            initialiseAdd();
+                        } else {
+                            snvAdminAlert((Reponse && Reponse.msg) ? Reponse.msg : 'Désolé! Le compte n\'a pas été créé.');
+                        }
+                    },
+                    error: function () {
+                        btn.style.pointerEvents = '';
+                        snvAdminAlert('Erreur lors de la création de l\'utilisateur.');
+                    }
+                });
+            }
+        });
+
+        $('#user_add_modal').on('shown.bs.modal', function () {
+            initialiseAdd();
+        });
     </script>
+    {% include '_snvlt_select_filter.html.twig' %}
 {% endblock %}

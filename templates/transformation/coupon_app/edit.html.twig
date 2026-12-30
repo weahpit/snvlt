@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/tag.png') }}" alt="coupons">  {% trans %}Ajouter un Coupon{% endtrans %}
     </h2>
 {% endblock %}
@@ -20,6 +20,7 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
     <link
             rel="stylesheet"
@@ -30,9 +31,9 @@
     <link rel="shortcut icon" href="{{ asset('assets/icons/drapeauci.ico') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
-    <section class="section">
+    <section class="section snv-page">
 
-        <div class="card">
+        <div class="card snv-card">
             <p class="text-danger m-2 alert-success">Générez en premier le coupon puis associer la documentation souhaitée</p>
             <div class="card-body">
                 <div class="d-inline-flex"><h4>coupon N° </h4> <span class="text-center alert-danger txt_coupon" style="border: red 1px solid;color: red;font-weight: bold;min-width: 100px;margin-left: 10px;">{{ le_coupon.codeCoupon }}</span></div>

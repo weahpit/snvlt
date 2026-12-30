@@ -100,17 +100,13 @@ class InventaireForestierController extends AbstractController
                         if ($form->isSubmitted() && $form->isValid()) {
 
                             if ($this->isGranted('ROLE_EXPLOITANT') or $this->isGranted('ROLE_MINEF') or $this->isGranted('ROLE_ADMIN')){
+                                $attributionChoisie = $form->get('code_attribution')->getData();
                                 if ($this->isGranted('ROLE_EXPLOITANT')){
-                                    $donnees_attibution = $registry->getRepository(Attribution::class)->findBy(['code_exploitant'=>$user->getCodeexploitant()]);
+                                    $exp = $user->getCodeexploitant();
                                 } else {
-                                    $attri =(int) $form->get('code_attribution')->getViewData();
-                                    //dd($attri);
-                                    if($attri > 0){
-                                        $exp=$registry->getRepository(Attribution::class)->find($attri)->getCodeExploitant();
-                                        $donnees_attibution = $registry->getRepository(Attribution::class)->findBy(['code_exploitant'=>$exp]);
-                                    }
-
+                                    $exp = $attributionChoisie ? $attributionChoisie->getCodeExploitant() : null;
                                 }
+                                $donnees_attibution = $exp ? $registry->getRepository(Attribution::class)->findBy(['code_exploitant'=>$exp]) : [];
                                 if($donnees_attibution){
                                     foreach ($donnees_attibution as $att){
                                         $donnees_fiches = $registry->getRepository(FicheProspection::class)->findBy(['code_attribution'=>$att]);
@@ -142,7 +138,10 @@ class InventaireForestierController extends AbstractController
 
                             $fichier = $form->get('fichier')->getData();
                             //dd($form->get('code_attribution')->getData());
-                            $attribution = $registry->getRepository(Attribution::class)->find($form->get('code_attribution')->getData());
+                            $attribution = $form->get('code_attribution')->getData();
+                            if (!$attribution) {
+                                $attribution = $attributionChoisie ?? null;
+                            }
                             if ($fichier) {$originalFilename = pathinfo($fichier->getClientOriginalName(), PATHINFO_FILENAME);
                                 // this is needed to safely include the file name as part of the URL
                                 $safeFilename = $this->slugger->slug($originalFilename);
@@ -174,8 +173,7 @@ class InventaireForestierController extends AbstractController
                             if ($this->isGranted('ROLE_EXPLOITANT')){
                                 $fiche_prospection->setCodeExploitant($user->getCodeexploitant());
                             } else {
-                                //dd($exp);
-                                $fiche_prospection->setCodeExploitant($exp);
+                                $fiche_prospection->setCodeExploitant($attribution ? $attribution->getCodeExploitant() : $exp);
                             }
 
 
@@ -203,7 +201,9 @@ class InventaireForestierController extends AbstractController
                                     'mes_attributions' => $mes_attributions,
                                     'liste_parent' => $permissions,
                                     'form'=>$form->createView(),
-                                    'operateurs'=>$this->registry->getRepository(Exploitant::class)->findAll()
+                                    'operateurs'=>$this->registry->getRepository(Exploitant::class)->findAll(),
+                                    'selected_attribution' => $attribution ? $attribution->getId() : ($id_attribution ?: 0),
+                                    'selected_exploitant' => ($attribution && $attribution->getCodeExploitant()) ? $attribution->getCodeExploitant()->getId() : 0
                                 ]);
                         }
                     } else {
@@ -284,15 +284,23 @@ class InventaireForestierController extends AbstractController
                 $code_groupe = $user->getCodeGroupe()->getId();
 
                 $inventaire_temp = array();
-                if ($user->getCodeexploitant()){
+                $id_attribution = (int) ($request->request->get('id_attribution') ?? $request->query->get('id_attribution') ?? 0);
+                $isAdmin = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_MINEF');
+                $fiche = null;
+
+                if ($isAdmin && $id_attribution > 0) {
+                    $attribution = $registry->getRepository(Attribution::class)->find($id_attribution);
+                    if ($attribution) {
+                        $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_attribution' => $attribution], ['id' => 'DESC']);
+                    }
+                } elseif ($user->getCodeexploitant()){
                     $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_exploitant'=>$user->getCodeexploitant()], ['id'=>'DESC']);
                 } else {
                     $fiche = $registry->getRepository(FicheProspectionFc::class)->findOneBy(['userid'=>$user->getId()], ['id'=>'DESC']);
-                        //dd($fiche);
                 }
 
                 if($fiche){
-                    if ($user->getCodeexploitant()){
+                    if ($fiche instanceof FicheProspection){
                         $donnees_temp =  $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichep'=>$fiche], ['id'=>'ASC']);
                     }else {
                         $donnees_temp =  $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichefc'=>$fiche], ['id'=>'ASC']);
@@ -305,7 +313,7 @@ class InventaireForestierController extends AbstractController
                         if ($nom_essence){
                             $essence = $nom_essence->getNomVernaculaire();
                         }
-                        if ($user->getCodeexploitant()){
+                        if ($fiche instanceof FicheProspection){
                             $code =  $fiche->getCodeAttribution()->getId();
                         }else {
                             $code =  $fiche->getCodeForet()->getId();
@@ -395,143 +403,140 @@ class InventaireForestierController extends AbstractController
         if (!$request->getSession()->has('user_session') or !$this->getUser() or !$this->getUser()) {
             return $this->redirectToRoute('app_login');
         } else {
-            if ($this->isGranted('ROLE_EXPLOITANT')) {
+            if ($this->isGranted('ROLE_EXPLOITANT') or $this->isGranted('ROLE_ADMIN') or $this->isGranted('ROLE_MINEF')) {
                 $user = $userRepository->find($this->getUser());
                 $code_groupe = $user->getCodeGroupe()->getId();
 
                 $inventaire_temp = array();
-                $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_exploitant'=>$user->getCodeexploitant()], ['id'=>'DESC']);
+                $id_attribution = (int) ($request->request->get('id_attribution') ?? $request->query->get('id_attribution') ?? 0);
+                $fiche = null;
 
-                if($fiche){
-                    $donnees_temp =  $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichep'=>$fiche]);
-                    $hesErreurs = false;
-                    foreach ($donnees_temp as $donnee){
-                        if ($donnee->isHasError()){
-                            $hesErreurs = true;
-                        }
+                if (($this->isGranted('ROLE_ADMIN') or $this->isGranted('ROLE_MINEF')) && $id_attribution > 0) {
+                    $attribution = $registry->getRepository(Attribution::class)->find($id_attribution);
+                    if ($attribution) {
+                        $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_attribution' => $attribution], ['id' => 'DESC']);
                     }
-
-                    if (!$hesErreurs){
-                        foreach ($donnees_temp as $donnee){
-
-                            $essence = $registry->getRepository(Essence::class)->findOneBy(['numero_essence'=>$donnee->getCodeEssence()]);
-                            $foret = $registry->getRepository(Foret::class)->findOneBy(['numero_foret'=>$donnee->getForet()]);
-                            $zone = $registry->getRepository(ZoneHemispherique::class)->findOneBy(['zone'=>$donnee->getZoneH()]);
-
-                            // crée une ligne inventaire
-                            $tbl_inventaire = new InventaireForestier();
-
-                            $tbl_inventaire->setCodeEssence($essence);
-                            $tbl_inventaire->setCodeForet($foret);
-
-                            $tbl_inventaire->setCreatedAt(new \DateTimeImmutable());
-                            $tbl_inventaire->setCreatedBy($user);
-                            $tbl_inventaire->setLng($donnee->getLng());
-                            $tbl_inventaire->setDm($donnee->getDm());
-                            $tbl_inventaire->setVolume($donnee->getVolume());
-
-                            $tbl_inventaire->setX($donnee->getX());
-                            $tbl_inventaire->setY($donnee->getY());
-                            $tbl_inventaire->setZoneh($zone);
-                            $tbl_inventaire->setNumeroArbre($donnee->getNumero());
-
-                            $tbl_inventaire->setValide(true);
-
-                            $tbl_inventaire->setLac($donnee->isLac());
-                            $tbl_inventaire->setStatut($donnee->getStatut());
-                            $tbl_inventaire->setCodeFicheProspection($fiche);
-
-
-                            $registry->getManager()->persist($tbl_inventaire);
-
-                        }
-
-                        foreach ($donnees_temp as $donnee){
-                            $registry->getManager()->remove($donnee);
-                        }
-
-                        $fiche->setValide(false);
-                        $registry->getManager()->persist($fiche);
-
-                        $registry->getManager()->flush();
-
-
-
-                        //Envoi d'une notification aux utilisateurs utilisant le menu <<VALIDATION LAAC>>
-
-                        /*$menu_lac = $registry->getRepository(Menu::class)->findOneBy(['classname_menu'=>'admin_validation_lac']);
-                        if ($menu_lac){*/
-                            // Recherche tous les groupes qui utilisent ce menu
-                            $critere = 'admin_validation_lac';
-                            $liste_groupe = $registry->getRepository(MenuPermission::class)->findBy(['classname_menu'=>$critere]);
-                            //dd($liste_groupe);
-                            foreach ($liste_groupe as $groupe_permission){
-                                $groupe = $registry->getRepository(Groupe::class)->find($groupe_permission->getCodeGroupe());
-                                // Cherche les utilisateurs du groupe
-                                $liste_users = $registry->getRepository(User::class)->findBy(['code_groupe'=>$groupe]);
-                                //dd($liste_users);
-                                foreach($liste_users as $utilisateur){
-
-                                    $sujet = "LAAC ". $fiche->getCodeAttribution()->getCodeForet()->getDenomination() ." A VALIDER";
-
-                                    $message = " la structure " . $fiche->getCodeExploitant()->getSigle() . " vous a envoyé son inventaire forestier pour validation en relation avec la forêt dénommée ". $fiche->getCodeAttribution()->getCodeForet()->getDenomination();
-
-                                    // envoi d'une notification App à l'administration
-                                        $this->utils->envoiNotification(
-                                            $registry,
-                                            $sujet,
-                                            $message,
-                                            $utilisateur,
-                                            $user->getId(),
-                                            'infos_admin_fiche_lac',
-                                            'INVENTAIRE_FORESTIER',
-                                            $fiche->getId()
-                                        );
-
-                                    // envoi d'un email
-                                   /* $this->utils->sendEmail(
-                                        $utilisateur->getEmail(),
-                                        $sujet,
-                                        $message
-                                    );*/
-
-                                    if ($utilisateur->getEmail()) {
-                                        $this->utils->sendTemplatedMessage(
-                                            $utilisateur->getEmail(),
-                                            $sujet,
-                                            'emails/lac.html.twig',
-                                            [
-                                                'message' => $message,
-                                                'utilisateur' => $utilisateur
-                                            ]
-                                        );
-                                    }
-
-                                }
-                            }
-                        /*}*/
-
-                        $inventaire_temp[] = array(
-                            'code'=>'SUCCESS',
-                            'numero_fiche'=>$fiche->getId()
-                        );
-
-                    } else {
-                        $inventaire_temp[] = array(
-                            'code'=>'FILE_ERROR'
-                        );
-                    }
-
+                } elseif ($user->getCodeexploitant()) {
+                    $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_exploitant' => $user->getCodeexploitant()], ['id' => 'DESC']);
                 }
 
+                if ($fiche) {
+                    $code = $this->integrerInventaireTemp($fiche, $user, $registry);
+                    if ($code === 'SUCCESS') {
+                        $inventaire_temp[] = array(
+                            'code' => 'SUCCESS',
+                            'numero_fiche' => $fiche->getId()
+                        );
+                    } elseif ($code === 'FILE_ERROR') {
+                        $inventaire_temp[] = array(
+                            'code' => 'FILE_ERROR'
+                        );
+                    }
+                }
 
-                return  new JsonResponse(json_encode($inventaire_temp));
+                return new JsonResponse(json_encode($inventaire_temp));
 
             } else {
                 return $this->redirectToRoute('app_no_permission_user_active');
             }
 
         }
+    }
+
+    /**
+     * Intègre les lignes temporaires d'une fiche de prospection dans l'inventaire forestier.
+     * Retourne SUCCESS, FILE_ERROR ou EMPTY.
+     */
+    private function integrerInventaireTemp(FicheProspection $fiche, User $user, ManagerRegistry $registry): string
+    {
+        $donnees_temp = $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichep' => $fiche]);
+        if (!$donnees_temp) {
+            return 'EMPTY';
+        }
+
+        $hesErreurs = false;
+        foreach ($donnees_temp as $donnee) {
+            if ($donnee->isHasError()) {
+                $hesErreurs = true;
+                break;
+            }
+        }
+
+        if ($hesErreurs) {
+            return 'FILE_ERROR';
+        }
+
+        foreach ($donnees_temp as $donnee) {
+            $essence = $registry->getRepository(Essence::class)->findOneBy(['numero_essence' => $donnee->getCodeEssence()]);
+            $foret = $registry->getRepository(Foret::class)->findOneBy(['numero_foret' => $donnee->getForet()]);
+            $zone = $registry->getRepository(ZoneHemispherique::class)->findOneBy(['zone' => $donnee->getZoneH()]);
+
+            $tbl_inventaire = new InventaireForestier();
+            $tbl_inventaire->setCodeEssence($essence);
+            $tbl_inventaire->setCodeForet($foret);
+            $tbl_inventaire->setCreatedAt(new \DateTimeImmutable());
+            $tbl_inventaire->setCreatedBy($user);
+            $tbl_inventaire->setLng($donnee->getLng());
+            $tbl_inventaire->setDm($donnee->getDm());
+            $tbl_inventaire->setVolume($donnee->getVolume());
+            $tbl_inventaire->setX($donnee->getX());
+            $tbl_inventaire->setY($donnee->getY());
+            $tbl_inventaire->setZoneh($zone);
+            $tbl_inventaire->setNumeroArbre($donnee->getNumero());
+            $tbl_inventaire->setValide(true);
+            $tbl_inventaire->setLac($donnee->isLac());
+            $tbl_inventaire->setStatut($donnee->getStatut());
+            $tbl_inventaire->setCodeFicheProspection($fiche);
+            $registry->getManager()->persist($tbl_inventaire);
+        }
+
+        foreach ($donnees_temp as $donnee) {
+            $registry->getManager()->remove($donnee);
+        }
+
+        $fiche->setValide(false);
+        $registry->getManager()->persist($fiche);
+        $registry->getManager()->flush();
+
+        // Notification aux utilisateurs chargés de la validation des LAAC.
+        $liste_groupe = $registry->getRepository(MenuPermission::class)->findBy(['classname_menu' => 'admin_validation_lac']);
+        foreach ($liste_groupe as $groupe_permission) {
+            $groupe = $registry->getRepository(Groupe::class)->find($groupe_permission->getCodeGroupe());
+            if (!$groupe) {
+                continue;
+            }
+            $liste_users = $registry->getRepository(User::class)->findBy(['code_groupe' => $groupe]);
+            foreach ($liste_users as $utilisateur) {
+                $sujet = "LAAC " . $fiche->getCodeAttribution()->getCodeForet()->getDenomination() . " A VALIDER";
+                $sigle = $fiche->getCodeExploitant() ? ($fiche->getCodeExploitant()->getSigle() ?: $fiche->getCodeExploitant()->getRaisonSocialeExploitant()) : '';
+                $message = " la structure " . $sigle . " vous a envoyé son inventaire forestier pour validation en relation avec la forêt dénommée " . $fiche->getCodeAttribution()->getCodeForet()->getDenomination();
+
+                $this->utils->envoiNotification(
+                    $registry,
+                    $sujet,
+                    $message,
+                    $utilisateur,
+                    $user->getId(),
+                    'infos_admin_fiche_lac',
+                    'INVENTAIRE_FORESTIER',
+                    $fiche->getId()
+                );
+
+                if ($utilisateur->getEmail()) {
+                    $this->utils->sendTemplatedMessage(
+                        $utilisateur->getEmail(),
+                        $sujet,
+                        'emails/lac.html.twig',
+                        [
+                            'message' => $message,
+                            'utilisateur' => $utilisateur
+                        ]
+                    );
+                }
+            }
+        }
+
+        return 'SUCCESS';
     }
 
     #[Route('snvlt/admin/prospect/check/', name: 'app_inventaire_check')]
@@ -552,14 +557,23 @@ class InventaireForestierController extends AbstractController
 
                     $inventaire_temp = array();
 
-                    if ($user->getCodeexploitant()){
+                    $id_attribution = (int) ($request->request->get('id_attribution') ?? $request->query->get('id_attribution') ?? 0);
+                    $isAdmin = $this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_MINEF');
+                    $fiche = null;
+
+                    if ($isAdmin && $id_attribution > 0) {
+                        $attribution = $registry->getRepository(Attribution::class)->find($id_attribution);
+                        if ($attribution) {
+                            $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_attribution' => $attribution], ['id' => 'DESC']);
+                        }
+                    } elseif ($user->getCodeexploitant()){
                         $fiche = $registry->getRepository(FicheProspection::class)->findOneBy(['code_exploitant'=>$user->getCodeexploitant()], ['id'=>'DESC']);
                     } else {
                         $fiche = $registry->getRepository(FicheProspectionFc::class)->findOneBy(['userid'=>$user], ['id'=>'DESC']);
                     }
 
                     if($fiche){
-                        if ($user->getCodeexploitant()){
+                        if ($fiche instanceof FicheProspection){
                             $donnees_temp =  $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichep'=>$fiche]);
                         }else{
                             $donnees_temp =  $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichefc'=>$fiche]);
@@ -1106,6 +1120,86 @@ class InventaireForestierController extends AbstractController
                 $user = $userRepository->find($this->getUser());
                 $code_groupe = $user->getCodeGroupe()->getId();
 
+                $fiche_prospection = new FicheProspection();
+                $form = $this->createForm(FicheInvType::class, $fiche_prospection);
+                $form->handleRequest($request);
+
+                if ($form->isSubmitted() && $form->isValid()) {
+                    $attribution = $form->get('code_attribution')->getData();
+                    if ($attribution) {
+                        // Nettoie les anciennes fiches non validées de cette attribution.
+                        $anciennesFiches = $registry->getRepository(FicheProspection::class)->findBy(['code_attribution' => $attribution]);
+                        foreach ($anciennesFiches as $ancienneFiche) {
+                            foreach ($registry->getRepository(ProspectionTemp::class)->findBy(['code_fichep' => $ancienneFiche]) as $temp) {
+                                $registry->getManager()->remove($temp);
+                            }
+                            if ($ancienneFiche->getInventaireForestiers()->count() == 0) {
+                                $registry->getManager()->remove($ancienneFiche);
+                            }
+                        }
+                        $registry->getManager()->flush();
+
+                        $fichier = $form->get('fichier')->getData();
+                        if ($fichier) {
+                            $originalFilename = pathinfo($fichier->getClientOriginalName(), PATHINFO_FILENAME);
+                            $newFilename = $this->utils->uniqidReal(30) . '.' . $fichier->guessExtension();
+                            try {
+                                $fichier->move($this->getParameter('prospections_csv_directory'), $newFilename);
+                                $fiche_prospection->setFichier($newFilename);
+                                $fiche_prospection->setLienComplet($this->getParameter('prospections_csv_directory') . '/' . $newFilename);
+                            } catch (FileException $e) {
+                                $this->addFlash('danger', 'Le fichier n’a pas pu être enregistré.');
+                            }
+                        }
+
+                        $fiche_prospection->setCreatedAt(new \DateTimeImmutable());
+                        $fiche_prospection->setCreatedBy($user);
+                        $fiche_prospection->setCodeAttribution($attribution);
+                        $fiche_prospection->setCodeExploitant($attribution->getCodeExploitant());
+
+                        $manager = $registry->getManager();
+                        $manager->persist($fiche_prospection);
+                        $manager->flush();
+
+                        if ($fiche_prospection->getLienComplet()) {
+                            $addProspectionEvent = new AddFicheProspectionEvent($fiche_prospection);
+                            $this->dispatcher->dispatch($addProspectionEvent, AddFicheProspectionEvent::ADD_FICHE_PROSPECTION_EVENT);
+
+                            $temps = $registry->getRepository(ProspectionTemp::class)->findBy(['code_fichep' => $fiche_prospection]);
+                            $hasErrors = false;
+                            foreach ($temps as $temp) {
+                                if ($temp->isHasError()) {
+                                    $hasErrors = true;
+                                    break;
+                                }
+                            }
+
+                            if (!$temps) {
+                                $this->addFlash('danger', 'Aucune ligne n’a été lue dans le fichier CSV.');
+                            } elseif ($hasErrors) {
+                                $this->addFlash('warning', 'Le fichier contient des erreurs. Corrigez les lignes signalées puis rechargez-le.');
+                            } else {
+                                $resultat = $this->integrerInventaireTemp($fiche_prospection, $user, $registry);
+                                if ($resultat === 'SUCCESS') {
+                                    $this->addFlash('success', 'La LAAC a été chargée pour ' . ($attribution->getCodeExploitant() ? ($attribution->getCodeExploitant()->getSigle() ?: $attribution->getCodeExploitant()->getRaisonSocialeExploitant()) : 'l’exploitant') . '.');
+                                } else {
+                                    $this->addFlash('danger', 'Le chargement de la LAAC a échoué.');
+                                }
+                            }
+                        }
+                    }
+                    return $this->redirectToRoute('app_inventaires_admin', ['id_attribution' => $attribution ? $attribution->getId() : 0]);
+                }
+
+                $selectedAttribution = (int) $request->query->get('id_attribution', 0);
+                $selectedExploitant = 0;
+                if ($selectedAttribution > 0) {
+                    $attSel = $registry->getRepository(Attribution::class)->find($selectedAttribution);
+                    if ($attSel && $attSel->getCodeExploitant()) {
+                        $selectedExploitant = $attSel->getCodeExploitant()->getId();
+                    }
+                }
+
                 return $this->render('administration/inventaire_forestier/inventaire_admin.html.twig',
                     [
                         'liste_menus' => $menus->findOnlyParent(),
@@ -1116,7 +1210,10 @@ class InventaireForestierController extends AbstractController
                         'liste_parent' => $permissions,
                         'essences'=>$registry->getRepository(Essence::class)->findAll(),
                         'zones'=>$registry->getRepository(ZoneHemispherique::class)->findAll(),
-                        'exploitants'=>$registry->getRepository(Exploitant::class)->findAll()
+                        'exploitants'=>$registry->getRepository(Exploitant::class)->findAll(),
+                        'form' => $form->createView(),
+                        'selected_attribution' => $selectedAttribution,
+                        'selected_exploitant' => $selectedExploitant
                     ]);
           }
         }

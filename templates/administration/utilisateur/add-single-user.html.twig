@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/user_profile.png') }}"  alt="{% trans %}users{% endtrans %}">  Ajouter un utilisateur
     </h2>
 {% endblock %}
@@ -19,6 +19,7 @@
 
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
 
 
     <link
@@ -30,7 +31,7 @@
     <link rel="shortcut icon" href="{{ asset('assets/icons/drapeauci.ico') }}" />
 
 
-    <section class="section">
+    <section class="section snv-page">
         <div class="card" style="background: linear-gradient(#457551,#2f4d52);">
             <div class=" p-1 d-inline-flex" style="background: #0C9A9A;border: 1px solid #0C9A9A;float: right;">
             <a href="{{ path('app_utilisateur') }}" class="bg-danger p-2 me-2 text-white font-weight-light"><i class="mdi mdi-backspace" style="font-size: 18px;margin-right: 10px;"></i>{% trans %}Back to list{% endtrans %}</a>

@@ -5,420 +5,760 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="reprise">  Reprises annuelles d'activités
-    </h2>
-    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
-            <a class="btn btn-outline-primary font-weight-light p-1 mt-1" style="font-size: 16px;" href="{{ path('reprise.edit') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 20px;"></i>Ajouter</a>
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-refresh"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Reprises annuelles d'activités</h2>
+                <p class="snv-hero-sub">Suivez et pilotez les reprises d'exploitation forestière de l'exercice en cours.</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('reprise.edit') }}">
+                <i class="mdi mdi-plus-circle-outline"></i> Ajouter une reprise
+            </a>
         </div>
     </div>
 {% endblock %}
 
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
 
 {% block page_content %}
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
-    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
-    <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css" />
-    <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
 
-    <section class="section bg-white p-2" style="border-top: #446247 3px solid;">
-        <div class="p-2 border border-light border-1 div_contenu">
+    <style>
+        .snv-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:18px;color:#fff;box-shadow:0 12px 28px rgba(15,60,35,.18);margin-bottom:18px;position:relative;overflow:hidden}
+        .snv-hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.10)}
+        .snv-hero-green{background:linear-gradient(120deg,#14532d 0%,#1f7a45 55%,#3fa56b 100%)}
+        .snv-hero-blue{background:linear-gradient(120deg,#0f2f57 0%,#155e9b 55%,#2f8bc9 100%)}
+        .snv-hero-left{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+        .snv-hero-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);font-size:30px;color:#fff;flex:none}
+        .snv-hero-title{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.2px;color:#fff}
+        .snv-hero-sub{margin:4px 0 0;font-size:.86rem;color:rgba(255,255,255,.82)}
+        .snv-hero-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+        .snv-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;text-decoration:none}
+        .snv-btn:hover{transform:translateY(-1px);text-decoration:none}
+        .snv-btn i{font-size:18px;line-height:1}
+        .snv-btn-light{background:#fff;color:#14532d;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+        .snv-btn-light:hover{color:#0b3b20}
+        .snv-btn-primary{background:#1f7a45;color:#fff}
+        .snv-btn-primary:hover{background:#176338;color:#fff}
+        .snv-btn-ghost{background:#f1f5f2;color:#14532d;border:1px solid #d7e4da}
+        .snv-btn-ghost:hover{background:#e7f0e9;color:#14532d}
+        .snv-btn-danger{background:#c62828;color:#fff}
+        .snv-btn-danger:hover{background:#a91f1f;color:#fff}
+        .snv-btn-warning{background:#f4b400;color:#3b2b00}
+        .snv-btn-warning:hover{background:#e0a400;color:#3b2b00}
+        .snv-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .snv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+        .snv-stat{background:#fff;border:1px solid #e6ede8;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(20,60,35,.05)}
+        .snv-stat-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+        .snv-stat-ico.green{background:#e7f6ec;color:#1f7a45}
+        .snv-stat-ico.amber{background:#fff4d6;color:#a06a00}
+        .snv-stat-ico.red{background:#fdeaea;color:#c62828}
+        .snv-stat-ico.blue{background:#e7f0fb;color:#155e9b}
+        .snv-stat-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.6px;color:#6b7c72;font-weight:700;margin:0}
+        .snv-stat-value{font-size:1.45rem;font-weight:800;color:#14291d;line-height:1.15;margin:2px 0 0}
+        .snv-card{background:#fff;border:1px solid #e6ede8;border-radius:16px;box-shadow:0 6px 22px rgba(20,60,35,.06);overflow:hidden}
+        .snv-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #edf2ee;background:#fbfdfb}
+        .snv-toolbar-left,.snv-toolbar-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+        .snv-search{position:relative;min-width:260px}
+        .snv-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#7a8b80;font-size:18px}
+        .snv-search input{width:100%;border:1px solid #d9e4dc;border-radius:10px;padding:9px 12px 9px 38px;font-size:.86rem;background:#fff;outline:none;transition:border .15s ease,box-shadow .15s ease}
+        .snv-search input:focus{border-color:#1f7a45;box-shadow:0 0 0 3px rgba(31,122,69,.12)}
+        .snv-select{border:1px solid #d9e4dc;border-radius:10px;padding:9px 12px;font-size:.86rem;background:#fff;outline:none;min-width:170px}
+        .snv-select:focus{border-color:#1f7a45;box-shadow:0 0 0 3px rgba(31,122,69,.12)}
+        .snv-table-wrap{padding:6px 10px 14px}
+        table.snv-table{width:100%!important;border-collapse:separate;border-spacing:0;margin:0!important}
+        table.snv-table thead th{background:#f3f7f4!important;color:#274234!important;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.55px;font-weight:800!important;border-bottom:1px solid #dfe9e2!important;padding:12px 12px!important;white-space:nowrap}
+        table.snv-table tbody td{padding:12px 12px!important;border-bottom:1px solid #eef3ef!important;vertical-align:middle!important;font-size:.86rem;color:#23372b}
+        table.snv-table tbody tr:hover{background:#f7fbf8!important}
+        table.snv-table tbody tr.snv-row-off{background:#fff7f7!important}
+        table.snv-table tbody tr.snv-row-off:hover{background:#fdeeee!important}
+        .snv-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+        .snv-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+        .snv-badge-ok{background:#e7f6ec;color:#1f7a45;border:1px solid #bfe3cb}
+        .snv-badge-off{background:#fdeaea;color:#b71c1c;border:1px solid #f3c1c1}
+        .snv-badge-retire{background:#fff4d6;color:#8a5a00;border:1px solid #f0d79b}
+        .snv-badge-abandon{background:#f3e8ff;color:#6b21a8;border:1px solid #ddc4f5}
+        .snv-link{font-weight:700;color:#14532d;text-decoration:none;border-bottom:1px dashed #9bc3a9}
+        .snv-link:hover{color:#1f7a45;text-decoration:none}
+        .snv-muted{color:#6b7c72;font-size:.78rem}
+        .snv-actions{display:flex;gap:8px;flex-wrap:wrap}
+        .snv-actions .snv-btn{padding:7px 12px;font-size:.78rem;border-radius:9px}
+        .snv-empty{padding:34px 16px;text-align:center;color:#6b7c72}
+        .snv-loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px 16px;color:#1f7a45;font-weight:600}
+        .snv-spinner{width:20px;height:20px;border:3px solid #cfe6d7;border-top-color:#1f7a45;border-radius:50%;animation:snvspin .8s linear infinite}
+        @keyframes snvspin{to{transform:rotate(360deg)}}
+        .snv-modal .modal-content{border:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(10,35,20,.25)}
+        .snv-modal .modal-header{padding:18px 22px;border-bottom:1px solid #e8efe9;align-items:center}
+        .snv-modal .modal-title{font-size:1.05rem;font-weight:700;margin:0}
+        .snv-modal .modal-body{padding:20px 22px}
+        .snv-modal .modal-footer{padding:14px 22px;border-top:1px solid #e8efe9;background:#fafcfa}
+        .snv-modal-head-green{background:linear-gradient(120deg,#14532d,#1f7a45);color:#fff}
+        .snv-modal-head-green .modal-title,.snv-modal-head-green .btn-close{color:#fff}
+        .snv-modal-head-green .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-modal-head-blue{background:linear-gradient(120deg,#0f2f57,#155e9b);color:#fff}
+        .snv-modal-head-blue .modal-title{color:#fff}
+        .snv-modal-head-blue .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-modal-head-red{background:linear-gradient(120deg,#8e1b1b,#c62828);color:#fff}
+        .snv-modal-head-red .modal-title{color:#fff}
+        .snv-modal-head-red .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-alert{display:flex;gap:12px;align-items:flex-start;background:#fff7f7;border:1px solid #f3c9c9;border-radius:12px;padding:14px;margin-bottom:16px;color:#5c1d1d;font-size:.86rem}
+        .snv-alert i{font-size:22px;color:#c62828;flex:none;line-height:1}
+        .snv-alert strong{display:block;color:#8e1b1b;margin-bottom:2px}
+        .snv-field{margin-bottom:14px}
+        .snv-field label{display:block;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#4d6457;margin-bottom:6px}
+        .snv-field .form-control,.snv-field .form-select{border:1px solid #d9e4dc;border-radius:10px;padding:10px 12px;font-size:.9rem;box-shadow:none}
+        .snv-field .form-control:focus,.snv-field .form-select:focus{border-color:#1f7a45;box-shadow:0 0 0 3px rgba(31,122,69,.12)}
+        .snv-inline-field{display:flex;gap:10px;align-items:flex-end}
+        .snv-inline-field .snv-field{flex:1;margin-bottom:0}
+        .snv-hint{font-size:.78rem;color:#6b7c72;margin:0 0 12px}
+        .snv-edit-banner{display:flex;gap:10px;align-items:center;background:#f3f7f4;border:1px solid #dfe9e2;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.84rem;color:#274234}
+        .snv-edit-banner i{color:#1f7a45;font-size:18px}
+        .snv-loading-line{font-size:.84rem;color:#6b7c72;margin:0 0 10px;min-height:20px}
+        @media(max-width:992px){.snv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:576px){.snv-stats{grid-template-columns:1fr}.snv-hero{padding:18px}.snv-hero-title{font-size:1.18rem}.snv-search{min-width:100%;width:100%}.snv-toolbar-left,.snv-toolbar-right{width:100%}.snv-toolbar-right .snv-btn{flex:1;justify-content:center}}
+    </style>
 
-        </div>
-
-
-        {#    Suspendre la reprise#}
-        <div class="modal fade" id="confirm_retrait" data-bs-backdrop="static" tabindex="-1">
-            <div class="modal-dialog">
-                <form class="modal-content">
-                    <div class="modal-header  alert-secondary">
-                        <h5 class="modal-title text-dark titre" id="backDropModalTitle">Suspendre la reprise</h5>
-                        <button
-                                type="button"
-                                class="btn-close"
-                                data-bs-dismiss="modal"
-                                aria-label="Close"
-                        ></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="justify-content-start d-inline-flex">
-                            <div class="m-2">
-                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
-                            </div>
-                            <div class="m-2">
-                                <label for="motif" class="text-dark font-weight-bold">Voulez-vous suspendre cette reprise ?</label>
-                                <h4  class="text-danger mt-2">L'opérateur ne pourra saisir de données d'exploitation ni bénéficier de nouveaux documents dans SNVLT</h4>
-                            </div>
-                        </div>
-                        <textarea class="form-control" style="min-height: 150px; border: solid green 1px;" name="motif" value="" id="motif" placeholder="Renseigner le motif">
-                    </textarea>
-
-                    </div>
-                    <div class="modal-footer alert-secondary">
-                        <button type="button" class="btn btn-success mt-3" style="font-size: 20px;" id="retour">Annuler</button>
-                        <button type="button" class="btn btn-danger mt-3" style="font-size: 20px;" id="btn_retirer" >Suspendre</button>
-                    </div>
-                </form>
+    <section class="snv-page">
+        <div class="snv-stats">
+            <div class="snv-stat">
+                <span class="snv-stat-ico blue"><i class="mdi mdi-format-list-numbered"></i></span>
+                <div><p class="snv-stat-label">Total reprises</p><p class="snv-stat-value" id="rp_stat_total">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico green"><i class="mdi mdi-check-circle-outline"></i></span>
+                <div><p class="snv-stat-label">En activité</p><p class="snv-stat-value" id="rp_stat_actives">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico red"><i class="mdi mdi-pause-circle-outline"></i></span>
+                <div><p class="snv-stat-label">Suspendues</p><p class="snv-stat-value" id="rp_stat_suspendues">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico amber"><i class="mdi mdi-forest"></i></span>
+                <div><p class="snv-stat-label">Forêts concernées</p><p class="snv-stat-value" id="rp_stat_forets">0</p></div>
             </div>
         </div>
 
-        {#    Restaurer la reprise #}
-        <div class="modal fade" id="confirm_restore" data-bs-backdrop="static" tabindex="-1">
-            <div class="modal-dialog">
-                <form class="modal-content">
-                    <div class="modal-header  alert-secondary">
-                        <h5 class="modal-title text-dark titre" id="backDropModalTitle">Restaurer l'attribution</h5>
-                        <button
-                                type="button"
-                                class="btn-close"
-                                data-bs-dismiss="modal"
-                                aria-label="Close"
-                        ></button>
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <div class="snv-toolbar-left">
+                    <div class="snv-search">
+                        <i class="mdi mdi-magnify"></i>
+                        <input type="text" id="rp_search" placeholder="Rechercher une autorisation, une forêt, un exploitant..." autocomplete="off">
                     </div>
-                    <div class="modal-body">
-                        <div class="justify-content-start d-inline-flex">
-                            <div class="m-2">
-                                <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
-                            </div>
-                            <div class="m-2">
-                                <label for="motif" class="text-dark font-weight-bold">Voulez-vous restaurer cette reprise ?</label>
-                                <h4  class="text-danger mt-2">Vous allez permettre la création et la saisie de documents d'exploitation dans SNVLT !</h4>
-                            </div>
-                        </div>
-
-
-
-                    </div>
-                    <div class="modal-footer alert-secondary">
-                        <button type="button" class="btn btn-success mt-3 h3" style="font-size: 20px;" id="retour" data-bs-dismiss="modal">Annuler</button>
-                        <button type="button" class="btn btn-danger mt-3 h3" style="font-size: 20px;" id="btn_restaurer" >Restaurer</button>
-                    </div>
-                </form>
+                    <select class="snv-select" id="rp_statut" aria-label="Filtrer par statut">
+                        <option value="all">Tous les statuts</option>
+                        <option value="1">En activité</option>
+                        <option value="0">Suspendues</option>
+                    </select>
+                </div>
+                <div class="snv-toolbar-right">
+                    <button type="button" class="snv-btn snv-btn-ghost" id="rp_refresh"><i class="mdi mdi-refresh"></i> Actualiser</button>
+                    <button type="button" class="snv-btn snv-btn-primary" id="btn-export"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button>
+                </div>
+            </div>
+            <div class="snv-table-wrap">
+                <table class="table snv-table" id="reprises">
+                    <thead>
+                    <tr>
+                        <th>N° Autorisation</th>
+                        <th>Forêt</th>
+                        <th>Exploitant</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="rp_state" class="snv-loading"><span class="snv-spinner"></span> Chargement des reprises...</div>
             </div>
         </div>
     </section>
 
-    <div class="modal fade" id="modif_reprise"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content bg-white">
-                <div class="modal-header alert-success">
-                    <h3 class="modal-title text-dark" id="backDropModalTitle">Modifier une reprise</h3>
-
-                    <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"
-                    ></button>
+    {# Suspendre la reprise #}
+    <div class="modal fade snv-modal" id="confirm_retrait" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" onsubmit="return false;">
+                <div class="modal-header snv-modal-head-red">
+                    <h5 class="modal-title"><i class="mdi mdi-pause-circle-outline me-2"></i>Suspendre la reprise</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
-                <div class="modal-body text-center" style="border: 3px solid #004803">
-                    <h3 class="text-danger loading">Chargement...</h3>
-                    <h3 class="text-danger pef text-left"></h3>
-                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">N° Autorisation</span>
-                        <input type="text" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="num_autorisation"  aria-label="N° autorisation" aria-describedby="N° autorisation">
+                <div class="modal-body">
+                    <div class="snv-alert">
+                        <i class="mdi mdi-alert-outline"></i>
+                        <div>
+                            <strong id="rp_suspend_target">Voulez-vous suspendre cette reprise ?</strong>
+                            L'opérateur ne pourra saisir de données d'exploitation ni bénéficier de nouveaux documents dans SNVLT.
+                        </div>
                     </div>
-                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Date Autorisation</span>
-                        <input type="date" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="date_autorisation"  aria-label="Date autorisation" aria-describedby="Date autorisation">
+                    <div class="snv-field mb-0">
+                        <label for="motif">Motif de la suspension <span class="text-danger">*</span></label>
+                        <textarea class="form-control" style="min-height:130px;" name="motif" id="motif" placeholder="Renseignez le motif de la suspension..."></textarea>
                     </div>
-                    <div class="input-group mb-2"  style="border: 1px solid lightgrey;">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Forêt</span>
-                        <select type="text" disabled class="form-control h4 border-0 m-2" required style="font-size: large" id="foret"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
-                        </select>
-                        <div><a href="#" class="btn btn-outline-info  font-weight-light btn_foret mt-2" style="font-size:16px;font-weight: lighter;">Modifier la forêt</a></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="snv-btn snv-btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="snv-btn snv-btn-danger" id="btn_retirer"><i class="mdi mdi-pause-circle-outline"></i> Suspendre</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Restaurer la reprise #}
+    <div class="modal fade snv-modal" id="confirm_restore" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" onsubmit="return false;">
+                <div class="modal-header snv-modal-head-green">
+                    <h5 class="modal-title"><i class="mdi mdi-play-circle-outline me-2"></i>Restaurer la reprise</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="snv-alert">
+                        <i class="mdi mdi-alert-outline"></i>
+                        <div>
+                            <strong id="rp_restore_target">Voulez-vous restaurer cette reprise ?</strong>
+                            Vous allez permettre la création et la saisie de documents d'exploitation dans SNVLT.
+                        </div>
                     </div>
-                    <br>
-                    <a href="#" class="btn btn-primary p-2" id="btn_add_reprise"  style="font-size:16px;font-weight: lighter;min-width: 300px;"><i class="bi bi-back me-2"></i>Modifier</a>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="snv-btn snv-btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="snv-btn snv-btn-primary" id="btn_restaurer"><i class="mdi mdi-play-circle-outline"></i> Restaurer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Modifier une reprise #}
+    <div class="modal fade snv-modal" id="modif_reprise" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header snv-modal-head-green">
+                    <h5 class="modal-title">Modifier une reprise</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="snv-loading-line"><span class="loading">Chargement...</span></p>
+                    <div class="snv-edit-banner">
+                        <i class="mdi mdi-file-tree-outline"></i>
+                        <span class="pef"></span>
+                    </div>
+                    <div class="snv-field">
+                        <label for="num_autorisation">N° Autorisation <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="num_autorisation" aria-label="N° autorisation" style="text-transform:uppercase;">
+                    </div>
+                    <div class="snv-field">
+                        <label for="date_autorisation">Date Autorisation <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="date_autorisation" aria-label="Date autorisation">
+                    </div>
+                    <div class="snv-field mb-0">
+                        <label for="foret">Forêt</label>
+                        <div class="snv-inline-field">
+                            <select class="form-select" id="foret" aria-label="Forêt" disabled>
+                                <option value="0">Sélectionnez la forêt</option>
+                            </select>
+                            <a href="#" class="snv-btn snv-btn-ghost btn_foret">Modifier la forêt</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="snv-btn snv-btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="snv-btn snv-btn-primary" id="btn_add_reprise"><i class="mdi mdi-content-save-outline"></i> Enregistrer les modifications</button>
                 </div>
             </div>
         </div>
     </div>
-	<script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
+
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
     <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <script src="https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-	<script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.2/moment.min.js"></script>
-    <script src="https://cdn.datatables.net/datetime/1.5.3/js/dataTables.dateTime.min.js"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
     <script src="{{ asset('assets/node_modules/sweetalert2/dist/sweetalert2.all.min.js') }}"></script>
 
     <script>
-        document.querySelector("#foret").disabled = true;
-        let id_reprise = 0;
-        let modif_foret = 0;
-        let my_json = "";
+        (function () {
+            'use strict';
 
-        get_reprises()
-        $('body').on('click','.btn_att', function (){
-            id_reprise = this.id;
-            $('#motif').val("");
-        })
+            var URL_GET_ALL = '{{ path('app_portail') }}snvlt/reprise/getAllReprises';
+            var URL_SUSPEND = '{{ path('app_portail') }}snvlt/reprise/suspendre';
+            var URL_RESTORE = '{{ path('app_portail') }}snvlt/reprise/restaure/';
+            var URL_INFOS = '{{ path('app_portail') }}snvlt/reprise/getInfosById/';
+            var URL_EDIT = '{{ path('app_portail') }}snvlt/reprise/editData/';
+            var URL_DISPO = '{{ path('app_portail') }}snvlt/admin/att/getDispo';
 
-        $('body').on('click','.btn_restaurer', function (){
-            id_reprise = this.id;
-        })
+            var id_reprise = 0;
+            var modif_foret = 0;
+            var allReprises = [];
+            var rpTable = null;
+            var rpLoading = false;
 
-        $('.btn_foret').on('click', function (){
-            if (modif_foret === 0){
-                document.querySelector("#foret").disabled = false;
-                this.text = "Annuler la modification"
-                modif_foret = 1
-            } else {
-                document.querySelector("#foret").disabled = true;
-                this.text = "Modifier la forêt"
-                modif_foret = 0
+            function esc(value) {
+                if (value === null || value === undefined) return '';
+                return String(value).replace(/[&<>"']/g, function (c) {
+                    return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c];
+                });
             }
-            document.querySelector("#foret").value = 0;
-        })
 
-        $('body').on('click','.editBtn', function (){
-            id_reprise = this.id;
-            restaure()
-            getAttributionsDisponibles()
-            select_reprise(this.id);
-        })
-
-        $('body').on('click','#btn_retirer', function (){
-            let motif = $('#motif').val();
-            if (motif === ""){
-                alert("RENSEIGNEZ SVP LE MOTIF")
-            } else {
-                $.ajax({
-                    url: '{{ path('app_portail') }}snvlt/reprise/suspendre/' +id_reprise  + '/' + motif,
-                    type: 'POST',
-                    success: function(response) {
-                        let reponse = JSON.parse(response);
-                        if (reponse[0].CODE === "SUCCESS"){
-                            alert("OPERATION EFFECTUEE AVEC SUCCES")
-                            document.location.reload()
-                        }else {
-                            alert("ERREUR LORS DE L'OPERATION")
-                        }
-                    }
-                })
+            function parseJson(response) {
+                if (response === null || response === undefined) return null;
+                if (typeof response === 'object') return response;
+                try { return JSON.parse(response); } catch (e) { return null; }
             }
-        })
 
-        $('body').on('click','#btn_restaurer', function (){
-
-            $.ajax({
-                url: '{{ path('app_portail') }}snvlt/reprise/restaure/' +id_reprise,
-                type: 'POST',
-                success: function(response) {
-                    let reponse = JSON.parse(response);
-                    if (reponse[0].CODE === "SUCCESS"){
-                        alert("RESTAURATION EFFECTUEE AVEC SUCCES")
-                        document.location.reload()
-                    }else {
-                        alert("ERREUR LORS DE LA TENTATIVE DE RESTAURATION")
-                    }
+            function normalize(response) {
+                var parsed = parseJson(response);
+                if (!parsed) return {ok: false, message: 'Réponse invalide du serveur.'};
+                if (Array.isArray(parsed)) {
+                    var first = parsed[0] || {};
+                    var code = String(first.CODE || first.code || '').toUpperCase();
+                    return {ok: code === 'SUCCESS', message: first.message || first.MESSAGE || '', data: first};
                 }
-            })
-        })
+                var code2 = String(parsed.CODE || parsed.code || '').toUpperCase();
+                return {ok: code2 === 'SUCCESS', message: parsed.message || parsed.MESSAGE || '', data: parsed};
+            }
 
-        $('#btn_add_reprise').on('click', function(){
-            let date_autorisation = new Date($("#date_autorisation").val()).toISOString().split("T")[0]; // Format YYYY-MM-DD
-            if ( $("#num_autorisation").val() === "" ||
-                 $("#date_autorisation").val() === ""
-            ) {
-                render_toast_value("Merci de renseigner correctement toutes les informations requises", 2)
-            } else {
-                if (getNbJoursAtt(new Date(date_autorisation), new Date()) < 0) {
-                    render_toast_value("La date Autorisation ne peut être postérieure à la date du jour ", 2)
+            function notify(message, type) {
+                if (typeof window.render_toast_value === 'function') {
+                    window.render_toast_value(message, type === 1 ? 1 : (type === 2 ? 2 : 0));
+                    return;
+                }
+                if (window.Swal) {
+                    window.Swal.fire({
+                        toast: true, position: 'top-end', showConfirmButton: false, timer: 2800,
+                        icon: type === 1 ? 'success' : (type === 2 ? 'warning' : 'error'),
+                        title: message
+                    });
+                    return;
+                }
+                if (type === 0) { alert(message); }
+            }
+
+            function hideModal(selector) {
+                var el = document.querySelector(selector);
+                if (el && window.bootstrap && bootstrap.Modal) {
+                    var modal = bootstrap.Modal.getInstance(el);
+                    if (modal) modal.hide();
+                }
+            }
+
+            function setBusy(button, busy, label) {
+                if (!button) return;
+                button.disabled = !!busy;
+                if (busy) {
+                    button.dataset.originalHtml = button.innerHTML;
+                    button.innerHTML = '<span class="snv-spinner" style="width:14px;height:14px;border-width:2px;"></span> ' + esc(label || 'Traitement...');
+                } else if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                }
+            }
+
+            function showState(html) {
+                var state = document.getElementById('rp_state');
+                if (state) { state.innerHTML = html || ''; state.style.display = html ? 'flex' : 'none'; }
+                var wrap = document.querySelector('#reprises_wrapper');
+                if (!wrap) {
+                    var tbl = document.getElementById('reprises');
+                    wrap = tbl && tbl.closest ? tbl.closest('.dt-container') : null;
+                }
+                if (wrap) wrap.style.display = html ? 'none' : '';
+            }
+
+            function renderStats() {
+                var total = allReprises.length;
+                var actives = allReprises.filter(function (r) { return !!r.statut; }).length;
+                var suspendues = total - actives;
+                var forets = {};
+                allReprises.forEach(function (r) { if (r.foret && r.foret !== '-') forets[r.foret] = true; });
+                document.getElementById('rp_stat_total').textContent = total;
+                document.getElementById('rp_stat_actives').textContent = actives;
+                document.getElementById('rp_stat_suspendues').textContent = suspendues;
+                document.getElementById('rp_stat_forets').textContent = Object.keys(forets).length;
+            }
+
+            function getFiltered() {
+                var q = (document.getElementById('rp_search').value || '').trim().toLowerCase();
+                var statut = document.getElementById('rp_statut').value;
+                return allReprises.filter(function (r) {
+                    if (statut !== 'all' && String(r.statut ? '1' : '0') !== statut) return false;
+                    if (!q) return true;
+                    var hay = [r.autorisation, r.numero_autorisation, r.foret, r.attributaire, r.motif, r.date_reprise].join(' ').toLowerCase();
+                    return hay.indexOf(q) !== -1;
+                });
+            }
+
+            function drawTable() {
+                var rows = getFiltered();
+                if (!rpTable) return;
+                rpTable.clear();
+                rpTable.rows.add(rows);
+                rpTable.draw();
+                if (rows.length === 0) {
+                    showState('<div class="snv-empty"><i class="mdi mdi-database-off-outline" style="font-size:34px;display:block;margin-bottom:6px;"></i>Aucune reprise ne correspond à votre recherche.</div>');
                 } else {
-                    ajout_reprise();
+                    showState('');
+                    if (rpTable && rpTable.columns && rpTable.columns.adjust) rpTable.columns.adjust();
                 }
-
             }
-        })
 
-        function ajout_reprise(){
-            var obj = {};
-            let autorisation = $("#num_autorisation").val()
-            obj.foret =  $("#foret").val();
-            obj.numero_autorisation =  autorisation.replaceAll('/', '-');
-            obj.date_autorisation =  $("#date_autorisation").val();
-            obj.modif = modif_foret
-            obj.id_reprise = id_reprise
-
-            var data = JSON.stringify(obj);
-            $('.loading').text("Mise à jour de la reprise en cours ! Patientez SVP...");
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/reprise/editData/' +  data,
-                'type': 'POST',
-                success: function(response) {
-                    let reponse = JSON.parse (response)
-                    if (reponse.code === "success"){
-                        render_toast_value('Reprise modifiée avec succès', 1)
-                        get_reprises()
-                        restaure()
-                        $('.loading').text("");
-                        $('.pef').text("");
-                        document.querySelector("#foret").disabled = true;
-                        this.text = "Modifier la forêt"
-                        modif_foret = 0
-                        $('#modif_reprise .btn-close').click()
-
-                    } else {
-                        render_toast_value('Erreur !', 0)
-                        $('.loading').text('Erreur !');
-                        restaure()
-                    }
-                },
-                error : function (e){
-                    $('.loading').text('Erreur !');
+            function initTable() {
+                if (rpTable) {
+                    rpTable.destroy();
+                    rpTable = null;
                 }
-            })
-        }
-        function restaure(){
-            $("#foret").val("0");
-            $("#date_autorisation").val("");
-            $("#num_autorisation").val("");
-            $("#num_autorisation").focus();
-        }
-
-        function getAttributionsDisponibles(){
-            let contenu = '<option value="0">Sélectionnez la forêt</option>';
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/admin/att/getDispo',
-                'type': 'POST',
-                success: function(response) {
-
-                    let reponse = JSON.parse(response)
-
-                    for(var i = 0; i < reponse.length; i++){
-                        contenu += '<option value="' + reponse[i].id+'">'+ reponse[i].denomination +'</option>'
-                    }
-                    document.querySelector("#foret").innerHTML = contenu;
-                }
-            })
-        }
-
-        function getNbJoursAtt(date1, date2){
-            const differenceInMilliseconds = date2.getTime() - date1.getTime(); // Conversion en millisecondes
-            const differenceInDays = differenceInMilliseconds /  (1000 * 60 * 60 * 24); // Conversion en jours
-            return differenceInDays;
-        }
-
-
-        function select_reprise(id_reprise){
-            $('.loading').text("Patientez SVP...");
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/reprise/getInfosById/' + id_reprise,
-                'type': 'POST',
-                success: function(response) {
-                    let reponse = JSON.parse(response);
-                    if (reponse.length > 0){
-                        $(".modal-title").text("Modifier la reprise [" + reponse[0].numero_autorisation + " du " + reponse[0].date_autorisation + "]")
-                        $(".pef").text("PEF : {" + reponse[0].denomination + "}")
-
-                        $('#num_autorisation').val(reponse[0].numero_autorisation);
-                        $('#date_autorisation').val(reponse[0].date_autorisation);
-                        $('.loading').text("");
-                    } else {
-                        render_toast_value("Erreur serveur", 0);
-                        $('.loading').text("");
-                    }
-                }
-            })
-        }
-
-        function get_reprises(){
-            let contenu =""
-            document.querySelector('.div_contenu').innerHTML = '<h1 class="text-center mt-4 font-weight-light text-primary">Chargement des reprises en cours ...</h1>'
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/reprise/getAllReprises',
-                'type': 'POST',
-                success: function(response) {
-                    let reponse = JSON.parse(response)
-                    my_json = reponse;
-                    contenu = '<div class="text-dark info_donnees text-center p-2" style=""><button id="btn-export" class="btn btn-primary font-weight-light" style="font-size: 16px;">Exporter en Excel</button></div>'
-                    contenu += '<table class="table" id ="reprises">'
-                    contenu += '<thead>'
-                    contenu += '<tr class="alert-light">'
-                    contenu += '<th>N° Autorisation</th>'
-                    contenu += '<th>Forêt</th>'
-                    contenu += '<th>Exploitant</th>'
-                    contenu += '<th>Statut</th>'
-                    contenu += '<th>Actions</th>'
-                    contenu += '</tr></thead>'
-                    contenu += '<tbody>'
-
-                    for(var i = 0; i < reponse.length; i++){
-                        if (reponse[i].statut === true){
-                            contenu += '<tr>'
-                        } else {
-                            contenu += '<tr style="background: #fcaaa9;color:white;">'
-                        }
-                        contenu += '<td><a class="badge p-2 editBtn font-weight-bold" style="font-size: 16px;font-weight: bold;color: #0d0d0d" href="#" data-bs-toggle="modal" data-bs-target="#modif_reprise" id="' + reponse[i].id + '">' + reponse[i].autorisation + '</a></td>'
-                        contenu += '<td>' + reponse[i].foret + '</td>'
-                        contenu += '<td>' + reponse[i].attributaire + '</td>'
-                        if (reponse[i].statut === true){
-                            contenu += '<td><span class="badge p-2 alert-success" style="font-weight: bold;">EN ACTIVITE</span></td>'
-                            contenu += '<td class="text-dark font-weight-bold"><a class="btn btn-sm text-white btn_att" id="' + reponse[i].id  + '" style="background: red" data-bs-toggle="modal" data-bs-target="#confirm_retrait">Suspendre</a></td>'
-                        } else {
-                            contenu += '<td><span class="badge p-2 bg-danger text-white">SUSPENDUE</span></td>'
-                            contenu += '<td class="text-dark font-weight-bold"><a class="btn btn-sm text-dark bg-warning btn_restaurer" id="' + reponse[i].id  + '" style="background: red" data-bs-toggle="modal" data-bs-target="#confirm_restore">Restaurer</a></td>'
-                        }
-                        contenu += '</tr>'
-                    }
-                    contenu += '</tbody></table>'
-                    document.querySelector('.div_contenu').innerHTML = contenu;
-
-                    let table = new DataTable('#reprises', {
-                        responsive: true,
-                        pageLength: 10,
-                        colReorder: true,
-                        language: {
-                            processing:     "Traitement en cours...",
-                            search:         "Rechercher&nbsp;:",
-                            lengthMenu:    "Afficher _MENU_ &eacute;l&eacute;ments",
-                            info:           "Affichage de l'&eacute;lement _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
-                            infoEmpty:      "Affichage de l'&eacute;lement 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
-                            infoFiltered:   "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
-                            infoPostFix:    "",
-                            loadingRecords: "Chargement en cours...",
-                            zeroRecords:    "Aucun &eacute;l&eacute;ment &agrave; afficher",
-                            emptyTable:     "Aucune donnée disponible dans le tableau",
-                            paginate: {
-                                first:      "Premier",
-                                previous:   "Pr&eacute;c&eacute;dent",
-                                next:       "Suivant",
-                                last:       "Dernier"
-                            },
-                            aria: {
-                                sortAscending:  ": activer pour trier la colonne par ordre croissant",
-                                sortDescending: ": activer pour trier la colonne par ordre décroissant"
+                var tableEl = document.getElementById('reprises');
+                if (!tableEl) return;
+                rpTable = new DataTable('#reprises', {
+                    data: [],
+                    columns: [
+                        {
+                            data: null,
+                            render: function (data) {
+                                return '<a href="#" class="snv-link editBtn" data-id="' + esc(data.id) + '" id="' + esc(data.id) + '" data-bs-toggle="modal" data-bs-target="#modif_reprise" title="Modifier la reprise">' + esc(data.autorisation || '-') + '</a>';
+                            }
+                        },
+                        { data: 'foret', render: function (d) { return esc(d || '-'); } },
+                        { data: 'attributaire', render: function (d) { return esc(d || '-'); } },
+                        {
+                            data: null,
+                            render: function (data) {
+                                if (data.statut) {
+                                    return '<span class="snv-badge snv-badge-ok">EN ACTIVITÉ</span>';
+                                }
+                                var motif = data.motif ? '<div class="snv-muted" style="margin-top:4px;">Motif : ' + esc(data.motif) + '</div>' : '';
+                                return '<span class="snv-badge snv-badge-off">SUSPENDUE</span>' + motif;
+                            }
+                        },
+                        {
+                            data: null,
+                            orderable: false,
+                            searchable: false,
+                            render: function (data) {
+                                if (data.statut) {
+                                    return '<div class="snv-actions"><button type="button" class="snv-btn snv-btn-danger btn_att" data-id="' + esc(data.id) + '" id="' + esc(data.id) + '" data-bs-toggle="modal" data-bs-target="#confirm_retrait"><i class="mdi mdi-pause-circle-outline"></i> Suspendre</button></div>';
+                                }
+                                return '<div class="snv-actions"><button type="button" class="snv-btn snv-btn-warning btn_restaurer" data-id="' + esc(data.id) + '" id="' + esc(data.id) + '" data-bs-toggle="modal" data-bs-target="#confirm_restore"><i class="mdi mdi-play-circle-outline"></i> Restaurer</button></div>';
                             }
                         }
-                    });
+                    ],
+                    order: [],
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    searching: false,
+                    language: {
+                        processing: 'Traitement en cours...',
+                        lengthMenu: 'Afficher _MENU_ éléments',
+                        info: "Affichage de l'élément _START_ à _END_ sur _TOTAL_ éléments",
+                        infoEmpty: 'Affichage de 0 à 0 sur 0 élément',
+                        infoFiltered: '(filtré sur _MAX_ éléments au total)',
+                        loadingRecords: 'Chargement...',
+                        zeroRecords: 'Aucune reprise à afficher',
+                        emptyTable: 'Aucune reprise disponible',
+                        paginate: {first: 'Premier', previous: 'Précédent', next: 'Suivant', last: 'Dernier'}
+                    },
+                    createdRow: function (row, data) {
+                        if (!data.statut) row.classList.add('snv-row-off');
+                    }
+                });
+            }
 
+            function get_reprises() {
+                if (rpLoading) return;
+                rpLoading = true;
+                showState('<span class="snv-spinner"></span> Chargement des reprises...');
+                $.ajax({
+                    url: URL_GET_ALL,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        if (parsed && parsed.CODE === 'ERROR') {
+                            notify(parsed.message || 'Impossible de charger les reprises.', 0);
+                            allReprises = [];
+                        } else if (Array.isArray(parsed)) {
+                            allReprises = parsed;
+                        } else if (parsed && Array.isArray(parsed.data)) {
+                            allReprises = parsed.data;
+                        } else {
+                            allReprises = [];
+                            notify('Réponse inattendue du serveur.', 0);
+                        }
+                        renderStats();
+                        if (!rpTable) initTable();
+                        drawTable();
+                    },
+                    error: function (xhr) {
+                        var parsed = parseJson(xhr.responseText);
+                        notify((parsed && parsed.message) || 'Erreur lors du chargement des reprises.', 0);
+                        allReprises = [];
+                        renderStats();
+                        if (!rpTable) initTable();
+                        drawTable();
+                    },
+                    complete: function () { rpLoading = false; }
+                });
+            }
+
+            function restaure() {
+                $('#foret').val('0');
+                $('#date_autorisation').val('');
+                $('#num_autorisation').val('');
+            }
+
+            function getAttributionsDisponibles(callback) {
+                var contenu = '<option value="0">Sélectionnez la forêt</option>';
+                $.ajax({
+                    url: URL_DISPO,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.data) ? parsed.data : []);
+                        list.forEach(function (item) {
+                            contenu += '<option value="' + esc(item.id) + '">' + esc(item.denomination || item.libelle || '') + '</option>';
+                        });
+                        document.querySelector('#foret').innerHTML = contenu;
+                    },
+                    complete: function () { if (typeof callback === 'function') callback(); }
+                });
+            }
+
+            function select_reprise(id) {
+                $('.loading').text('Chargement...');
+                $.ajax({
+                    url: URL_INFOS + id,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var info = Array.isArray(parsed) ? parsed[0] : parsed;
+                        if (info && (info.CODE || info.code)) {
+                            notify('Reprise introuvable.', 0);
+                            $('.loading').text('');
+                            return;
+                        }
+                        if (info) {
+                            $('#modif_reprise .modal-title').text("Modifier la reprise [" + (info.numero_autorisation || '') + ' du ' + (info.date_autorisation || '') + ']');
+                            $('.pef').text(info.denomination ? ('PEF : ' + info.denomination) : '');
+                            $('#num_autorisation').val(info.numero_autorisation || '');
+                            $('#date_autorisation').val(info.date_autorisation || '');
+                            if (info.foret) $('#foret').val(String(info.foret));
+                            $('.loading').text('');
+                        } else {
+                            notify('Erreur serveur', 0);
+                            $('.loading').text('');
+                        }
+                    },
+                    error: function () {
+                        notify('Erreur lors du chargement de la reprise.', 0);
+                        $('.loading').text('');
+                    }
+                });
+            }
+
+            function ajout_reprise() {
+                var obj = {
+                    foret: $('#foret').val(),
+                    numero_autorisation: ($('#num_autorisation').val() || '').replaceAll('/', '-'),
+                    date_autorisation: $('#date_autorisation').val(),
+                    modif: modif_foret,
+                    id_reprise: id_reprise
+                };
+                var data = JSON.stringify(obj);
+                var btn = document.getElementById('btn_add_reprise');
+                $('.loading').text('Mise à jour de la reprise en cours ! Patientez SVP...');
+                setBusy(btn, true, 'Enregistrement...');
+                $.ajax({
+                    url: URL_EDIT + encodeURIComponent(data),
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var code = parsed ? String(parsed.code || parsed.CODE || '').toUpperCase() : '';
+                        if (code === 'SUCCESS') {
+                            notify('Reprise modifiée avec succès', 1);
+                            hideModal('#modif_reprise');
+                            modif_foret = 0;
+                            $('#foret').prop('disabled', true);
+                            $('.btn_foret').text('Modifier la forêt');
+                            restaure();
+                            $('.loading').text('');
+                            $('.pef').text('');
+                            get_reprises();
+                        } else {
+                            notify((parsed && parsed.message) || 'Erreur lors de la mise à jour.', 0);
+                            $('.loading').text('Erreur !');
+                        }
+                    },
+                    error: function () {
+                        notify('Erreur lors de la mise à jour de la reprise.', 0);
+                        $('.loading').text('Erreur !');
+                    },
+                    complete: function () { setBusy(btn, false); }
+                });
+            }
+
+            function exportReprises() {
+                var rows = getFiltered().map(function (r) {
+                    return {
+                        'N° Autorisation': r.autorisation || '',
+                        'Date': r.date_reprise || '',
+                        'Forêt': r.foret || '',
+                        'Exploitant': r.attributaire || '',
+                        'Statut': r.statut ? 'EN ACTIVITÉ' : 'SUSPENDUE',
+                        'Motif': r.motif || ''
+                    };
+                });
+                if (rows.length === 0) { notify('Aucune donnée à exporter.', 2); return; }
+                if (window.XLSX) {
+                    var ws = XLSX.utils.json_to_sheet(rows);
+                    var wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Reprises');
+                    XLSX.writeFile(wb, 'Reprises_annuelles.xlsx');
+                    return;
                 }
-            })
-        }
-        $('body').on('click','#btn-export', function () {
-            exportJsonToExcel(my_json, "Reprises annuelles");
-        });
+                var headers = Object.keys(rows[0]);
+                var csv = headers.join(';') + '\n' + rows.map(function (row) {
+                    return headers.map(function (h) { return '"' + String(row[h] === null || row[h] === undefined ? '' : row[h]).replace(/"/g, '""') + '"'; }).join(';');
+                }).join('\n');
+                var blob = new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8;'});
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Reprises_annuelles.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
 
+            $(function () {
+                initTable();
+                get_reprises();
+
+                var searchTimer = null;
+                $('#rp_search').on('input', function () {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(drawTable, 180);
+                });
+                $('#rp_statut').on('change', drawTable);
+                $('#rp_refresh').on('click', get_reprises);
+                $('#btn-export').on('click', exportReprises);
+
+                $('body').on('click', '.btn_att', function () {
+                    id_reprise = $(this).data('id') || this.id;
+                    $('#motif').val('');
+                    var row = allReprises.find(function (r) { return String(r.id) === String(id_reprise); });
+                    $('#rp_suspend_target').text(row ? ('Suspendre la reprise ' + (row.autorisation || '') + ' ?') : 'Voulez-vous suspendre cette reprise ?');
+                });
+
+                $('body').on('click', '.btn_restaurer', function () {
+                    id_reprise = $(this).data('id') || this.id;
+                    var row = allReprises.find(function (r) { return String(r.id) === String(id_reprise); });
+                    $('#rp_restore_target').text(row ? ('Restaurer la reprise ' + (row.autorisation || '') + ' ?') : 'Voulez-vous restaurer cette reprise ?');
+                });
+
+                $('body').on('click', '.btn_foret', function (e) {
+                    e.preventDefault();
+                    if (modif_foret === 0) {
+                        $('#foret').prop('disabled', false);
+                        $(this).text('Annuler la modification');
+                        modif_foret = 1;
+                    } else {
+                        $('#foret').prop('disabled', true);
+                        $(this).text('Modifier la forêt');
+                        modif_foret = 0;
+                    }
+                    $('#foret').val('0');
+                });
+
+                $('body').on('click', '.editBtn', function () {
+                    id_reprise = $(this).data('id') || this.id;
+                    modif_foret = 0;
+                    $('#foret').prop('disabled', true);
+                    $('.btn_foret').text('Modifier la forêt');
+                    restaure();
+                    $('.loading').text('Chargement...');
+                    getAttributionsDisponibles(function () { select_reprise(id_reprise); });
+                });
+
+                $('body').on('click', '#btn_retirer', function () {
+                    var motif = ($('#motif').val() || '').trim();
+                    if (motif === '') {
+                        notify('Veuillez renseigner le motif de suspension.', 2);
+                        return;
+                    }
+                    var btn = this;
+                    setBusy(btn, true, 'Suspension...');
+                    $.ajax({
+                        url: URL_SUSPEND,
+                        type: 'POST',
+                        dataType: 'text',
+                        data: {id_reprise: id_reprise, motif: motif},
+                        success: function (response) {
+                            var res = normalize(response);
+                            if (res.ok) {
+                                notify('Reprise suspendue avec succès', 1);
+                                hideModal('#confirm_retrait');
+                                $('#motif').val('');
+                                get_reprises();
+                            } else {
+                                notify(res.message || "Erreur lors de la suspension de la reprise.", 0);
+                            }
+                        },
+                        error: function (xhr) {
+                            var parsed = parseJson(xhr.responseText);
+                            notify((parsed && parsed.message) || "Erreur lors de la suspension de la reprise.", 0);
+                        },
+                        complete: function () { setBusy(btn, false); }
+                    });
+                });
+
+                $('body').on('click', '#btn_restaurer', function () {
+                    var btn = this;
+                    setBusy(btn, true, 'Restauration...');
+                    $.ajax({
+                        url: URL_RESTORE + id_reprise,
+                        type: 'POST',
+                        dataType: 'text',
+                        success: function (response) {
+                            var res = normalize(response);
+                            if (res.ok) {
+                                notify('Reprise restaurée avec succès', 1);
+                                hideModal('#confirm_restore');
+                                get_reprises();
+                            } else {
+                                notify(res.message || 'Erreur lors de la restauration de la reprise.', 0);
+                            }
+                        },
+                        error: function (xhr) {
+                            var parsed = parseJson(xhr.responseText);
+                            notify((parsed && parsed.message) || 'Erreur lors de la restauration de la reprise.', 0);
+                        },
+                        complete: function () { setBusy(btn, false); }
+                    });
+                });
+
+                $('body').on('click', '#btn_add_reprise', function () {
+                    var num = ($('#num_autorisation').val() || '').trim();
+                    var dateVal = $('#date_autorisation').val();
+                    if (num === '' || dateVal === '') {
+                        notify('Merci de renseigner correctement toutes les informations requises.', 2);
+                        return;
+                    }
+                    if (new Date(dateVal) > new Date()) {
+                        notify("La date d'autorisation ne peut être postérieure à la date du jour.", 2);
+                        return;
+                    }
+                    ajout_reprise();
+                });
+            });
+        })();
     </script>
-
 {% endblock %}

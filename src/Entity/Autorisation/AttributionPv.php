@@ -91,7 +91,7 @@ class AttributionPv
         return $this->date_decision;
     }
 
-    public function setDateDecision(\DateTimeInterface $date_decision): static
+    public function setDateDecision(?\DateTimeInterface $date_decision): static
     {
         $this->date_decision = $date_decision;
 
@@ -189,7 +189,7 @@ class AttributionPv
         return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeInterface $created_at): static
+    public function setCreatedAt(?\DateTimeInterface $created_at): static
     {
         $this->created_at = $created_at;
 

@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/loading.png') }}" alt="log_accept">
             {% trans %}Loading of logs to my factory{% endtrans %}
     </h2>
@@ -26,13 +26,14 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
 
-    <section class="section">
+    <section class="section snv-page">
         <div class="alert-warning" style="height: 40px;"></div>
-        <div class="card">
+        <div class="card snv-card">
             <div class="card-body">
                 <table class="table table-responsive" id="my_loadings" style="width: 100%;">
                     <thead>

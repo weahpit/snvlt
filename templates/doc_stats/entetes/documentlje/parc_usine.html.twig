@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/increase.png') }}" alt="{% trans %}stock{% endtrans %}">
         <img src="{{ asset('assets/images/webapp/parc_usine.png') }}" alt="{% trans %}stock{% endtrans %}" height="48" >
 
@@ -29,9 +29,12 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style_snvlt.css') }}">
-    <section class="section">
+    <section class="section snv-page">
         <div class="alert-primary p-2" style="height: 40px;">
             {% if(app.user.codeCantonnement or app.user.codeDr or app.user.codeDdef or app.user.codeOperateur.id == 1) %}
             <select name="usines" id="usines" style="margin: 5px;background-color: #cbd8e3; ">
@@ -42,7 +45,7 @@
             <a href="#" class="text-dark alert-info p-1 font-weight-bold" style="border-radius: 10px;border: 1px solid white" onclick="tableToCSV()"><i class="mdi mdi-export" style="margin-right: 5px;"></i>{{ 'Export data' | trans}}</a>
             <label id="lbl_infos"></label>
         </div>
-        <div class="card">
+        <div class="card snv-card">
 
             <div class="card-body">
                 <div class="">
@@ -299,4 +302,6 @@
             document.body.removeChild(temp_link);
         }
     </script>
+
+    </div>
 {% endblock %}

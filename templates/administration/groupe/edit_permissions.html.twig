@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/groupe.png') }}" alt="attribution">  {% trans %}Group{% endtrans %} <span class="text-danger">{{ groupe_selected.nomGroupe }}</span>
     </h2>
     <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
@@ -20,11 +20,12 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/themes/default/style.min.css" />
     <link rel="stylesheet" href="{{ asset('assets/jstree/dist/themes/proton/style.min.css') }}" />
 
     <hr style="border-color: red">
-    <section class="section mt-2 bg-white sticky-top">
+    <section class="section mt-2 bg-white sticky-top snv-page">
         <div class="alert-success p-2 mb-3 w-100">Dérouler les menus pour sélectionner les rubriques</div>
         <div id="liste_menus" class="p-2">
 

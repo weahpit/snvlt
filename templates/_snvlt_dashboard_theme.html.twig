@@ -1,0 +1,139 @@
+<style>
+    /* SNVLT V22 — Tableaux de bord opérateurs : contrôles compacts, lecture claire et responsive */
+    .snv-dash{
+        --snv-forest:#28573d;--snv-forest-2:#35705a;--snv-forest-3:#6b957d;
+        --snv-mint:#edf5ef;--snv-mint-2:#f7faf8;--snv-line:#dbe8df;
+        --snv-ink:#20352a;--snv-muted:#6b8172;--snv-sand:#fbf5e6;--snv-blue:#2b6c9e;
+    }
+    .snv-dash .row.bg-white,.snv-dash .bg-white{background:transparent!important}
+    .snv-dash>hr{display:none}
+    .snv-dash>.row{margin:0!important;padding:0!important;display:block!important}
+    .snv-dash>.row>.snv-dash-grid{width:100%}
+    .snv-dash-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}
+    .snv-dash-col{min-width:0}
+    .snv-dash-span-12{grid-column:span 12}
+    .snv-dash-span-9{grid-column:span 9}
+    .snv-dash-span-8{grid-column:span 8}
+    .snv-dash-span-7{grid-column:span 7}
+    .snv-dash-span-6{grid-column:span 6}
+    .snv-dash-span-5{grid-column:span 5}
+    .snv-dash-span-4{grid-column:span 4}
+    .snv-dash-span-3{grid-column:span 3}
+    .snv-dash-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+    .snv-dash-card{
+        background:#fff!important;border:1px solid var(--snv-line)!important;border-radius:14px!important;
+        box-shadow:0 6px 18px rgba(28,62,44,.06)!important;overflow:hidden;margin:0!important;
+    }
+    .snv-dash-card-head{
+        display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;
+        background:linear-gradient(120deg,#f3f9f5,#e8f2ec)!important;border-bottom:1px solid var(--snv-line);
+        color:#214432!important;font-size:.82rem;font-weight:800;letter-spacing:.01em;
+    }
+    .snv-dash-card-head h3,.snv-dash-card-head h4,.snv-dash-card-head h5{margin:0;font-size:.82rem!important;font-weight:800!important;color:#214432!important;display:flex;align-items:center;gap:7px}
+    .snv-dash-card-head i{font-size:18px;color:#2e6950}
+    .snv-dash-card-head .snv-head-sub{font-size:.7rem;font-weight:600;color:#6d8374}
+    .snv-dash-card-body{padding:12px 14px}
+    .snv-dash-card-body-flush{padding:0}
+    .snv-dash .card-title{background:linear-gradient(120deg,#f3f9f5,#e8f2ec)!important;color:#214432!important;border:0!important;border-bottom:1px solid var(--snv-line)!important;border-radius:0!important;padding:11px 14px!important;margin:0!important;font-size:.82rem!important;font-weight:800!important}
+    .snv-dash .card-title *{color:#214432!important}
+    .snv-dash .card{margin-bottom:0}
+
+    /* Petits contrôles de synthèse */
+    .snv-dash .snv-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+    .snv-dash .snv-kpi-grid.snv-kpi-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .snv-dash .snv-kpi{
+        display:flex!important;align-items:center;gap:10px!important;width:100%!important;min-height:66px!important;
+        padding:10px 12px!important;margin:0!important;border-radius:13px!important;border:1px solid var(--snv-line)!important;
+        background:#fff!important;box-shadow:0 4px 12px rgba(28,62,44,.05)!important;color:var(--snv-ink)!important;
+        text-align:left!important;text-decoration:none!important;white-space:normal!important;transition:transform .15s ease,box-shadow .15s ease;
+    }
+    .snv-dash .snv-kpi:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(28,62,44,.10)!important}
+    .snv-dash .snv-kpi i{width:34px!important;height:34px!important;border-radius:10px!important;background:var(--snv-mint);color:var(--snv-forest-2)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:18px!important;flex:none;margin:0!important}
+    .snv-dash .snv-kpi span,.snv-dash .snv-kpi .text-dark,.snv-dash .snv-kpi .text-white{color:var(--snv-ink)!important;font-size:.76rem!important;line-height:1.2}
+    .snv-dash .snv-kpi .snv-kpi-num{font-size:1.12rem!important;font-weight:800!important;color:#173d2a!important;display:block;margin:0!important}
+    .snv-dash .snv-kpi .snv-kpi-label{display:block;color:#6c8373!important;font-size:.67rem!important;font-weight:800;text-transform:uppercase;letter-spacing:.45px}
+
+    /* Tableaux compacts */
+    .snv-dash-table-wrap{overflow:auto;max-height:320px;border-radius:0 0 14px 14px}
+    .snv-dash table{width:100%;border-collapse:separate;border-spacing:0;font-size:.76rem;margin:0}
+    .snv-dash table thead tr{background:transparent!important}
+    .snv-dash table thead th,.snv-dash table .alert-light th,.snv-dash table .alert-success th{
+        background:#eef5ef!important;color:#2c4f3e!important;border-bottom:1px solid var(--snv-line)!important;border-top:0!important;
+        font-size:.67rem!important;text-transform:uppercase;letter-spacing:.4px;font-weight:800!important;
+        padding:8px 9px!important;white-space:nowrap;vertical-align:middle;
+    }
+    .snv-dash table tbody td{border-bottom:1px solid #edf4ef!important;padding:7px 9px!important;vertical-align:middle;font-size:.76rem}
+    .snv-dash table tbody tr{background:#fff!important}
+    .snv-dash table tbody tr:nth-child(even){background:#fbfdfb!important}
+    .snv-dash table tbody tr:hover{background:#f3faf5!important}
+    .snv-dash table tbody tr.alert-warning{background:#fcf8ee!important}
+    .snv-dash table tbody tr.text-danger td{color:#a94f49!important}
+    .snv-dash table .badge{font-size:.66rem!important;font-weight:700;white-space:normal}
+    .snv-dash table h2,.snv-dash table h3{font-size:.72rem!important;margin:0!important;padding:3px 6px!important}
+
+    /* Blocs, alertes, listes */
+    .snv-dash .alert{border-radius:12px!important;border:1px solid var(--snv-line);box-shadow:none;font-size:.78rem;padding:10px 12px}
+    .snv-dash .alert-primary,.snv-dash .alert-info{background:#eef6f0!important;border-color:#d5e7db!important;color:#2a4b3a!important}
+    .snv-dash .alert-success{background:#edf6ef!important;border-color:#d2e5d8!important;color:#2b513e!important}
+    .snv-dash .alert-secondary,.snv-dash .alert-light{background:#f7faf8!important;border-color:var(--snv-line)!important;color:#314c3d!important}
+    .snv-dash .alert-warning{background:var(--snv-sand)!important;border-color:#ead8ac!important;color:#5d4a1d!important}
+    .snv-dash .alert-danger{background:#fbefee!important;border-color:#efd0cd!important;color:#8e3732!important}
+    .snv-dash .bg-warning{background:#e8cf94!important}
+    .snv-dash .bg-success{background:#4b8067!important}
+    .snv-dash .bg-primary{background:var(--snv-forest-2)!important}
+    .snv-dash .bg-dark{background:#2c4a3a!important}
+    .snv-dash .text-primary{color:var(--snv-forest-2)!important}
+    .snv-dash .text-info{color:#3f725a!important}
+
+    /* Formulaires et boutons compacts */
+    .snv-dash .form-control,.snv-dash .form-select,.snv-dash select{border:1px solid #c9dccf;border-radius:9px;font-size:.78rem;padding:.38rem .6rem;min-height:34px}
+    .snv-dash .form-control:focus,.snv-dash .form-select:focus,.snv-dash select:focus{outline:0;border-color:#5c8a70;box-shadow:0 0 0 3px rgba(63,114,90,.12)}
+    .snv-dash .btn{border-radius:9px;font-weight:700;font-size:.76rem;padding:.38rem .68rem}
+    .snv-dash .btn-sm{padding:.25rem .55rem;font-size:.7rem;border-radius:8px}
+    .snv-dash .btn-primary{background:var(--snv-forest-2);border-color:var(--snv-forest-2)}
+    .snv-dash .btn-primary:hover{background:var(--snv-forest);border-color:var(--snv-forest)}
+    .snv-dash .btn-success{background:#4b8067;border-color:#4b8067}
+    .snv-dash .btn-danger{background:#b54a45;border-color:#b54a45}
+    .snv-dash .snv-select-op{width:100%;font-weight:700;background:#f0f8f3}
+
+    /* Graphiques */
+    .snv-dash .snv-chart{min-height:260px;width:100%}
+    .snv-dash .apexcharts-canvas{margin:0 auto!important;max-width:100%!important}
+    .snv-dash .snv-chart-empty{display:flex;align-items:center;justify-content:center;min-height:160px;color:#6b8172;font-size:.78rem;font-weight:700}
+
+    /* Chiffres clés */
+    .snv-dash .chiffres_cles{display:grid;gap:7px}
+    .snv-dash .chiffres_cles .snv-keyline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #e6f0e9;border-radius:9px;background:#fbfdfb}
+    .snv-dash .chiffres_cles .snv-keyline i{font-size:17px;color:#2f6b4b;margin:0}
+    .snv-dash .chiffres_cles .snv-keyline span{font-size:.74rem;color:#456252}
+    .snv-dash .chiffres_cles .snv-keyline strong{font-size:.92rem;color:#173d2a;margin-left:auto}
+    .snv-dash .chiffres_cles > br{display:none}
+
+    /* Modales */
+    .snv-dash .modal-content{border:0;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(22,45,34,.24);background:#fff}
+    .snv-dash .modal-header{background:linear-gradient(120deg,#244a38,#4a7860)!important;color:#fff!important;border-bottom:0!important}
+    .snv-dash .modal-header *,.snv-dash .modal-title{color:#fff!important}
+    .snv-dash .modal-header .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+    .snv-dash .modal-body{background:#fff}
+    .snv-dash .modal-footer{border-top:1px solid var(--snv-line);background:#fafcfb}
+
+    /* Anciens fragments : neutralisation des styles inline les plus lourds */
+    .snv-dash .border,.snv-dash .border-1{border-color:var(--snv-line)!important}
+    .snv-dash .shadow,.snv-dash .shadow-sm{box-shadow:0 6px 18px rgba(28,62,44,.07)!important}
+    .snv-dash a{text-decoration:none}
+    .snv-dash .nav-pills .nav-link{background:#eff6f1;color:#31513f;border-radius:9px;font-size:.76rem;padding:.35rem .6rem}
+    .snv-dash .nav-pills .nav-link.active{background:var(--snv-forest-2);color:#fff}
+    .snv-dash .snv-dash-empty{padding:18px 12px;text-align:center;color:#6b8172;font-size:.78rem;font-weight:600}
+    .snv-dash .snv-dash-empty i{display:block;font-size:26px;color:#8aab98;margin-bottom:5px}
+
+    @media(max-width:1100px){
+        .snv-dash-span-9,.snv-dash-span-8,.snv-dash-span-7,.snv-dash-span-6,.snv-dash-span-5,.snv-dash-span-4,.snv-dash-span-3{grid-column:span 12}
+        .snv-dash .snv-kpi-grid,.snv-dash .snv-kpi-grid.snv-kpi-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:576px){
+        .snv-dash .snv-kpi-grid{grid-template-columns:1fr}
+        .snv-dash-card-head{padding:9px 11px;font-size:.76rem}
+        .snv-dash-card-body{padding:10px 11px}
+        .snv-dash table{font-size:.7rem}
+    }
+</style>

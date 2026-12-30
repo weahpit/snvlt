@@ -1,45 +1,40 @@
 {% extends 'template_base.html.twig' %}
 
 {% set roleuser = "" %}
+{% if "ROLE_DPIF_SAISIE" in app.user.roles or "ROLE_ADMIN" in app.user.roles %}{% set roleuser = "AGENT_DPIF" %}{% endif %}
 
 {% block Title %}
     [ {{ document_name.numeroDocbcbp }} ]
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/document_operateur.png') }}" alt="{% trans %}bcbp{% endtrans %}">  {% trans %}My BCBP{% endtrans %} -
-        [
-        <span class="alert-success p-2" style="font-size: 16px;">{{ document_name.numeroDocbcbp }}</span>
-        - <span class="alert-info p-2 ms-2" style="font-size: 16px;">{{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().denomination }}</span>
-        - <span class="alert-warning p-2 ms-2" style="font-size: 16px;">
-		{% if(document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().codeCantonnement) %}
-            {{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().codeCantonnement.nomCantonnement }}</span>
-        {% endif %}
-        ]
-        <label for="#" class="badge rounded-5 bg-primary p-2 text-white" style = "font-size:16px;" id = "lbl_dest"></label>
-        <label for="#" class="badge rounded-5 bg-primary p-2 text-white" style="font-size:16px;margin-left: 5px" id = "lbl_usine"></label>
-    </h2>
-
-    {% if(app.user.codeOperateur.id == 2) %}
-        <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-            <div class="btn-group p-2 rounded-5 justify-content-end" role="group" aria-label="Basic example">
-                <a href="#" id="photo_feuillet" class="btn text-white p-2"style="background: #0022ff; font-size: 16px;margin: 10px;"><i class="mdi mdi-image text-white" style="font-size: 18px; margin-right: 5px;"></i>Ajouter une photo</a>
-                <a class="btn text-white p-2 " style="border: 0px; font-size: 16px;background: linear-gradient(#037a58, #315123);margin: 10px;" href="#" id="validate_page"> <i class="mdi mdi-check-all" style="font-size: 20px;margin-right: 10px;"></i>Soumettre au responsable</a>
-                {#<a class="btn text-white p-2 " style="border: 0px; font-size: 16px;background: linear-gradient(#037a58, #315123);margin: 10px;" href="#" id="validate_page"> <i class="mdi mdi-check-all" style="font-size: 20px;margin-right: 10px;"></i>{% trans %}Validate loading{% endtrans %}</a>#}
-            </div>
-        </div>
-    {% endif %}
-    {% for role in app.user.roles %}
-        {% if(role == "ROLE_DPIF_SAISIE" or role == "ROLE_ADMIN") %}
-            {% set roleuser = "AGENT_DPIF" %}
-            <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-                <div class="btn-group p-2 rounded-5 justify-content-end" role="group" aria-label="Basic example">
-                    <a href="#" id="photo_feuillet" class="btn text-white p-2"style="background: #0022ff; font-size: 16px;margin: 10px;"><i class="mdi mdi-image text-white" style="font-size: 18px; margin-right: 5px;"></i>Ajouter une photo</a>
+    {% if "ROLE_DPIF_SAISIE" in app.user.roles or "ROLE_ADMIN" in app.user.roles %}{% set roleuser = "AGENT_DPIF" %}{% endif %}
+    <div class="snv-doc-hero">
+        <div class="snv-doc-hero-left">
+            <span class="snv-doc-hero-icon"><i class="mdi mdi-card-account-details-outline"></i></span>
+            <div>
+                <h1>{% trans %}My BCBP{% endtrans %}</h1>
+                <p>Bordereau de chargement des billes : contrôle, chargement et projection cartographique.</p>
+                <div class="snv-doc-hero-pills">
+                    <span class="snv-doc-hero-pill"><i class="mdi mdi-card-text-outline"></i> {{ document_name.numeroDocbcbp }}</span>
+                    <span class="snv-doc-hero-pill"><i class="mdi mdi-tree-outline"></i> {{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().denomination }}</span>
+                    {% if document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().codeCantonnement %}
+                        <span class="snv-doc-hero-pill"><i class="mdi mdi-map-marker-outline"></i> {{ document_name.codeAutorisationPv.codeAttributionPv.codeParcelle().codeCantonnement.nomCantonnement }}</span>
+                    {% endif %}
+                    <label class="snv-doc-hero-pill" id="lbl_dest"></label>
+                    <label class="snv-doc-hero-pill" id="lbl_usine"></label>
                 </div>
             </div>
-        {% endif %}
-    {% endfor %}
+        </div>
+        <div class="snv-doc-hero-actions">
+            {% if app.user.codeOperateur.id == 2 %}
+                <a class="btn" href="#" id="validate_page"><i class="mdi mdi-check-all"></i>Soumettre au responsable</a>
+            {% endif %}
+            {% if app.user.codeOperateur.id == 2 or roleuser == "AGENT_DPIF" %}
+                <a class="btn" href="#" id="photo_feuillet"><i class="mdi mdi-image-outline"></i>Ajouter une photo</a>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}
 
 
@@ -52,6 +47,8 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_select_filter.html.twig' %}
+    {% include 'doc_stats/entetes/_snv_doc_theme.html.twig' %}
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
 
@@ -71,7 +68,7 @@
         }
     </style>
 
-    <section class="section p-3" style="background:white; border: 1px lightgrey solid">
+    <section class="section p-3 snv-doc-page" style="background:white; border: 1px lightgrey solid">
         <div class="" style="background: transparent">
             <div class="row justify-content-start" style="border: rgba(211,211,211,0.31) 1px solid">
                 <div class="col-md-4 " style="width: 100%;">
@@ -158,6 +155,9 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" style="font-size: 16px;color: #030303;background: linear-gradient(#bed5a3, #c2f1ec)" id="movements-tab" data-toggle="tab" href="#photo_tab" role="tab" aria-selected="false">Photo</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" style="font-size: 16px;color: #030303;background: linear-gradient(#bed5a3, #c2f1ec)" id="carto-tab" data-toggle="tab" href="#carto_tab" role="tab" aria-selected="false"><i class="mdi mdi-map-marker-radius"></i> Cartographie</a>
+                        </li>
                     </ul>
                     <div class="d-md-block d-none">
                         <a href="#" class="text-light p-1"><i class="mdi mdi-view-dashboard"></i></a>
@@ -193,6 +193,12 @@
                     </div>
                     <div class="tab-pane fade text-center bg-secondary" id="photo_tab" role="tabpanel" aria-labelledby="business-tab">
                         <img src="" id="image_feuillet" alt="" width="50%">
+                    </div>
+                    <div class="tab-pane fade" id="carto_tab" role="tabpanel" aria-labelledby="carto-tab">
+                        <div class="snvlt-carto-pane">
+                            <h5 class="font-weight-bold text-dark mb-2"><i class="mdi mdi-map-marker-radius me-1"></i> Projection des billes (X / Y — zone hémisphérique)</h5>
+                            <div id="bcbp_map" class="snvlt-map"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -441,7 +447,8 @@
             </form>
         </div>
     </div>
-    <script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
+        {% include 'doc_stats/entetes/_carto_partial.html.twig' %}
+<script src="{{ asset('assets/webapp/assets/vendors/simple-datatables/simple-datatables.js') }}"></script>
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -658,6 +665,7 @@
                     if(lignes.length === 0){
                         document.querySelector('#body_contenu').innerHTML = '<tr ><h6 class="text-danger font-weight-lighter bg-transparent">Aucune donnée disponible</h6></tr>'
                         nb_lignes = 0;
+                        if (window.snvltCarto) { snvltCarto.render('bcbp_map', [], {iconType:'log', pointLabel:'Bille', pointColor:'#a06a00', legendTitle:'Légende BCBP', forestNumber: "{{ foret_numero|default('')|e('js') }}", forestName: "Forêt {{ foret_numero|default('')|e('js') }}"}); }
                     } else{
 
                         for(var i = 0; i < lignes.length ; i++){
@@ -688,6 +696,7 @@
                             '</tr>';
                         contenu = contenu + '</div>'
                         document.querySelector('#body_contenu').innerHTML = contenu;
+                        if (window.snvltCarto) { snvltCarto.render('bcbp_map', lignes, {xKey:'x', yKey:'y', zoneKey:'zh', numKey:'numero_ligne', essenceKey:'essence', volKey:'volume', lenKey:'lng', diamKey:'dm', iconType:'log', pointLabel:'Bille', pointColor:'#a06a00', legendTitle:'Légende BCBP', forestNumber: "{{ foret_numero|default('')|e('js') }}", forestName: "Forêt {{ foret_numero|default('')|e('js') }}"}); }
                     }
                 },
                 error: function(error) {

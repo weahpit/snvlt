@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/publish_report.png') }}" alt="rapport"> Analyse Rapport N° {{ rapport.id}} - <span class="badge p-2 bg-danger text-white" style="font-size: 16px;" >{{ rapport.codeOi.sigle }}</span>
     </h2>
 {% endblock %}
@@ -20,6 +20,8 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    <div class="snv-page">
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/simple-datatables/style.css') }}">
     <div class="alert-success" style="border: 1px solid grey">
         <h2 class="text-center bg-primary text-white p-2">COMISSION D'ANALYSE OI (CAROI)</h2>
@@ -234,4 +236,6 @@
             })
         }
     </script>
+
+    </div>
 {% endblock %}

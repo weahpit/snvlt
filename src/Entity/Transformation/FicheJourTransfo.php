@@ -46,7 +46,7 @@ class FicheJourTransfo
         return $this->date_fiche;
     }
 
-    public function setDateFiche(\DateTimeInterface $date_fiche): static
+    public function setDateFiche(?\DateTimeInterface $date_fiche): static
     {
         $this->date_fiche = $date_fiche;
 

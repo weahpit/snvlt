@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="snv-page-title">
         <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="attribution_pv">  {% trans %}Plantation Wood Authorisation{% endtrans %} - {% trans %}[ADD]{% endtrans %}
     </h2>
 {% endblock %}
@@ -30,7 +30,10 @@
             text-indent: -500px;height:25px; width:200px;
         }
     </style>
-    <section class="section">
+        {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include '_snvlt_add_form_theme.html.twig' %}
+
+<section class="section snv-page snv-add-page">
         <div class="card">
             <div class="card-body">
                 <div class="mb-2">

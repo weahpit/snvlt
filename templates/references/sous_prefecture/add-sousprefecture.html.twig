@@ -6,7 +6,7 @@
 
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/village.png') }}" alt="direction">  {% trans %}Sous-Préfectures{% endtrans %} - {% trans %}[ADD]{% endtrans %}
     </h2>
 {% endblock %}
@@ -21,13 +21,14 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     {% set i = 0 %}
 
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet" />
 
 
-    <section class="section">
+    <section class="section snv-page">
         <div class="card" style="border-top: solid 3px #024202">
             <h3 class="text-danger">
                 {% if (item_new == "true") %}

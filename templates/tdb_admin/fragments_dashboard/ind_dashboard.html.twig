@@ -6,134 +6,86 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css" />
 
 {% if (app.user.isIsresponsable) %}
-    {% for ess in volume_prod %}
-       {{ ess.essence}} {{ ess.volume }},
-    {% endfor %}
-
-<div class="col-md-12 row p-4" style="border: 1px;min-height:500px;">
-    <div class="col-md-8 alert-light p-1 " style="min-height: 610px;">
-        <div class="bg-white p-1 chrs_usine" style="min-height: 250px;overflow-y: scroll;">
-
+<div class="snv-dash-grid">
+    <div class="snv-dash-col snv-dash-span-8 snv-dash-stack">
+        <div class="snv-dash-card chrs_usine">
+            <div class="snv-dash-card-body snv-dash-card-body-flush"></div>
         </div>
-        <div class="row">
-            <div class="col-md-12" style="">
-                <h4 class="card-title p-2 text-dark font-weight-bold w-100" style="background-color: #c1e3b9;width:100%;">Volumes Production</h4>
-                <div id="chart_vol_prod"></div>
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head">
+                <h3><i class="mdi mdi-chart-areaspline"></i> Volumes de production</h3>
+                <span class="snv-head-sub">Production par essence</span>
             </div>
-            <div class="col-md-12  bg-white p-1" style="min-height: 300px;">
-                <h4 class="card-title p-2 text-dark font-weight-bold w-100" style="background-color: #c1e3b9;width:100%;">Colis en cours de confection</h4>
-                <div class="" style="height: 200px;border: 1px solid lightgrey;">
-                    <table class="table" style="max-height: 250px;border: 1px solid lightgrey;">
-                        <thead>
-                            <tr class="alert-light text-dark font-weight-bold">
-                                <td>N° Colis</td>
-                                <td>N° Contrat</td>
-                                <td>Date Confection</td>
-                                <td>Essence</td>
-                                <td>Nb Eléments</td>
-                                <td>Volume</td>
-                            </tr>
-                        </thead>
-                        <tbody class="body_colis">
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-      </div>
-    </div>
-    <div class="col-md-4 p-1 bg-white " style="border-bottom: 2px solid darkblue;">
-        <h4 class="card-title p-2 font-weight-light w-100 bg-primary text-white">Disponibilité du parc</h4>
-        <div class="">
-
-            <div class="p-2 bg-white"  style="max-height: 250px; overflow-y: scroll;">
-
-                <h3 class="card-title text-white font-weight-light w-100 text-center" style="background-color: #fc5402;width:100%;">
-                    Billes
-                </h3>
-                <table class="table tbl_parc mb-2" style="max-height: 200px;">
-                    <thead>
-                    <tr class="alert-secondary text-dark w-100">
-                        <th >Essence</th>
-                        <th class="text-center">Nb Billes</th>
-                        <th class="text-center">Volume</th>
-                    </tr>
-                    </thead>
-                    <tbody style="overflow-y: scroll;">
-
-                    {% for parc in essences_dispo %}
-
-                        <tr class="bg-white">
-                            <td><a class="fw-bold text-dark" href="#" >{{ parc.essence }}</a></td>
-                            <td class="text-center">{{ parc.nb }}</td>
-                            <td class="text-center">{{ parc.volume }}</td>
-                        </tr>
-                    {% endfor %}
-
-                    </tbody>
+            <div class="snv-dash-card-body"><div id="chart_vol_prod" class="snv-chart"></div></div>
+        </div>
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-package-variant-closed"></i> Colis en cours de confection</h3></div>
+            <div class="snv-dash-table-wrap">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>N° Colis</th><th>N° Contrat</th><th>Date Confection</th><th>Essence</th><th class="text-center">Nb Éléments</th><th class="text-end">Volume</th></tr></thead>
+                    <tbody class="body_colis"></tbody>
                 </table>
             </div>
-                <div class="p-1" style="max-height: 250px;overflow-y: scroll;">
-                    <h3 class="card-title text-dark font-weight-light w-100 text-center" style="background-color: #fcd202;width:100%;">
-                        Billons
-                    </h3>
-                    <table class="table tbl_parc_billons mb-2" style="height: 200px;overflow-y: scroll;">
-                        <thead>
-                        <tr class="alert-secondary text-dark sticky-top" style="overflow-y: scroll;">
-                            <th >Essence</th>
-                            <th class="text-center">Nb Billons</th>
-                            <th class="text-center">Volume</th>
-                        </tr>
-                        </thead>
+        </div>
+    </div>
+
+    <div class="snv-dash-col snv-dash-span-4 snv-dash-stack">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-warehouse"></i> Disponibilité du parc</h3></div>
+            <div class="snv-dash-card-body">
+                <h4 class="snv-head-sub mb-1"><i class="mdi mdi-circle-small"></i> Billes</h4>
+                <div class="snv-dash-table-wrap" style="max-height:190px">
+                    <table class="table table-sm tbl_parc mb-2">
+                        <thead><tr><th>Essence</th><th class="text-center">Nb Billes</th><th class="text-end">Volume</th></tr></thead>
                         <tbody>
-
-                        {% for parc in billons_dispo %}
-
-                            <tr class="bg-white">
-                                <td><a class="fw-bold text-dark" href="#" >{{ parc.essence }}</a></td>
-                                <td class="text-center">{{ parc.nb }}</td>
-                                <td class="text-center">{{ parc.volume }}</td>
-                            </tr>
+                        {% for parc in essences_dispo %}
+                            <tr><td><span class="fw-bold text-dark">{{ parc.essence }}</span></td><td class="text-center">{{ parc.nb }}</td><td class="text-end">{{ parc.volume }}</td></tr>
+                        {% else %}
+                            <tr><td colspan="3" class="snv-dash-empty"><i class="mdi mdi-database-off-outline"></i>Aucune bille disponible</td></tr>
                         {% endfor %}
-
                         </tbody>
                     </table>
                 </div>
-                <div class="p-1" style="max-height: 250px;overflow-y: scroll;">
-                    <h3 class="card-title text-dark font-weight-light w-100 text-center" style="background-color: #fcd202;width:100%;">
-                        Billons
-                    </h3>
 
-                    <table class="table m-2 table-responsive " style="height: 300px;width: 98%;overflow-y: scroll;">
-                        <thead>
-                        <tr class="font-weight-bold h3 text-white" style="background: #105a66; font-size: 12px;font-weight: bold;">
-                            <th style="font-size: 12px;font-weight: bold">Etat</th>
-                            <th style="font-size: 12px;font-weight: bold">N° CNT</th>
-                            <th style="font-size: 12px;font-weight: bold">Doc</th>
-                            <th style="font-size: 12px;font-weight: bold">N° Doc</th>
-                            <th style="font-size: 12px;font-weight: bold">Forêt</th>
-                            <th style="font-size: 12px;font-weight: bold">Destination</th>
-                            <th style="font-size: 12px;font-weight: bold">Usine</th>
-                            <th style="font-size: 12px;font-weight: bold">Chargé le</th>
-                            <th style="font-size: 12px;font-weight: bold">Nb billes</th>
-                            <th style="font-size: 12px;font-weight: bold">Volume (m<sup>3</sup>))</th>
-                            <th style="font-size: 12px;font-weight: bold">Immatriculation</th>
-                            <th style="font-size: 12px;font-weight: bold">Chauffeur</th>
-                        </tr>
-                        </thead>
-                        <tbody id="body_contenu">
-
+                <h4 class="snv-head-sub mb-1 mt-2"><i class="mdi mdi-circle-small"></i> Billons</h4>
+                <div class="snv-dash-table-wrap" style="max-height:190px">
+                    <table class="table table-sm tbl_parc_billons mb-0">
+                        <thead><tr><th>Essence</th><th class="text-center">Nb Billons</th><th class="text-end">Volume</th></tr></thead>
+                        <tbody>
+                        {% for parc in billons_dispo %}
+                            <tr><td><span class="fw-bold text-dark">{{ parc.essence }}</span></td><td class="text-center">{{ parc.nb }}</td><td class="text-end">{{ parc.volume }}</td></tr>
+                        {% else %}
+                            <tr><td colspan="3" class="snv-dash-empty"><i class="mdi mdi-database-off-outline"></i>Aucun billon disponible</td></tr>
+                        {% endfor %}
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-truck-fast-outline"></i> Chargements en cours</h3></div>
+            <div class="snv-dash-table-wrap" style="max-height:280px">
+                <table class="table table-sm mb-0">
+                    <thead>
+                    <tr>
+                        <th>Etat</th><th>N° CNT</th><th>Doc</th><th>N° Doc</th><th>Forêt</th><th>Destination</th>
+                        <th>Usine</th><th>Chargé le</th><th class="text-center">Nb billes</th><th class="text-end">Volume (m³)</th><th>Immat.</th><th>Chauffeur</th>
+                    </tr>
+                    </thead>
+                    <tbody id="body_contenu"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 {% else %}
-    <h3 class="p-2 mb-2 alert-primary w-100 text-center" style="max-height: 500px;">Bienvenue dans votre espace de transformateur de bois</h3>
-    <div class="mx-auto mt-2">
-        <img src="{{ asset('assets/images/industriel_bois_wp.png') }}" alt="">
+<div class="snv-dash-card">
+    <div class="snv-dash-card-body text-center py-4">
+        <h3 class="mb-2"><i class="mdi mdi-factory"></i> Bienvenue dans votre espace de transformateur de bois</h3>
+        <img class="img-fluid mt-2" src="{{ asset('assets/images/industriel_bois_wp.png') }}" alt="">
     </div>
+</div>
 {% endif %}
 
 <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>

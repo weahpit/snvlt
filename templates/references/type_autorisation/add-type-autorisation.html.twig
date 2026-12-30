@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/type_autorisation.png') }}" alt="autorisations">  {% trans %}Authorization type{% endtrans %}
     </h2>
 {% endblock %}
@@ -14,11 +14,12 @@
      {% include 'base/menu.html.twig' %}
  {% endblock %}
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('assets/webapp/assets/vendors/choices.js/choices.min.css') }}" />
 
-    <section class="section">
-        <div class="card">
+    <section class="section snv-page">
+        <div class="card snv-card">
 
             <div class="card-body">
                 {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}

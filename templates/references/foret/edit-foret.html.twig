@@ -5,70 +5,113 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/foret.png') }}" alt="forest">  {% trans %}Forests{% endtrans %} - [MODIFICATION]
-    </h2>
-{% endblock %}
-
- {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
-
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
-
-{% block page_content %}
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-
-    <style>
-        .snvlt_input {
-            background: #e4eafe;
-            padding: 1px;
-            border: none;
-            border-bottom: 2px solid darkgreen;
-            text-transform:uppercase;
-            color: #3f3e3e;
-            font-size: 16px;
-            font-weight: lighter;
-            width: 100%;
-            height: 25px;
-        }
-    </style>
-    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
-        <div class="card">
-            <div class="card-body">
-                <h3 class="text-danger">
-
-                    Editer une forêt
-                </h3>
-                {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
-                <div class="row p-3 bg-white m-1">
-                    <div class="col-md-4">
-                        <div class="">{{ form_row(form.numero_foret, {'attr': {'class':'snvlt_input'}}) }}</div>
-                        <div class="">{{ form_row(form.denomination, {'attr': {'class':'snvlt_input'}}) }}</div>
-                        <div class="">{{ form_row(form.code_ugf, {'attr': {'class':'snvlt_input'}}) }}</div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="">{{ form_row(form.superficie, {'attr': {'class':'snvlt_input'}}) }}</div>
-                        <div class="">{{ form_row(form.date_premiere_attribution, {'attr': {'class':'snvlt_input'}}) }}</div>
-                        <div class="">{{ form_row(form.code_type_foret, {'attr': {'class':'snvlt_input'}}) }}</div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="">{{ form_row(form.code_cantonnement, {'attr': {'class':'snvlt_input'}}) }}</div>
-                        <div class="">{{ form_row(form.dernierNumero, {'attr': {'class':'snvlt_input'}}) }}</div>
-
-                    </div>
-                </div>
-                <hr>
-                <a href="{{ path('ref_forets') }}" class="btn btn-danger p-2 mb-2 text-white font-weight-light" style="font-size: 16px;width: 175px;"><i class="mdi mdi-backspace"  style="font-size: 16px;margin-right: 10px;"></i> Retour</a>
-                <button type="submit"  class="btn btn-sm bg-primary text-white p-2 mb-2 ms-2 font-weight-light" style="width: 175px;">
-                    <i class="mdi mdi-database-edit" style="font-size: 16px;margin-right: 10px;"></i>Modifier la forêt
-                </button>
-                {{ form_end(form) }}
+    <div class="snv-hero snv-hero-green">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-tree-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">Modifier une forêt</h2>
+                <p class="snv-hero-sub">Mettez à jour les informations de la forêt sélectionnée.</p>
             </div>
         </div>
-
-    </section>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('ref_forets') }}">
+                <i class="mdi mdi-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
 {% endblock %}
 
+{% block notifs %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
+
+{% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
+    {% include 'references/foret/_foret_form_theme.html.twig' %}
+    <section class="section snv-page">
+        {{ form_start(form, {'attr': {novalidate: 'novalidate'}}) }}
+        <div class="snv-foret-grid">
+            <div class="snv-foret-card">
+                <div class="snv-foret-head">
+                    <span class="snv-ico"><i class="mdi mdi-forest-outline"></i></span>
+                    <div>
+                        <h3>Informations de la forêt</h3>
+                        <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+                    </div>
+                </div>
+                <div class="snv-foret-body">
+                    {{ form_errors(form) }}
+                    <div class="snv-form-grid">
+                        <div class="snv-form-field">{{ form_row(form.numero_foret, {'attr': {'class': 'form-control', 'placeholder': 'Ex. FOR-001'}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.denomination, {'attr': {'class': 'form-control', 'placeholder': 'Nom de la forêt'}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.superficie, {'attr': {'class': 'form-control', 'placeholder': 'Superficie'}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.dernierNumero, {'attr': {'class': 'form-control', 'placeholder': "Dernier numéro de l'arbre"}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.date_premiere_attribution, {'attr': {'class': 'form-control'}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.code_type_foret, {'attr': {'class': 'form-select'}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.code_cantonnement, {'attr': {'class': 'form-select'}}) }}</div>
+                        <div class="snv-form-field">{{ form_row(form.code_ugf, {'attr': {'class': 'form-select'}}) }}</div>
+                    </div>
+                    <div class="snv-form-actions">
+                        <a href="{{ path('ref_forets') }}" class="snv-btn snv-btn-ghost"><i class="mdi mdi-close"></i> Annuler</a>
+                        <button type="submit" class="snv-btn snv-btn-primary"><i class="mdi mdi-database-edit"></i> Modifier la forêt</button>
+                    </div>
+                </div>
+            </div>
+            <aside class="snv-foret-side">
+                <div class="snv-foret-card">
+                    <div class="snv-foret-head">
+                        <span class="snv-ico"><i class="mdi mdi-clipboard-check-outline"></i></span>
+                        <div><h3>Résumé</h3><p>Vérifiez les informations avant enregistrement.</p></div>
+                    </div>
+                    <div class="snv-foret-body">
+                        <div class="snv-foret-sum">
+                            <h4>Forêt en modification</h4>
+                            <div class="snv-foret-sum-row"><span>N° forêt</span><span id="sum_numero">—</span></div>
+                            <div class="snv-foret-sum-row"><span>Dénomination</span><span id="sum_denomination">—</span></div>
+                            <div class="snv-foret-sum-row"><span>Superficie</span><span id="sum_superficie">—</span></div>
+                            <div class="snv-foret-sum-row"><span>Cantonnement</span><span id="sum_cantonnement">—</span></div>
+                        </div>
+                        <ul class="snv-foret-tips">
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>Le numéro de forêt et le nom sont obligatoires.</span></li>
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>Sélectionnez le type de forêt et le cantonnement de rattachement.</span></li>
+                            <li><i class="mdi mdi-check-decagram-outline"></i><span>Les modifications sont immédiatement visibles dans la liste des forêts.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+        {{ form_end(form) }}
+    </section>
+    <script>
+        (function () {
+            'use strict';
+            function text(selector) {
+                var el = document.querySelector(selector);
+                if (!el) { return '—'; }
+                if (el.tagName === 'SELECT') {
+                    if (!el.value || el.value === '') { return '—'; }
+                    var opt = el.options[el.selectedIndex];
+                    return opt ? opt.text : '—';
+                }
+                return (el.value || '').trim() || '—';
+            }
+            function update() {
+                document.getElementById('sum_numero').textContent = text('#{{ form.numero_foret.vars.id }}');
+                document.getElementById('sum_denomination').textContent = text('#{{ form.denomination.vars.id }}');
+                document.getElementById('sum_superficie').textContent = text('#{{ form.superficie.vars.id }}');
+                document.getElementById('sum_cantonnement').textContent = text('#{{ form.code_cantonnement.vars.id }}');
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                update();
+                ['#{{ form.numero_foret.vars.id }}', '#{{ form.denomination.vars.id }}', '#{{ form.superficie.vars.id }}', '#{{ form.code_cantonnement.vars.id }}'].forEach(function (sel) {
+                    var el = document.querySelector(sel);
+                    if (el) { el.addEventListener('input', update); el.addEventListener('change', update); }
+                });
+            });
+        })();
+    </script>
+{% endblock %}

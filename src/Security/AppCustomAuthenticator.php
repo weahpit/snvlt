@@ -5,6 +5,8 @@ namespace App\Security;
 use App\Controller\Services\AdministrationService;
 use App\Entity\User;
 use App\Service\ReCaptchaService;
+use App\Service\Security\LoginThrottler;
+use App\Service\Security\SingleSessionService;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -36,17 +38,30 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
         private AdministrationService $administrationService,
         private ManagerRegistry $registry,
         private ReCaptchaService $recaptcha,
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
+        private LoginThrottler $loginThrottler,
+        private SingleSessionService $singleSession
     ) {
     }
 
     public function authenticate(Request $request): Passport
     {
-        $email = $request->request->get('email', '');
+        $email = trim((string) $request->request->get('email', ''));
         $password = str_replace('#', '%23', (string) $request->request->get('password', ''));
+        $ip = (string) ($request->getClientIp() ?: 'unknown');
 
         $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
         $request->getSession()->set('user_session', $email);
+
+        if ($this->loginThrottler->isLoginBlocked($ip, $email)) {
+            $remaining = $this->loginThrottler->getBlockedSeconds($ip, $email);
+            $minutes = max(1, (int) ceil($remaining / 60));
+            throw new LoginBlockedException(sprintf(
+                'Trop de tentatives de connexion échouées. Votre accès est bloqué pendant %d minute%s. Réessayez plus tard.',
+                $minutes,
+                $minutes > 1 ? 's' : ''
+            ));
+        }
 
         // Verification robot obligatoire avant toute tentative d'authentification.
         if (!$this->recaptcha->verify((string) $request->request->get('g-recaptcha-response', ''), $request->getClientIp())) {
@@ -74,12 +89,19 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
         );
     }
 
-    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): Response
+    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
         $request->getSession()->set('snvlt_last_activity', time());
         $email = $request->getSession()->get('user_session');
         //dd($email);
         $user = $this->registry->getRepository(User::class)->findOneBy(['email'=>$email]);
+        $ip = (string) ($request->getClientIp() ?: 'unknown');
+        if ($email) {
+            $this->loginThrottler->clearLogin($ip, (string) $email);
+        }
+        if ($user instanceof User) {
+            $this->singleSession->start($user, $request);
+        }
         $maj =  new \DateTimeImmutable();
         $this->administrationService->save_action(
             $user,
@@ -124,6 +146,12 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator implements A
                 ]);
             }
             return new RedirectResponse($this->urlGenerator->generate(self::LOGIN_ROUTE));
+        }
+
+        if (!$exception instanceof LoginBlockedException) {
+            $ip = (string) ($request->getClientIp() ?: 'unknown');
+            $email = trim((string) $request->request->get('email', ''));
+            $this->loginThrottler->registerLoginFailure($ip, $email);
         }
 
         if ($request->isXmlHttpRequest()) {

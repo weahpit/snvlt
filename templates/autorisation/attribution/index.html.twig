@@ -1,190 +1,273 @@
 {% extends 'template_base.html.twig' %}
 
 {% block Title %}
-    {% trans %}SNVLT{% endtrans%} - {% trans %}Attributions{% endtrans %}
+    {% trans %}SNVLT{% endtrans %} - {% trans %}Attributions{% endtrans %}
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
-        <img src="{{ asset('assets/images/webapp/attribution.png') }}" alt="attribution">  {% trans %}Attributions{% endtrans %}
-    </h2>
-    <div class="d-sm-flex justify-content-xl-between align-items-center mb-2">
-        <div class="btn-group p-1 rounded-5 " role="group" aria-label="Basic example">
-           <a class="btn btn-inverse-danger p-2 mt-2" style="border: 0px; font-size: 16px;" href="{{ path('attribution.edit') }}"> <i class="mdi mdi-plus-circle me-2" style="font-size: 11px;"></i>Ajouter</a>
+    <div class="snv-hero snv-hero-blue">
+        <div class="snv-hero-left">
+            <span class="snv-hero-icon"><i class="mdi mdi-file-document-outline"></i></span>
+            <div>
+                <h2 class="snv-hero-title">{% trans %}Attributions{% endtrans %}</h2>
+                <p class="snv-hero-sub">Consultez, modifiez et suivez l'état des attributions de l'exercice en cours.</p>
+            </div>
+        </div>
+        <div class="snv-hero-actions">
+            <a class="snv-btn snv-btn-light" href="{{ path('attribution.edit') }}">
+                <i class="mdi mdi-plus-circle-outline"></i> Ajouter une attribution
+            </a>
         </div>
     </div>
 {% endblock %}
 
- {% block menu %}
-     {% include 'base/menu.html.twig' %}
- {% endblock %}
+{% block menu %}
+    {% include 'base/menu.html.twig' %}
+{% endblock %}
 {% block notifs %}
-     {% include 'base/notifs.html.twig' %}
- {% endblock %}
+    {% include 'base/notifs.html.twig' %}
+{% endblock %}
 
 {% block page_content %}
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="{{ asset('assets/assets/css/modal.css') }}" />
-    <section class="section sticky-top" style="border-top: solid 2px darkblue;">
-        <div class="card">
-            <div class="card-body">
-                <table class="table table-responsive table-hover w-100 p-2 bg-white" id="attributions">
-                    <thead>
-                    <tr style="background: #c4c0c0; color: #080808;">
-                        <th style="font-size: 11px;">{% trans %}N° Décision{% endtrans %}</th>
-                        <th style="font-size: 11px;">{% trans %}Forêt{% endtrans %}</th>
-                        <th style="font-size: 11px;">{% trans %}Attributaire{% endtrans %}</th>
-                        <th style="font-size: 11px;" class="text-center">{% trans %}Statut{% endtrans %}</th>
-                        <th style="font-size: 11px;">{% trans %}Actions{% endtrans %}</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {% for attribution in attributions %}
-                        {% if(attribution.statut) %}
-                        <tr class="h3" style="font-size: 11px;">
-                        {% else %}
-                        <tr class="h3 bg-danger text-white" style="font-size: 11px;">
-                        {% endif %}
-                            {% if(attribution.statut) %}
-                                <td class="text-dark font-weight-bold"><a class=" editBtn text-dark editAttribution" style="font-size: 13px; font-weight: bold;" href="#" data-bs-toggle="modal" data-bs-target="#modif_attribution" id="{{ attribution.id }}">{{ attribution.numeroDecision }} du {{ attribution.dateDecision | date('d/m/Y') }}</a></td>
-                                <td class="text-dark"><a href="#" class="badge p-1 text-white" style="background: #0a430c;font-size: 11px;">{{ attribution.codeForet.denomination }}</a></td>
-                                <td class="text-dark" style="font-size: 11px;">
-                            {% else %}
-                                <td class="text-white font-weight-bold"><a class=" editBtn text-white" style="font-size: 13px; font-weight: bold;" href="#" id="{{ attribution.id }}">{{ attribution.numeroDecision }} du {{ attribution.dateDecision | date('d/m/Y') }}</a></td>
-                                <td class="text-dark"><a href="#" class="badge p-1 text-white" style="background: #0a430c;font-size: 11px;">{{ attribution.codeForet.denomination }}</a></td>
-                                <td class="text-white" style="font-size: 11px;">
-                            {% endif %}
-                            {% if (attribution.codeExploitant) %}
-                                {% if (attribution.codeExploitant.sigle) %}
-                                    {{ attribution.codeExploitant.sigle }}
-                                {% else %}
-                                    {{ attribution.codeExploitant.raisonSocialeExploitant }}
-                                {% endif %}
-                            {% else %}
-                                -
-                            {% endif %}
-                        </td>
-                            <td class="text-dark text-center">
 
-                                {% if(attribution.statut) %}
-                                    <span class="badge p-1 text-dark border" style="font-weight: bold;font-size: 13px;border-radius:25px;border: 1px solid darkgreen;background: linear-gradient(#ccfce1, #b9d6b9)">ATTRIBUE</span>
-                                {% else %}
-                                    {% if(attribution.abandonne) %}
-                                        <span class="badge p-1 bg-danger text-white" style="font-weight: bold;font-size: 13px;border-radius:25px;">ABANDONNE</span>
-                                    {% else %}
-                                        <span class="badge p-1 alert-danger text-dark" style="font-weight: bold;font-size: 13px;border-radius:25px;">RETIRE</span>
-                                    {% endif %}
-                                {% endif %}
-                            </td>
-                            <td class="text-dark text-center ">
-                                {% if(attribution.statut) %}
+    <style>
+        .snv-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:18px;color:#fff;box-shadow:0 12px 28px rgba(15,40,70,.18);margin-bottom:18px;position:relative;overflow:hidden}
+        .snv-hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.10)}
+        .snv-hero-blue{background:linear-gradient(120deg,#0f2f57 0%,#155e9b 55%,#2f8bc9 100%)}
+        .snv-hero-green{background:linear-gradient(120deg,#14532d 0%,#1f7a45 55%,#3fa56b 100%)}
+        .snv-hero-left{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+        .snv-hero-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);font-size:30px;color:#fff;flex:none}
+        .snv-hero-title{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:.2px;color:#fff}
+        .snv-hero-sub{margin:4px 0 0;font-size:.86rem;color:rgba(255,255,255,.82)}
+        .snv-hero-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+        .snv-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font-size:.88rem;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;text-decoration:none}
+        .snv-btn:hover{transform:translateY(-1px);text-decoration:none}
+        .snv-btn i{font-size:18px;line-height:1}
+        .snv-btn-light{background:#fff;color:#0f2f57;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+        .snv-btn-light:hover{color:#0a2240}
+        .snv-btn-primary{background:#155e9b;color:#fff}
+        .snv-btn-primary:hover{background:#114d80;color:#fff}
+        .snv-btn-ghost{background:#f1f5f9;color:#0f2f57;border:1px solid #d5e0ec}
+        .snv-btn-ghost:hover{background:#e7eef6;color:#0f2f57}
+        .snv-btn-danger{background:#c62828;color:#fff}
+        .snv-btn-danger:hover{background:#a91f1f;color:#fff}
+        .snv-btn-warning{background:#f4b400;color:#3b2b00}
+        .snv-btn-warning:hover{background:#e0a400;color:#3b2b00}
+        .snv-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+        .snv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+        .snv-stat{background:#fff;border:1px solid #e5ebf2;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(15,40,70,.05)}
+        .snv-stat-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+        .snv-stat-ico.green{background:#e7f6ec;color:#1f7a45}
+        .snv-stat-ico.amber{background:#fff4d6;color:#a06a00}
+        .snv-stat-ico.red{background:#fdeaea;color:#c62828}
+        .snv-stat-ico.blue{background:#e7f0fb;color:#155e9b}
+        .snv-stat-ico.purple{background:#f3e8ff;color:#6b21a8}
+        .snv-stat-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.6px;color:#6b7c8a;font-weight:700;margin:0}
+        .snv-stat-value{font-size:1.45rem;font-weight:800;color:#14263a;line-height:1.15;margin:2px 0 0}
+        .snv-card{background:#fff;border:1px solid #e5ebf2;border-radius:16px;box-shadow:0 6px 22px rgba(15,40,70,.06);overflow:hidden}
+        .snv-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #edf1f6;background:#fbfcfe}
+        .snv-toolbar-left,.snv-toolbar-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+        .snv-search{position:relative;min-width:260px}
+        .snv-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#7a8a9c;font-size:18px}
+        .snv-search input{width:100%;border:1px solid #d5e0ec;border-radius:10px;padding:9px 12px 9px 38px;font-size:.86rem;background:#fff;outline:none;transition:border .15s ease,box-shadow .15s ease}
+        .snv-search input:focus{border-color:#155e9b;box-shadow:0 0 0 3px rgba(21,94,155,.12)}
+        .snv-select{border:1px solid #d5e0ec;border-radius:10px;padding:9px 12px;font-size:.86rem;background:#fff;outline:none;min-width:170px}
+        .snv-select:focus{border-color:#155e9b;box-shadow:0 0 0 3px rgba(21,94,155,.12)}
+        .snv-table-wrap{padding:6px 10px 14px}
+        table.snv-table{width:100%!important;border-collapse:separate;border-spacing:0;margin:0!important}
+        table.snv-table thead th{background:#f3f6fa!important;color:#27425d!important;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.55px;font-weight:800!important;border-bottom:1px solid #dde7f1!important;padding:12px 12px!important;white-space:nowrap}
+        table.snv-table tbody td{padding:12px 12px!important;border-bottom:1px solid #eef2f7!important;vertical-align:middle!important;font-size:.86rem;color:#233649}
+        table.snv-table tbody tr:hover{background:#f7fafd!important}
+        table.snv-table tbody tr.snv-row-off{background:#fff8f8!important}
+        table.snv-table tbody tr.snv-row-off:hover{background:#fdeeee!important}
+        .snv-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+        .snv-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+        .snv-badge-ok{background:#e7f6ec;color:#1f7a45;border:1px solid #bfe3cb}
+        .snv-badge-retire{background:#fff4d6;color:#8a5a00;border:1px solid #f0d79b}
+        .snv-badge-abandon{background:#f3e8ff;color:#6b21a8;border:1px solid #ddc4f5}
+        .snv-badge-foret{background:#0a430c;color:#fff;border-radius:8px;padding:5px 9px;font-size:.74rem;font-weight:600;white-space:normal;line-height:1.25}
+        .snv-link{font-weight:700;color:#0f2f57;text-decoration:none;border-bottom:1px dashed #9fb8d0}
+        .snv-link:hover{color:#155e9b;text-decoration:none}
+        .snv-muted{color:#6b7c8a;font-size:.78rem}
+        .snv-actions{display:flex;gap:8px;flex-wrap:wrap}
+        .snv-actions .snv-btn{padding:7px 12px;font-size:.78rem;border-radius:9px}
+        .snv-empty{padding:34px 16px;text-align:center;color:#6b7c8a}
+        .snv-loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px 16px;color:#155e9b;font-weight:600}
+        .snv-spinner{width:20px;height:20px;border:3px solid #cfe0f0;border-top-color:#155e9b;border-radius:50%;animation:snvspin .8s linear infinite;display:inline-block}
+        @keyframes snvspin{to{transform:rotate(360deg)}}
+        .snv-modal .modal-content{border:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(8,25,45,.25)}
+        .snv-modal .modal-header{padding:18px 22px;border-bottom:1px solid #e8eef5;align-items:center}
+        .snv-modal .modal-title{font-size:1.05rem;font-weight:700;margin:0}
+        .snv-modal .modal-body{padding:20px 22px}
+        .snv-modal .modal-footer{padding:14px 22px;border-top:1px solid #e8eef5;background:#fafcfe}
+        .snv-modal-head-blue{background:linear-gradient(120deg,#0f2f57,#155e9b);color:#fff}
+        .snv-modal-head-blue .modal-title{color:#fff}
+        .snv-modal-head-blue .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-modal-head-green{background:linear-gradient(120deg,#14532d,#1f7a45);color:#fff}
+        .snv-modal-head-green .modal-title{color:#fff}
+        .snv-modal-head-green .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-modal-head-red{background:linear-gradient(120deg,#8e1b1b,#c62828);color:#fff}
+        .snv-modal-head-red .modal-title{color:#fff}
+        .snv-modal-head-red .btn-close{filter:invert(1) grayscale(1) brightness(2)}
+        .snv-alert{display:flex;gap:12px;align-items:flex-start;background:#fff7f7;border:1px solid #f3c9c9;border-radius:12px;padding:14px;margin-bottom:16px;color:#5c1d1d;font-size:.86rem}
+        .snv-alert i{font-size:22px;color:#c62828;flex:none;line-height:1}
+        .snv-alert strong{display:block;color:#8e1b1b;margin-bottom:2px}
+        .snv-field{margin-bottom:14px}
+        .snv-field label{display:block;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#4d5f72;margin-bottom:6px}
+        .snv-field .form-control,.snv-field .form-select{border:1px solid #d5e0ec;border-radius:10px;padding:10px 12px;font-size:.9rem;box-shadow:none}
+        .snv-field .form-control:focus,.snv-field .form-select:focus{border-color:#155e9b;box-shadow:0 0 0 3px rgba(21,94,155,.12)}
+        .snv-edit-banner{display:flex;gap:10px;align-items:center;background:#f3f6fa;border:1px solid #dde7f1;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.84rem;color:#27425d}
+        .snv-edit-banner i{color:#155e9b;font-size:18px}
+        .snv-loading-line{font-size:.84rem;color:#6b7c8a;margin:0 0 10px;min-height:20px}
+        @media(max-width:992px){.snv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:576px){.snv-stats{grid-template-columns:1fr}.snv-hero{padding:18px}.snv-hero-title{font-size:1.18rem}.snv-search{min-width:100%;width:100%}.snv-toolbar-left,.snv-toolbar-right{width:100%}.snv-toolbar-right .snv-btn{flex:1;justify-content:center}}
+    </style>
 
-                                    <a class="btn btn-sm text-white btn_att" id="{{ attribution.id }}" style="background: red;font-size: 11px;" data-bs-toggle="modal" data-bs-target="#confirm_retrait">Retirer / Abandonner</a>
-                                {% else %}
-                                    <a class="btn btn-sm text-danger bg-white btn_restore" id="{{ attribution.id }}" style="border: #0a430c solid 4px;border-radius: 10px;font-size: 11px;" data-bs-toggle="modal" data-bs-target="#confirm_restore">Restaurer</a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
+    <section class="snv-page">
+        <div class="snv-stats">
+            <div class="snv-stat">
+                <span class="snv-stat-ico blue"><i class="mdi mdi-format-list-numbered"></i></span>
+                <div><p class="snv-stat-label">Total attributions</p><p class="snv-stat-value" id="att_stat_total">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico green"><i class="mdi mdi-check-circle-outline"></i></span>
+                <div><p class="snv-stat-label">Attribuées</p><p class="snv-stat-value" id="att_stat_ok">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico amber"><i class="mdi mdi-close-circle-outline"></i></span>
+                <div><p class="snv-stat-label">Retirées</p><p class="snv-stat-value" id="att_stat_retire">0</p></div>
+            </div>
+            <div class="snv-stat">
+                <span class="snv-stat-ico purple"><i class="mdi mdi-archive-cancel-outline"></i></span>
+                <div><p class="snv-stat-label">Abandonnées</p><p class="snv-stat-value" id="att_stat_abandon">0</p></div>
             </div>
         </div>
 
+        <div class="snv-card">
+            <div class="snv-toolbar">
+                <div class="snv-toolbar-left">
+                    <div class="snv-search">
+                        <i class="mdi mdi-magnify"></i>
+                        <input type="text" id="att_search" placeholder="Rechercher une décision, une forêt, un attributaire..." autocomplete="off">
+                    </div>
+                    <select class="snv-select" id="att_statut" aria-label="Filtrer par statut">
+                        <option value="all">Tous les statuts</option>
+                        <option value="attribue">Attribuées</option>
+                        <option value="retire">Retirées</option>
+                        <option value="abandonne">Abandonnées</option>
+                    </select>
+                </div>
+                <div class="snv-toolbar-right">
+                    <button type="button" class="snv-btn snv-btn-ghost" id="att_refresh"><i class="mdi mdi-refresh"></i> Actualiser</button>
+                    <button type="button" class="snv-btn snv-btn-primary" id="att_export"><i class="mdi mdi-file-excel-outline"></i> Exporter en Excel</button>
+                </div>
+            </div>
+            <div class="snv-table-wrap">
+                <table class="table snv-table" id="attributions">
+                    <thead>
+                    <tr>
+                        <th>{% trans %}N° Décision{% endtrans %}</th>
+                        <th>{% trans %}Forêt{% endtrans %}</th>
+                        <th>{% trans %}Attributaire{% endtrans %}</th>
+                        <th class="text-center">{% trans %}Statut{% endtrans %}</th>
+                        <th>{% trans %}Actions{% endtrans %}</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="att_state" class="snv-loading"><span class="snv-spinner"></span> Chargement des attributions...</div>
+            </div>
+        </div>
     </section>
 
-    {#    Retirer ou abandonner une attribution#}
-    <div class="modal fade" id="confirm_retrait" data-bs-backdrop="static" tabindex="-1">
-        <div class="modal-dialog">
-            <form class="modal-content">
-                <div class="modal-header  alert-secondary">
-                    <h5 class="modal-title text-dark titre" id="backDropModalTitle">Retirer / Abandonner PEF</h5>
-                    <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"
-                    ></button>
+    {# Retirer ou abandonner une attribution #}
+    <div class="modal fade snv-modal" id="confirm_retrait" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" onsubmit="return false;">
+                <div class="modal-header snv-modal-head-red">
+                    <h5 class="modal-title"><i class="mdi mdi-close-circle-outline me-2"></i>Retirer / Abandonner le PEF</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
-
-                    <select class="form-control mb-2 alert-warning font-weight-bold text-danger" name="select_retrait" id="select_retrait">
-                        <option value="1">RETIRER</option>
-                        <option value="2">ABANDONNER</option>
-                    </select>
-                    <label for="motif">Motif</label><textarea class="form-control" name="motif" value="" id="motif" placeholder="Renseigner le motif">
-                    </textarea>
-
+                    <div class="snv-alert">
+                        <i class="mdi mdi-alert-outline"></i>
+                        <div>
+                            <strong id="att_retire_target">Voulez-vous retirer ou abandonner cette attribution ?</strong>
+                            Cette opération met fin à l'attribution en cours pour l'exploitant concerné.
+                        </div>
+                    </div>
+                    <div class="snv-field">
+                        <label for="select_retrait">Type d'opération</label>
+                        <select class="form-select" name="select_retrait" id="select_retrait">
+                            <option value="1">RETIRER</option>
+                            <option value="2">ABANDONNER</option>
+                        </select>
+                    </div>
+                    <div class="snv-field mb-0">
+                        <label for="motif">Motif <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="motif" id="motif" placeholder="Renseignez le motif..." style="min-height:110px;"></textarea>
+                    </div>
                 </div>
-                <div class="modal-footer alert-secondary">
-                    <button type="button" class="btn btn-success mt-3" style="font-size: 11px;" id="retour">Annuler</button>
-                    <button type="button" class="btn btn-danger mt-3" style="font-size: 11px;" id="btn_retirer" >Effectuer l'opération</button>
+                <div class="modal-footer">
+                    <button type="button" class="snv-btn snv-btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="snv-btn snv-btn-danger" id="btn_retirer"><i class="mdi mdi-close-circle-outline"></i> Effectuer l'opération</button>
                 </div>
             </form>
         </div>
     </div>
 
-    {#    Restaurer l'attribution#}
-    <div class="modal fade" id="confirm_restore" data-bs-backdrop="static" tabindex="-1">
-        <div class="modal-dialog">
-            <form class="modal-content">
-                <div class="modal-header  alert-secondary">
-                    <h5 class="modal-title text-dark titre" id="backDropModalTitle">Restaurer l'attribution</h5>
-                    <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"
-                    ></button>
+    {# Restaurer l'attribution #}
+    <div class="modal fade snv-modal" id="confirm_restore" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" onsubmit="return false;">
+                <div class="modal-header snv-modal-head-green">
+                    <h5 class="modal-title"><i class="mdi mdi-restore me-2"></i>Restaurer l'attribution</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="justify-content-start d-inline-flex">
-                        <div class="m-2">
-                            <img src="{{ asset('assets/images/webapp/attention.png') }}" alt="attention">
-                        </div>
-                        <div class="m-2">
-                            <label for="motif" class="text-dark font-weight-bold">Voulez-vous restaurer cette attribution ?</label>
-                            <h4  class="text-danger mt-2">L'opérateur pourra rétablir sa reprise</h4>
+                    <div class="snv-alert">
+                        <i class="mdi mdi-alert-outline"></i>
+                        <div>
+                            <strong id="att_restore_target">Voulez-vous restaurer cette attribution ?</strong>
+                            L'opérateur pourra rétablir sa reprise.
                         </div>
                     </div>
-
-
-
                 </div>
-                <div class="modal-footer alert-secondary">
-                    <button type="button" class="btn btn-success mt-3 h3" style="font-size: 11px;" id="retour" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-danger mt-3 h3" style="font-size: 11px;" id="btn_restaurer" >Restaurer</button>
+                <div class="modal-footer">
+                    <button type="button" class="snv-btn snv-btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="snv-btn snv-btn-primary" id="btn_restaurer"><i class="mdi mdi-restore"></i> Restaurer</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="modal fade" id="modif_attribution"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content bg-white">
-                <div class="modal-header alert-success">
-                    <h3 class="modal-title" id="backDropModalTitle">Modifier une atribution</h3>
-
-                    <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"
-                    ></button>
+    {# Modifier une attribution #}
+    <div class="modal fade snv-modal" id="modif_attribution" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header snv-modal-head-blue">
+                    <h5 class="modal-title">Modifier une attribution</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                 </div>
-                <div class="modal-body text-center" style="border: 3px solid #004803">
-                    <h3 class="text-danger loading">Chargement...</h3>
-                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">N° Décision</span>
-                        <input type="text" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="num_decision"  aria-label="N° de la décision" aria-describedby="N° de la décision">
+                <div class="modal-body">
+                    <p class="snv-loading-line"><span class="loading">Chargement...</span></p>
+                    <div class="snv-edit-banner">
+                        <i class="mdi mdi-file-tree-outline"></i>
+                        <span id="att_edit_banner">Sélectionnez une attribution pour en modifier les informations.</span>
                     </div>
-                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Date Décision</span>
-                        <input type="date" class="form-control h4 border-0" style="font-size: large;text-transform: uppercase;width: fit-content" id="date_decision"  aria-label="Date de la décision" aria-describedby="Date de la décision">
+                    <div class="snv-field">
+                        <label for="num_decision">N° Décision <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="num_decision" aria-label="N° de la décision" style="text-transform:uppercase;">
                     </div>
-                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Forêt</span>
-                        <select type="text" class="form-control h4 border-0 select_titre" required style="font-size: large" id="foret"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
+                    <div class="snv-field">
+                        <label for="date_decision">Date Décision <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="date_decision" aria-label="Date de la décision">
+                    </div>
+                    <div class="snv-field">
+                        <label for="foret">Forêt <span class="text-danger">*</span></label>
+                        <select class="form-select" id="foret" aria-label="Forêt">
                             <option value="0">Sélectionnez la forêt</option>
                             {% for foret in forets %}
                                 {% if (foret.codeTypeForet.id == 1) %}
@@ -193,174 +276,497 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="input-group mb-2" style="border: 1px solid lightgrey">
-                        <span class="input-group-text h4 alert-light" style="min-width: 200px;">Exploitant</span>
-                        <select type="text" class="form-control h4 border-0 select_titre" required style="font-size: large" id="exploitant"  aria-label="Titre utilisateur" aria-describedby="Titre utilisateur">
+                    <div class="snv-field mb-0">
+                        <label for="exploitant">Exploitant <span class="text-danger">*</span></label>
+                        <select class="form-select" id="exploitant" aria-label="Exploitant">
                             <option value="0">Sélectionnez l'exploitant</option>
                             {% for exploitant in exploitants %}
-                                {% if (exploitant.sigle) %}
-                                    <option value="{{ exploitant.id }}">{{ exploitant.sigle }}</option>
-                                {% else %}
-                                    <option value="{{ exploitant.id }}">{{ exploitant.raisonSocialeExploitant }}</option>
-                                {% endif %}
+                                <option value="{{ exploitant.id }}">{% if exploitant.sigle %}{{ exploitant.sigle }}{% else %}{{ exploitant.raisonSocialeExploitant }}{% endif %}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <br>
-                    <a href="{{ path('app_attribution') }}" class="btn btn-danger p-2"><i class="bi bi-back me-2"></i>Retourner à la liste</a>
-                    <a href="#" class="btn btn-primary p-2" id="btn_add_att"><i class="bi bi-back me-2"></i>Ajouter</a>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="snv-btn snv-btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="snv-btn snv-btn-primary" id="btn_add_att"><i class="mdi mdi-content-save-outline"></i> Enregistrer les modifications</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <script type="text/javascript" src="https://unpkg.com/xlsx@0.15.1/dist/xlsx.full.min.js"></script>
     <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('assets/Js/utilitaires.js') }}"></script>
     <script src="{{ asset('assets/node_modules/sweetalert2/dist/sweetalert2.all.min.js') }}"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.js"></script>
+    <script src="https://cdn.datatables.net/2.1.4/js/dataTables.js"></script>
 
     <script>
-        let url = "";
-        let id_attribution = 0;
-        {% if(app.locale == 'fr') %}
-            url = '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json';
-        {% elseif(app.locale == 'en') %}
-            url = '//cdn.datatables.net/plug-ins/1.13.7/i18n/en-US.json';
-        {% elseif(app.locale == 'en') %}
-            url = '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json';
-        {% endif %}
-        var table = new DataTable('#attributions', {
-            language: {
-                url: url,
-            },
-            theme:'bootstrap'
-        });
+        (function () {
+            'use strict';
 
-        $('.btn_att').on('click', function (){
-            id_attribution = this.id;
-            $('#motif').val("");
-        })
-        $('.btn_restore').on('click', function (){
-            id_attribution = this.id;
-        })
+            var URL_GET_ALL = '{{ path('get_all_attributions') }}';
+            var URL_REMOVE = '{{ path('app_portail') }}snvlt/att/remove/';
+            var URL_RESTORE = '{{ path('app_portail') }}snvlt/att/restaure/';
+            var URL_SEARCH = '{{ path('app_portail') }}snvlt/contrat/attr/search/';
+            var URL_EDIT = '{{ path('app_portail') }}snvlt/att/edit/';
 
-        $('body').on('click','#btn_retirer', function (){
-            let motif = $('#motif').val();
-            let select_retrait = $('#select_retrait').val();
-            if (motif === ""){
-                alert("RENSEIGNEZ SVP LE MOTIF")
-            } else {
-                $.ajax({
-                    url: '{{ path('app_portail') }}snvlt/att/remove/' +id_attribution + '/' + select_retrait + '/' + motif,
-                    type: 'POST',
-                    success: function(response) {
-                        let reponse = JSON.parse(response);
-                        if (reponse[0].CODE === "SUCCESS"){
-                            alert("OPERATION EFFECTUEE AVEC SUCCES")
-                            document.location.reload()
-                        }else {
-                            alert("ERREUR LORS DE L'OPERATION")
-                        }
-                    }
-                })
+            var id_attribution = 0;
+            var initialAttributions = {{ attributions_data|json_encode|raw }};
+            var allAttributions = Array.isArray(initialAttributions) ? initialAttributions : [];
+            var attTable = null;
+            var attLoading = false;
+            var langUrl = '';
+            {% if app.locale == 'fr' %}
+            langUrl = '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json';
+            {% elseif app.locale == 'en' %}
+            langUrl = '//cdn.datatables.net/plug-ins/1.13.7/i18n/en-US.json';
+            {% elseif app.locale == 'es' %}
+            langUrl = '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json';
+            {% endif %}
+
+            function esc(value) {
+                if (value === null || value === undefined) return '';
+                return String(value).replace(/[&<>"']/g, function (c) {
+                    return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c];
+                });
             }
-        })
 
-        $('body').on('click','#btn_restaurer', function (){
+            function parseJson(response) {
+                if (response === null || response === undefined) return null;
+                if (typeof response === 'object') return response;
+                try { return JSON.parse(response); } catch (e) { return null; }
+            }
 
-                $.ajax({
-                    url: '{{ path('app_portail') }}snvlt/att/restaure/' +id_attribution,
-                    type: 'POST',
-                    success: function(response) {
-                        let reponse = JSON.parse(response);
-                        if (reponse[0].CODE === "SUCCESS"){
-                            alert("RESTAURATION EFFECTUEE AVEC SUCCES")
-                            document.location.reload()
-                        }else {
-                            alert("ERREUR LORS DE LA TENTATIVE DE RESTAURATION")
-                        }
-                    }
-                })
-        })
-
-        $('.editAttribution').on('click', function (){
-            select_att(this.id);
-            id_attribution = this.id;
-        })
-        function select_att(id_attr){
-            $('.loading').text("Chargement...");
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/contrat/attr/search/' + id_attr,
-                'type': 'POST',
-                success: function(response) {
-                    let reponse = JSON.parse(response);
-                    if (reponse.length > 0){
-                        $(".modal-title").text("Modifier l'attribution [" + reponse[0].numero_decision + " du " + reponse[0].date_decision + "]")
-                        $('#num_decision').val(reponse[0].numero_decision);
-                        $('#date_decision').val(reponse[0].date_decision);
-                        $('#foret').val(reponse[0].foret);
-                        $('#exploitant').val(reponse[0].exploitant);
-                        $('.loading').text("");
-                    } else {
-                        render_toast_value("Erreur serveur", 0);
-                        $('.loading').text("");
-                    }
+            function normalize(response) {
+                var parsed = parseJson(response);
+                if (!parsed) return {ok: false, message: 'Réponse invalide du serveur.'};
+                if (Array.isArray(parsed)) {
+                    var first = parsed[0] || {};
+                    var code = String(first.CODE || first.code || '').toUpperCase();
+                    return {ok: code === 'SUCCESS', message: first.message || first.MESSAGE || '', data: first};
                 }
-            })
+                var code2 = String(parsed.CODE || parsed.code || '').toUpperCase();
+                return {ok: code2 === 'SUCCESS', message: parsed.message || parsed.MESSAGE || '', data: parsed};
+            }
 
-        }
+            function notify(message, type) {
+                if (typeof window.render_toast_value === 'function') {
+                    window.render_toast_value(message, type === 1 ? 1 : (type === 2 ? 2 : 0));
+                    return;
+                }
+                if (window.Swal) {
+                    window.Swal.fire({
+                        toast: true, position: 'top-end', showConfirmButton: false, timer: 2800,
+                        icon: type === 1 ? 'success' : (type === 2 ? 'warning' : 'error'),
+                        title: message
+                    });
+                    return;
+                }
+                if (type === 0) { alert(message); }
+            }
 
-        $('#btn_add_att').on('click', function(){
-            let date_decision = new Date($("#date_decision").val()).toISOString().split("T")[0]; // Format YYYY-MM-DD
-            if ( $("#num_decision").val() === "" ||
-                $("#date_decision").val() === "" ||
-                $("#foret").val() === "0" ||
-                $("#exploitant").val() === "0"
-            ) {
-                render_toast_value("Merci de renseigner correctement toutes les informations requises", 2)
-            } else {
-                if (getNbJoursAtt(new Date(date_decision), new Date()) < 0) {
-                    render_toast_value("La date de signature ne peut postérieure à la date du jour ", 2)
+            function hideModal(selector) {
+                var el = document.querySelector(selector);
+                if (el && window.bootstrap && bootstrap.Modal) {
+                    var modal = bootstrap.Modal.getInstance(el);
+                    if (modal) modal.hide();
+                }
+            }
+
+            function setBusy(button, busy, label) {
+                if (!button) return;
+                button.disabled = !!busy;
+                if (busy) {
+                    button.dataset.originalHtml = button.innerHTML;
+                    button.innerHTML = '<span class="snv-spinner" style="width:14px;height:14px;border-width:2px;"></span> ' + esc(label || 'Traitement...');
+                } else if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                }
+            }
+
+            function showState(html) {
+                var state = document.getElementById('att_state');
+                if (state) { state.innerHTML = html || ''; state.style.display = html ? 'flex' : 'none'; }
+                var wrap = document.querySelector('#attributions_wrapper');
+                if (!wrap) {
+                    var tbl = document.getElementById('attributions');
+                    wrap = tbl && tbl.closest ? tbl.closest('.dt-container') : null;
+                }
+                if (wrap) wrap.style.display = html ? 'none' : '';
+            }
+
+            function statusInfo(a) {
+                if (a.statut) return {label: 'ATTRIBUÉ', cls: 'snv-badge-ok'};
+                if (a.abandonne) return {label: 'ABANDONNÉ', cls: 'snv-badge-abandon'};
+                return {label: 'RETIRÉ', cls: 'snv-badge-retire'};
+            }
+
+            function renderStats() {
+                var total = allAttributions.length;
+                var ok = allAttributions.filter(function (a) { return !!a.statut; }).length;
+                var abandon = allAttributions.filter(function (a) { return !a.statut && !!a.abandonne; }).length;
+                var retire = total - ok - abandon;
+                document.getElementById('att_stat_total').textContent = total;
+                document.getElementById('att_stat_ok').textContent = ok;
+                document.getElementById('att_stat_retire').textContent = retire;
+                document.getElementById('att_stat_abandon').textContent = abandon;
+            }
+
+            function getFiltered() {
+                var q = (document.getElementById('att_search').value || '').trim().toLowerCase();
+                var statut = document.getElementById('att_statut').value;
+                return allAttributions.filter(function (a) {
+                    if (statut === 'attribue' && !a.statut) return false;
+                    if (statut === 'retire' && (a.statut || a.abandonne)) return false;
+                    if (statut === 'abandonne' && (a.statut || !a.abandonne)) return false;
+                    if (!q) return true;
+                    var hay = [a.decision, a.numero_decision, a.foret, a.exploitant, a.motif, a.date_decision].join(' ').toLowerCase();
+                    return hay.indexOf(q) !== -1;
+                });
+            }
+
+            function drawTable() {
+                var rows = getFiltered();
+                if (!attTable) return;
+                attTable.clear();
+                attTable.rows.add(rows);
+                attTable.draw();
+                if (rows.length === 0) {
+                    showState('<div class="snv-empty"><i class="mdi mdi-database-off-outline" style="font-size:34px;display:block;margin-bottom:6px;"></i>Aucune attribution ne correspond à votre recherche.</div>');
                 } else {
-                    ajout_att();
+                    showState('');
+                    if (attTable && attTable.columns && attTable.columns.adjust) attTable.columns.adjust();
                 }
-
             }
-        })
 
-        function ajout_att(){
-            var obj = {};
-            let decision = $("#num_decision").val()
-            obj.foret =  $("#foret").val();
-            obj.exploitant =  $("#exploitant").val();
-            obj.numero_decision =  decision.replaceAll('/', '-');
-            obj.date_decision =  $("#date_decision").val();
-
-            var data = JSON.stringify(obj);
-
-            $.ajax({
-                'url': '{{ path('app_portail') }}snvlt/att/edit/' + id_attribution + "/" + data,
-                'type': 'POST',
-                success: function(response) {
-
-                    restaure()
-                    render_toast_value('Attribution enregistrée avec succès', 1)
+            function initTable() {
+                if (attTable) {
+                    attTable.destroy();
+                    attTable = null;
                 }
-            })
-        }
+                var tableEl = document.getElementById('attributions');
+                if (!tableEl) return;
+                attTable = new DataTable('#attributions', {
+                    data: [],
+                    columns: [
+                        {
+                            data: null,
+                            render: function (data) {
+                                return '<a href="#" class="snv-link editBtn editAttribution" data-id="' + esc(data.id) + '" id="' + esc(data.id) + '" data-bs-toggle="modal" data-bs-target="#modif_attribution" title="Modifier l\'attribution">' + esc(data.decision || '-') + '</a>';
+                            }
+                        },
+                        {
+                            data: 'foret',
+                            render: function (d) { return '<span class="snv-badge-foret">' + esc(d || '-') + '</span>'; }
+                        },
+                        { data: 'exploitant', render: function (d) { return esc(d || '-'); } },
+                        {
+                            data: null,
+                            className: 'text-center',
+                            render: function (data) {
+                                var info = statusInfo(data);
+                                var motif = (!data.statut && data.motif) ? '<div class="snv-muted" style="margin-top:4px;">Motif : ' + esc(data.motif) + '</div>' : '';
+                                return '<span class="snv-badge ' + info.cls + '">' + info.label + '</span>' + motif;
+                            }
+                        },
+                        {
+                            data: null,
+                            orderable: false,
+                            searchable: false,
+                            render: function (data) {
+                                if (data.statut) {
+                                    return '<div class="snv-actions"><button type="button" class="snv-btn snv-btn-danger btn_att" data-id="' + esc(data.id) + '" id="' + esc(data.id) + '" data-bs-toggle="modal" data-bs-target="#confirm_retrait"><i class="mdi mdi-close-circle-outline"></i> Retirer / Abandonner</button></div>';
+                                }
+                                return '<div class="snv-actions"><button type="button" class="snv-btn snv-btn-warning btn_restore" data-id="' + esc(data.id) + '" id="' + esc(data.id) + '" data-bs-toggle="modal" data-bs-target="#confirm_restore"><i class="mdi mdi-restore"></i> Restaurer</button></div>';
+                            }
+                        }
+                    ],
+                    order: [],
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    searching: false,
+                    language: langUrl ? {url: langUrl} : {},
+                    createdRow: function (row, data) {
+                        if (!data.statut) row.classList.add('snv-row-off');
+                    }
+                });
+            }
 
-        function restaure(){
-            $("#foret").val("0");
-            $("#exploitant").val("0");
-            $("#num_decision").val("");
-            $("#date_decision").val("");
-            $("#num_decision").focus();
-        }
+            function get_attributions() {
+                if (attLoading) return;
+                attLoading = true;
+                if (allAttributions.length === 0) {
+                    showState('<span class="snv-spinner"></span> Chargement des attributions...');
+                }
+                $.ajax({
+                    url: URL_GET_ALL,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        if (parsed && parsed.CODE === 'ERROR') {
+                            notify(parsed.message || 'Impossible de charger les attributions.', 0);
+                            if (allAttributions.length === 0) allAttributions = [];
+                        } else if (Array.isArray(parsed)) {
+                            allAttributions = parsed;
+                        } else if (parsed && Array.isArray(parsed.data)) {
+                            allAttributions = parsed.data;
+                        } else {
+                            notify('Réponse inattendue du serveur.', 0);
+                            if (allAttributions.length === 0) allAttributions = [];
+                        }
+                        renderStats();
+                        if (!attTable) initTable();
+                        drawTable();
+                    },
+                    error: function (xhr) {
+                        var parsed = parseJson(xhr.responseText);
+                        notify((parsed && parsed.message) || 'Erreur lors du chargement des attributions.', 0);
+                        if (allAttributions.length === 0) allAttributions = [];
+                        renderStats();
+                        if (!attTable) initTable();
+                        drawTable();
+                    },
+                    complete: function () { attLoading = false; }
+                });
+            }
 
-        function getNbJoursAtt(date1, date2){
-            const differenceInMilliseconds = date2.getTime() - date1.getTime(); // Conversion en millisecondes
-            const differenceInDays = differenceInMilliseconds /  (1000 * 60 * 60 * 24); // Conversion en jours
-            return differenceInDays;
-        }
+            function findAttribution(id) {
+                return allAttributions.find(function (a) { return String(a.id) === String(id); });
+            }
+
+            function ensureOption(selectId, value, label) {
+                if (!value || String(value) === '0') return;
+                var select = document.getElementById(selectId);
+                if (!select) return;
+                var exists = Array.prototype.some.call(select.options, function (o) { return String(o.value) === String(value); });
+                if (!exists) {
+                    var opt = document.createElement('option');
+                    opt.value = String(value);
+                    opt.textContent = label || String(value);
+                    select.appendChild(opt);
+                }
+            }
+
+            function select_att(id) {
+                $('.loading').text('Chargement...');
+                $.ajax({
+                    url: URL_SEARCH + id,
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var parsed = parseJson(response);
+                        var info = Array.isArray(parsed) ? parsed[0] : parsed;
+                        if (!info || info.CODE || info.code) {
+                            notify('Attribution introuvable.', 0);
+                            $('.loading').text('');
+                            return;
+                        }
+                        var row = findAttribution(id) || {};
+                        var decision = info.numero_decision || row.numero_decision || '';
+                        var dateDecision = info.date_decision || row.date_decision || '';
+                        $('#modif_attribution .modal-title').text("Modifier l'attribution [" + decision + ' du ' + dateDecision + ']');
+                        $('#att_edit_banner').text((row.decision || (decision + ' du ' + dateDecision)) + (row.foret ? ' — ' + row.foret : ''));
+                        $('#num_decision').val(decision);
+                        $('#date_decision').val(dateDecision);
+                        ensureOption('foret', info.foret, row.foret);
+                        ensureOption('exploitant', info.exploitant, row.exploitant);
+                        $('#foret').val(String(info.foret || '0'));
+                        $('#exploitant').val(String(info.exploitant || '0'));
+                        $('.loading').text('');
+                    },
+                    error: function () {
+                        notify("Erreur lors du chargement de l'attribution.", 0);
+                        $('.loading').text('');
+                    }
+                });
+            }
+
+            function restaure() {
+                $('#foret').val('0');
+                $('#exploitant').val('0');
+                $('#num_decision').val('');
+                $('#date_decision').val('');
+            }
+
+            function ajout_att() {
+                var obj = {
+                    foret: $('#foret').val(),
+                    exploitant: $('#exploitant').val(),
+                    numero_decision: ($('#num_decision').val() || '').replaceAll('/', '-'),
+                    date_decision: $('#date_decision').val()
+                };
+                var data = JSON.stringify(obj);
+                var btn = document.getElementById('btn_add_att');
+                setBusy(btn, true, 'Enregistrement...');
+                $.ajax({
+                    url: URL_EDIT + id_attribution + '/' + encodeURIComponent(data),
+                    type: 'POST',
+                    dataType: 'text',
+                    success: function (response) {
+                        var res = normalize(response);
+                        if (res.ok) {
+                            notify('Attribution enregistrée avec succès', 1);
+                            hideModal('#modif_attribution');
+                            restaure();
+                            get_attributions();
+                        } else {
+                            notify(res.message || "Erreur lors de l'enregistrement de l'attribution.", 0);
+                        }
+                    },
+                    error: function (xhr) {
+                        var parsed = parseJson(xhr.responseText);
+                        notify((parsed && parsed.message) || "Erreur lors de l'enregistrement de l'attribution.", 0);
+                    },
+                    complete: function () { setBusy(btn, false); }
+                });
+            }
+
+            function exportAttributions() {
+                var rows = getFiltered().map(function (a) {
+                    var info = statusInfo(a);
+                    return {
+                        'N° Décision': a.decision || '',
+                        'Date': a.date_decision || '',
+                        'Forêt': a.foret || '',
+                        'Attributaire': a.exploitant || '',
+                        'Statut': info.label,
+                        'Motif': a.motif || ''
+                    };
+                });
+                if (rows.length === 0) { notify('Aucune donnée à exporter.', 2); return; }
+                if (window.XLSX) {
+                    var ws = XLSX.utils.json_to_sheet(rows);
+                    var wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Attributions');
+                    XLSX.writeFile(wb, 'Attributions.xlsx');
+                    return;
+                }
+                var headers = Object.keys(rows[0]);
+                var csv = headers.join(';') + '\n' + rows.map(function (row) {
+                    return headers.map(function (h) { return '"' + String(row[h] === null || row[h] === undefined ? '' : row[h]).replace(/"/g, '""') + '"'; }).join(';');
+                }).join('\n');
+                var blob = new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8;'});
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Attributions.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            $(function () {
+                initTable();
+                if (allAttributions.length > 0) {
+                    renderStats();
+                    drawTable();
+                }
+                get_attributions();
+
+                var searchTimer = null;
+                $('#att_search').on('input', function () {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(drawTable, 180);
+                });
+                $('#att_statut').on('change', drawTable);
+                $('#att_refresh').on('click', get_attributions);
+                $('#att_export').on('click', exportAttributions);
+
+                $('body').on('click', '.btn_att', function () {
+                    id_attribution = $(this).data('id') || this.id;
+                    $('#motif').val('');
+                    $('#select_retrait').val('1');
+                    var row = findAttribution(id_attribution);
+                    $('#att_retire_target').text(row ? ('Retirer ou abandonner : ' + (row.decision || '') + ' ?') : 'Voulez-vous retirer ou abandonner cette attribution ?');
+                });
+
+                $('body').on('click', '.btn_restore', function () {
+                    id_attribution = $(this).data('id') || this.id;
+                    var row = findAttribution(id_attribution);
+                    $('#att_restore_target').text(row ? ('Restaurer l\'attribution ' + (row.decision || '') + ' ?') : 'Voulez-vous restaurer cette attribution ?');
+                });
+
+                $('body').on('click', '.editBtn', function () {
+                    id_attribution = $(this).data('id') || this.id;
+                    $('.loading').text('Chargement...');
+                    select_att(id_attribution);
+                });
+
+                $('body').on('click', '#btn_retirer', function () {
+                    var motif = ($('#motif').val() || '').trim();
+                    var type = $('#select_retrait').val();
+                    if (motif === '') {
+                        notify('Veuillez renseigner le motif.', 2);
+                        return;
+                    }
+                    var btn = this;
+                    setBusy(btn, true, 'Traitement...');
+                    var safeMotif = encodeURIComponent(motif.replaceAll('/', '-'));
+                    $.ajax({
+                        url: URL_REMOVE + id_attribution + '/' + type + '/' + safeMotif,
+                        type: 'POST',
+                        dataType: 'text',
+                        success: function (response) {
+                            var res = normalize(response);
+                            if (res.ok) {
+                                notify('Opération effectuée avec succès', 1);
+                                hideModal('#confirm_retrait');
+                                $('#motif').val('');
+                                get_attributions();
+                            } else {
+                                notify(res.message || "Erreur lors de l'opération.", 0);
+                            }
+                        },
+                        error: function (xhr) {
+                            var parsed = parseJson(xhr.responseText);
+                            notify((parsed && parsed.message) || "Erreur lors de l'opération.", 0);
+                        },
+                        complete: function () { setBusy(btn, false); }
+                    });
+                });
+
+                $('body').on('click', '#btn_restaurer', function () {
+                    var btn = this;
+                    setBusy(btn, true, 'Restauration...');
+                    $.ajax({
+                        url: URL_RESTORE + id_attribution,
+                        type: 'POST',
+                        dataType: 'text',
+                        success: function (response) {
+                            var res = normalize(response);
+                            if (res.ok) {
+                                notify('Attribution restaurée avec succès', 1);
+                                hideModal('#confirm_restore');
+                                get_attributions();
+                            } else {
+                                notify(res.message || 'Erreur lors de la restauration.', 0);
+                            }
+                        },
+                        error: function (xhr) {
+                            var parsed = parseJson(xhr.responseText);
+                            notify((parsed && parsed.message) || 'Erreur lors de la restauration.', 0);
+                        },
+                        complete: function () { setBusy(btn, false); }
+                    });
+                });
+
+                $('body').on('click', '#btn_add_att', function () {
+                    var num = ($('#num_decision').val() || '').trim();
+                    var dateVal = $('#date_decision').val();
+                    var foret = $('#foret').val();
+                    var exploitant = $('#exploitant').val();
+                    if (num === '' || dateVal === '' || !foret || foret === '0' || !exploitant || exploitant === '0') {
+                        notify('Merci de renseigner correctement toutes les informations requises.', 2);
+                        return;
+                    }
+                    if (new Date(dateVal + 'T00:00:00') > new Date()) {
+                        notify('La date de signature ne peut être postérieure à la date du jour.', 2);
+                        return;
+                    }
+                    ajout_att();
+                });
+            });
+        })();
     </script>
-
 {% endblock %}

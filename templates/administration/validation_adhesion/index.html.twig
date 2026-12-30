@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block titre_page %}
-    <h2 class="text-dark font-weight-bold mb-2">
+    <h2 class="text-dark font-weight-bold mb-2 snv-page-title">
         <img src="{{ asset('assets/images/webapp/membership_validation.png') }}" alt="validation_users"> {% trans %}Membership validation{% endtrans %}
     </h2>
 
@@ -16,10 +16,11 @@
  {% endblock %}
 
 {% block page_content %}
+    {% include '_snvlt_attribution_theme.html.twig' %}
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-    <section class="section">
-        <div class="card">
+    <section class="section snv-page">
+        <div class="card snv-card">
             <div class="card-header">
                 <h3 class="font-weight-bold  p-2 mb-2 text-dark alert-success" >{{ notif_en_cours.sujet }}</h3>
             </div>

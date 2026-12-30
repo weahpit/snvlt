@@ -2,119 +2,70 @@
 
 <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.css" />
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.2.6/css/buttons.dataTables.css" />
-<div class="col-md-9">
-    <div class="row  bg-white p-1">
-        <div class="col-md-3">
-            <a href="#" class="badge text-dark d-inline-flex m-2" style="width: 100%;background: #73a776">
-                <i class="mdi mdi-file-document" style="font-size: 32px"></i>
-                <div class="my-auto mx-auto d-inline-flex">
-                    <span class="font-weight-bold text-white" style="font-size: 20px;margin-left: 5px;"> {{ arbres_abattus }}</span>
-                    <span class="text-white" style="font-size: 18px;">arbres</span>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-3">
-            <a href="#" class="badge text-dark d-inline-flex m-2" style="width: 100%;background: #fb7c19">
-                <i class="mdi mdi-filter" style="font-size: 32px"></i>
-                <div class="my-auto mx-auto d-inline-flex">
-                    <span class="text-white" style="font-size: 16px;">{{ 'Logs volume' | trans}}</span>
-                    <span class="font-weight-bold text-white" style="font-size: 16px;margin-left: 5px;">{{ vol_brh}} m <sup>3</sup></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-2">
-            <a href="#" class="badge text-dark d-inline-flex m-2" style="width: 100%;background: #f9f91e">
-                <i class="mdi mdi-settings" style="font-size: 32px"></i>
-                <div class="my-auto mx-auto d-inline-flex">
-                    <span class="font-weight-bold text-dark" style="font-size: 20px;margin-right: 5px;">{{ nb_utilisateurs }}</span>
-                    <span class="text-dark" style="font-size: 18px;"> agents</span>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    <div class="row mt-1 p-1">
-        <div class="card col-md-12 alert-info p-2" style="border: 1px;background: #fcfcf1;">
-            <div class="card-title p-2 text-dark font-weight-light mt-3" style="background-color: #fabd39">
-                Quotas d'exploitation
+<div class="snv-dash-grid">
+    <div class="snv-dash-col snv-dash-span-12">
+        <div class="snv-kpi-grid snv-kpi-grid-3">
+            <div class="snv-kpi">
+                <i class="mdi mdi-tree-outline"></i>
+                <div><span class="snv-kpi-num">{{ arbres_abattus }}</span><span class="snv-kpi-label">Arbres abattus</span></div>
             </div>
-            <div class="" id="chart_quotas_dr"></div>
-
-        </div>
-    </div>
-</div>
-<div class="col-md-3">
-    <div class="card mb-2" style="border: 1px;height: 250px;">
-        <div class="card-title p-1 text-dark font-weight-light" style="background-color: #d0f8c1; ">
-            <img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" height="24" style="margin-right: 5px;"> Chargements en cours
-        </div>
-        <div class="alert-light mb-2" style="margin-left: 5px; margin-right: 5px;height: 230px;">
-            <table class="table table-responsive" style="border: 1px solid lightgrey">
-                <thead>
-                <tr class="alert-success">
-                    <th>{{ 'No' | trans}}</th>
-                   {# <th>{{ 'species' | trans}}</th>#}
-                    <th>{{ 'Volume' | trans}}</th>
-                    <th>{{ 'Forest' | trans}}</th>
-                    <th>{{ 'Logger' | trans}}</th>
-                </tr>
-                </thead>
-                <tbody>
-
-                </tbody>
-            </table>
+            <div class="snv-kpi">
+                <i class="mdi mdi-cube-outline"></i>
+                <div><span class="snv-kpi-num">{{ vol_brh }} m³</span><span class="snv-kpi-label">{{ 'Logs volume' | trans }}</span></div>
+            </div>
+            <div class="snv-kpi">
+                <i class="mdi mdi-account-group-outline"></i>
+                <div><span class="snv-kpi-num">{{ nb_utilisateurs }}</span><span class="snv-kpi-label">Agents</span></div>
+            </div>
         </div>
     </div>
 
-    {#Quotas d'exploitation#}
-    <div class="card mb-2" style="border: 1px;height: 250px;">
-        <div class="card-title p-1 text-dark font-weight-light" style="background-color: #f8c1c1; ">
-           {# <img src="{{ asset('assets/images/webapp/loading.png') }}" alt="loading" height="24" style="margin-right: 5px;">#} Quotas transférables
+    <div class="snv-dash-col snv-dash-span-9">
+        <div class="snv-dash-card">
+            <div class="snv-dash-head snv-dash-card-head"><h3><i class="mdi mdi-chart-bar"></i> Quotas d'exploitation</h3><span class="snv-head-sub">Volume exploité / quota</span></div>
+            <div class="snv-dash-card-body"><div id="chart_quotas_dr" class="snv-chart"></div></div>
         </div>
-        <div class="alert-light mb-2" style="margin-left: 5px; margin-right: 5px;height: 230px;">
-            <table class="table table-responsive table-hover w-100" style="border: 1px solid #f1eeee">
-                <thead>
-                <tr class="alert-light">
-                    <th>{{ 'Forest' | trans}}</th>
-                    <th>{{ 'Quota' | trans}}</th>
-                    <th>{{ 'OQ' | trans}}</th>
-                    <th>{{ 'Logger' | trans}}</th>
-                    <th>Operator</th>
-                </tr>
-                </thead>
-                <tbody>
+    </div>
 
-                </tbody>
-            </table>
+    <div class="snv-dash-col snv-dash-span-3 snv-dash-stack">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-truck-fast-outline"></i> Chargements en cours</h3></div>
+            <div class="snv-dash-table-wrap" style="max-height:230px">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>N°</th><th class="text-end">Volume</th><th>Forêt</th><th>Exploitant</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-swap-horizontal"></i> Quotas transférables</h3></div>
+            <div class="snv-dash-table-wrap" style="max-height:230px">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Forêt</th><th class="text-end">Quota</th><th class="text-end">OQ</th><th>Exploitant</th><th>Opérateur</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
     </div>
-</div>
-<hr>
-<div class="mt-3 w-100 m-2 border border-1border-primary">
-    <div class="card-title p-2 text-white font-weight-light" style="background-color: #0479af;font-size: 18px;">
-        Données Exploitation
-    </div>
-    <div class="w-100 p-2 m-2">
-        <table class="table-responsive table table-striped tbl_point w-100">
-            <thead>
-            <tr class="font-weight-bold alert-success">
-                <th>Forêt</th>
-                <th>Cantonnement</th>
-                <th>Exploitant</th>
-                <th>Décision Attribution</th>
-                <th>Décision Reprise</th>
-                <th>Nb CP</th>
-                <th>Nb BRH</th>
-                <th>Nb Arbres abattus</th>
-                <th>Volume Abattage</th>
-                <th>Volume billes acheminés</th>
-            </tr>
-            </thead>
-            <tbody id="body_point_dr">
-            <tr><td><img src="{{ asset('assets/icons/loading_snvlt.gif') }}" height="16"><span class="font-weight-bold ms-2 text-danger"> chargement...</span></td></tr>
-            </tbody>
-        </table>
+
+    <div class="snv-dash-col snv-dash-span-12">
+        <div class="snv-dash-card">
+            <div class="snv-dash-card-head"><h3><i class="mdi mdi-table-large"></i> Données d'exploitation</h3><span class="snv-head-sub">Suivi par forêt et cantonnement</span></div>
+            <div class="snv-dash-table-wrap" style="max-height:420px">
+                <table class="table table-sm tbl_point w-100 mb-0">
+                    <thead>
+                    <tr>
+                        <th>Forêt</th><th>Cantonnement</th><th>Exploitant</th><th>Décision Attribution</th><th>Décision Reprise</th>
+                        <th class="text-center">Nb CP</th><th class="text-center">Nb BRH</th><th class="text-center">Nb Arbres abattus</th>
+                        <th class="text-end">Volume Abattage</th><th class="text-end">Volume billes acheminés</th>
+                    </tr>
+                    </thead>
+                    <tbody id="body_point_dr">
+                    <tr><td colspan="10" class="snv-dash-empty"><i class="mdi mdi-loading mdi-spin"></i>Chargement des données...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 <script src="{{ asset('assets/webapp/assets/vendors/jquery/jquery.min.js') }}"></script>

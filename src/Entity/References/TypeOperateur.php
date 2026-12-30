@@ -43,7 +43,7 @@ class TypeOperateur
     private ?string $updated_by = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeInterface $updated_at = null;
+    private ?\DateTimeImmutable $updated_at = null;
 
     #[ORM\OneToMany(mappedBy: 'code_operateur', targetEntity: DemandeOperateur::class)]
     private Collection $demandeOperateurs;

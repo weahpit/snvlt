@@ -1,7 +1,7 @@
 <div class="col-md-12" style="overflow-x: scroll;">
     <div class="d-inline-flex p-1" style="overflow-x: scroll;max-width: 100%;">
         <div>
-            <a href="#" data-bs-toggle="modal" data-bs-target="#modal-users" class="badge text-white d-inline-flex m-1" style="background: linear-gradient(#ffff00, #e9ca04);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+            <a href="#" data-bs-toggle="modal" data-bs-target="#modal-users" class="badge snv-kpi text-white d-inline-flex m-1" style="background: linear-gradient(#ffff00, #e9ca04);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
                 <i class="mdi mdi-account-group text-primary" style="font-size: 32px"></i>
                 <div class="my-auto mx-auto ms-2">
                     <span class="text-dark font-weight-light" style="font-size: 16px;">{{ 'Users' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #d4bf03">
@@ -10,7 +10,7 @@
             </a>
         </div>
         <div class="ms-2">
-            <a href="#" class="badge text-dark d-inline-flex m-1" style="background: linear-gradient(#f9d2af, #fdb467);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+            <a href="#" id="btn-autorisations" data-bs-toggle="modal" data-bs-target="#modal-autorisations" class="badge snv-kpi text-dark d-inline-flex m-1" style="background: linear-gradient(#f9d2af, #fdb467);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
                 <i class="mdi mdi-settings text-danger" style="font-size: 32px"></i>
                 <div class="my-auto mx-auto">
                     <span class="text-dark font-weight-light" style="font-size: 16px;">{{ 'Authorizations' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #d41904">
@@ -19,7 +19,7 @@
             </a>
         </div>
         <div class="ms-2">
-            <a href="#" id="btn-exploitation" data-bs-toggle="modal" data-bs-target="#modal-cubage"  class="badge text-white d-inline-flex m-1" style="background: linear-gradient(#aff9c9, #84c07b);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+            <a href="#" id="btn-exploitation" data-bs-toggle="modal" data-bs-target="#modal-cubage"  class="badge snv-kpi text-white d-inline-flex m-1" style="background: linear-gradient(#aff9c9, #84c07b);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
                 <i class="mdi mdi-filter" style="font-size: 32px;color: #004900"></i>
                 <div class="my-auto mx-auto">
                     <span class="text-dark font-weight-light" style="font-size: 16px;">{{ 'Volume Exploitation' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #024b16">
@@ -28,7 +28,7 @@
             </a>
         </div>
         <div class="ms-2">
-            <a href="#" class="badge text-dark d-inline-flex  m-1" style="background: linear-gradient(#dedcdc, #b1b1ae);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
+            <a href="#" id="btn-transformation" data-bs-toggle="modal" data-bs-target="#modal-transformation" class="badge snv-kpi text-dark d-inline-flex  m-1" style="background: linear-gradient(#dedcdc, #b1b1ae);border-radius: 0;box-shadow: 1px 1px lightgrey;width: 230px;">
                 <i class="mdi mdi-factory" style="font-size: 32px"></i>
                 <div class="my-auto mx-auto">
                     <span class="" style="font-size: 16px;">{{ 'Volume Transformation' | trans}}</span><hr style="margin: 0 0 5px;border:2px solid #464545">
@@ -184,6 +184,33 @@
         </div>
     </div>
 
+    <div class="modal fade" id="modal-autorisations" tabindex="-1" role="dialog" aria-labelledby="modalAutorisationsLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="font-size: 13px;">
+                <div class="modal-header">
+                    <h6 class="modal-title">Détails des autorisations et agréments</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body autorisations_details text-center" style="font-size: 14px;">
+                    <p class="text-muted py-4 mb-0">Chargement des données...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modal-transformation" tabindex="-1" role="dialog" aria-labelledby="modalTransformationLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="font-size: 13px;">
+                <div class="modal-header">
+                    <h6 class="modal-title">Détails des volumes transformés</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body transformation_details text-center" style="font-size: 14px;">
+                    <p class="text-muted py-4 mb-0">Chargement des données...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
 	<link rel="stylesheet" href="https://cdn.datatables.net/2.1.4/css/dataTables.dataTables.css" />
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css" />
     <link rel="stylesheet" href="{{ asset('assets/assets_other/vendor/fonts/boxicons.css') }}" />
@@ -257,6 +284,9 @@
         stats();
         docs_stats();
         essences_volume();
+        $('#modal-cubage').on('show.bs.modal', function(){ charger_details_exploitation(); });
+        $('#modal-autorisations').on('show.bs.modal', function(){ charger_details_autorisations(); });
+        $('#modal-transformation').on('show.bs.modal', function(){ charger_details_transformation(); });
     })
 
     $('.refresh').on('click', function (){
@@ -278,6 +308,117 @@
             }
         })
     }
+    function charger_details_exploitation(){
+        const zone = document.querySelector('.volumes_essences');
+        if (!zone) { return; }
+        zone.innerHTML = '<h2 class="fw-light text-center mt-4 text-secondary">Chargement des données...</h2>';
+        $.ajax({
+            url: '{{ path('cubage_exploitation') }}',
+            type: 'POST',
+            success: function(response){
+                let data = JSON.parse(response);
+                if (data.length > 0 && data[0].essences) {
+                    let total = data[0].nb || 0;
+                    $('.vol_tot').html(total.toLocaleString() + ' m<sup>3</sup>');
+                    let lignes = data[0].essences;
+                    let html = '<div class="text-start"><p class="fw-bold mb-2">Volume total exploité : ' + total.toLocaleString() + ' m<sup>3</sup></p>';
+                    html += '<div style="max-height:320px;overflow-y:auto"><table class="table table-sm table-striped mb-0"><thead><tr><th>Essence</th><th class="text-end">Volume (m<sup>3</sup>)</th></tr></thead><tbody>';
+                    if (lignes.length > 0) {
+                        lignes.forEach(function(item){
+                            html += '<tr><td>' + String(item.essence || '-') + '</td><td class="text-end fw-bold">' + Number(item.volume || 0).toLocaleString() + '</td></tr>';
+                        });
+                    } else {
+                        html += '<tr><td colspan="2" class="text-center text-muted py-4">Aucune essence exploitée pour cet exercice.</td></tr>';
+                    }
+                    html += '</tbody></table></div></div>';
+                    zone.innerHTML = html;
+                } else {
+                    zone.innerHTML = '<p class="text-center text-muted py-4">Aucune donnée disponible.</p>';
+                }
+            },
+            error: function(){
+                zone.innerHTML = '<p class="text-center text-danger py-4">Impossible de charger les volumes exploités.</p>';
+            }
+        });
+    }
+
+    var snvAutorisationsDetails = null;
+
+    function renderAutorisations(details){
+        const zone = document.querySelector('.autorisations_details');
+        if (!zone) { return; }
+        let totalAg = 0, totalAuto = 0;
+        let html = '<div class="text-start"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Type</th><th class="text-end">Agréments</th><th class="text-end">Autorisations</th><th class="text-end">Total</th></tr></thead><tbody>';
+        if (Array.isArray(details) && details.length > 0) {
+            details.forEach(function(item){
+                let ag = Number(item.agrements || 0);
+                let au = Number(item.autorisations || 0);
+                totalAg += ag; totalAuto += au;
+                html += '<tr><td class="fw-bold">' + String(item.label || '-') + '</td><td class="text-end">' + ag.toLocaleString() + '</td><td class="text-end">' + au.toLocaleString() + '</td><td class="text-end fw-bold">' + (ag + au).toLocaleString() + '</td></tr>';
+            });
+            html += '<tr class="table-light fw-bold"><td>Total</td><td class="text-end">' + totalAg.toLocaleString() + '</td><td class="text-end">' + totalAuto.toLocaleString() + '</td><td class="text-end">' + (totalAg + totalAuto).toLocaleString() + '</td></tr>';
+        } else {
+            html += '<tr><td colspan="4" class="text-center text-muted py-4">Aucune autorisation disponible.</td></tr>';
+        }
+        html += '</tbody></table></div></div>';
+        zone.innerHTML = html;
+    }
+
+    function charger_details_autorisations(){
+        if (snvAutorisationsDetails) { renderAutorisations(snvAutorisationsDetails); return; }
+        const zone = document.querySelector('.autorisations_details');
+        if (zone) { zone.innerHTML = '<p class="text-muted py-4 mb-0">Chargement des données...</p>'; }
+        $.ajax({
+            url: '{{ path('stats_auto') }}',
+            type: 'POST',
+            success: function(response){
+                let infos = JSON.parse(response);
+                if (infos.length > 0 && infos[0].details) {
+                    snvAutorisationsDetails = infos[0].details;
+                    renderAutorisations(snvAutorisationsDetails);
+                } else if (zone) {
+                    zone.innerHTML = '<p class="text-center text-muted py-4 mb-0">Aucune donnée disponible.</p>';
+                }
+            },
+            error: function(){
+                if (zone) { zone.innerHTML = '<p class="text-center text-danger py-4 mb-0">Impossible de charger les autorisations.</p>'; }
+            }
+        });
+    }
+
+    function charger_details_transformation(){
+        const zone = document.querySelector('.transformation_details');
+        if (!zone) { return; }
+        zone.innerHTML = '<p class="text-muted py-4 mb-0">Chargement des données...</p>';
+        $.ajax({
+            url: '{{ path('transformation_details') }}',
+            type: 'POST',
+            success: function(response){
+                let data = JSON.parse(response);
+                if (data.length > 0 && data[0].types) {
+                    let total = data[0].nb || 0;
+                    let lignes = data[0].types;
+                    let html = '<div class="text-start"><p class="fw-bold mb-2">Volume total transformé : ' + Number(total).toLocaleString() + ' m<sup>3</sup></p>';
+                    html += '<div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Type de transformation</th><th class="text-end">Nombre de billons</th><th class="text-end">Volume (m<sup>3</sup>)</th></tr></thead><tbody>';
+                    if (lignes.length > 0) {
+                        lignes.forEach(function(item){
+                            html += '<tr><td class="fw-bold">' + String(item.type || 'Non défini') + '</td><td class="text-end">' + Number(item.nb_billons || 0).toLocaleString() + '</td><td class="text-end fw-bold">' + Number(item.volume || 0).toLocaleString() + '</td></tr>';
+                        });
+                    } else {
+                        html += '<tr><td colspan="3" class="text-center text-muted py-4">Aucun volume transformé disponible.</td></tr>';
+                    }
+                    html += '</tbody></table></div></div>';
+                    zone.innerHTML = html;
+                } else {
+                    zone.innerHTML = '<p class="text-center text-muted py-4 mb-0">Aucune donnée disponible.</p>';
+                }
+            },
+            error: function(){
+                zone.innerHTML = '<p class="text-center text-danger py-4 mb-0">Impossible de charger les volumes transformés.</p>';
+            }
+        });
+    }
+
     // Stats
     function stats(){
         $.ajax({
@@ -293,6 +434,19 @@
                     $('.tot_agrement').text(infos[0].nb_agrements.toLocaleString() + " agréement(s)");
                     $('.vol_transfo').html(infos[0].transfo.toLocaleString() + " m<sup>3</sup>");
                     $('.vol_tot').html(infos[0].cubage_exploitation.toLocaleString() + " m<sup>3</sup>");
+                    if (infos[0].details) {
+                        snvAutorisationsDetails = infos[0].details;
+                        renderAutorisations(snvAutorisationsDetails);
+                    }
+                    if (typeof chart_jauge !== 'undefined' && chart_jauge && infos[0].jauge) {
+                        chart_jauge.updateSeries([
+                            { name: 'Agréments', data: infos[0].jauge.agrements },
+                            { name: 'Autorisations', data: infos[0].jauge.autorisations }
+                        ], true);
+                        if (chart_jauge.updateOptions) {
+                            chart_jauge.updateOptions({ xaxis: { categories: infos[0].jauge.labels } });
+                        }
+                    }
                 }
             }
         })
